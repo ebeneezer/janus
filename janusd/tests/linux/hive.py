@@ -2,6 +2,7 @@
 import os, json, contextlib, sys, tempfile, time, urllib.request as http
 from lab import setup, port
 from instances import start
+from schedules import schedules
 
 def call(url,body=None):
     req=http.Request(url,None if body is None else json.dumps(body).encode(),
@@ -43,3 +44,4 @@ with tempfile.TemporaryDirectory() as path, contextlib.ExitStack() as stack:
     clear=http.Request(a+'client/draft?server=one',b'null',{'Content-Type':'application/json'},method='PUT')
     assert http.urlopen(clear).status==204
     assert call(a+'client/draft?server=one') is None
+    schedules(call, a)

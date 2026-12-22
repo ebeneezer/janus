@@ -1,40 +1,35 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {Clock3,CalendarDays} from '@lucide/svelte'
 	import type {Draft} from './drafts.svelte'
+	import {zone} from './calendar'
+	import Repeat from './Repeat.svelte'
+	import './schedule.css'
+	const list=[['interval','Interval'],['weekdays','Weekdays'],['monthly','Monthly'],['cron','Custom']] as const
 	let {draft}:{draft:Draft}=$props()
-	const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
 </script>
 <div class="timing">
-	<label>Start
-		<select bind:value={draft.delay}>
-			<option value={false}>Immediately</option>
-			<option value={true}>At a specific time</option>
-		</select>
-	</label>
-	{#if draft.delay}
-		<label>Start time · {zone}<input type="datetime-local" required bind:value={draft.start}/></label>
-	{/if}
-	<label>Frequency
-		<select bind:value={draft.repeat}>
-			<option value={false}>Once</option>
-			<option value={true}>Repeat</option>
-		</select>
-	</label>
-	{#if draft.repeat}
-		<div class="interval">
-			<label>Every<input type="number" required min="1" step="1" max="9999" bind:value={draft.every}/></label>
-			<label>Unit
-				<select bind:value={draft.unit}>
-					{#each [[1,'Minutes'],[60,'Hours'],[1440,'Days'],[10080,'Weeks']] as [n,title]}
-						<option value={n}>{title}</option>
-					{/each}
-				</select>
-			</label>
+	<div class="line">
+		<div class="types" role="group" aria-label="First run">
+			<button type="button" aria-pressed={!draft.delay} onclick={()=>draft.delay=false}><Clock3 size={15}/>Now</button>
+			<button type="button" aria-pressed={draft.delay} onclick={()=>draft.delay=true}><CalendarDays size={15}/>Date &amp; time</button>
 		</div>
-	{/if}
+		{#if draft.delay}
+			<label class="start">First run · {zone}
+				<input type="datetime-local" required bind:value={draft.start}
+					onchange={e=>{if(!draft.at)draft.at=e.currentTarget.value.slice(11,16)}}/>
+			</label>
+		{/if}
+	</div>
+	<div class="line">
+		<label class="repeat"><input type="checkbox" bind:checked={draft.repeat}/> Repeat</label>
+		{#if draft.repeat}
+			<div class="types" role="group" aria-label="Repeat pattern">
+				{#each list as [key,name]}
+					<button type="button" aria-pressed={draft.rule===key} onclick={()=>{draft.rule=key;if(key==='cron'&&!draft.expression)draft.expression='0 * * * *'}}>{name}</button>
+				{/each}
+			</div>
+		{/if}
+	</div>
+	{#if draft.repeat}<Repeat {draft}/>{/if}
 </div>
-<style>
-	.timing,.interval{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-	.interval{grid-template-columns:1fr 1.45fr}
-	label{min-width:0}
-</style>

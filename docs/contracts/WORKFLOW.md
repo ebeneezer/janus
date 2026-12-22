@@ -61,9 +61,21 @@ to the tree. A backup uses local source paths and one selected repository.
 
 ### 3.4 Timing
 
-Start immediately or choose a future local timestamp. Run once or repeat
-at fixed intervals in minutes, hours, days or weeks. Store the start as a
-UTC instant and the interval in minutes.
+Start immediately or choose a future local date and time. The first run
+is independent of the repeat pattern. Keep repeat controls hidden until
+the user checks **Repeat**. Offer four patterns for backups and restores.
+
+- **Interval** sets elapsed minutes, hours, days or weeks.
+- **Weekdays** selects one or more weekdays and a local time.
+- **Monthly** selects one or more days in a grid and a local time every
+  N months. Skip dates absent from a month.
+- **Custom** edits one of five numeric cron fields at a time. Common
+  minute intervals and weekday groups have shortcuts. Expand **Pick
+  minutes** for individual minutes. Offer a synchronized text editor
+  under **Cron expression**. Show the rule in readable form.
+
+Keep the chosen settings when switching patterns. When **Repeat** is
+off, omit all repetition data from the saved definition.
 
 ### 3.5 Save
 
@@ -173,7 +185,13 @@ name and a one-time invitation here. Keep secrets out of UI preferences.
 - Typografie: System-Font-Stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", ...`).
 - Der Benutzer muss keine UX-/Designvorgaben liefern.
 
-### 6.1 Animationen
+### 6.1 Motion
+
+Within **Task Definition**, slide the destination and time in from the
+right. Slide the tree back from the left. Keep the tree mounted with its
+filter, scroll position and selection intact. Move focus to the return
+control or the forward control. Only the active page accepts input.
+Use 240 ms, or switch immediately for reduced motion.
 
 - Subtile, funktionale Transitionen für Panel-/Dock-Wechsel, Drag-and-drop-
   Feedback, Job-Zustände und Fortschritt.

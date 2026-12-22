@@ -29,6 +29,9 @@
 					<b>{ui.client?.host||location.hostname} → {task.server} / {task.action.repo}</b>
 					{#each task.action.paths as path}<div>{path}</div>{/each}
 				{/if}
+				{#if task.calendar?.kind==='cron'}
+					<code style="overflow-wrap:anywhere">Cron · {task.calendar.expression}</code>
+				{/if}
 				<div class="line">
 					<small>Execution is unavailable.</small><span class="spacer"></span>
 					{#if confirm}<button onclick={()=>confirm=false}>Keep</button>{/if}

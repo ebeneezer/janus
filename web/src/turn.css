@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.pages{overflow:clip}
+.track{display:grid;grid-template-columns:100% 100%;align-items:start}
+.track.next{transform:translateX(-100%)}
+.track>div{min-width:0}
+.track>div[inert]{visibility:hidden;pointer-events:none;max-height:0}
+@media(prefers-reduced-motion:no-preference){
+ .track{transition:transform 240ms cubic-bezier(.25,.75,.25,1)}
+ .track>div[inert]{transition:visibility 0s linear 240ms}
+}

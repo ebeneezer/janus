@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Validation for definitions saved by their owning server.
+mod calendar;
+#[cfg(test)]
+mod calendar_tests;
+mod cron;
 mod model;
-mod validate;
 #[cfg(test)]
 mod tests;
+mod validate;
 pub(crate) use model::Definition;

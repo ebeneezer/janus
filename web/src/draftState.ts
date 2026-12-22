@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {initial} from './calendar'
 import {marks,type Mark} from './catalog'
 import {drafts,keysFor,type Draft} from './drafts.svelte'
 type Snapshot={schema_version:1,server:string,marks:[string,Mark][],forms:[string,Draft][]}
@@ -16,5 +17,5 @@ export function restore(server:string,state:Snapshot|null){
 		state.forms.some(([key,d])=>!belongs(key,server)||typeof d.path!=='string'))
 		throw Error('Invalid server draft')
 	for(const [key,value] of state.marks)marks.set(key,value)
-	for(const [key,form] of state.forms)drafts[key]=form
+	for(const [key,form] of state.forms)drafts[key]={...initial(),...form}
 }

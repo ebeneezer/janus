@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.9 · Graphical task schedules
+
+- Slide between file selection and destination settings in the task
+  column. Keep selection, filters and scroll position intact.
+- Add weekday and monthly schedules, a visual five-field cron editor
+  and an optional synchronized text field. Save the first run and
+  subsequent recurrence separately. Execution remains deferred.
+
 ### 0.1.8 · Server-owned client state
 
 - Retrieve the enrolled device's layout directly from its configured server.

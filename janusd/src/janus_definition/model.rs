@@ -8,6 +8,8 @@ pub(crate) struct Definition {
 	pub server: String,
 	pub start_ms: Option<u64>,
 	pub interval_minutes: Option<u32>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub calendar: Option<super::calendar::Calendar>,
 	pub action: Action,
 }
 
@@ -45,6 +47,6 @@ impl Definition {
 			Action::Restore { items, .. } => ("restore", items.len()),
 		};
 		serde_json::json!({"id":id,"server":self.server,"kind":kind,"count":n,
-    "start_ms":self.start_ms,"interval_minutes":self.interval_minutes})
+    "start_ms":self.start_ms,"interval_minutes":self.interval_minutes,"calendar":self.calendar})
 	}
 }

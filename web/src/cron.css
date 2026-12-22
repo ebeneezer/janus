@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.units{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr))}
+.units button{min-width:0;flex-direction:column;align-items:start;gap:4px;font-size:12px;
+ padding:9px 11px;color:var(--muted);text-align:left}
+.units span{font-size:13px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.units button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.units [aria-pressed=true] span{color:inherit}
+.shortcuts{gap:6px}
+.shortcuts button{font-size:12px;padding:5px 9px;border-radius:16px}
+.custom.f0{width:min(100%,500px);grid-template-columns:repeat(10,minmax(0,1fr))}
+.custom.f1,.custom.f3{width:min(100%,320px);grid-template-columns:repeat(6,minmax(0,1fr))}
+@container(max-width:370px){
+ .custom.f0{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .units{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

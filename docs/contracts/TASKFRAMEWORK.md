@@ -21,6 +21,20 @@ Persist definitions and schedules on the selected server for this client. Show *
 the bottom taskbar. Execution and scheduling are deferred. A saved
 definition alone must never initiate filesystem or archive access.
 
+The optional first start is an instant in UTC milliseconds. A missing
+start means immediate. Subsequent runs use either an elapsed interval in
+minutes or a calendar rule with an IANA time zone. Omit both for a
+one-off task. Older interval definitions remain valid.
+
+Calendar rules use local time with ISO weekdays 1 through 7, local time
+with dates 1 through 31 every N months, or a five-field numeric cron
+pattern. Cron fields specify minute, hour, day of month, month and
+weekday in that order. Allow lists, ranges, wildcards and steps over
+ranges or wildcards. Both 0 and 7 represent Sunday in cron. If both
+day fields are constrained, match either field. Never execute the
+expression as code. Define clock-change and missed-run policies before
+enabling execution.
+
 The following execution lifecycle applies when a runner is available.
 
 ```mermaid

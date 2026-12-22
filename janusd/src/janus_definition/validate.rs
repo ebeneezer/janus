@@ -15,6 +15,10 @@ impl Definition {
 			|| !name(&self.server)
 			|| self.start_ms.is_some_and(|t| t <= now || t > 253402300799999)
 			|| self.interval_minutes == Some(0)
+			|| self
+				.calendar
+				.as_ref()
+				.is_some_and(|c| self.interval_minutes.is_some() || !c.valid())
 		{
 			return false;
 		}
