@@ -4,21 +4,21 @@
 
 mod args;
 mod config_path;
+mod janus_definition;
+mod janus_release;
 mod profile;
 
-use std::path::Path;
+mod client_store;
+mod configuration;
+mod cpu;
+mod janus_catalog;
+use axum::{Json, Router, routing::get};
 use std::process::ExitCode;
-use std::sync::Arc;
-
-use janusd::janus_cfg::CfgStore;
-use janusd::janus_http::{AppState, router};
-use janusd::janus_kv::SqliteStore;
-use janusd::janus_repo::RepoStore;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
 /// Boxed error for the top-level [`run`] function.
-type BoxError = Box<dyn std::error::Error>;
+type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -46,23 +46,32 @@ async fn run() -> Result<(), BoxError> {
 		Err(msg) => return Err(msg.into()),
 	};
 
-	let config_path = Path::new(&args.config_db);
-	if let Some(parent) = config_path.parent() {
-		std::fs::create_dir_all(parent)?;
-	}
-	let store = Arc::new(SqliteStore::open(config_path)?);
-	let state = AppState {
-		cfg: CfgStore::new(store.clone()),
-		repo: RepoStore::new(store),
+	let cfg = if args.client {
+		configuration::Server::default()
+	} else {
+		configuration::Server::load()?
 	};
-	let cfg = state.cfg.clone();
-	let mut app = router(state);
-	if args.client {
-		app = janusd::janus_http::web::with_workspace(app, cfg);
+	let bind = args
+		.bind
+		.or(cfg.bind.clone())
+		.unwrap_or_else(|| args::DEFAULT_BIND.into());
+	let secure = !cfg.clients.is_empty();
+	let app = if args.client {
+		client_store::open(args.config_db)?
+	} else {
+		Router::new().route("/api/health", get(async || Json(serde_json::json!({"status":"ok"}))))
+	};
+	let devices = janus_catalog::devices::load(&cfg.clients)?;
+	let app = if secure {
+		janus_catalog::api(app, &cfg, devices.clone())?
+	} else {
+		app
+	};
+	let app = profile::configure(app, args.client, secure).await?;
+	let listener = TcpListener::bind(bind).await?;
+	if secure {
+		return janus_catalog::serve(listener, app, devices).await;
 	}
-	let app = profile::configure(app, args.client).await?;
-	let listener = TcpListener::bind(&args.bind).await?;
-	tracing::info!("janusd listening on {} (config db: {})", args.bind, args.config_db);
 	axum::serve(listener, app).await?;
 	Ok(())
 }

@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Server-only bootstrap. No embedded state or client configuration is opened.
+use serde::Deserialize;
+use std::{collections::BTreeMap, env, fs, net::IpAddr, path::PathBuf};
+
+#[derive(Deserialize, Default, Clone)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Server {
+	pub name: String,
+	pub borg_version: Option<String>,
+	pub bind: Option<String>,
+	#[serde(default)]
+	pub clients: BTreeMap<String, IpAddr>,
+	#[serde(default)]
+	pub repositories: BTreeMap<String, PathBuf>,
+}
+
+impl Server {
+	pub fn load() -> Result<Self, super::BoxError> {
+		let custom = env::var_os("JANUSD_CONFIG");
+		let path = custom.clone().unwrap_or_else(|| "/etc/janusd.toml".into());
+		let raw = match fs::read_to_string(&path) {
+			Ok(v) => v,
+			Err(e) if e.kind() == std::io::ErrorKind::NotFound && custom.is_none() => return Ok(Self::default()),
+			Err(e) => return Err(e.into()),
+		};
+		let cfg: Self = toml::from_str(&raw).map_err(|_| "invalid janusd TOML")?;
+		janusd::janus_ident::validate_name(&cfg.name)?;
+		if !matches!(cfg.borg_version.as_deref(), None | Some("1" | "2")) {
+			return Err("invalid Borg series".into());
+		}
+		for (key, path) in &cfg.repositories {
+			janusd::janus_ident::validate_name(key)?;
+			if !path.is_absolute() {
+				return Err("absolute repository path required".into());
+			}
+		}
+		Ok(cfg)
+	}
+}

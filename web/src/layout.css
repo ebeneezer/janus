@@ -2,20 +2,16 @@
 main{max-width:1680px;margin:auto;min-height:100dvh;display:flex;flex-direction:column}
 .toolbar,.status,.brand,h2,.line,.row,footer,b,.metric{display:flex;align-items:center;gap:10px}
 .toolbar{padding:13px 22px;background:var(--paper);border-bottom:1px solid var(--line)}
-.crumb,.status{font-size:13px;color:var(--muted)}
+.release,.status{font-size:13px;color:var(--muted)}
 .status{margin-right:12px}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--danger)}
 .status .up{background:#39b189;box-shadow:0 0 0 4px var(--pale)}
 .desk{display:grid;flex:1;grid-template-columns:min(var(--left),25%) 6px min(var(--mid),32%) 6px minmax(0,1fr)}
-.desk.compact{grid-template-columns:90px 6px min(var(--mid),35%) 6px minmax(0,1fr)}
 .zone{min-width:0;padding:18px 14px}
 section{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
 h2{padding:0 17px;min-height:51px;font-size:14px;border-bottom:1px solid var(--line)}
 .pad{padding:16px}
 .stack{display:flex;flex-direction:column;gap:14px}
-.compact .wide,.compact .forest h2>svg{display:none}
-.compact .forest :is(.pad,h2){padding:8px;justify-content:center}
-.compact .forest button{padding:5px;justify-content:center}
 button.split{height:100%;border:none;padding:0;width:6px;background:var(--line);border-radius:0;cursor:col-resize;touch-action:none}
 button.split:hover{background:var(--accent)}
 button.split:disabled{cursor:auto;background:var(--line)}

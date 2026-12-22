@@ -1,60 +1,41 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # 0002 · Janus Hive enrollment
 
-**Proposal recorded on 22 December 2026. Implementation deferred.**
+**Design direction agreed. Enrollment implementation deferred.**
 
-A *Janus Hive* is the working name for a single Janus network of servers
-and clients. Each Hive has a symbolic name that people can recognize.
-A Hive can contain many Borg hosts, each with several repositories.
-Its name alone gives no access.
+One Janus Hive is one [trust domain](0001-network-trust.md). A symbolic
+name helps people recognize their Hive. Independent Hives isolate devices
+and their data. Only server instances of `janusd` hold SQL credentials.
 
-## Proposed join process
+## First server
 
-1. The joining device specifies the Hive name and proves possession of a
-   long, randomly generated enrollment secret.
-2. At least one existing member server of that Hive must validate the
-   proof and confirm admission. A client acting alone cannot admit a
-   new member. Without confirmation the device remains outside the Hive.
-3. Once admitted, the device has all Janus application rights throughout
-   that Hive under the [accepted trust model](0001-network-trust.md).
-   Membership is verified automatically on subsequent connections.
-   Changing servers or opening a repository requires no further prompt.
+**Create Hive** is an explicit, one-time operation. The first server creates
+a local identity and protects the Hive signing material in its restricted
+TOML configuration under `/etc`. Never create a second identity or silently
+start a new Hive when an existing server loses its configuration. A regular
+startup with missing identity must report an unconfigured or recovery state.
+Keep the Hive key out of client settings, invitations, URLs, telemetry,
+source control and logs. Use separate release signing keys.
 
-Only server instances of `janusd` use the catalog backend. Joining a Hive
-does not distribute database credentials. Clients connect to server
-instances and obtain their repository inventory from them.
+## Joining
 
-## Server configuration
+1. A member server creates a short-lived, single-use invitation.
+2. On a client, open **Client settings** with the toolbar gear. Enter the
+   Hive name and invitation in **Janus Hive**, alongside **Appearance**.
+   Clear the masked invitation after use. Never store it in UI preferences.
+   A second server joins through the same admission protocol.
+3. The joining device generates its own local key pair. At least one server
+   in the existing Hive must confirm admission and bind the device identity.
+   The private Hive key stays on the issuing server.
+4. Show the Hive name and membership state. Verify devices automatically
+   on subsequent connections. A member has full Janus application access.
+   Revocation ends that membership.
 
-In server mode, `janusd` keeps the Hive name and key in its protected
-local TOML file, `/etc/janusd.toml`. The proposed fields are `[hive]`,
-`name` and `key`. Restrict read access to the service and host administrator.
-Never expose the configured key in inventory responses, diagnostics,
-telemetry or source control. No server-side SQLite store is permitted.
-The development TLS certificates and SQL credentials serve separate
-purposes and are independent of this proposed Hive key.
+## Lifecycle
 
-## Client settings
-
-Use the existing top-right gear to open **Client settings**. Add a **Janus
-Hive** section alongside **Appearance** on that same page. Enter the symbolic
-Hive name and enrollment key here. Leave the middle Workspace for the focused
-server’s repositories.
-
-The proposed form should mask the key during entry and clear the input after
-submission. Show the Hive name and membership state when returning to settings.
-Keep secrets out of theme preferences, browser storage, URLs, logs and
-telemetry. Storage and rotation of any long-lived device credential remain
-part of the future enrollment design.
-
-## Deferred decisions
-
-The maintainer suggested a long key, mentioning SHA as an example. The
-precise mechanism is open. A hash function by itself is not a join protocol.
-Decide how the first server creates a Hive, how proofs are issued and
-verified, how servers learn about admissions and revocations, and how to
-rotate or expire credentials. Define stable device identities for server-side
-telemetry per client without relying on IP addresses or display names.
-
-The restricted development connection between two test systems is separate
-from this proposal. It does not implement Hive enrollment.
+Renew device credentials in the background. Support revocation and planned
+issuer changes with an overlap period. Invitation and certificate lifetimes,
+revocation propagation and recovery procedures remain to be specified.
+The current deployment uses explicitly provisioned TLS identities and LAN
+address restrictions. There is no automatic enrollment yet. Hive sections
+are not yet valid in the current server TOML schema.

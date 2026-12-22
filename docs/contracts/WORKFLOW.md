@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – UX-Workflow-Vertrag
 
-Version: 0.5.0
+Version: 0.6.0
 Status: ENTWURF (background refresh, previous approved version 0.3.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
@@ -15,89 +15,63 @@ show the latest occurrence of every path. Multiple jobs on independent
 hosts may run at once. Each job retains its originating server, selected
 versions and destination client independently of the current selection.
 
-Mockup 05 remains the visual baseline. Keep its existing navigation,
-detail area and bottom task pane unchanged. The optional dock placement
-described in §2 and §7 is a prior design option, absent from the prototype.
-In the configuration view, the middle Workspace lists only repositories
-belonging to the focused Borg server. Without a focus, show a selection
-hint. The client name belongs in the toolbar. Open client settings only
-from the toolbar gear and preserve the prior selection on close.
+Mockup 05 remains the visual reference. The current three-column workflow
+below takes precedence over historical dock and drag-and-drop proposals.
 
-The [deferred Janus Hive proposal](../decisions/0002-janus-hive.md) places
-the Hive name and enrollment key on this same Client settings page, in a
-Janus Hive section alongside Appearance. Keep the key separate from
-persisted layout preferences.
+## 2. Workspace
 
-## 2. Hauptbereiche der Oberfläche
+| Area | Purpose |
+|---|---|
+| Toolbar | Client version, connection and host name. Hover, tap or focus the name for client telemetry. Open client settings via the gear. |
+| Backup forest | Select a Borg server. |
+| Workspace | Show the focused server, janusd version, CPU, throughput and its repositories. Mark the focused repository and show selection counts per repository. |
+| Task Definition | Show the active repository's file tree, versions, filters and task options. |
+| Tasks | Inspect saved definitions in the bottom taskbar. Execution states are reserved for the future runner. |
 
-```mermaid
-flowchart TB
-    Toolbar["Toolbar (Search, network, settings)"]
-    subgraph Hauptbereich[" "]
-        direction LR
-        Waldbaum["Waldbaum (linke Sidebar)\n- Host A\n &nbsp;&nbsp;└ /etc\n &nbsp;&nbsp;└ /home\n- Host B\n &nbsp;&nbsp;└ /var"]
-        Inhalt["Inhaltsbereich\n(Dateien des gewählten Verzeichnisses)\n[Datei] [Datei]\n[Datei] [Datei]"]
-        JobDock["Job-Dock (rechte Seite oder unteres Panel)\nRestore-Job #1\n3 Objekte"]
-    end
-    Status["Statusleiste (laufende Tasks, Indexierungsstatus)"]
+Empty columns collapse automatically. A populated column can also be
+minimized and restored manually. The right column is empty until a
+repository is focused. Clicking the focused repository again deselects
+it and collapses the right column. Reopening restores the selection.
+Client preferences open independently and leave the task intact.
 
-    Toolbar --> Hauptbereich --> Status
-```
+## 3. Defining a task
 
-Die Position des Job-Docks ist vom Benutzer wählbar: rechts neben dem
-Inhaltsbereich oder als Panel unten. Die Wahl ist jederzeit umschaltbar und wird
-benutzerbezogen gespeichert. Auf dem Desktop stehen beide Optionen zur
-Verfügung; auf Tablets ist unten die bevorzugte Variante, die Wahl bleibt aber
-möglich, soweit Platz und Bedienbarkeit gewährleistet sind.
+### 3.1 Select files
 
-## 3. Interaktionen
+For restore, expand folders on demand. A stack marker identifies paths with
+multiple versions. Selecting a timestamp pins one occurrence and collapses
+the history. Select at most one version per logical path. Report marked
+objects, files, folders and decimal MB. Count overlapping folder selections
+only once and account for explicitly selected older versions.
 
-### 3.1 Waldbaum-Navigation
-- Baumknoten expandieren per Klick.
-- Lazy-Loading: Kinder werden bei Expansion via API geladen.
-- Suchfeld filtert den gesamten Baum (serverseitig, mit Debounce).
-- Der Baum zeigt nur die vollständig veröffentlichte aktuelle Generation je
-  Repository.
+### 3.2 Search
 
-### 3.2 Rechtsklick → Kontextmenü
-Auf jedes Objekt (Datei oder Verzeichnis):
-- **Historie anzeigen**: Zeigt alle Versionen aus allen Archiven, chronologisch.
-  Jede Version zeigt: Archivname, Datum, Größe, Änderungstyp (neu/geändert/gelöscht)
-  sowie den Generation-/Archivkontext.
-- **Zum Restore vormerken**: Pinnt die ausgewählte unveränderliche konkrete
-  Pfadversion inklusive Generation und fügt sie dem aktiven Job hinzu. Neue
-  Indizierung verschiebt die Job-Auswahl dadurch nicht.
-- **Neuen Job erstellen**: Erstellt ein neues leeres Job-Objekt.
-- **Eigenschaften**: Zeigt Metadaten (Rechte, Eigentümer, Größe, Hash).
+Free text searches file metadata, including older occurrences. Field filters
+cover name, path, type, inclusive size limits, modification and backup dates
+and an archive dropdown. Clearing filters keeps selections and pins.
 
-### 3.3 Drag & Drop
-- **Datei/Verzeichnis → Job-Dock**: Erstellt neuen Job oder fügt zum aktiven hinzu.
-  Die ausgewählte konkrete Pfadversion wird inklusive Generation gepinnt.
-- **Datei/Verzeichnis → bestehendes Job-Objekt**: Fügt dem Job hinzu (gepinnte
-  Version).
-- **Job-Objekt → Ausführungszone**: Startet den Job (mit Bestätigungsdialog).
-- **Task-Typ-Karten → Job-Objekt**: Ändert den Task-Typ eines Jobs
-  (z. B. von "Restore" zu "Check").
+### 3.3 Combine repositories
 
-### 3.4 Job-Dock
-- Zeigt alle offenen Job-Objekte als Karten.
-- Jede Karte zeigt: Typ, Anzahl Objekte, geschätzte Größe.
-- Karten sind aufklappbar → zeigt die enthaltenen Pfade.
-- Status: `Entwurf` → `In Warteschlange` → `Läuft` (mit Fortschrittsbalken) → `Fertig` / `Fehlgeschlagen` / `Abgebrochen`; während eines laufenden Abbruchs zeigt die Karte `Abbruch angefordert`.
-- Abgeschlossene Jobs bleiben in der Historie sichtbar.
-- Jobs können unterschiedliche gepinnte Generationen enthalten.
+One restore definition uses one server and one destination directory on
+one client. Switching repositories changes the tree on the right. Keep
+marks and expanded branches per repository, origin and generation.
+Accumulate marks from all repositories of this server only. Check the
+combined selection under **Target & time**. **Edit selection** returns
+to the tree. A backup uses local source paths and one selected repository.
 
-### 3.5 Ausführungszone
-- Ein definierter Bereich (z. B. unterer Rand oder spezielles Drop-Target),
-  auf den man einen Job zieht um ihn zu starten.
-- Vor Ausführung: Bestätigungsdialog mit Zusammenfassung (was, wohin, geschätzte Dauer).
-- Bei Restore: Zielverzeichnis-Auswahl im Dialog mit Validierung und
-  Kollisionsauflösung (fail/overwrite/skip, Standard fail) gemäß
-  TASKFRAMEWORK §5 (Restore-Sicherheitsgrenze); Symlink-Befunde werden
-  angezeigt, nicht stillschweigend übergangen.
-- Vor Ausführung werden Revision/Referenzen der gepinnten Items validiert. Bei
-  fehlenden oder inkonsistenten referenzierten Daten bricht der Job ab, statt
-  unbemerkt auf die neueste Version umzuschalten.
+### 3.4 Timing
+
+Start immediately or choose a future local timestamp. Run once or repeat
+at fixed intervals in minutes, hours, days or weeks. Store the start as a
+UTC instant and the interval in minutes.
+
+### 3.5 Save
+
+Only a successful save adds the definition to **Tasks**. Expand a record
+to inspect the paths and timing. Removal requires inline confirmation.
+The current status is **Defined**. Definitions do not start jobs.
+A future runner must validate pinned data, the destination, local filesystem
+access and collisions before any writes. Never substitute a newer version.
 
 ### 3.6 Ladevorgänge und lange Aufgaben
 
@@ -135,13 +109,11 @@ Refresh page results coherently on publication. Retain selection and
 filter context where possible. Never rebind an existing restore pin.
 Show the destination machine and permitted root before executing a job.
 
-## 4. Konfigurationsbereich
+## 4. Client settings
 
-Erreichbar über Einstellungen-Icon in der Toolbar:
-- **Repositories**: Liste aller Repo-Objekte, Hinzufügen/Bearbeiten/Löschen, Verbindungstest.
-- **Janus network**. Enroll a device once and show all servers within that network. Switching servers or starting a job uses the same membership without a login prompt. Remove a device by revoking its membership.
-- **Tasks**: Übersicht registrierter Task-Typen (read-only in Phase 1).
-- **System**: Indexierungsintervall, Log-Level, DB-Backend, Daemon-Status.
+Use the toolbar gear for appearance and workspace settings. The planned
+[Janus Hive enrollment](../decisions/0002-janus-hive.md) adds the Hive
+name and a one-time invitation here. Keep secrets out of UI preferences.
 
 ## 5. Responsive Verhalten
 
@@ -157,12 +129,9 @@ Erreichbar über Einstellungen-Icon in der Toolbar:
   unten); Scrollen bleibt auf die betroffenen Panels beschränkt.
 - Layoutänderungen werden sofort gesichert (entprellt) – ohne explizites
   „Speichern“.
-- Layout und UI-Zustand (offene Hosts/Detail-Objekte, expandierte Baumknoten,
-  Task-Entwürfe) überstehen Browser-Reloads und Backend-Restarts.
-- Persistenzort ist der `cfg/`-Keyspace im Backend über die KV Access API
-  (kein separater UI-Zustandsspeicher, keine doppelte Datenhaltung): Der Daemon
-  lädt den Zustand beim Start, der Client beim Verbinden.
-- Persist personal layout preferences separately from network membership.
+- Save layout preferences and submitted definitions in client-local storage.
+  In-progress marks and expanded branches survive repository changes in
+  the open page. Reloading ends the unsaved editing session.
 
 ## 6. Design-Sprache
 
@@ -214,17 +183,7 @@ Erreichbar über Einstellungen-Icon in der Toolbar:
 - Lade- und Fortschrittsanzeigen bleiben konsistent zur bestehenden Gestaltung
   (siehe 3.6); keine abweichenden Lade-Muster.
 
-## 7. Mockup-Review vor Frontend-Implementierung
+## 7. Design reference
 
-- Vor der Frontend-Implementierung präsentiert die AI ein verständlich
-  annotiertes Mockup der zentralen Oberfläche, inklusive der Umschaltung des
-  Job-Docks (rechts/unten) und des Restore-Jobs per Drag & Drop.
-- Das Mockup enthält eine empfohlene Startvariante und einfache Feedbackfragen.
-- Die AI führt den Benutzer ohne UX-Vorkenntnisse durch die Entscheidungen.
-- Erst nach Nutzerfeedback/Freigabe wird die Frontend-Implementierung
-  vorgeschlagen.
-
----
-
-**Dieses Dokument ist vor der ersten Implementierung vom Auftraggeber freizugeben.
-Änderungen erfordern eine neue Version und erneute Freigabe.**
+Keep the original mockup intact. Review changes against the working client,
+including navigation, keyboard access and selection retention.

@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.definition{flex-wrap:wrap;gap:6px 10px}
+.definition .crop{font-weight:500;color:var(--accent)}
+.switches{padding:10px 16px;border-bottom:1px solid var(--line)}
+.types{display:flex;background:var(--panel);padding:2px;border-radius:9px;border:1px solid var(--line)}
+.types button{border:none;padding:6px 14px;color:var(--muted);background:transparent}
+.types button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:var(--shadow)}
+.switches button.new{padding:8px 12px}
+.details .treeview{max-height:calc(100dvh - 380px)}
+@media(max-width:680px){
+ .details .treeview{max-height:64dvh}
+ .switches{gap:5px;padding:9px 10px}
+ .types button,.switches button.new{padding:7px 9px}
+ .filterbar{padding:10px}
+}
+.tasklist{gap:12px;align-items:flex-start;max-height:40dvh;overflow:auto}
+.tasklist .task{flex:0 1 90px;min-width:84px;padding:6px 0}
+.record{max-width:100%;border:1px solid var(--line);border-radius:8px;min-width:0;background:var(--panel)}
+.record[open]{width:min(680px,100%)}
+.record summary{padding:9px 12px;overflow-wrap:anywhere}
+.record summary small{display:inline;margin-left:10px}
+.record .stack{gap:10px;overflow-wrap:anywhere}

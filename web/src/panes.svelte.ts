@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {ui} from './state.svelte'
+import {tree,root} from './servers.svelte'
+export const panes=$state({left:null as boolean|null,mid:false,right:false})
+type Field=keyof typeof panes
+export function empty(field:Field){
+	const focus=ui.active||tree.opened
+	if(field==='right')return tree.remote&&!ui.selected
+	if(field==='mid')return !focus||!ui.repos.some(r=>root(r)===focus)
+	return tree.remote&&!tree.all.length
+}
+export function folded(field:Field){
+	return empty(field)||(panes[field]??!!ui.active)
+}

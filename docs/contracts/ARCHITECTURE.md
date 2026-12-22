@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.8.0
-Status: ENTWURF (draft for review, supersedes draft 0.7.0)
+Version: 0.9.0
+Status: ENTWURF (draft for review, supersedes draft 0.8.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -33,9 +33,14 @@ flowchart LR
 ```
 
 The diagram describes the target design. The client serves the static
-web build. The server probes Borg locally. Both profiles expose configuration
-and telemetry today. The indexer, shared catalog and job execution are
-pending. Indexers write directly to SQL. No HTTP endpoint accepts index data.
+web build and stores definitions locally. The server probes Borg and
+reads the published PostgreSQL catalog through its adapter. Both profiles
+report telemetry. Client connections use provisioned TLS identities.
+The automatic indexer and task runner are pending. Indexers will write
+directly to SQL. No HTTP endpoint accepts index data.
+See [signed Linux updates](../../packaging/update/README.md) for delivery
+of the shared executable, web build and UI sources.
+
 One forest may span many hosts. A
 configured server is one tree and owns one or more repositories. Several
 servers may share a host. The active UI selection never limits the set of
@@ -54,7 +59,8 @@ and registration of services, including listeners and background tasks.
 |---|---|---|
 | Configuration, identity, job messages, logging, cancellation | Yes | Yes |
 | Browser UI and client settings | No | Yes |
-| Configuration API and process telemetry | Yes | Yes |
+| Process telemetry | Yes | Yes |
+| Client preferences and definition storage | No | Yes |
 | Local Borg repository reader, indexer and SQL catalog | Yes | No |
 | Local file selection, backup source and restore destination | No | Yes |
 | Server-side Borg tasks and coordination | Yes | No |

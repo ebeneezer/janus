@@ -5,8 +5,9 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-#[derive(Default)]
-pub(super) struct Sample {
+/// Per-stage or per-device aggregate for this process.
+#[derive(Default, Debug)]
+pub struct Sample {
 	calls: AtomicU64,
 	errors: AtomicU64,
 	bytes: AtomicU64,
@@ -16,7 +17,8 @@ pub(super) struct Sample {
 }
 
 impl Sample {
-	pub(super) fn add(&self, elapsed: Duration, items: u64, bytes: u64, failed: bool) {
+	/// Record a completed operation.
+	pub fn add(&self, elapsed: Duration, items: u64, bytes: u64, failed: bool) {
 		let us = elapsed.as_micros() as u64;
 		self.micros.fetch_add(us, Relaxed);
 		self.max.fetch_max(us, Relaxed);
@@ -32,7 +34,8 @@ impl Sample {
 		self.calls.fetch_add(1, Relaxed);
 	}
 
-	pub(super) fn snapshot(&self) -> Value {
+	/// Return counters as decimal strings, or null before first use.
+	pub fn snapshot(&self) -> Value {
 		let calls = self.calls.load(Relaxed);
 		if calls == 0 {
 			return Value::Null;

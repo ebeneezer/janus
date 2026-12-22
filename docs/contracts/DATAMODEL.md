@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus data model
 
-Version: 0.7.0
-Status: ENTWURF (draft for review, supersedes draft 0.6.0)
+Version: 0.8.0
+Status: ENTWURF (draft for review, supersedes draft 0.7.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -76,7 +76,7 @@ distinct concepts.
 ### 1.5 Jobs and job items
 
 Persist job ID, initiating device, destination client, operation, state,
-timestamps, parameters, progress and result. A job may span repositories.
+timestamps, parameters, progress and result. A restore may span repositories of a single server and has exactly one target.
 Each restore item pins the repository, catalog generation, archive ID,
 path version and occurrence. Validate membership and archive availability
 before execution. A missing archive causes an explicit error. Never
@@ -92,13 +92,18 @@ preserve arbitrary bytes reversibly. Use binary batches for bulk import.
 
 ### 2.2 Configuration keys
 
-Local SQLite holds `cfg/<name>`, `repo/<name>` and `server/<name>`.
-Server schema 1 stores a stable name, host, port and `borg_version`
-(`"1"` or `"2"`). The optional repository field `server` references that
-name. Legacy connections can be grouped by URL for display. Require
-explicit assignment before using a host's version for Borg operations.
-Server edits preserve the repository URLs. Keep credentials in a local
-provider and store references only.
+Only the client opens SQLite. Save appearance under `cfg/janus-workspace`.
+The standalone client retains legacy keys `repo/<name>` and `server/<name>`.
+When connected, repository inventory comes from the configured server.
+Server bootstrap uses TOML and protected credentials.
+
+Save a definition and its compact taskbar header atomically under
+`definition/<id>` and `task-index/<id>`. Delete both in one batch. A
+definition carries the server, operation, timing and paths. The current
+client is the local endpoint. File pins identify the archive and ordinal.
+Directory selections identify a catalog snapshot and origin. Validate
+all references before execution. Stored definitions carry no execution
+authority.
 
 ### 2.3 Catalog operations
 
@@ -114,7 +119,7 @@ persistent IDs. Use leases, bounded memory and eviction per ARCHITECTURE §6.
 
 ### 2.5 Bootstrap
 
-Local SQLite settings remain usable when the shared catalog is offline.
+Client-local SQLite settings remain usable when the shared catalog is offline.
 Persist selected language, theme and workspace settings here. Do not
 maintain parallel copies of the relational catalog in local JSON.
 

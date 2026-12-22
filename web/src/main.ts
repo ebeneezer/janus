@@ -8,3 +8,5 @@ import './cards.css'
 import './responsive.css'
 
 mount(App, {target: document.getElementById('app')!})
+import './panes.css'
+import "./tasks.css"

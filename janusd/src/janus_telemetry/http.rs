@@ -14,26 +14,31 @@ impl Telemetry {
 	/// Keep collection requests out of the measured application traffic.
 	pub fn attach(self, app: Router) -> Router {
 		let stats = self.clone();
-		app.layer(from_fn_with_state(self, measure)).route(
-			"/api/telemetry",
-			get(move || async move {
-				let stages: Map<_, _> = NAMES
-					.iter()
-					.zip(stats.samples.iter())
-					.map(|(name, sample)| (name.to_string(), sample.snapshot()))
-					.collect();
-				Json(json!({
-					"schema_version": 1, "profile": stats.mode,
-					"uptime_ms": stats.started.elapsed().as_millis() as u64,
-					"stages": stages
-				}))
-			}),
-		)
+		app.layer(axum::Extension(self.clone()))
+			.layer(from_fn_with_state(self, measure))
+			.route(
+				"/api/telemetry",
+				get(move || async move {
+					let stages: Map<_, _> = NAMES
+						.iter()
+						.zip(stats.samples.iter())
+						.map(|(name, sample)| (name.to_string(), sample.snapshot()))
+						.collect();
+					Json(json!({
+						"schema_version": 1, "profile": stats.mode,
+						"uptime_ms": stats.started.elapsed().as_millis() as u64,
+						"transfers":stats.transfers(),"stages": stages
+					}))
+				}),
+			)
 	}
 }
 
 async fn measure(State(stats): State<Telemetry>, req: Request, next: Next) -> Response {
 	let start = Instant::now();
+	if matches!(req.uri().path(), "/api/server" | "/api/telemetry/clients") {
+		return next.run(req).await;
+	}
 	let response = next.run(req).await;
 	let status = response.status();
 	stats.record(

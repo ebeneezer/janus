@@ -3,12 +3,15 @@
 //! Per-process counters shared by the two runtime modes.
 
 mod http;
+mod rate;
+mod transfers;
+pub use transfers::Flow;
 mod sample;
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use sample::Sample;
+pub use sample::Sample;
 
 /// Independent processing stages. Wall times can overlap.
 #[derive(Clone, Copy)]
@@ -40,6 +43,7 @@ const NAMES: [&str; 6] = [
 #[derive(Clone)]
 pub struct Telemetry {
 	started: Instant,
+	rates: Arc<[rate::Rate; 3]>,
 	mode: &'static str,
 	samples: Arc<[Sample; NAMES.len()]>,
 }
@@ -49,6 +53,7 @@ impl Telemetry {
 	pub fn new(client: bool) -> Self {
 		Self {
 			started: Instant::now(),
+			rates: Arc::default(),
 			mode: if client { "client" } else { "server" },
 			samples: Arc::new(std::array::from_fn(|_| Sample::default())),
 		}

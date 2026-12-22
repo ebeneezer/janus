@@ -3,9 +3,13 @@
 	import {onMount} from 'svelte'
 	import {ui,refresh} from './state.svelte'
 	import {layout,loadLayout} from './layout.svelte'
-	import Toolbar from './Toolbar.svelte'
+	import Pane from './Pane.svelte'
+ import {folded} from './panes.svelte'
+ import Toolbar from './Toolbar.svelte'
 	import Forest from './Forest.svelte'
 	import Workspace from './Workspace.svelte'
+	import Settings from './Settings.svelte'
+	import {tree} from './servers.svelte'
 	import Details from './Details.svelte'
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
@@ -15,14 +19,17 @@
 
 <main>
 	<Toolbar/>
+	{#if ui.settings}<Settings/>{/if}
 	{#if ui.error}<div role="alert">{ui.error}</div>{/if}
-	<div class={["desk",{compact:!!ui.active}]}
-		style:--left={layout.left+'px'} style:--mid={layout.mid+'px'}>
-		<Forest/>
-		<Split field="left"/>
-		<Workspace/>
-		<Split field="mid"/>
-		<Details/>
-	</div>
-	<Monitor/>
+	<div class="desk"
+  style:--l={folded('left')?'54px':'min('+layout.left+'px,25%)'}
+  style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%)'}
+  style:--r={folded('right')?'54px':'minmax(0,1fr)'}>
+  <Pane name="Servers" field="left"><Forest/></Pane>
+  <Split field="left"/>
+  <Pane name="Repositories" field="mid"><Workspace/></Pane>
+  <Split field="mid"/>
+  <Pane name={tree.remote?'Task Definition':'Configuration'} field="right"><Details/></Pane>
+ </div>
+ <Monitor/>
 </main>

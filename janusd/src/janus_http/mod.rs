@@ -34,6 +34,16 @@ pub struct ListQuery {
 	pub limit: Option<u32>,
 }
 
+/// Expose health and user preferences in a client using server-owned repositories.
+pub fn preferences(state: AppState) -> Router {
+	Router::new()
+		.route("/api/health", axum::routing::get(routes::health))
+		.route(
+			"/api/cfg/{key}",
+			axum::routing::get(routes::get_cfg).put(routes::put_cfg),
+		)
+		.with_state(state)
+}
 /// Builds the axum router with all REST routes.
 pub fn router(state: AppState) -> Router {
 	Router::new()

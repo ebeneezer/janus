@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.client-card{position:relative;min-width:0}
+.client-card button.status{margin:0;max-width:100%;padding:9px}
+.client-card .status[aria-expanded=true]{background:var(--pale);color:var(--accent)}
+.client-card i{flex-shrink:0}
+#client-telemetry{position:absolute;z-index:20;right:0;top:100%;padding-top:8px;
+	width:min(390px,calc(100vw - 26px))}
+#client-telemetry .metric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:17px 18px;
+	border-radius:12px;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 38px #0003;
+	gap:15px 10px}
+#client-telemetry .metric b{grid-column:1/-1;font-weight:600;font-size:14px}
+#client-telemetry .rates{border-top:1px solid var(--line);padding-top:12px;display:flex;
+	grid-column:1/-1;justify-content:space-between}
+#client-telemetry .metric span{grid-column:1/-1;color:var(--muted);font-size:12px;white-space:normal}
+@media(max-width:600px){
+ .toolbar{position:relative;flex-wrap:nowrap}
+ .client-card{position:static}
+ #client-telemetry{right:13px;padding-top:0}
+ #client-telemetry .metric{padding:14px 12px;gap:12px 6px}
+ .client-card .status{padding:6px;gap:5px}
+ .toolbar .icon{padding:6px}
+}

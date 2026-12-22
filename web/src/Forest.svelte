@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {Plus, Trees, Search, PanelLeftOpen} from '@lucide/svelte'
+	import {Plus, Trees, Search} from '@lucide/svelte'
 	import {ui} from './state.svelte'
 	import {tree,open,root} from './servers.svelte'
 	import Tree from './Tree.svelte'
@@ -18,7 +18,6 @@
 	<section>
 		<h2><Trees size={17}/><span class="wide">Backup forest</span>
 			<span class="spacer wide"></span>
-			{#if ui.active}<button class="icon" title="Show all hosts" aria-label="Show all hosts" onclick={()=>open(ui.active)}><PanelLeftOpen size={16}/></button>{/if}
 		</h2>
 		<div class="pad stack">
 			{#if groups.length}
@@ -29,9 +28,9 @@
 			{:else}
 				<p>{ui.loading?'Loading…':ui.online?'No hosts configured.':'Connection unavailable.'}</p>
 			{/if}
-			<button class="new" title="Add host" aria-label="Add host" disabled={ui.busy} onclick={()=>open('')}>
+			{#if !tree.remote}<button class="new" title="Add host" aria-label="Add host" disabled={ui.busy} onclick={()=>open('')}>
 				<Plus size={16}/><span class="wide">Add host</span>
-			</button>
+			</button>{/if}
 		</div>
 	</section>
 </aside>

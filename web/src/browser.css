@@ -1,0 +1,21 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.filterbar,.entry,.stackmark{display:flex;align-items:center;gap:6px}
+.filterbar{padding:13px 16px;border-bottom:1px solid var(--line)}
+.filterbar input{min-width:0}
+.treeview{padding:8px 14px 16px;overflow:auto;max-height:calc(100dvh - 340px);min-height:190px}
+.subtree{margin-left:18px;border-left:1px solid var(--line);padding-left:7px}
+.entry{min-width:210px;border-radius:6px;padding-left:4px}
+.entry:hover,.entry.picked{background:var(--pale)}
+.entry input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex:none}
+.entry .row{padding:7px 4px;min-width:0;gap:6px;flex-wrap:wrap;color:var(--ink);font-weight:500}
+.entry .row .crop{max-width:calc(100% - 88px)}
+.entry svg,.stackmark,.stamp,.versions time{color:var(--accent)}
+.indent{width:12px}
+.stackmark{display:flex;font-size:11px;gap:3px;font-weight:600}
+.stamp{margin-left:auto;font-variant-numeric:tabular-nums}
+.versions{margin:2px 0 8px 35px;background:var(--panel);padding:5px;border-radius:6px}
+.versions button.row{justify-content:space-between;gap:3px;font-weight:500}
+.versions time{font-variant-numeric:tabular-nums}
+.note{padding:10px;color:var(--muted)}
+.results .entry small{max-width:100%}
+@media(max-width:680px){.treeview{max-height:72dvh}.subtree{margin-left:10px}.stamp{flex-basis:100%;margin-left:33px}}

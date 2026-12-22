@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use super::{
+	Request, Result, credential,
+	query::{self, Catalog},
+};
+use std::{fs, time::Duration};
+use tokio::sync::Semaphore;
+use tokio_postgres::{Config, NoTls};
+
+pub(super) struct Postgres {
+	cfg: Config,
+	reads: Semaphore,
+	searches: Semaphore,
+}
+impl Postgres {
+	pub fn new() -> Result<Self> {
+		let mut cfg: Config = fs::read_to_string(credential("postgres")?)?.trim().parse()?;
+		cfg.connect_timeout(Duration::from_secs(4)).application_name("janusd-reader")
+   .options("-cdefault_transaction_read_only=on -cstatement_timeout=50000 -cjit=off -csearch_path=pg_catalog,janus_browse,catalog");
+		Ok(Self {
+			cfg,
+			reads: Semaphore::new(4),
+			searches: Semaphore::new(1),
+		})
+	}
+}
+
+#[async_trait::async_trait]
+impl Catalog for Postgres {
+	async fn page(&self, q: &Request) -> Result<serde_json::Value> {
+		let limit = if matches!(q.view, super::View::Search) {
+			&self.searches
+		} else {
+			&self.reads
+		};
+		let permit = tokio::time::timeout(Duration::from_secs(5), limit.acquire()).await??;
+		let (db, conn) = self.cfg.connect(NoTls).await?;
+		tokio::spawn(async move {
+			let _ = conn.await;
+		});
+		let res = query::execute(&db, q).await;
+		drop(permit);
+		res
+	}
+}

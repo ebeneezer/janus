@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {tree,loadServers,open,root} from './servers.svelte'
+import {panes} from './panes.svelte'
+import {tree,root} from './servers.svelte'
 import { repositories, request, type Repo, type Client } from './api'
 
 export const ui = $state({
@@ -8,9 +9,10 @@ export const ui = $state({
 	loading:true, busy:false, error:'', message:'', revision:0
 })
 
-export function select(name:string) {
-	const r = ui.repos.find(r=>r.name === name)
+export function select(name:string,host=ui.active||tree.opened) {
+	const r = ui.repos.find(r=>r.name === name && (!tree.remote||r.server===host))
 	ui.settings = false
+	if(r)panes.right=false
 	ui.selected = r?.name ?? ''
 	ui.active = r ? root(r) : ''
 	ui.panel = r ? 'edit' : 'new'
@@ -18,22 +20,7 @@ export function select(name:string) {
 	ui.revision++
 }
 
-export async function refresh() {
-	if (ui.busy) return
-	ui.loading = true
-	ui.error = ''
-	try {
-		const [client, repos] = await Promise.all([request<Client>('client'), repositories(),loadServers()])
-		if(!ui.client)open(tree.all[0]?.name ?? '')
-		ui.client = client
-		ui.repos = repos
-		ui.online = true
-		if (ui.selected && !repos.some(r=>r.name===ui.selected)) select('')
-	} catch(e) {
-		ui.online = false
-		ui.error = String(e)
-	} finally { ui.loading = false }
-}
+export {refresh} from './refresh'
 
 export async function change(repo:Repo, remove=false) {
 	if (ui.busy) return

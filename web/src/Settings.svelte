@@ -1,0 +1,31 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<script lang="ts">
+	import {onMount} from 'svelte'
+	import {Settings,X} from '@lucide/svelte'
+	import {ui} from './state.svelte'
+	import {layout,persist,reset} from './layout.svelte'
+	let dialog:HTMLDialogElement
+	onMount(()=>dialog.showModal())
+</script>
+<dialog bind:this={dialog} aria-labelledby="preferences" onclose={()=>ui.settings=false}>
+	<h2 id="preferences"><Settings size={17}/>Client settings<span class="spacer"></span>
+		<button aria-label="Close settings" class="icon" onclick={()=>dialog.close()}><X size={16}/></button>
+	</h2>
+	<div class="pad stack">
+		<h3>Appearance</h3>
+		<div class="line">
+			{#each ['auto','light','dark'] as mode}
+				<button aria-pressed={mode===layout.theme} onclick={()=>{layout.theme=mode;persist()}}>
+					{mode==='auto'?'System':mode==='dark'?'Dark':'Light'}
+				</button>
+			{/each}
+		</div>
+		<p>Column widths and appearance are saved on this Janus client.</p>
+		<button onclick={reset}>Reset layout and theme</button>
+	</div>
+</dialog>
+<style>
+	dialog{width:min(400px,94vw);padding:0;color:var(--ink);background:var(--paper);
+		border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+	dialog::backdrop{background:#10181366}
+</style>

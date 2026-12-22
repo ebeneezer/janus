@@ -14,12 +14,12 @@
 }
 @media(max-width:680px){
 	.toolbar{gap:7px;padding:11px 13px}
-	.crumb,.toolbar>svg{display:none}
+	.release{font-size:12px}
 	.status{max-width:33vw;overflow:hidden;white-space:nowrap;margin-right:3px}
 	.desk,.desk.compact{display:flex;flex-direction:column}
 	.zone{padding:7px 10px}
 	.details .pad{padding:15px}
-	.metric b{width:100%}
+	.toolbar .metric svg{display:none}
 	.line .spacer{display:none}
 	footer{padding:16px}
 }

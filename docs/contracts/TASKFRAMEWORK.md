@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Task-Framework-Vertrag
 
-Version: 0.4.0
+Version: 0.5.0
 Status: ENTWURF (client and server execution, previous approved version 0.3.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
@@ -12,12 +12,22 @@ Jede Borg-Operation wird als **Task** modelliert. Ein Task ist eine eigenständi
 registrierbare Einheit mit definiertem Interface. Das Framework ist so gestaltet,
 dass neue Tasks ohne Änderung am Kernsystem hinzugefügt werden können.
 
-## 2. Task-Lebenszyklus
+## 2. Definition and future execution
+
+A definition belongs to one client and one Borg server. A restore can
+combine many repositories on that server into a single target directory.
+Backups select local sources and a single destination repository.
+Save a definition on the client with its schedule. Show **Defined** in
+the bottom taskbar. Execution and scheduling are deferred. A saved
+definition alone must never initiate filesystem or archive access.
+
+The following execution lifecycle applies when a runner is available.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Entwurf: Benutzer zieht Objekte auf Job
-    Entwurf --> Validiert: Benutzer zieht Job in Ausführungszone\n(validate() prüft Eingaben)
+    [*] --> Entwurf: Select sources
+    Entwurf --> Defined: Save definition
+    Defined --> Validiert: Validate at dispatch
     Validiert --> Warteschlange: OK (Job-Queue, FIFO/Priorität)
     Warteschlange --> Laeuft: Runner nimmt auf\n(execute() + progress-Callback)
     Laeuft --> Fertig

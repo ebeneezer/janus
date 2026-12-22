@@ -13,13 +13,13 @@
 		disabled={ui.busy} onclick={()=>{if(expanded)tree.opened='';else open(name)}}>
 		<span class="tile"><Server size={18}/></span>
 		<span class="wide crop">{name}<small>{repos.length} {repos.length===1?'repository':'repositories'}
-			{source?' · Borg '+(source.borg_version==='1'?'1.4':'2.x'):''}</small></span>
+			{source?.borg_version?' · Borg '+(source.borg_version==='1'?'1.4':'2.x'):''}</small></span>
 		<span class="wide">{#if expanded}<ChevronDown size={14}/>{:else}<ChevronRight size={14}/>{/if}</span>
 	</button>
 	{#if expanded}
 		<div class="branches">
 			{#each repos as repo}
-				<button class="row" disabled={ui.busy} onclick={()=>select(repo.name)}>
+				<button class="row" disabled={ui.busy} onclick={()=>select(repo.name,name)}>
 					<Database size={14}/><span class="crop">{repo.label||repo.name}</span>
 				</button>
 			{/each}
