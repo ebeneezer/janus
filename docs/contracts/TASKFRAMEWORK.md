@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Task-Framework-Vertrag
 
-Version: 0.5.0
+Version: 0.6.0
 Status: ENTWURF (client and server execution, previous approved version 0.3.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
@@ -35,13 +35,22 @@ day fields are constrained, match either field. Never execute the
 expression as code. Define clock-change and missed-run policies before
 enabling execution.
 
+The client task runner lives inside `janusd --client`. It starts a task
+when due and tracks its run to completion. For a recurring task, after
+completion it waits for the next scheduled time and starts again. A tick
+during an active run cannot start a second copy. Independent tasks may
+run concurrently. The browser can close while a task waits or runs.
+
 The following execution lifecycle applies when a runner is available.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Entwurf: Select sources
     Entwurf --> Defined: Save definition
-    Defined --> Validiert: Validate at dispatch
+    Defined --> Waiting: Scheduled first run
+    Defined --> Validiert: Immediate first run
+    Waiting --> Validiert: Next start time reached
+    Waiting --> AbbruchAngefordert: cancel()
     Validiert --> Warteschlange: OK (Job-Queue, FIFO/Priorität)
     Warteschlange --> Laeuft: Runner nimmt auf\n(execute() + progress-Callback)
     Laeuft --> Fertig
@@ -53,7 +62,8 @@ stateDiagram-v2
     AbbruchAngefordert --> Abgebrochen: Arbeit tatsächlich beendet
     AbbruchAngefordert --> Fertig: Arbeit beendet vor Abbruch
     AbbruchAngefordert --> Fehlgeschlagen: Fehler vor Abbruch
-    Fertig --> [*]
+    Fertig --> Waiting: Repeat enabled
+    Fertig --> [*]: One-off task
     Fehlgeschlagen --> [*]
     Abgebrochen --> [*]
 ```
@@ -104,7 +114,7 @@ changes or job completion, request reconciliation for the affected repository.
 
 | Task      | Eingabe                    | Borg-Kommando                | Beschreibung                        |
 |-----------|----------------------------|------------------------------|-------------------------------------|
-| restore   | Liste von Pfad-Versionen   | `borg extract`               | Stellt Dateien wieder her           |
+| restore   | Pinned path versions | Read via server `janusd` | Client `janusd` writes the files |
 | check     | Repository                 | `borg check`                 | Prüft Repo-Integrität              |
 
 ### Phase 2
@@ -140,38 +150,29 @@ and local access at execution time. Treat all paths as untrusted. Use
 directory-relative operations, prevent traversal and symlink races, and
 detect collisions under the destination filesystem's actual naming rules.
 
-For backup, the client reads the authorized source tree. For restore, only
-the selected target's local executor may write final files. Keep the bytes
-out of the browser. Apply ownership, ACLs and extended attributes only as
-permitted. Report any omissions, partial writes, cancellation or loss of
-connectivity. A retry must not silently repeat a completed write. Reject
-arbitrary shell commands and unrestricted path access.
+For backup, the client reads the authorized source tree. For restore,
+the task runner inside the client process requests pinned files from
+server `janusd`. The server reads from Borg and streams bytes and metadata
+with bounded buffering. The browser receives progress and results only.
 
-### 5.2 Local extraction
+### 5.2 Restore writes
 
-The following working-directory rule applies when the extracting Borg
-process runs on the destination host. For a remote client, a server-side
-working directory never designates a client path. The client enforces
-equivalent containment, collision and per-item checks on delivery.
+Only `janusd` in client mode writes restored data, through its internal
+task runner. This rule covers local and remote restores. Never give a
+Borg subprocess the target as its working directory or delegate writes
+to an external extraction tool. The server never opens the target.
 
-- `borg extract` schreibt in das aktuelle Arbeitsverzeichnis des
-  Subprozesses und hat keinen Zielparameter. Der Task-Runner setzt daher
-  das **validierte Job-Zielverzeichnis** als CWD des Borg-Subprozesses –
-  die Zielentscheidung fällt im validierten Job-Objekt, niemals in einer
-  ungeprüften UI-Pfadauswahl.
-- **Zielvalidierung**: absoluter, kanonischer Zielpfad; existierende
-  Symlinks werden bei der Validierung nicht verfolgt (O_NOFOLLOW-
-  Semantik). Der Restore bleibt auf dieses Ziel beschränkt.
-- **Kollisionen**: Items, die denselben Zielpfad erzeugen würden (auch
-  über verschiedene Repos/Archive hinweg), werden vor Ausführung erkannt.
-  Standard: Abbruch mit Klartext-Befund; `overwrite`/`skip` sind
-  explizite, protokollierte Ausnahmen – kein stillschweigendes
-  Überschreiben.
-- **Symlinks**: extrahierte Symlinks werden als Symlinks erzeugt (kein
-  Follow beim Schreiben); ein im Ziel bereits existierender Symlink, der
-  aus dem Ziel hinausführt, bricht den Job ab.
-- Validate pinned versions, path containment and destination collisions
-  automatically. Network membership already covers every repository.
+- The picker may select any client directory, including the root and
+  proposed subdirectories. No data is written during planning.
+- At execution validate the pinned versions and absolute destination.
+  Resolve parent directories without following symlinks. Keep every
+  write beneath the selected destination.
+- Detect collisions across repositories and archives before writing.
+  Stop on conflicts by default. Record any explicit overwrite or skip.
+- Create archived symlinks as links. Never follow them during restoration.
+- Apply ownership, ACLs and extended attributes as permitted. Report
+  omissions and partial writes. Retrying must not silently duplicate a
+  completed write. Report file and byte counts at the destination.
 
 ## 6. Drag-&-Drop-Kompatibilität
 

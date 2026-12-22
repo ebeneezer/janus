@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.10.0
-Status: ENTWURF (draft for review, supersedes draft 0.9.0)
+Version: 0.11.0
+Status: ENTWURF (draft for review, supersedes draft 0.10.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -22,13 +22,16 @@ The existing HTML mockup and Svelte design remain the UI baseline.
 flowchart LR
     Browser["Svelte 5"] --> Client["janusd --client · Axum and Tokio"]
     Server --> Config["Server-owned settings, drafts and definitions"]
-    Client <-->|local permissions| FS["Client filesystem"]
+    Client --> Runner["Task runner inside client janusd"]
+    Runner -->|restore writes| FS["Client filesystem"]
+    Runner -->|request pinned files| Server
+    Server -->|stream data and metadata| Runner
     Client <-->|queries, jobs and status| Server["janusd · Borg host"]
-    Server --> Runner["Task runner"]
+    Server --> Borg["Local Borg operations"]
     Server --> Store["Typed SQL adapter"]
     Index["Local indexer"] --> Store
     Index -->|binary metadata| Repos["Borg repositories"]
-    Runner -->|Borg subprocesses| Repos
+    Borg --> Repos
     Store --> SQL["Shared SQL catalog"]
 ```
 
@@ -63,7 +66,8 @@ and registration of services, including listeners and background tasks.
 | Persist preferences, drafts and definitions | Yes | No |
 | Local Borg repository reader, indexer and SQL catalog | Yes | No |
 | Local file selection, backup source and restore destination | No | Yes |
-| Server-side Borg tasks and coordination | Yes | No |
+| Read pinned Borg items and serve restore streams | Yes | No |
+| Start and repeat restores, write restored files | No | Yes |
 | Enforce client permissions and report local progress | No | Yes |
 
 Reject an unknown profile before opening resources. Do not infer a role
@@ -75,20 +79,21 @@ option independent of the browser session.
 
 ### 2.2 Filesystem authority
 
-The browser requests a specific operation. The server resolves pinned
-archive items and dispatches a
-bounded job to the selected client. A client is an enrolled machine. It can
-differ from both the machine running the browser and the original backup
-source. Bind the client identity and execution identity to the job.
+The browser defines the task. The task runner is an internal component
+of the destination client's `janusd` process. At the scheduled time it
+starts the task, requests the selected generations from server `janusd`
+and writes the returned files and metadata into the selected directory.
+The server resolves the pins and streams the data from Borg. The same
+contract applies if the two profiles run on the same machine.
 
-The client profile of `janusd` performs local enumeration, selection of
-readable backup sources and writes to approved restore destinations.
-Local policy maps the authenticated request to an OS principal, roots and
-allowed operations. Apply local permissions and ACLs when opening files.
-A server role alone grants no filesystem rights. Deny missing mappings and
-untrusted peers. Revalidate paths at execution time, including parent
-directories and links. See TASKFRAMEWORK §5. Restrict elevated operations
-such as restoring ownership to separately authorized capabilities.
+Only the client process writes at the restore destination. This includes
+creating temporary files, directories and links, committing final names
+and restoring attributes. The browser, server and Borg subprocesses have
+no destination write role. Each run uses the enrolled client identity and
+the local permissions of its daemon. Check the destination, containment
+and collisions again during execution. The development client's elevated
+read access enables browsing. The future writer needs appropriate local
+write permissions. See TASKFRAMEWORK §5.
 
 An online client can browse the published catalog even when a separate
 restore destination is offline. Never redirect a disconnected client's job to the web
@@ -115,7 +120,10 @@ at the destination. Overlapping stage durations are not additive.
   Coalesce concurrent notifications per repository. A change during indexing
   requests a follow-up pass. Bound parallelism across repositories and hosts.
   See DATAMODEL §3 for correctness and timing.
-- **Task runner**. Dispatch operational commands via version-specific Borg
+- **Client task runner**. Start each restore once at its scheduled time.
+  For a recurring task, wait until the current run has finished, then wait
+  for the next scheduled occurrence. Separate tasks can run concurrently.
+- **Server Borg operations**. Dispatch operational commands via version-specific Borg
   subprocesses. Cancel cooperatively, then signal the child process group,
   allow a grace period, escalate if required and reap. Drain both pipes
   concurrently with bounded buffers. Report forced termination and possible

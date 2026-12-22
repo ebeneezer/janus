@@ -95,8 +95,11 @@ off, omit all repetition data from the saved definition.
 Only a successful save adds the definition to **Tasks**. Expand a record
 to inspect the paths and timing. Removal requires inline confirmation.
 The current status is **Defined**. Definitions do not start jobs.
-A future runner must validate pinned data, the destination, local filesystem
-access and collisions before any writes. Never substitute a newer version.
+When execution is implemented, the task runner inside client `janusd`
+will request pinned files from server `janusd` and write them locally.
+Validate access, containment and collisions before writes. Never substitute
+a newer version. After a recurring run finishes, show the task as waiting
+with its next scheduled time. Never overlap runs of the same task.
 
 ### 3.6 Ladevorgänge und lange Aufgaben
 
