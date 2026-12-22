@@ -6,12 +6,13 @@
  import Tree from './Tree.svelte'
  import HostEditor from './HostEditor.svelte'
  import './turn.css'
+ let {title}:{title:string}=$props()
  let editing=$derived(!!tree.configure)
  let hosts=$derived(tree.all.map(s=>s.name).sort((a,b)=>a.localeCompare(b)))
 </script>
 <aside class="zone forest">
  <section>
-  <h2>{#if editing}<Settings size={17}/>Host settings{:else}<Trees size={17}/>Backup forest{/if}</h2>
+  <h2>{#if editing}<Settings size={17}/>Host settings{:else}<Trees size={17}/>{title}{/if}</h2>
   <div class="pages">
    <div class={['track',{next:editing}]}>
     <div inert={editing}>

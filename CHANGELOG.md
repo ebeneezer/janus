@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.22 · Servers heading
+
+- Share the Servers label between the expanded panel and its collapsed rail.
+  Keep the tree icon and align the selection and resize hints.
+
 ### 0.1.21 · Consistent transition timing
 
 - Use a shared 550 ms duration for highlights, page turns, reveals, progress changes

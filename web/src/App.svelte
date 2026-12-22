@@ -15,6 +15,7 @@
 	import Details from './Details.svelte'
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
+	const serversTitle='Servers'
 	onMount(()=>{void refresh()})
 	$effect(()=>{for(const host of tree.all)sync(host.name)})
 	$effect(()=>{document.documentElement.dataset.theme=layout.theme})
@@ -28,7 +29,7 @@
   style:--l={folded('left')?'54px':'min('+layout.left+'px,25%)'}
   style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%)'}
   style:--r={folded('right')?'54px':'minmax(0,1fr)'}>
-  <Pane name="Servers" field="left"><Forest/></Pane>
+  <Pane name={serversTitle} field="left"><Forest title={serversTitle}/></Pane>
   <Split field="left"/>
   <Pane name="Repositories" field="mid"><Workspace/></Pane>
   <Split field="mid"/>

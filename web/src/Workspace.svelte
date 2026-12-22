@@ -28,7 +28,7 @@
 					<small>No repositories configured for this host.</small>
 				{/if}
 			{:else}
-				<small>{ui.loading?'Loading…':'Select a Borg host in the backup forest.'}</small>
+				<small>{ui.loading?'Loading…':'Select a host in Servers.'}</small>
 			{/if}
 		</div>
 	</section>
