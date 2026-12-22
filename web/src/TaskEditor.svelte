@@ -23,7 +23,7 @@
 		</h2>
 		{#if edit.selecting}
 			<div class="switches line">
-				<button class="plain" onclick={()=>edit.selecting=false}><ArrowLeft size={16}/>Back</button>
+				<button class="new" onclick={()=>edit.selecting=false}><ArrowLeft size={15}/>Back</button>
 				<small>{edit.items.size} selected</small>
 				<span class="spacer"></span>
 				<button class="new" disabled={!edit.items.size} onclick={()=>edit.selecting=false}>Details <ArrowRight size={15}/></button>

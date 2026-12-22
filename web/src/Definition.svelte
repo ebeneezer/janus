@@ -43,7 +43,7 @@
 		</div>
 		<div inert={!next}>
 			<div class="switches line">
-				<button class="plain" bind:this={back} disabled={ui.busy} onclick={()=>turn(false)}><ArrowLeft size={16}/>Edit selection</button>
+				<button class="new" bind:this={back} disabled={ui.busy} onclick={()=>turn(false)}><ArrowLeft size={15}/>Edit selection</button>
 			</div>
 			{#if !backup&&next!==null}<Options {server} {repo} backup={false} {keys}/>{/if}
 		</div>

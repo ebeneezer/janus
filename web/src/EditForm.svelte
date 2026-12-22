@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {ArrowLeft} from '@lucide/svelte'
 	import {ui} from './state.svelte'
 	import type {Edit} from './editing.svelte'
 	import {saveEdit} from './editSave'
@@ -25,7 +26,7 @@
 	<fieldset class="stack pad" disabled={ui.busy}>
 		{#if !edit.backup&&!picking}
 			<div class="line">
-				<button type="button" class="new" onclick={()=>edit.selecting=true}>Edit selection</button>
+				<button type="button" class="new" onclick={()=>edit.selecting=true}><ArrowLeft size={15}/>Edit selection</button>
 				<small>{edit.items.size} selected</small>
 			</div>
 			<Items items={[...edit.items.values()]} {remove}/>

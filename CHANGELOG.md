@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.29 · Consistent task navigation
+
+- Match the back buttons to Details in new and edited tasks, including arrow size and hover feedback.
+
 ### 0.1.28 · Task details
 
 - Label the next step Details when creating and editing a restore task.
