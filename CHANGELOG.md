@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.19 · Finish task progress smoothly
+
+- Keep the last live reading while retrieving the final task state. Continue
+  the background fill through completion without a flash of Preparing.
+
 ### 0.1.18 · Host settings, subtree metrics and compact tasks
 
 - Edit host settings in the forest over the existing authenticated connection.

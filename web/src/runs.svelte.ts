@@ -26,6 +26,12 @@ export function observe(){
    if(watch){
     const rows=await request<Record<string,Run>>('client/runs')
     if(done)return
+    // The runner commits the terminal state before dropping its live meter.
+    if(Object.keys(activity.rows).some(key=>!rows[key])){
+     await refreshTasks()
+     if(done)return
+     tick=0
+    }
     activity.rows=rows
    }
    activity.offline=false
