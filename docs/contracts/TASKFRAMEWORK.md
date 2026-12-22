@@ -35,11 +35,35 @@ day fields are constrained, match either field. Never execute the
 expression as code. Define clock-change and missed-run policies before
 enabling execution.
 
+### 2.1 Client service API
+
+The UI passes the task type, server, sources, destination and schedule
+to the client service API. The client validates this data and passes it
+to the task runner inside the same `janusd` process. Only the client
+service communicates with the server on behalf of the UI.
+
+The UI can query the client's task list at any time. The list spans all
+configured servers for this client, independent of the active repository.
+Identify a task by its server and stable task ID. Report its state, the
+current run's progress when running, and the next scheduled time when
+waiting. Reloading the list has no scheduling or execution side effects.
+
+Today the API stores definitions with `PUT /api/client/definitions/{id}`
+and lists them with `GET /api/client/definitions?server=…`. The UI
+combines these lists. Live run state will come from the client runner.
+A stored definition alone is no evidence of an active or waiting run.
+
+### 2.2 Runner lifetime and recurrence
+
 The client task runner lives inside `janusd --client`. It starts a task
 when due and tracks its run to completion. For a recurring task, after
 completion it waits for the next scheduled time and starts again. A tick
 during an active run cannot start a second copy. Independent tasks may
-run concurrently. The browser can close while a task waits or runs.
+run concurrently. While waiting, the runner retains the task and its
+next scheduled event inside the daemon. Each occurrence is a new run of
+the same task. Closing the browser, reloading or switching repositories
+has no effect on that registration. The next event is handled by the
+daemon without a browser timer or a second submission from the UI.
 
 The following execution lifecycle applies when a runner is available.
 
@@ -205,7 +229,9 @@ pub struct Progress {
 pub type ProgressSink = mpsc::Sender<Progress>;  // an WebSocket-Fanout
 ```
 
-Der Daemon sendet Fortschritt über WebSocket an verbundene Clients.
+The client daemon can push progress to the UI over WebSocket. On
+connection or reconnection, query the client service for the current task
+list. A disconnected UI need not replay every missed progress event.
 
 **Fortschrittsstufen und Indikatoren:**
 

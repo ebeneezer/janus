@@ -20,9 +20,11 @@ The existing HTML mockup and Svelte design remain the UI baseline.
 
 ```mermaid
 flowchart LR
-    Browser["Svelte 5"] --> Client["janusd --client · Axum and Tokio"]
+    Browser["Svelte 5"] -->|submit task or request list| Client["janusd --client · service API"]
+    Client -->|task list and progress| Browser
     Server --> Config["Server-owned settings, drafts and definitions"]
-    Client --> Runner["Task runner inside client janusd"]
+    Client -->|validated task| Runner["Task runner inside client janusd"]
+    Runner -->|run state and next start| Client
     Runner -->|restore writes| FS["Client filesystem"]
     Runner -->|request pinned files| Server
     Server -->|stream data and metadata| Runner
@@ -79,8 +81,13 @@ option independent of the browser session.
 
 ### 2.2 Filesystem authority
 
-The browser defines the task. The task runner is an internal component
-of the destination client's `janusd` process. At the scheduled time it
+The UI submits the task definition and queries the task list through
+the service API of the local client. Its `janusd` process hosts both that
+API and the task runner. The runner retains recurring tasks between runs,
+even with no UI connected. The selected server persists the definitions.
+See TASKFRAMEWORK §2 for the distinction between a task and its runs.
+
+At the scheduled time the client task runner
 starts the task, requests the selected generations from server `janusd`
 and writes the returned files and metadata into the selected directory.
 The server resolves the pins and streams the data from Borg. The same

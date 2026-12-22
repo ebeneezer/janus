@@ -92,6 +92,10 @@ off, omit all repetition data from the saved definition.
 
 ### 3.5 Save
 
+Submit through the client service API. On opening or reconnecting, query
+the same service for the task list and rebuild **Tasks** across servers.
+A list refresh must never resubmit a task or reset its schedule.
+
 Only a successful save adds the definition to **Tasks**. Expand a record
 to inspect the paths and timing. Removal requires inline confirmation.
 The current status is **Defined**. Definitions do not start jobs.
@@ -99,7 +103,8 @@ When execution is implemented, the task runner inside client `janusd`
 will request pinned files from server `janusd` and write them locally.
 Validate access, containment and collisions before writes. Never substitute
 a newer version. After a recurring run finishes, show the task as waiting
-with its next scheduled time. Never overlap runs of the same task.
+with its next scheduled time. Reuse the same taskbar entry for the next
+run. Never overlap runs of the same task.
 
 ### 3.6 Ladevorgänge und lange Aufgaben
 
