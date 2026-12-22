@@ -1,20 +1,30 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – UX-Workflow-Vertrag
 
-Version: 0.3.0
-Status: FREIGEGEBEN
+Version: 0.4.0
+Status: ENTWURF (background refresh, previous approved version 0.3.0)
+
+The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
 ## 1. Zentrale Metapher
 
-Janus präsentiert dem Benutzer einen **Wald**: eine Menge von Bäumen, deren
-Wurzeln die gesicherten Hosts/Repositories sind. Der Benutzer navigiert diesen
-Wald wie ein Dateisystem – sieht aber stets den **aktuellsten Stand** jeder Datei
-über alle Archive hinweg, ohne Archive manuell auswählen zu müssen.
+The forest contains one tree per configured Borg server. One server is
+active for browsing at a time. Switching or closing a tree leaves all jobs
+running. Use the last complete catalog generation of each repository to
+show the latest occurrence of every path. Multiple jobs on independent
+hosts may run at once. Each job retains its originating server, selected
+versions and destination client independently of the current selection.
+
+Mockup 05 remains the visual baseline. Keep its existing navigation,
+detail area and bottom task pane unchanged. The optional dock placement
+described in §2 and §7 is a prior design option, absent from the prototype.
+This revision requests no layout work.
 
 ## 2. Hauptbereiche der Oberfläche
 
 ```mermaid
 flowchart TB
-    Toolbar["Toolbar (Suche, Benutzer, Einstellungen)"]
+    Toolbar["Toolbar (Search, network, settings)"]
     subgraph Hauptbereich[" "]
         direction LR
         Waldbaum["Waldbaum (linke Sidebar)\n- Host A\n &nbsp;&nbsp;└ /etc\n &nbsp;&nbsp;└ /home\n- Host B\n &nbsp;&nbsp;└ /var"]
@@ -103,12 +113,25 @@ Auf jedes Objekt (Datei oder Verzeichnis):
   gibt Cursor/Ressourcen frei. Unvollständige Daten werden nie als vollständig
   präsentiert.
 
+### 3.7 Background updates
+
+A user opening Janus gets the last published tree immediately. A busy
+indicator on the relevant server reports background activity. Keep browsing,
+filtering, selection and history available. Avoid a global modal or a
+blocking refresh on opening the UI. A first import with no prior generation has
+an explicit initial-load state. A failure shows the age of the retained
+snapshot and the retry state. Distinguish an offline client from a stale
+catalog. Respect reduced motion and provide an accessible text equivalent.
+
+Refresh page results coherently on publication. Retain selection and
+filter context where possible. Never rebind an existing restore pin.
+Show the destination machine and permitted root before executing a job.
+
 ## 4. Konfigurationsbereich
 
 Erreichbar über Einstellungen-Icon in der Toolbar:
 - **Repositories**: Liste aller Repo-Objekte, Hinzufügen/Bearbeiten/Löschen, Verbindungstest.
-- **Benutzer & Gruppen**: CRUD, Rollenzuordnung.
-- **Rollen**: Berechtigungen definieren, Scope festlegen.
+- **Janus network**. Enroll a device once and show all servers within that network. Switching servers or starting a job uses the same membership without a login prompt. Remove a device by revoking its membership.
 - **Tasks**: Übersicht registrierter Task-Typen (read-only in Phase 1).
 - **System**: Indexierungsintervall, Log-Level, DB-Backend, Daemon-Status.
 
@@ -131,8 +154,7 @@ Erreichbar über Einstellungen-Icon in der Toolbar:
 - Persistenzort ist der `cfg/`-Keyspace im Backend über die KV Access API
   (kein separater UI-Zustandsspeicher, keine doppelte Datenhaltung): Der Daemon
   lädt den Zustand beim Start, der Client beim Verbinden.
-- Mit Einführung der Benutzerverwaltung wird das Layout benutzerspezifisch
-  gespeichert; bis dahin global.
+- Persist personal layout preferences separately from network membership.
 
 ## 6. Design-Sprache
 

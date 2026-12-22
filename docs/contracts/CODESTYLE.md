@@ -1,13 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Code-Style-Vertrag
 
-Version: 0.5.0
+Version: 0.5.1
 Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erforderlich
 
 ## 1. Backend (Rust)
 
 ### 1.1 Sprache & Standard
 
-- Rust Edition 2024; stabile Toolchain (rustup); kein `unsafe` außer mit
+- Rust Edition 2024; stabile Toolchain; kein `unsafe` außer mit
   dokumentierter Begründung und Review-Vermerk (`// SAFETY:`-Kommentar reicht
   allein nicht; jede `unsafe`-Stelle ist im Review gesondert freizugeben).
 - Warnungen als Fehler: `RUSTFLAGS="-D warnings"` in CI; `clippy` mit
@@ -28,10 +29,13 @@ Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erf
   ohne zusätzliche Indirektion oder Laufzeitkosten ohne messbaren Nutzen einzuführen.
 - Performance- und Speicheroptimierungen anhand reproduzierbarer Messungen
   validieren; keine Komplexität für hypothetische Engpässe hinzufügen.
-- Store-Zugriff zentral über die **eine** kanonische Store API; keine
-  Subsystem-APIs oder Bypässe.
-- JSON-Parsing für große Borg-Ausgaben streamend (NDJSON zeilenweise);
-  keine ganze große Borg-Antwort als DOM im Speicher halten.
+- Use a typed Rust catalog interface. SQL and bulk operations stay inside the
+  adapter. Use the local KV interface for bootstrap configuration.
+- Decode metadata as a bounded stream of binary records with backpressure.
+  Preserve byte paths and split records across block boundaries. Limit
+  diagnostic JSON and CLI line sizes. Drain both subprocess pipes concurrently.
+- Test server and client profiles on macOS and Linux. No generic code may
+  depend on systemd, Homebrew paths, filesystem case folding or Unicode normalization.
 - Cache begrenzt, mit explizitem Eigentum und Ref-Count-Leases.
 - Debug-Logs speichern niemals Payloads oder Secrets.
 

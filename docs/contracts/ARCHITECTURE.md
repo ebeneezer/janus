@@ -1,177 +1,165 @@
-# Janus – Architekturvertrag
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Janus architecture
 
-Version: 0.6.0
-Status: ENTWURF – Dual-Version-Support Borg 1.4.x/2.0.0b pro Repo (borg_version), Live-Verifikation Auftraggeber-Server 1.4.0; erneute Freigabe erforderlich
+Version: 0.7.0
+Status: ENTWURF (draft for review, supersedes draft 0.6.0)
 
-## 1. Überblick
+The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
-Janus ist ein Web-UI für Borg Backup, das einen intuitiven, Drag-&-Drop-basierten
-Workflow auf Linux-systemd-Systemen bereitstellt. Das Design orientiert sich an
-CleanMyMac: aufgeräumt, visuell klar, interaktionsgetrieben.
+## 1. Scope
 
-Produktziel: Janus macht Borg angenehm, verständlich und vertrauenswürdig – für
-das Anlegen von Backups, die Erkundung von Archiven und die Wiederherstellung.
-Borg ist häufig schweigsam und Remote-Speicher kann langsam sein; Janus macht
-diese Arbeit transparent und nachvollziehbar: laufendes, verständliches Feedback
-zu Fortschritt, voraussichtlicher Dauer/Restzeit und sauberem Cancel. Dabei wird
-keine erfundene Gewissheit oder erfundener Fortschritt suggeriert.
+Janus explores and restores Borg archives. The deployed system includes a
+browser, an SQL catalog and instances of one Rust program, `janusd`.
+Run a server instance on each managed Borg host and a client instance
+on each participating workstation or other backup/restore endpoint. Development
+starts on macOS. Linux is a deployment target. Keep OS service management,
+filesystem APIs, identities and credential stores behind platform boundaries.
+The existing HTML mockup and Svelte design remain the UI baseline.
 
-Die Fortschritts-Feedback-Architektur läuft über WebSocket: Tasks melden Phasen,
-Zähler und Status; Cancel-Anfragen gehen vom Frontend an den Daemon und werden an
-Task-Runner, DB-Adapter und Borg-Subprozess weitergegeben. Nicht jede zugrunde
-liegende Borg-/DB-Operation ist sofort abbrechbar; der Vertrag verspricht keinen
-sofortigen Abbruch, sondern einen sauberen, nachvollziehbaren Ablauf.
-
-**Abbruch-Eskalationsleiter für Borg-Subprozesse** (Entscheidung des
-Auftraggebers): Cancel-Anfrage → SIGTERM an die Prozessgruppe des Kindes →
-kurze Grace-Periode → SIGKILL (letzte Instanz, „der Hammer"). Ein per SIGKILL
-beendetes Borg kann stale Repository-Locks hinterlassen; der Daemon meldet
-dies offen und bietet die Lock-Bereinigung an (`break-lock`, Task-Katalog; neuere
-Borg-2-Betas verlangen dafür Passphrase/Key-Zugriff, lösbar über die
-Secret-Referenz).
-Eigene asynchrone Daemon-Arbeit (DB-Transaktionen, Stream-Parsing) bricht an
-definierten Abbruchpunkten kooperativ ab; SQLite-Transaktionen rollen
-zurück. Der Hammer ist demnach die Ausnahme, nicht das Mittel der Wahl.
-
-## 2. Systemkomponenten
+## 2. Components
 
 ```mermaid
-flowchart TB
-    subgraph Browser["Browser (SPA)"]
-        Waldbaum["Waldbaum (Explorer)"]
-        JobDock["Job-Dock (D&D)"]
-        Konfig["Konfig-Explorer (RBAC, Repos)"]
+flowchart LR
+    UI["Browser · Svelte 5"] -->|REST and WebSocket| Web
+    subgraph Server["janusd · Borg host"]
+        Web["Axum and Tokio"] --> Runner["Task runner"]
+        Web --> Store["Typed catalog adapter"]
+        Index["Background indexer"] --> Store
+        Web --> Config["Local SQLite configuration"]
     end
-
-    Browser -- "REST + WebSocket" --> Daemon
-
-    subgraph Daemon["janusd (Rust)"]
-        HTTP["HTTP/WS Server"]
-        Indexer["Indexer (Cache)"]
-        Runner["Task-Runner (Borg-Subprozess)"]
-        KVAPI["KV Access API (kanonisch)"]
-        DBAdapter["DB-Adapter (sqlite / pgsql)"]
-    end
-
-    Daemon --> BorgCLI["Borg CLI (JSON)\n(lokal/ssh/borg-serve)"]
-    KVAPI --> DBAdapter
-    DBAdapter --> DB["Datenbank\n(SQLite/PostgreSQL)"]
+    Index -->|local binary metadata| Repos["Borg repositories"]
+    Runner -->|Borg subprocesses| Repos
+    Store --> SQL["Shared SQL catalog"]
+    Runner <-->|authenticated jobs and status| Agent["janusd · client profile"]
+    Agent <-->|local permissions| FS["Client filesystem"]
 ```
 
-## 3. Backend: janusd
+The diagram shows the Borg host selected to run the existing web service.
+Enable HTTP and WebSocket explicitly on that server instance. Additional Borg
+hosts start without a web listener. Their indexers use the same Rust interface
+to write directly to the shared SQL database. No HTTP endpoint accepts index
+data. One forest may span many hosts. A
+configured server is one tree and owns one or more repositories. Several
+servers may share a host. The active UI selection never limits the set of
+servers being indexed or running jobs. Scope routes, pagination, events,
+cache keys and tasks by stable identity. Do not infer identity from a label,
+a DNS name or the active browser tab.
 
-- **Sprache**: Rust (Edition 2024) – Entscheidung des Auftraggebers im
-  Architektur-Review: memory-safe by design für den Daemon, der unvetrauens-
-  wuerdige Eingaben parst (Borg-JSONL-Streams, HTTP/WS-Input). Exklusiv-
-  Entscheidungsgrund war nicht Performance, sondern Safety by Design;
-  Leistung war ohnehin nie das dominante Argument. Der Daemon bleibt ein
-  schlankes systemd-Binary ohne GC; das Projekt ist ein agentic-coding-
-  Projekt (AI-generierter Code, menschliche Pruefung durch den
-  Maintainer), wofuer Rusts compile-time-Safety den Review-Aufwand senkt.
-- **HTTP/WebSocket-Server**: axum (MIT/Apache-2.0, tokio-basiert) –
-  produktionsreifes, weitverbreitetes Ökosystem; TLS via rustls.
-- **JSON**: serde_json für einzelne begrenzte Objekte; Borg-JSONL wird
-  inkrementell/streamend geparst (serde `StreamDeserializer`-Prinzip oder
-  handgefilterter NDJSON-Reader); eine ganze große Borg-Antwort wird niemals
-  vollständig als DOM im Speicher gehalten.
-- **Zielversionen (Auftraggeberfestlegung)**: **zwei gepinnte Serien, pro
-  Repo umschaltbar** (`repos.borg_version`, "1"/"2") – der einzige
-  produktive Borg-Server des Auftraggebers läuft 1.4.0; der frühere
-  V2-only-Zug ist widerrufen.
-  - **V1**: Borg **1.4.x** – Server `gw.oldfire.de:22222` mit
-    `borg 1.4.0` **live verifiziert**; lokaler Client 1.4.5.
-  - **V2**: Borg **2.0.0b25** – lokal live verifiziert.
-  Migration V1 → V2 per `borg transfer` (Phase-3-Task); Empfehlung: V1
-  als Übergangsmodus mit Fidelity-Kompromiss, Serie 2 als Ziel.
-- **Adressierung je Serie**: V2: kein `repo::archive`; Repository via
-  `-r`/`BORG_REPO`, Archiv positional; eindeutige Archiv-Instanz via
-  `aid:`-Präfix; Mengenauswahl via `-a`/`--match-archives`; Repo-Ebene
-  nutzt umbenannte Subcommands (`repo-create`, `repo-list` mit `--json`,
-  `repo-info`), Datei-Ebene `list --json-lines`; `-e none` entfällt.
-  V1: Repository via `-r`/`BORG_REPO`, Archiv positional oder klassisch
-  `repo::archive`; Repo-Ebene `list --json`, Datei-Ebene
-  `list --json-lines` (beide live am Server verifiziert).
-- **Borg-Integration**: Subprozess-Steuerung (`std::process::Command`,
-  asynchron via tokio). **Byte-Pfadtreue (V2)** über `path_b64` in
-  `--json-lines` (bei non-UTF8-Pfaden byte-genau; `path` dann
-  verstümmelt); `bpath` als `--format`-Key existiert in 2.0.0b25 nicht
-  mehr. **V1 hat keinen byte-genauen textuellen Pfadkanal**: kein
-  `path_b64`, `path` und `--format` verstümmeln non-UTF8 zu `?`
-  (Live-Nachweis 1.4.5) – non-UTF8-Items werden mit Fidelity-Kennzeichnung
-  indexiert (DATAMODEL §1.3, §3.1). Kein Python-Embedding.
-- **Secrets**: `systemd-creds` oder `BORG_PASSCOMMAND`; niemals Klartext in
-  Konfigurationsobjekten.
-- **Build**: cargo (Rust-Standard); CMake entfällt.
+### 2.1 One executable, two service profiles
 
-## 4. Repo-Zugriffsmodell
+Use one Cargo binary target and one process name, `janusd`. Select the
+service profile explicitly in local startup configuration. Build for each
+target platform from the same source. A profile controls initialization
+and registration of services, including listeners and background tasks.
 
-Ein `Repository`-Objekt kapselt alles für den Zugriff auf ein Borg-Repo:
+| Service | Server | Client |
+|---|---|---|
+| Configuration, identity, job messages, logging, cancellation | Yes | Yes |
+| Web UI, REST, WebSocket and scheduling | Designated server only | No |
+| Local Borg repository reader, indexer and SQL catalog | Yes | No |
+| Local file selection, backup source and restore destination | No | Yes |
+| Server-side Borg tasks and coordination | Yes | No |
+| Enforce client permissions and report local progress | No | Yes |
 
-| Transporttyp   | Konfigurationsfelder                             |
-|----------------|--------------------------------------------------|
-| Lokal          | `path`                                           |
-| SSH            | `ssh_host`, `ssh_user`, `ssh_port`, `path`       |
-| SFTP           | `sftp_host`, `sftp_user`, `sftp_port`, `path`    |
-| Borg-Server    | `borg_host`, `borg_user`, `borg_port`, `path`    |
+Reject an unknown profile before opening resources. Do not infer a role
+from installed software or accept role changes in remote job messages.
+Only initialize credentials required for the active profile. If one host
+serves both purposes, the proposed deployment runs two instances of the
+same executable with separate OS identities and configuration. Keep this
+option independent of the browser session.
 
-Borg 2 bildet die Transporte nativ ab: `local` (Pfad), `ssh://` (auch für
-Hosts mit `borg serve`), `sftp://` (nativ über borgstore) – Remote-URLs
-werden aus den Transportfeldern gebildet, kein `repo::archive` mehr.
-Zugriffskonfigurationen werden in der DB gespeichert; Passphrasen und
-SSH-Schlüssel werden über referenzierte Secret-IDs (systemd-creds oder
-verschlüsselt in der DB mit einem Master-Key) aufgelöst, nie inline.
+### 2.2 Filesystem authority
 
-**Live-verifiziertes Referenz-Repo (Auftraggeber)**:
-`ssh://borg@gw.oldfire.de:22222/data/borg/repos/kayda` – Borg 1.4.0,
-Auth per SSH-Schlüssel `id_ed25519`, Passphrase ausschließlich via
-`BORG_PASSCOMMAND` aus dem lokalen Secret-Speicher (nie Klartext in
-Konfiguration, Argumenten oder Logs); `list --json` (71 Archive) und
-`list --json-lines` live geprüft.
+The browser requests a specific operation. The server resolves pinned
+archive items and dispatches a
+bounded job to the selected client. A client is an enrolled machine. It can
+differ from both the machine running the browser and the original backup
+source. Bind the client identity and execution identity to the job.
 
-## 5. Persistenz: KV Access API und Backend-Adapter
+The client profile of `janusd` performs local enumeration, selection of
+readable backup sources and writes to approved restore destinations.
+Local policy maps the authenticated request to an OS principal, roots and
+allowed operations. Apply local permissions and ACLs when opening files.
+A server role alone grants no filesystem rights. Deny missing mappings and
+untrusted peers. Revalidate paths at execution time, including parent
+directories and links. See TASKFRAMEWORK §5. Restrict elevated operations
+such as restoring ownership to separately authorized capabilities.
 
-Die Persistenz ist zweistufig aufgebaut:
+Archive browsing, filtering and history use SQL and remain available while
+a client is offline. Never redirect a disconnected client's job to the web
+server's own filesystem. The client needs no SQL credentials. Commands are
+typed operations with a job ID, expiry and replay protection. Require mutually
+authenticated, encrypted communication. File bytes travel outside the browser
+and catalog. The wire protocol and transfer mechanism remain open. The diagram specifies responsibilities, not a socket direction.
 
-1. **KV Access API (kanonisch)**: eine einzige kanonische Key/Value-Zugriffs-API (Rust-Trait
-   `janus_kv::KvStore`, Tranche R-1) mit `get`, `put`, `delete`,
-   `prefix-scan` (begrenzte Seiten/Cursor) sowie
-   Batch-/Transaktionssemantik), die von **allen Fachmodulen** verwendet wird.
-   Kein Fachmodul darf direkt Backend-spezifische DB-Aufrufe nutzen.
-2. **Backend-Adapter**: SQLite (rusqlite, gebündelt) und PostgreSQL (tokio-postgres) als
-   austauschbare persistente Backends hinter Adaptern der API. MariaDB als
-   designierte Phase-2-Erweiterung. MongoDB wird nur bei explizitem Bedarf als
-   Audit-/Event-Log-Adapter ergänzt, nicht für den Kernbestand.
+## 3. Backend and synchronization
 
-Die API ist klar debugbar: ein zentraler Ort für strukturierte Operationslogs
-und Metriken (Key/Namespace, Resultatgröße, Fehler). JSON-Payloads und Secrets
-werden niemals geloggt. Es gibt keinen DB-eigenen zweiten Cache; der alleinige
-persistente Wahrheitsbestand ist das KV-Backend.
+Use Rust 2024, Cargo, Axum and Tokio. Keep blocking storage work and bounded
+binary decoding off the HTTP executor. Separate HTTP and task budgets from
+import workers. Expose progress, counters, errors and cancellation by WebSocket.
+Only report a percentage or ETA when measurable.
 
-Die **Janus-Eigenkonfiguration** (Color-Theme, UI-Sprache, künftige
-Einstellungen) liegt in einem **eigenen lokalen SQLite-Speicher** hinter
-derselben KV Access API: Der Daemon bleibt auch bei unerreichbarem
-Remote-Backend bootstrap- und konfigurierbar. Eigenkonfiguration und
-Indexbestand sind disjunkte Datenmengen – keine doppelte Datenhaltung.
+- **Indexer**. Start automatically at daemon startup, periodically and after
+  local mutations. Account for independent writers such as scheduled backups.
+  Coalesce concurrent notifications per repository. A change during indexing
+  requests a follow-up pass. Bound parallelism across repositories and hosts.
+  See DATAMODEL §3 for correctness and timing.
+- **Task runner**. Dispatch operational commands via version-specific Borg
+  subprocesses. Cancel cooperatively, then signal the child process group,
+  allow a grace period, escalate if required and reap. Drain both pipes
+  concurrently with bounded buffers. Report forced termination and possible
+  stale locks. Lock removal is a separate explicit maintenance task.
+- **HTTP**. Serve the browser, paged queries and job control. JSON is
+  appropriate for bounded API messages. Full archive listings must have a
+  binary path to the indexer. Never build an in-memory JSON tree of an archive.
 
-## 6. Runtime Host Cache
+## 4. Server and repository access
 
-Der Runtime Host Cache ist ein **volatiler, process-lokaler** Cache im Daemon:
+Configure the Borg series once per server. Repositories refer to their
+server. Map the configured series to trusted executables and binary readers.
+Verify actual compatibility before opening the repository. A selection change
+does not convert data. Reject mismatches and unsupported readers explicitly.
 
-- Er ist explizit **kein zweiter Persistenzbestand** und **kein DB-Cache**;
-  der alleinige persistente Wahrheitsbestand bleibt das KV-Backend.
-- Beim Öffnen eines Hosts/Repos werden die Daten über die Store API
-  **on-demand und seitenweise** geladen und in einer indizierten In-Memory-Struktur mit für
-  Filterung und Jobsteuerung geeigneten Indizes gehalten.
-- Ein offener Host/Repo hält einen **Lease** auf den Cache. `host close`
-  startet eine **Grace-Periode**; die tatsächliche Eviction erfolgt erst,
-  wenn die Frist abgelaufen ist und kein anderer UI- oder Job-Lease besteht.
-- **Job-Pins** bleiben stabil: Sie referenzieren persistente Store-IDs und
-  müssen nach einer Eviction aus dem KV-Backend wiederaufladbar sein.
-- Der Cache ist durch ein explizites RSS-/Speicherbudget begrenzt und
-  evictbar; ein Cache-Miss liest über dieselbe kanonische Store API nach.
-- **Warnung**: Der vollständige, unbegrenzte Eager-Load eines
-  Millionen-Zeilen-Pfadbestands ist zu vermeiden (RSS-Risiko); geladen wird
-  on-demand und seitenweise.
+| Series | Repository inventory via CLI | Diagnostic file listing |
+|---|---|---|
+| 1.4.x | `borg list --json REPO` | `borg list --json-lines REPO::NAME` |
+| 2.x | `borg -r REPO repo-list --json` | `borg -r REPO list --json-lines aid:ID` |
+
+The tested 2.x baseline is 2.0.0b25. Later releases require compatibility
+tests. In 1.4 the repository is positional or supplied by BORG_REPO.
+Text output can corrupt non-UTF-8 paths. Preserve the original bytes
+through the binary reader. See DATAMODEL §1.3. A diagnostic listing is
+insufficient to infer byte-exact restore paths.
+
+Use local access on each Borg host for the fast path. SSH and supported
+remote transports are explicit alternatives for operational tasks.
+Resolve secret references locally via credential providers. Keep secrets
+out of arguments, responses, logs, task events and catalog records.
+
+## 5. Persistence
+
+The catalog API is a Rust interface in the process. Each server-side
+indexer connects directly to SQL via its adapter. No import web service,
+network callback or open inbound indexer port is required. Borg changes
+can be discovered locally without exposing an external trigger.
+
+The local SQLite-backed `janus_kv::KvStore` serves bootstrap settings,
+repository and server configuration even if a remote database is offline.
+Expose the normalized catalog via a separate typed Rust `CatalogStore`
+interface. Keep SQL, transactions, indexes and bulk protocols inside
+adapters. PostgreSQL is the reference target. Test SQLite against the same
+behavior and permit other SQL adapters. No document store is required.
+Borg owns backup contents and deduplication. SQL stores metadata and
+relationships, including every occurrence in an archive. Never mirror the
+catalog as a second set of JSON objects in the configuration store.
+
+## 6. Runtime host cache
+
+Cache bounded pages under server, repository, published generation and
+query. Hold a lease while in use. On close, evict after a grace period
+once all UI and job leases are released. Enforce an RSS budget. Reload
+evicted pages from SQL. Pin restore references durably. Discard or
+revalidate stale cursors after publication. Never preload an entire tree.
 
 ## 7. Frontend (SPA)
 
@@ -209,7 +197,7 @@ Der Runtime Host Cache ist ein **volatiler, process-lokaler** Cache im Daemon:
 ## 8. systemd-Integration
 
 - `janus.service`: startet `janusd`, Type=notify, Restart=on-failure.
-- Optional: `janus-indexer.timer` für periodische Repo-Indexierung.
+- Scheduling belongs to janusd. Optional OS timers may request an earlier check.
 - Socket-Activation möglich (Phase 2).
 
 ## 9. Erweiterbarkeit: Task-Framework
@@ -221,7 +209,6 @@ Jeder Task ist ein eigenständiger Handler mit definiertem Interface
 pub trait JanusTask: Send + Sync {
 	fn name(&self) -> &'static str;
 	fn input_type(&self) -> TaskInput;          // Paths, Repo, Archive, ...
-	fn required_role(&self) -> Role;
 	fn validate(&self, ctx: &TaskCtx) -> Result<(), TaskError>;
 	async fn execute(&self, ctx: TaskCtx, progress: ProgressSink) -> Result<(), TaskError>;
 	async fn cancel(&self, ctx: &TaskCtx) -> Result<(), TaskError>;
@@ -238,10 +225,10 @@ Weitere Tasks werden über dasselbe Interface registriert.
 
 Ein zentrales, persistiertes Objekt mit Unterobjekten:
 
+- `servers[]` – stable server identities, hosts and selected Borg series
+- `clients[]` – enrolled client identities and capabilities
 - `repos[]` – Repository-Definitionen
-- `users[]` – Benutzer (Passwort-Hash, Rollen-Zuordnung)
-- `groups[]` – Gruppen
-- `roles[]` – Rollen mit Berechtigungen (`repo:read`, `restore:execute`, `task:prune`, `admin:config`, …)
+- `network` – local membership and trusted peers, with credentials held separately
 - `tasks[]` – Registrierte Task-Typen
 - `jobs[]` – Job-Instanzen und -Historie
 - `cfg[]` – Janus-Eigenkonfiguration: Color-Theme, UI-Sprache, künftige
@@ -249,15 +236,40 @@ Ein zentrales, persistiertes Objekt mit Unterobjekten:
 
 Im Web-UI wird dieses Objekt als navigierbarer Teilbaum dargestellt.
 
-## 11. Sicherheit
+## 11. One trust boundary per Janus network
 
-- Kein Klartext-Passwort in Konfiguration oder Datenbank.
-- HTTPS per Reverse-Proxy oder eingebettetem TLS (axum/rustls unterstützt beides).
-- Session-basierte Authentifizierung (Token, httpOnly-Cookie).
-- RBAC wird bei jedem API-Aufruf geprüft, nicht nur im Frontend.
-- Rate-Limiting auf Login-Endpunkt.
+Enroll a machine once. Every member can perform every Janus operation
+throughout that network, including configuration and maintenance.
+Nonmembers have no access. There are no per-server logins, per-item
+permission prompts, user role matrices or repository grants. Service profiles
+determine which software runs on a machine. They do not partition the forest.
 
----
+The web session uses the enrolled client's identity. A browser on the same
+LAN is not automatically a member. Establish membership and encrypted
+channels in the background, without disclosing credentials to page scripts.
+Reuse the session across servers, jobs and reconnects. Unknown, foreign or
+revoked devices cannot use the network. Invalidate active sessions on
+revocation. Do not let a failed handshake fall back to anonymous access.
 
-**Dieses Dokument ist vor der ersten Implementierung vom Auftraggeber freizugeben.
-Änderungen erfordern eine neue Version und erneute Freigabe.**
+A compromised member can use the entire forest. For independent trust
+domains, deploy separate networks, each with its own enrollment authority,
+catalog, credentials and job routing. Never merge their trees or grant
+cross-network access by matching labels or host names. Membership grants
+Janus operations. OS permissions, restore containment, collision handling
+and protection against misdirected jobs still apply automatically.
+
+Only the designated web instance needs a web listener. The local indexer
+initiates its SQL connection. No import endpoint is exposed. Use a dedicated
+database per network, a separate schema owner and restricted runtime SQL
+credentials. Clients need no database credentials. Verify the SQL server's
+identity and use encrypted transport. Keep secrets, file content and raw paths
+out of logs. Use typed jobs and bounded input. Never expose arbitrary shell,
+SQL or filesystem passthrough.
+
+The current Rust prototype lacks enrollment and allows configuration
+changes without authentication. Keep it isolated on loopback until the trust
+boundary is enforced. Test one enrollment across two servers, unattended
+reconnect, automatic rejection of nonmembers, live revocation and isolation
+between two networks with identical server names.
+
+Changes require review and approval before implementation.

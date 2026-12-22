@@ -24,9 +24,12 @@
 ## Architecture
 
 - See `docs/contracts/ARCHITECTURE.md` for the component overview.
-- KV store abstraction via one canonical access API (no backend-specific calls outside adapters).
+- The typed Rust catalog interface owns all relational catalog operations. Keep database-specific SQL and batch loading inside adapters. The local KV store owns bootstrap configuration.
 - Task framework via `JanusTask` trait registry.
-- Borg interaction exclusively via subprocess + JSON parsing.
+- Select Borg 1.4 or 2.x per configured Borg server. Keep binary metadata ingestion separate from version-specific CLI tasks. Never silently fall back across versions.
+- Develop and test on macOS and Linux. Keep systemd, credential providers, file watching and platform paths at the edges. Preserve archive path bytes independently of the development filesystem.
+- Use a single Rust executable and process name, `janusd`, with server and client profiles. The client profile enforces local filesystem policy. Keep the browser outside the filesystem trust boundary.
+- Follow the [accepted trust model](docs/decisions/0001-network-trust.md). Membership grants all Janus operations within one network. Separate networks provide isolation.
 
 ## Working language and communication
 

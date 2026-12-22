@@ -1,7 +1,10 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Task-Framework-Vertrag
 
-Version: 0.3.0
-Status: FREIGEGEBEN
+Version: 0.4.0
+Status: ENTWURF (client and server execution, previous approved version 0.3.0)
+
+The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
 ## 1. Prinzip
 
@@ -65,6 +68,14 @@ statisch; Phase 2 kann dynamisch ladbare Module unterstützen.
 
 ## 4. Task-Katalog
 
+The internal catalog refresh runs independently of browser sessions.
+Show progress per server. Allow independent backup and restore jobs on
+different servers concurrently. Coordinate operations that compete for
+the same repository using Borg locking. Keep prior catalog reads available
+and distinguish waiting for a lock from a failed job. After external
+changes or job completion, request reconciliation for the affected repository.
+
+
 ### Phase 1 (MVP)
 
 | Task      | Eingabe                    | Borg-Kommando                | Beschreibung                        |
@@ -94,7 +105,30 @@ statisch; Phase 2 kann dynamisch ladbare Module unterstützen.
 - `benchmark` (Borg-Benchmark)
 - Custom-Tasks über Plugin-Interface
 
-## 5. Restore-Sicherheitsgrenze
+## 5. Restore execution and filesystem permissions
+
+### 5.1 Client filesystem jobs
+
+A job declares its execution host, enrolled client ID, local principal
+mapping, approved root and exact requested operation. The client instance of `janusd`
+independently verifies the authenticated job, target identity, freshness
+and local access at execution time. Treat all paths as untrusted. Use
+directory-relative operations, prevent traversal and symlink races, and
+detect collisions under the destination filesystem's actual naming rules.
+
+For backup, the client reads the authorized source tree. For restore, only
+the selected target's local executor may write final files. Keep the bytes
+out of the browser. Apply ownership, ACLs and extended attributes only as
+permitted. Report any omissions, partial writes, cancellation or loss of
+connectivity. A retry must not silently repeat a completed write. Reject
+arbitrary shell commands and unrestricted path access.
+
+### 5.2 Local extraction
+
+The following working-directory rule applies when the extracting Borg
+process runs on the destination host. For a remote client, a server-side
+working directory never designates a client path. The client enforces
+equivalent containment, collision and per-item checks on delivery.
 
 - `borg extract` schreibt in das aktuelle Arbeitsverzeichnis des
   Subprozesses und hat keinen Zielparameter. Der Task-Runner setzt daher
@@ -112,9 +146,8 @@ statisch; Phase 2 kann dynamisch ladbare Module unterstützen.
 - **Symlinks**: extrahierte Symlinks werden als Symlinks erzeugt (kein
   Follow beim Schreiben); ein im Ziel bereits existierender Symlink, der
   aus dem Ziel hinausführt, bricht den Job ab.
-- **Berechtigungsprüfung pro Item**: `validate()` prüft die Rolle des
-  auslösenden Benutzers je Item (Repo-Scope), bevor irgendein Subprozess
-  startet.
+- Validate pinned versions, path containment and destination collisions
+  automatically. Network membership already covers every repository.
 
 ## 6. Drag-&-Drop-Kompatibilität
 
@@ -159,12 +192,14 @@ Der Daemon sendet Fortschritt über WebSocket an verbundene Clients.
   Arbeitselemente/Zähler. Granulare Borg-Fortschrittsdaten werden nicht erfunden,
   wenn sie nicht verfügbar sind.
 
-## 8. Berechtigungen
+## 8. Trust and execution
 
-Jeder Task deklariert seine erforderliche Rolle. Der Task-Runner prüft vor
-`execute()`, ob der auslösende Benutzer die Rolle im relevanten Scope besitzt.
+Use the enrolled device's existing Janus network session for all tasks.
+Switching server, choosing files, scheduling a backup or restoring from
+multiple archives requires no additional login or per-item approval.
+Enforce the execution host's local OS permissions without interactive
+privilege escalation. Return actionable errors for denied operations.
+Reject jobs from outside the network and jobs sent to the wrong client.
+See ARCHITECTURE §11.
 
----
-
-**Dieses Dokument ist vor der ersten Implementierung vom Auftraggeber freizugeben.
-Änderungen erfordern eine neue Version und erneute Freigabe.**
+Changes require review and approval before implementation.

@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Design drafts
+
+- Define a single janusd executable with server and client profiles. Enrollment gives a client access to every server in its Janus network.
+- Specify incremental binary metadata reads, typed SQL adapters, atomic catalog publication and durable restore references. Keep the existing mockup layout.
+
 ### Added
 
 - janus_borg: Borg subprocess skeleton – dual series pins (1.4.x / 2.0.0b), series-dispatched listing subcommands (list/repo-list), bounded line streaming with persistent buffered readers, cancel ladder (SIGTERM → grace drain → SIGKILL → reap), version probing; stub test matrix plus env-gated live tests
