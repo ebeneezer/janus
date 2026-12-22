@@ -31,6 +31,8 @@ pub(crate) struct Item {
 	pub file: Option<i32>,
 	pub path: String,
 	pub folder: bool,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub bytes: Option<u64>,
 	pub version: Option<Version>,
 }
 
@@ -40,15 +42,4 @@ pub(crate) struct Version {
 	pub archive: String,
 	pub ordinal: u64,
 	pub started: String,
-}
-
-impl Definition {
-	pub fn header(&self, id: &str) -> serde_json::Value {
-		let (kind, n, destination) = match &self.action {
-			Action::Backup { paths, repo } => ("backup", paths.len(), repo),
-			Action::Restore { items, target } => ("restore", items.len(), target),
-		};
-		serde_json::json!({"id":id,"server":self.server,"kind":kind,"count":n,"destination":destination,"disabled":self.disabled,
-    "start_ms":self.start_ms,"interval_minutes":self.interval_minutes,"calendar":self.calendar})
-	}
 }

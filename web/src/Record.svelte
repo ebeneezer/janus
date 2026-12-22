@@ -1,43 +1,43 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {request} from './api'
-	import {timing,type Header,type Task} from './tasks'
-	import {address} from './taskCommands'
+ import {PanelTopOpen,PanelTopClose} from '@lucide/svelte'
+ import type {Header} from './tasks'
  import {progress,status} from './runs.svelte'
+ import {percent} from './taskStats'
+ import TaskActions from './TaskActions.svelte'
+ import TaskBody from './TaskBody.svelte'
+ import TaskFill from './TaskFill.svelte'
+ import TaskRibbon from './TaskRibbon.svelte'
  import TaskProgress from './TaskProgress.svelte'
-	import {ui} from './state.svelte'
-	import Items from './Items.svelte'
-	import TaskActions from './TaskActions.svelte'
-	let {row}:{row:Header}=$props()
-	let expanded=$state(false)
+ let {row}:{row:Header}=$props()
+ let expanded=$state(false)
  let run=$derived(progress(row))
+ let pct=$derived(percent(run))
+ let label=$derived(expanded?'Minimize task':'Restore task')
 </script>
-<article class={['record',{inactive:row.disabled,expanded}]}>
-	<TaskActions {row}/>
-	<details bind:open={expanded}>
-		<summary>{row.kind==='restore'?'Restore':'Backup'} · {row.server} · {row.count} selected
-			{#if row.destination}<small class="crop" title={row.destination}>→ {row.destination}</small>{/if}
-   <small>{row.disabled?'Disabled':status(run)}{#if run?.state!=="waiting"} · {timing(row)}{/if}</small>
-		</summary>
-		{#if expanded}
-			<div class="pad stack">
-				{#await request<Task>(address(row))}
-					<small>Loading…</small>
-				{:then task}
-					{#if task.action.kind==='restore'}
-						<Items items={task.action.items}/>
-						<b>Restore to {ui.client?.host||location.hostname} · {task.action.target}</b>
-					{:else}
-						<b>{ui.client?.host||location.hostname} → {task.server} / {task.action.repo}</b>
-						{#each task.action.paths as path}<div>{path}</div>{/each}
-					{/if}
-					{#if task.calendar?.kind==='cron'}
-						<code>Cron · {task.calendar.expression}</code>
-					{/if}
-
-				{:catch}<small role="alert">Could not open the definition.</small>{/await}
-			</div>
-		{/if}
-	</details>
- {#if run}<TaskProgress r={run}/>{/if}
+<article class={['record',{inactive:row.disabled,expanded}]} aria-label={row.kind+' · '+row.server}>
+ <TaskFill {pct} running={run?.state==='running'}/>
+ <button class="icon fold toggle" title={label} aria-label={label} aria-expanded={expanded} onclick={()=>expanded=!expanded}>
+  {#if expanded}<PanelTopClose size={16}/>{:else}<PanelTopOpen size={16}/>{/if}
+ </button>
+ <TaskActions {row}/>
+ <button class="plain heading" aria-expanded={expanded} onclick={()=>expanded=!expanded}>
+  {row.kind==='restore'?'Restore':'Backup'}
+  {#if pct!==null}<strong>{pct}%</strong>{/if}
+ </button>
+ <small class="phase">{row.disabled?'Disabled':status(run)}</small>
+ {#if expanded}
+  <TaskBody {row}/>
+  {#if run}<TaskProgress r={run}/>{/if}
+ {:else}
+  <TaskRibbon {row} r={run}/>
+  {#if run?.error}<small class="run-error" role="alert">{run.error}</small>{/if}
+ {/if}
 </article>
+<style>
+ .record{position:relative;isolation:isolate}
+ .toggle{float:right;margin:4px 5px 0 0}
+ .heading{padding:8px 13px 0;color:var(--accent)}
+ .phase{padding:1px 13px 6px}
+ .inactive .heading{color:var(--muted)}
+</style>

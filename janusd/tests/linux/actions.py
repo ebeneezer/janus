@@ -10,6 +10,7 @@ def actions(call, url, task):
     copy = url + '/' + 'f' * 32
     call(entry, task)
     first, = call(url)
+    assert first['repos']==['sample']
     assert first['revision'] == 1
     assert not first['disabled']
 

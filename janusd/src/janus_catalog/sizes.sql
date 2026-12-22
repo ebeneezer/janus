@@ -5,7 +5,7 @@ WITH page_items AS MATERIALIZED (
 )
 SELECT item||jsonb_build_object(
  'files',CASE WHEN (item->>'folder')::boolean THEN t.files ELSE 1 END,
- 'folders',coalesce(t.folders,0),
+ 'folders',coalesce(t.folders,0),'latest_ns',t.latest_ns::text,
  'latest', CASE WHEN a.borg_id IS NOT NULL THEN jsonb_build_object('archive',encode(a.borg_id,'hex'),'ordinal',l.ordinal,'started',a.started_at) END,
  'bytes',coalesce(t.bytes,l.bytes,0)::text)
 FROM page_items

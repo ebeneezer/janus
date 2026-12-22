@@ -14,5 +14,5 @@ GRANT SELECT, INSERT, DELETE ON snapshot, published, blocks, tip, path_state, fo
  facts, archive_text, criteria, block_files TO janusd_indexer;
 GRANT SELECT ON node, latest TO janusd_indexer;
 GRANT SELECT, INSERT ON attr_text TO janusd_indexer;
-GRANT UPDATE (files,folders,bytes) ON totals TO janusd_indexer;
+GRANT UPDATE (files,folders,bytes,latest_ns) ON totals TO janusd_indexer;
 RESET search_path;

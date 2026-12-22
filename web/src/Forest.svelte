@@ -1,36 +1,35 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {Plus, Trees, Search} from '@lucide/svelte'
-	import {ui} from './state.svelte'
-	import {tree,open,root} from './servers.svelte'
-	import Tree from './Tree.svelte'
-	let groups=$derived.by(()=>{
-		const map=new Map(tree.all.map(s=>[s.name,[] as typeof ui.repos] as const))
-		for (const r of ui.repos) {
-			const key=root(r)
-			if(!map.has(key))map.set(key,[])
-			map.get(key)!.push(r)
-		}
-		return [...map].sort(([a],[b])=>a.localeCompare(b))
-	})
+ import {Trees,Search,Settings} from '@lucide/svelte'
+ import {ui} from './state.svelte'
+ import {tree} from './servers.svelte'
+ import Tree from './Tree.svelte'
+ import HostEditor from './HostEditor.svelte'
+ import './turn.css'
+ let editing=$derived(!!tree.configure)
+ let hosts=$derived(tree.all.map(s=>s.name).sort((a,b)=>a.localeCompare(b)))
 </script>
 <aside class="zone forest">
-	<section>
-		<h2><Trees size={17}/><span class="wide">Backup forest</span>
-			<span class="spacer wide"></span>
-		</h2>
-		<div class="pad stack">
-			{#if groups.length}
-				<label class="search wide"><Search size={15}/><input type="search" placeholder="Filter hosts" bind:value={ui.query}/></label>
-				{#each groups.filter(([x])=>x.toLowerCase().includes(ui.query.toLowerCase())) as [name,repos]}
-					<Tree {name} {repos}/>
-				{:else}<small>No matches</small>{/each}
-			{:else}
-				<p>{ui.loading?'Loading…':ui.online?'No hosts configured.':'Connection unavailable.'}</p>
-			{/if}
-			{#if !tree.remote}<button class="new" title="Add host" aria-label="Add host" disabled={ui.busy} onclick={()=>open('')}>
-				<Plus size={16}/><span class="wide">Add host</span>
-			</button>{/if}
-		</div>
-	</section>
+ <section>
+  <h2>{#if editing}<Settings size={17}/>Host settings{:else}<Trees size={17}/>Backup forest{/if}</h2>
+  <div class="pages">
+   <div class={['track',{next:editing}]}>
+    <div inert={editing}>
+     <div class="pad stack">
+      {#if hosts.length}
+       <label class="search"><Search size={15}/><input type="search" placeholder="Filter hosts" bind:value={ui.query}/></label>
+       {#each hosts.filter(n=>n.toLowerCase().includes(ui.query.toLowerCase())) as name (name)}
+        <Tree {name}/>
+       {:else}<small>No matches</small>{/each}
+      {:else}
+       <p>{ui.loading?'Loading…':ui.online?'No hosts configured.':'Connection unavailable.'}</p>
+      {/if}
+     </div>
+    </div>
+    <div inert={!editing}>
+     {#if editing}<HostEditor name={tree.configure}/>{/if}
+    </div>
+   </div>
+  </div>
+ </section>
 </aside>

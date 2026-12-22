@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! One worker per server. Interval changes preserve an active import.
 use super::{Telemetry, status::Status, watch::pass};
 use crate::configuration::Server;
 use tokio::{
@@ -29,14 +28,8 @@ impl Control {
 		if old.is_some_and(|o| {
 			o.repositories == c.repositories && o.indexer.enabled == c.indexer.enabled && o.borg_version == c.borg_version
 		}) {
-			if self.period.send_if_modified(|n| {
-				if *n == secs {
-					false
-				} else {
-					*n = secs;
-					true
-				}
-			}) {
+			if *self.period.borrow() != secs {
+				self.period.send_replace(secs);
 				self.state.borrow().interval(secs)
 			}
 			return;
@@ -58,8 +51,10 @@ impl Control {
 			loop {
 				let start = Instant::now();
 				let interval = Duration::from_secs(*period.borrow_and_update());
+				state.due(start + interval);
 				pass(&c, &state, &stats).await;
 				let pause = interval.saturating_sub(start.elapsed()).max(Duration::from_secs(1));
+				state.due(Instant::now() + pause);
 				tokio::select! {_=sleep(pause)=>{},v=period.changed()=>if v.is_err(){break}}
 			}
 		}));

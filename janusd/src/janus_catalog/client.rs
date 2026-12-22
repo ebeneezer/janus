@@ -7,6 +7,7 @@ use std::time::Duration;
 use tokio::time::timeout;
 
 pub(crate) fn attach(app: Router, hub: Hub) -> Router {
+	let app = crate::janus_host::client(app, hub.clone());
 	let names: Vec<_> = hub.links.keys().cloned().collect();
 	app.route(
 		"/api/client/peers",

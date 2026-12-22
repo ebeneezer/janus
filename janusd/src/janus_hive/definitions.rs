@@ -6,12 +6,7 @@ pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> R
 	match op {
 		Call::Run { .. } => super::run::change(db, host, device, op).await,
 		Call::Definitions { after } if after.is_empty() || valid_id(&after) => {
-			let rows = db
-				.query(
-					"SELECT header FROM hive.definition WHERE server=$1 AND device=$2 AND id>$3 ORDER BY id LIMIT 50",
-					&[&host, &device, &after],
-				)
-				.await?;
+			let rows = db.query(include_str!("headers.sql"), &[&host, &device, &after]).await?;
 			Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
 		}
 		Call::Save { id, task, revision }

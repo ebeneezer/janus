@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
 	import {editing} from './editing.svelte'
-	import RepoIcon from './RepoIcon.svelte'
+	import RepoStats from './RepoStats.svelte'
+ import RepoIcon from './RepoIcon.svelte'
  import {ui,select} from './state.svelte'
 	import {open,tree} from './servers.svelte'
 	import {keysFor} from './drafts.svelte'
@@ -15,10 +16,15 @@
 <button class="row" aria-pressed={active} aria-label={name} disabled={ui.busy}
 	title={!edit&&active&&tree.remote?'Deselect '+name:name}
 	onclick={()=>edit?edit.focus(repo.name):active&&tree.remote?open(focus):select(repo.name,focus)}>
-	<RepoIcon server={focus} repo={repo.name}/><span class="crop">{name}{#if repo.location}<small>{repo.location}</small>{/if}</span>
+	<RepoIcon server={focus} repo={repo.name}/><span class="body"><span class="crop">{name}</span>
+  {#if tree.remote}<RepoStats stats={repo.metrics}/>
+  {:else if repo.location}<small>{repo.location}</small>{/if}
+ </span>
 	<span class="spacer"></span>
 	{#if count}<span class="badge" title={count+' selected'}>{count}</span>{/if}
 </button>
 <style>
+ .body{min-width:0}
+ .crop{display:block}
 	.badge{font-size:12px;border-radius:10px;padding:1px 7px;background:var(--pale);color:var(--accent)}
 </style>

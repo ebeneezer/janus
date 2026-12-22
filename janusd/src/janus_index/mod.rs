@@ -19,7 +19,7 @@ pub(crate) use control::{Control, Report};
 #[derive(serde::Deserialize, PartialEq)]
 struct Inventory(String, String, Vec<String>);
 
-#[derive(serde::Deserialize, Clone, PartialEq)]
+#[derive(serde::Deserialize, serde::Serialize, Clone, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Settings {
 	pub enabled: bool,

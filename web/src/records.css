@@ -3,14 +3,11 @@
 .tasklist .fold:hover{color:var(--accent);border-color:var(--accent);background:var(--pale)}
 .tasklist .fold.danger:hover{color:var(--danger);border-color:var(--danger);background:var(--paper)}
 .record{flex:0 0 min(445px,100%);min-width:0;max-width:100%;background:var(--panel);
- border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+ border:1px solid var(--line);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
 .record.expanded{flex-basis:680px}
-.record summary{padding:11px 13px;min-height:44px}
-.record summary small{padding-top:5px;clear:both}
-.record.inactive summary{color:var(--muted)}
 .record.inactive .task-actions [aria-label="Enable task"]{color:var(--accent);background:var(--pale)}
 .record .stack{gap:10px;border-top:1px solid var(--line)}
-.task-actions{display:flex;align-items:center;float:right;margin:4px 5px 0 0;gap:1px}
+.task-actions{display:flex;align-items:center;float:right;margin:4px 0 0;max-width:calc(100% - 42px);flex-wrap:wrap;gap:1px}
 .task-actions small{color:var(--danger);padding-inline:6px}
 .record [role=alert]{clear:both}
 @media(max-width:500px){

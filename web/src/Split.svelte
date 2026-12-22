@@ -11,7 +11,7 @@
 		persist()
 	}
 </script>
-<button class="split" aria-label={field==='left'?'Resize forest':'Resize workspace'}
+<button class="split" aria-label={field==='left'?'Resize forest':'Resize repositories'}
 	title="Drag to resize · Double click to reset" disabled={folded(field)||(field==='mid'&&folded('right'))}
 	onpointerdown={e=>{start=e.clientX;initial=layout[field];e.currentTarget.setPointerCapture(e.pointerId)}}
 	onpointermove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))adjust(initial+e.clientX-start)}}

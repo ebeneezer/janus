@@ -31,3 +31,22 @@ New systemd credentials or mount access require a unit update and service
 restart. The client profile has no TOML file.
 
 See [indexer setup](indexer.md).
+
+## Editing a host in Backup forest
+
+The gear opens host settings in the left pane. An enrolled client sends a
+typed settings update over the existing authenticated connection. The
+server preserves repository paths and checks the file revision, installed
+device certificates and active settings. Reload before editing a stale copy.
+A changed bind address or server name can require updating peer bootstrap
+addresses or certificates. Existing tasks and drafts use the previous server
+name. Provision credentials separately before adding a device.
+
+For editing under ProtectSystem=strict, use a dedicated directory such as
+`/etc/janusd.d` (owner root, group janusd, mode 0770). Place server.toml
+there, initially readable by the service. Point /etc/janusd.toml to it with
+a symlink or set JANUSD_CONFIG to the file. Allow only that directory for
+settings with `ReadWritePaths=/etc/janusd.d`. Keep service credentials in
+their separate root-only directory. Reload systemd and restart the service
+after changing its sandbox. Web edits atomically replace the real file
+with mode 0600. Manual edits by rename must target the real path.

@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import type {Run} from './runs.svelte'
+ import {percent,mb} from './taskStats'
  import './progress.css'
  import TaskRates from './TaskRates.svelte'
  let {r}:{r:Run}=$props()
  let active=$derived(r.state==='running')
- let pct=$derived(r.state==='complete'||r.state==='waiting'?100:r.total?Math.min(99,Math.floor(100*(r.bytes||0)/r.total)):null)
- const mb=(n=0)=>(n/1000000).toLocaleString(undefined,{maximumFractionDigits:2})+' MB'
+ let pct=$derived(percent(r))
  let samples=$derived(r.chart?.length?r.chart:r.rate?[r.rate]:[])
  let peak=$derived(Math.max(1,...samples))
  let points=$derived([0,...samples].map((x,i)=>

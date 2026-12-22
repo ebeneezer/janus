@@ -15,6 +15,7 @@ pub(crate) fn api(
 	let app = crate::janus_release::attach(super::export::attach(app, config)?)?;
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Postgres::new()?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
+	let api = crate::janus_host::server(api);
 	Ok(app.merge(devices::routes(crate::janus_hive::attach(api, config, workers)?, d)))
 }
 async fn read(
@@ -27,7 +28,7 @@ async fn read(
 	}
 	if matches!(q.view, super::View::Repositories) {
 		return Ok(super::page::response(
-			serde_json::json!({"borg_version":host.borg_version,"repositories":host.repositories.keys().collect::<Vec<_>>()}),
+			super::inventory::list(&host, db.as_ref(), &q).await,
 			stats,
 		));
 	}

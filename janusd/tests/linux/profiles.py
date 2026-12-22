@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import contextlib, http.client, json, os, socket, subprocess, sys, tempfile, time
+import contextlib,http.client,json,os,socket,subprocess,sys,tempfile,time
 
 binary, root = map(os.path.abspath, sys.argv[1:])
 with tempfile.TemporaryDirectory() as data, contextlib.ExitStack() as stack:
@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as data, contextlib.ExitStack() as stack:
                 r=c.getresponse()
                 assert r.status==status,(path,r.status)
                 return r.read()
-        for attempt in range(100):
+        for i in range(100):
             try:
                 assert json.loads(get('/api/health'))['status']=='ok'
                 return get
@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory() as data, contextlib.ExitStack() as stack:
     server('/',404)
     server('/api/cfg',404)
     server('/api/repos',404)
+    server('/api/host',404)
     server('/api/client',404)
     server("/api/client/definitions",404)
     assert json.loads(client("/api/client/definitions"))==[]
@@ -43,4 +44,4 @@ with tempfile.TemporaryDirectory() as data, contextlib.ExitStack() as stack:
         stats=json.loads(get("/api/telemetry"))
         assert stats["profile"] == profile
         assert bool(stats["stages"]["borg_probe"]) == (profile=="server")
-    print('Profiles OK', info)
+    print('Profiles OK')

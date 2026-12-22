@@ -18,7 +18,10 @@ owner, with the previous importer stopped.
 2. Run `projection.sql`. This takes brief exclusive locks to replace two
    materialized read tables with views over their existing data. Active block
    counts and tips resolve generations and archive positions on demand.
-3. Run `grants.sql`. Supply a root-only libpq-style connection string through
+3. Apply `clocks.sql` with psql and ON_ERROR_STOP. This is also the upgrade
+   path from 0.1.17. It adds one nullable column and populates it under
+   the writer lock. Allow temporary disk space and time for the initial rollup.
+4. Run `grants.sql`. Supply a root-only libpq-style connection string through
    systemd `LoadCredential=indexer:/etc/janusd/indexer` or supply an
    encrypted credential with `LoadCredentialEncrypted=indexer:/etc/janusd/indexer.cred`. The current SQL
    transport uses a private LAN without TLS. Clients only use the daemon.
@@ -34,3 +37,19 @@ From `janusd/`, run `python3 -B tests/linux/indexer.py /absolute/path/to/janusd`
 and repeat with `index_scale.py`. Both tests create private PostgreSQL clusters
 and disposable Borg repositories. Run as a regular user with PostgreSQL
 tools, Python, Borg 1.4 and OpenSSL on PATH.
+
+## Folder metrics
+
+Each totals row is keyed by origin and path. Files and bytes count the
+merged tree once. Folder counts include the folder itself, except for the
+synthetic root. The latest timestamp is the maximum archived modification
+time among descendants, in nanoseconds. An empty subtree has no such time.
+
+A publication applies signed size and count deltas. Affected directories
+recompute their maximum from children, deepest first. Unchanged subtrees
+supply cached maxima. This also handles a deleted maximum and handles
+removals anywhere in the archive inventory. Only committed data is visible.
+
+Repository size is the sum of logical root sizes across origins. The backup
+date is the latest published archive end, falling back to its start time.
+The index check time is separate. Validate with tests/linux/shrink.py.

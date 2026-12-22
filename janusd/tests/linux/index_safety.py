@@ -31,4 +31,5 @@ def resume(root,addr,published):
     published(0)
     assert sql('SELECT count(*) FROM janus_browse.node')=='0'
     assert sql('SELECT count(*) FROM janus_browse.facts')=='0'
+    assert sql('SELECT files,folders,bytes,latest_ns FROM janus_browse.totals')=='0|0|0|'
     print('Shared blocks, rollback, restart, removal and unchanged poll OK')

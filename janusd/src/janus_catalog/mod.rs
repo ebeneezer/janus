@@ -6,6 +6,7 @@ mod database;
 pub(crate) mod devices;
 mod export;
 mod identities;
+mod inventory;
 pub(crate) mod listener;
 mod page;
 mod pipe;

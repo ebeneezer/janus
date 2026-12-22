@@ -12,7 +12,7 @@ def init(root,stack):
     ddl=Path('sql').absolute()
     setup(root,stack)
     os.environ['PGOPTIONS']='-c jit=off'
-    files=[*sorted((ddl/'catalog').glob('*.sql')),*sorted((ddl/'browse').glob('*.sql')),*[ddl/'indexer'/f for f in ('lookup.sql','projection.sql','grants.sql')]]
+    files=[*sorted((ddl/'catalog').glob('*.sql')),*sorted((ddl/'browse').glob('*.sql')),*[ddl/'indexer'/f for f in ('lookup.sql','projection.sql','clocks.sql','grants.sql')]]
     sql('CREATE ROLE janusd_indexer LOGIN;CREATE ROLE janusd_reader')
     run('psql','-Xq','-v','ON_ERROR_STOP=1','-d','one',*[v for f in files for v in ('-f',f)])
     os.environ.update(CREDENTIALS_DIRECTORY=root,JANUSD_CONFIG=root+'/server.toml',
@@ -43,3 +43,7 @@ def wait(addr,check):
         if check(row):
             return row
     raise AssertionError((row,Path('lab.log').read_text()[-1000:]))
+
+def check_clock(seconds):
+    rows=sql("SELECT latest_ns FROM janus_browse.totals").splitlines()
+    assert rows==[str(seconds*10**9)]*3,rows

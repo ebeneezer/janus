@@ -13,7 +13,7 @@
 </script>
 <div class="zone workspace">
 	<section>
-		<h2><Layers size={17}/>Workspace</h2>
+		<h2><Layers size={17}/>Repositories</h2>
 		<div class="pad stack">
 			{#if focus}
 				{#if tree.remote}<ServerStatus count={repos.length}/>

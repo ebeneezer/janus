@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {SvelteMap,SvelteSet} from 'svelte/reactivity'
 export type Context={server:string,repo:string,generation:string,criteria?:object|null}
-export type Entry={latest?:Pick<Version,'archive'|'started'|'ordinal'>,files:number,folders:number,bytes:string,file:number|null,origin:number,path:string,label:string,leaf:boolean,folder:boolean,count:number}
+export type Entry={latest_ns?:string|null,latest?:Pick<Version,'archive'|'started'|'ordinal'>,files:number,folders:number,bytes:string,file:number|null,origin:number,path:string,label:string,leaf:boolean,folder:boolean,count:number}
 export type Version={archive:string,ordinal:number,started:string,name:string,size:string|null,user:string|null,
 	group:string|null,uid:string|null,gid:string|null,mode:string,mtime:string,matched:boolean}
 export type Page<T>={items:T[],more:boolean,generation:string}

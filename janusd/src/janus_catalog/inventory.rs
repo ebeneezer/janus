@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use super::{Request, query::Catalog};
+use crate::configuration::Server;
+use serde_json::{Value, json};
+
+pub(super) async fn list(c: &Server, db: &dyn Catalog, q: &Request) -> Value {
+	let names: Vec<_> = c.repositories.keys().collect();
+	let mut metrics = db.page(q).await.unwrap_or_else(|_| {
+		tracing::warn!("repository totals unavailable");
+		Value::Null
+	});
+	if let Some(map) = metrics.as_object_mut() {
+		map.retain(|name, _| c.repositories.contains_key(name));
+	}
+	json!({"borg_version":c.borg_version,"repositories":names,"metrics":metrics})
+}

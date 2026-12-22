@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Server-only bootstrap. No embedded state or client configuration is opened.
 use serde::Deserialize;
 use std::{collections::BTreeMap, env, fs, net::IpAddr, path::PathBuf};
 
@@ -29,7 +28,10 @@ impl Server {
 			Err(e) if e.kind() == std::io::ErrorKind::NotFound && custom.is_none() => return Ok(Self::default()),
 			Err(e) => return Err(e.into()),
 		};
-		let cfg: Self = toml::from_str(&raw).map_err(|_| "invalid janusd TOML")?;
+		Self::parse(&raw)
+	}
+	pub fn parse(raw: &str) -> Result<Self, super::BoxError> {
+		let cfg: Self = toml::from_str(raw).map_err(|_| "invalid janusd TOML")?;
 		janusd::janus_ident::validate_name(&cfg.name)?;
 		if let Some(n) = cfg.loglevel
 			&& !(1..=4).contains(&n)

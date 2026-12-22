@@ -20,6 +20,6 @@ export function persist() {
 	clearTimeout(timer)
 	timer = setTimeout(async()=>{
 		try { await request(key,'PUT',{schema_version:1,...layout}) }
-		catch(e) { ui.error='Workspace could not be saved. '+String(e) }
+		catch(e) { ui.error='Layout could not be saved. '+String(e) }
 	},250)
 }

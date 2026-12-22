@@ -9,6 +9,9 @@ pub(super) trait Catalog: Send + Sync {
 }
 
 pub(super) async fn execute(db: &Transaction<'_>, q: &Request) -> Result<Value> {
+	if matches!(q.view, super::View::Repositories) {
+		return Ok(db.query_one(include_str!("summary.sql"), &[]).await?.get(0));
+	}
 	let row=db.query_one(
   "select repo_id,generation_id::text from janus_browse.snapshot s join catalog.repository r using(repo_id,borg_id,name) join catalog.catalog_generation g using(repo_id,manifest_id,generation_id) where name=$1",
   &[&q.repo]).await?;

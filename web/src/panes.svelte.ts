@@ -11,5 +11,6 @@ export function empty(field:Field){
 	return tree.remote&&!tree.all.length
 }
 export function folded(field:Field){
-	return empty(field)||(panes[field]??!!(editing.current||ui.active))
+	if(field==="left"&&tree.configure)return !!panes.left
+ return empty(field)||(panes[field]??!!(editing.current||ui.active))
 }

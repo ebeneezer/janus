@@ -6,6 +6,7 @@ mod cpu;
 mod janus_catalog;
 mod janus_definition;
 mod janus_hive;
+mod janus_host;
 mod janus_index;
 mod janus_log;
 mod janus_paths;

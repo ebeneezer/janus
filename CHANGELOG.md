@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.18 · Host settings, subtree metrics and compact tasks
+
+- Edit host settings in the forest over the existing authenticated connection.
+  Follow the server's next index check with a countdown in Repositories.
+- Show logical sizes, file counts and backup dates. Materialize subtree
+  timestamps alongside counts and sizes, including after removals.
+- Start each task card compact. Show a background fill with a clipped wave
+  and scroll transfer data only during a run. Respect reduced motion.
+- Before upgrading, apply the folder clock migration and set up a dedicated
+  writable settings directory on servers that should accept edits.
+
 ### 0.1.17 · Live server configuration and task rates
 
 - Reload changed server TOML, retain working settings on failure and

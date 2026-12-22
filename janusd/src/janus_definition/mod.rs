@@ -4,6 +4,7 @@ mod calendar;
 #[cfg(test)]
 mod calendar_tests;
 mod cron;
+mod header;
 mod model;
 #[cfg(test)]
 mod tests;

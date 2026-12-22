@@ -2,6 +2,7 @@
 //! Server-only configuration lifecycle.
 mod epoch;
 mod file;
+pub(crate) use file::check;
 mod serve;
 use crate::{Telemetry, configuration::Server, janus_index::Control, janus_log::Log, profile::Profile};
 type Result<T> = std::result::Result<T, crate::BoxError>;
@@ -20,6 +21,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 	let profile = Profile::new(stats, index.report()).await;
 	let mut epoch = epoch::start(&cfg, bind(&cfg), &profile, None).await?;
 	index.apply(None, &cfg, &profile.stats).await;
+	crate::janus_host::activated(&cfg);
 	tracing::info!(loglevel = crate::janus_log::level(), "server started");
 	loop {
 		let candidate = tokio::select! {
@@ -38,6 +40,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 			log.set(c.loglevel)?;
 			index.apply(Some(&cfg), &c, &profile.stats).await;
 			cfg = c;
+			crate::janus_host::activated(&cfg);
 			tracing::info!(
 				loglevel = crate::janus_log::level(),
 				indexer = cfg.indexer.enabled,

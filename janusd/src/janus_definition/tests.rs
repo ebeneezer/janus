@@ -14,6 +14,12 @@ fn one_target_many_repos() {
 	  "version":{"archive":"c".repeat(64),"started":"2026-12-01T00:00:00Z","ordinal":12}}
 	]}});
 	assert!(valid(&t));
+	t["action"]["items"][0]["bytes"] = json!(15);
+	t["action"]["items"][1]["bytes"] = json!(21);
+	let task: Definition = serde_json::from_value(t.clone()).unwrap();
+	let h = task.header("id");
+	assert_eq!(h["planned"], 36);
+	assert_eq!(h["repos"], json!(["a", "b"]));
 	let a = t["action"]["items"][0].clone();
 	t["action"]["items"][1]["server"] = json!("other");
 	assert!(!valid(&t));

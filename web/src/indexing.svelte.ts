@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 type Report={stage:'checking'|'ready'|'retry',checked_ms?:number}
-export type Indexer={enabled:boolean,interval_seconds:number,repositories:Record<string,Report>}
+export type Indexer={enabled:boolean,interval_seconds:number,remaining_ms?:number,repositories:Record<string,Report>}
 export const progress=$state<{server:string,info?:Indexer}>({server:''})
 
 export function details(row?:Report){
