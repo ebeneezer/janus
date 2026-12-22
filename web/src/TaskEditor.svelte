@@ -26,7 +26,7 @@
 				<button class="plain" onclick={()=>edit.selecting=false}><ArrowLeft size={16}/>Back</button>
 				<small>{edit.items.size} selected</small>
 				<span class="spacer"></span>
-				<button class="new" disabled={!edit.items.size} onclick={()=>edit.selecting=false}>Target &amp; time <ArrowRight size={15}/></button>
+				<button class="new" disabled={!edit.items.size} onclick={()=>edit.selecting=false}>Details <ArrowRight size={15}/></button>
 			</div>
 			{#key edit.repo}<EditBrowser {edit}/>{/key}
 		{:else}

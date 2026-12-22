@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.28 · Task details
+
+- Label the next step Details when creating and editing a restore task.
+
 ### 0.1.27 · Inline repository removal
 
 - Show the Trash icon on hover and focus on every repository. Use the

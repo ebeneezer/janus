@@ -35,7 +35,7 @@
 				</div>
 				{#if !backup}
 					<span class="spacer"></span>
-					<button class="new" bind:this={go} disabled={!keys.length} onclick={()=>turn(true)}>Target &amp; time <ArrowRight size={15}/></button>
+					<button class="new" bind:this={go} disabled={!keys.length} onclick={()=>turn(true)}>Details <ArrowRight size={15}/></button>
 				{/if}
 			</div>
 			<div hidden={backup}><Browser {ctx}/></div>

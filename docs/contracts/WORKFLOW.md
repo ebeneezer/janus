@@ -56,7 +56,7 @@ One restore definition uses one server and one destination directory on
 one client. Switching repositories changes the tree on the right. Keep
 marks and expanded branches per repository, origin and generation.
 Accumulate marks from all repositories of this server only. Check the
-combined selection under **Target & time**. **Edit selection** returns
+combined selection under **Details**. **Edit selection** returns
 to the tree. A backup uses local source paths and one selected repository.
 
 #### Client paths
