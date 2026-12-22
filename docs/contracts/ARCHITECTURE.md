@@ -243,6 +243,8 @@ Im Web-UI wird dieses Objekt als navigierbarer Teilbaum dargestellt.
 
 ## 11. One trust boundary per Janus network
 
+See the [deferred Janus Hive enrollment proposal](../decisions/0002-janus-hive.md).
+
 Enroll a machine once. Every member can perform every Janus operation
 throughout that network, including configuration and maintenance.
 Nonmembers have no access. There are no per-server logins, per-item

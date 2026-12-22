@@ -36,3 +36,5 @@ different access rights are required.
 This decision supersedes the previous application role checks in the
 architecture, data model, task and workflow contracts. It approves this
 access model only. The enrollment protocol remains a separate design choice.
+
+The [Janus Hive enrollment proposal](0002-janus-hive.md) records a deferred approach to admission.
