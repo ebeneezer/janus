@@ -21,11 +21,14 @@
   {#if expanded}<PanelTopClose size={16}/>{:else}<PanelTopOpen size={16}/>{/if}
  </button>
  <TaskActions {row}/>
- <button title={row.name||row.kind} class="plain heading" aria-expanded={expanded} onclick={()=>expanded=!expanded}>
-  {row.name||(row.kind==='restore'?'Restore':'Backup')}
-  {#if pct!==null}<strong>{pct}%</strong>{/if}
- </button>
- <small class="phase">{row.name?(row.kind==="backup"?"Backup":"Restore")+" · ":""}{row.disabled?'Disabled':status(run,row.kind==='backup')}</small>
+ <div class="summary">
+  <button class="plain heading" aria-expanded={expanded} onclick={()=>expanded=!expanded}>
+   {row.name||(row.kind==='restore'?'Restore':'Backup')}
+  </button>
+  <small class="phase">{row.name?(row.kind==='backup'?'Backup':'Restore')+' · ':''}{row.disabled?'Disabled':status(run,row.kind==='backup')}
+   {#if pct!==null}<strong>{pct}%</strong>{/if}
+  </small>
+ </div>
  {#if expanded}
   <TaskBody {row}/>
   {#if run}<TaskProgress r={run}/>{/if}
@@ -37,7 +40,4 @@
 <style>
  .record{position:relative;isolation:isolate}
  .toggle{float:right;margin:4px 5px 0 0}
- .heading{overflow-wrap:anywhere;max-width:100%;text-align:left;padding:8px 13px 0;color:var(--accent)}
- .phase{padding:1px 13px 6px}
- .inactive .heading{color:var(--muted)}
 </style>

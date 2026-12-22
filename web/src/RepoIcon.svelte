@@ -4,7 +4,22 @@
  import {progress,details} from './indexing.svelte'
  let {server,repo,size=17}:{server:string,repo:string,size?:number}=$props()
  let row=$derived(progress.server===server?progress.info?.repositories[repo]:undefined)
- let busy=$derived(row?.stage==='checking')
+ let recent=$state(false)
+ let checked=$derived(row?.checked_ms)
+ let ready=$derived(row?.stage==='ready')
+ let key='',previous:number|undefined
+ $effect(()=>{
+  const id=JSON.stringify([server,repo])
+  const changed=id===key&&previous!==undefined&&checked!==previous
+  key=id
+  previous=checked
+  recent=changed&&ready
+  if(changed&&ready){
+   const timer=setTimeout(()=>recent=false,2600)
+   return ()=>clearTimeout(timer)
+  }
+ })
+ let busy=$derived(row?.stage==='checking'||ready&&recent)
 </script>
 <span class={{busy}} title={details(row)} role="img" aria-label={details(row)||'Repository'}>
  {#if row?.stage==='retry'}

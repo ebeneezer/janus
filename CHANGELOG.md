@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.24 · Consistent task cards and repository feedback
+
+- Match task and repository backgrounds. Limit the progress fill to active transfers.
+- Pulse each repository when its completed check advances between status samples.
+
 ### 0.1.23 · Client backups and named tasks
 
 - Send file and directory backups to an explicit Borg 1.4 destination. Publish only

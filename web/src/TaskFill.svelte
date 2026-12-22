@@ -2,13 +2,12 @@
 <script lang="ts">
  let {pct,running}:{pct:number|null,running:boolean}=$props()
 </script>
-{#if pct!==null}
+{#if running&&pct!==null}
  <div class={['fill',{running}]} style:width={pct+'%'} aria-hidden="true"></div>
 {/if}
 <style>
  .fill{position:absolute;inset:0 auto 0 0;z-index:-1;overflow:hidden;pointer-events:none;
-  background:color-mix(in srgb,var(--accent) 10%,transparent)}
- .running{background:color-mix(in srgb,var(--accent) 19%,transparent)}
+  background:color-mix(in srgb,var(--accent) 19%,transparent)}
  @media(prefers-reduced-motion:no-preference){
   .fill{transition:width var(--transition-time) linear}
   .running::after{content:"";position:absolute;inset:0;

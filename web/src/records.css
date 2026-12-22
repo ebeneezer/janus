@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .tasklist .fold,.servermetric .fold{position:static}
 .servermetric .fold{margin-inline-start:auto}
-.record{flex:0 0 min(445px,100%);min-width:0;max-width:100%;background:var(--panel);
+.record{flex:0 0 min(445px,100%);min-width:0;max-width:100%;background:transparent;
  border:1px solid var(--line);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
 .record.expanded{flex-basis:680px}
+.record:hover,.record.expanded{background:var(--pale)}
 .record .stack{gap:10px;border-top:1px solid var(--line)}
 .task-actions{display:flex;align-items:center;float:right;margin:4px 0 0;max-width:calc(100% - 42px);flex-wrap:wrap;gap:1px}
 .task-actions small{color:var(--danger);padding-inline:6px}
@@ -16,3 +17,9 @@
  .tasklist h2{padding-left:11px}
  .task-grid{padding:10px;gap:9px;max-height:55dvh}
 }
+
+.record .summary{display:flow-root;min-width:145px;overflow-wrap:anywhere}
+.record .heading{padding:8px 13px 0;color:var(--accent);text-align:left;max-width:100%;justify-content:flex-start}
+.record.inactive .heading{color:var(--muted)}
+.phase{padding:1px 13px 6px}
+.phase strong{color:var(--accent);margin-left:4px}

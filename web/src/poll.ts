@@ -22,6 +22,7 @@ export function poll(server:string,show:(data:Status|null)=>void){
     next.deadline=performance.now()+idx.remaining_ms
     delay=Math.min(delay,Math.max(800,idx.remaining_ms+110))
    }
+   if(Object.values(idx?.repositories??{}).some(r=>r.stage==='checking'))delay=650
    show(next)
    progress.info=idx
    const cycle=Object.values(idx?.repositories??{}).map(r=>r.checked_ms).join()
