@@ -14,6 +14,6 @@ h2{padding:0 17px;min-height:51px;font-size:14px;border-bottom:1px solid var(--l
 .stack{display:flex;flex-direction:column;gap:14px}
 button.split{height:100%;border:none;padding:0;width:6px;background:var(--line);border-radius:0;cursor:col-resize;touch-action:none}
 button.split:hover{background:var(--accent)}
-button.split:disabled{cursor:auto;background:var(--line)}
+button.split:disabled{cursor:default;background:var(--line)}
 .details section{max-width:900px}
 .details .pad{padding:22px;gap:18px}

@@ -35,7 +35,7 @@
 				</div>
 				{#if !backup}
 					<span class="spacer"></span>
-					<button class="new" bind:this={go} disabled={!keys.length} onclick={()=>turn(true)}>Details <ArrowRight size={15}/></button>
+					<button class="new step" bind:this={go} disabled={!keys.length} onclick={()=>turn(true)}>Details <ArrowRight size={15}/></button>
 				{/if}
 			</div>
 			<div hidden={backup}><Browser {ctx}/></div>
@@ -43,7 +43,7 @@
 		</div>
 		<div inert={!next}>
 			<div class="switches line">
-				<button class="new" bind:this={back} disabled={ui.busy} onclick={()=>turn(false)}><ArrowLeft size={15}/>Edit selection</button>
+				<button class="new step" bind:this={back} disabled={ui.busy} onclick={()=>turn(false)}><ArrowLeft size={15}/>Edit selection</button>
 			</div>
 			{#if !backup&&next!==null}<Options {server} {repo} backup={false} {keys}/>{/if}
 		</div>

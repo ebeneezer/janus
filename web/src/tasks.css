@@ -5,11 +5,11 @@
 .types{display:flex;background:var(--panel);padding:2px;border-radius:9px;border:1px solid var(--line)}
 .types button{border:none;padding:6px 14px;color:var(--muted);background:transparent}
 .types button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:var(--shadow)}
-.switches button.new{padding:8px 12px}
+button.new.step{padding:8px 12px}
 .details .treeview{max-height:calc(100dvh - 380px)}
 @media(max-width:680px){
  .details .treeview{max-height:64dvh}
  .switches{gap:5px;padding:9px 10px}
- .types button,.switches button.new{padding:7px 9px}
+ .types button,button.new.step{padding:7px 9px}
  .filterbar{padding:10px}
 }

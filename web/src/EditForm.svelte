@@ -26,7 +26,7 @@
 	<fieldset class="stack pad" disabled={ui.busy}>
 		{#if !edit.backup&&!picking}
 			<div class="line">
-				<button type="button" class="new" onclick={()=>edit.selecting=true}><ArrowLeft size={15}/>Edit selection</button>
+				<button type="button" class="new step" onclick={()=>edit.selecting=true}><ArrowLeft size={15}/>Edit selection</button>
 				<small>{edit.items.size} selected</small>
 			</div>
 			<Items items={[...edit.items.values()]} {remove}/>

@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.30 · Cursor feedback
+
+- Show an arrow over static text while keeping it selectable. Reserve the text cursor for editable fields.
+- Use the same padding for task navigation in the editor and in new tasks.
+
 ### 0.1.29 · Consistent task navigation
 
 - Match the back buttons to Details in new and edited tasks, including arrow size and hover feedback.

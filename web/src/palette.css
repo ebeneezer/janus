@@ -7,7 +7,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+body{cursor:default;margin:0;background:var(--page);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
 h2,h3,p{margin:0}
 h2,h3,b,strong{font-weight:620}
 small,p{color:var(--muted);font-size:13px;font-weight:400}

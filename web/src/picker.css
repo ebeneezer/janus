@@ -13,7 +13,7 @@
 .localrow .row{min-width:0;font-weight:500}
 .localrow svg{flex:none;color:var(--accent)}
 .localrow span{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
-.localrow input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.localrow input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--accent)}
 .picker .actions{border-top:1px solid var(--line);padding-top:10px}
 .picker details .localrows{max-height:140px;margin-top:8px}
 @media(prefers-reduced-motion:no-preference){.picker{animation:picker-open var(--transition-time) ease-out}

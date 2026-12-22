@@ -6,7 +6,7 @@
 .subtree{margin-left:18px;border-left:1px solid var(--line);padding-left:7px}
 .entry{min-width:210px;border-radius:6px;padding-left:4px}
 .entry:hover,.entry.picked{background:var(--pale)}
-.entry input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;flex:none}
+.entry input{width:14px;height:14px;accent-color:var(--accent);flex:none}
 .entry .row{padding:7px 4px;min-width:0;gap:6px;flex-wrap:wrap;color:var(--ink);font-weight:500}
 .entry .row .crop{max-width:calc(100% - 88px)}
 .entry svg,.stackmark,.stamp,.versions time{color:var(--accent)}
