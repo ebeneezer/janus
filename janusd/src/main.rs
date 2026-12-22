@@ -53,8 +53,12 @@ async fn run() -> Result<(), BoxError> {
 		cfg: CfgStore::new(store.clone()),
 		repo: RepoStore::new(store),
 	};
+	let mut app = router(state);
+	if let Some(root) = std::env::var_os("JANUSD_WEB_ROOT") {
+		app = janusd::janus_http::web::with_web_root(app, Path::new(&root))?;
+	}
 	let listener = TcpListener::bind(&args.bind).await?;
 	tracing::info!("janusd listening on {} (config db: {})", args.bind, args.config_db);
-	axum::serve(listener, router(state)).await?;
+	axum::serve(listener, app).await?;
 	Ok(())
 }

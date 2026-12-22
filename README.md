@@ -31,7 +31,8 @@ catalog adapters are planned work.
 ## Running the current daemon
 
 Use stable Rust with edition 2024 support. Local development works without
-systemd. Production targets Linux. Bind the pre-authentication API to loopback.
+systemd. Production targets Linux. Use loopback by default. For a dedicated tailnet test machine, see the
+[Debian development unit](packaging/systemd/README.md).
 
 ```sh
 cd janusd
@@ -61,8 +62,7 @@ is a closed unit. Every member can perform every Janus operation throughout
 the network after a single enrollment. Nonmembers have no access. Use separate Janus networks for
 separate trust domains. The target design uses the existing web service
 for user interactions. Indexers write directly through an in-process SQL
-adapter. The current prototype has no enrollment or access control. Keep
-its HTTP listener on loopback in an isolated development environment.
+adapter. The current prototype has no enrollment or access control. Limit access to trusted test devices.
 
 ## Contracts
 

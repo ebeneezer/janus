@@ -5,6 +5,7 @@
 mod error;
 mod routes;
 mod routes_repo;
+pub mod web;
 
 use axum::Router;
 use serde::Deserialize;

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>janusd · Development server</title>
+<link rel="icon" href="/assets/janus-app-icon-256.png">
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#151a19;color:#eef6f3}
+main{max-width:620px;margin:clamp(2rem,12vh,8rem) auto;padding:1.4rem}
+header{display:flex;align-items:center;gap:16px}
+img{border-radius:14px}
+h1{font-size:29px;letter-spacing:-.04em;margin:0}
+small,p{color:#a4b8b1}
+nav{margin:28px 0;border-top:1px solid #34423e}
+a{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:18px 8px;border-bottom:1px solid #34423e;text-decoration:none;color:inherit}
+a:hover,a:focus-visible{background:#1c2d29}
+code{color:#62d4b6;font-size:14px}
+</style>
+<main>
+<header><img src="/assets/janus-app-icon-256.png" alt="" width="58" height="58">
+<div><h1>janusd</h1><small>Development server · REST API</small></div></header>
+<nav aria-label="Live API endpoints">
+<a href="/api/health">Server status <code>GET /api/health</code></a>
+<a href="/api/repos">Repository definitions <code>GET /api/repos</code></a>
+<a href="/api/cfg">Settings <code>GET /api/cfg</code></a>
+</nav>
+<p>Each link opens a live JSON response from this daemon. An empty list means no entries have been configured.</p>
+</main>
+</html>
