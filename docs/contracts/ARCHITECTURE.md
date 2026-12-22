@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.7.0
-Status: ENTWURF (draft for review, supersedes draft 0.6.0)
+Version: 0.8.0
+Status: ENTWURF (draft for review, supersedes draft 0.7.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -12,7 +12,7 @@ Janus explores and restores Borg archives. The deployed system includes a
 browser, an SQL catalog and instances of one Rust program, `janusd`.
 Run a server instance on each managed Borg host and a client instance
 on each participating workstation or other backup/restore endpoint. Development
-starts on macOS. Linux is a deployment target. Keep OS service management,
+starts on Debian. Retain portability to macOS. Keep OS service management,
 filesystem APIs, identities and credential stores behind platform boundaries.
 The existing HTML mockup and Svelte design remain the UI baseline.
 
@@ -20,25 +20,23 @@ The existing HTML mockup and Svelte design remain the UI baseline.
 
 ```mermaid
 flowchart LR
-    UI["Browser · Svelte 5"] -->|REST and WebSocket| Web
-    subgraph Server["janusd · Borg host"]
-        Web["Axum and Tokio"] --> Runner["Task runner"]
-        Web --> Store["Typed catalog adapter"]
-        Index["Background indexer"] --> Store
-        Web --> Config["Local SQLite configuration"]
-    end
-    Index -->|local binary metadata| Repos["Borg repositories"]
+    Browser["Svelte 5"] --> Client["janusd --client · Axum and Tokio"]
+    Client --> Config["Local SQLite configuration"]
+    Client <-->|local permissions| FS["Client filesystem"]
+    Client <-->|queries, jobs and status| Server["janusd · Borg host"]
+    Server --> Runner["Task runner"]
+    Server --> Store["Typed SQL adapter"]
+    Index["Local indexer"] --> Store
+    Index -->|binary metadata| Repos["Borg repositories"]
     Runner -->|Borg subprocesses| Repos
     Store --> SQL["Shared SQL catalog"]
-    Runner <-->|authenticated jobs and status| Agent["janusd · client profile"]
-    Agent <-->|local permissions| FS["Client filesystem"]
 ```
 
-The diagram shows the Borg host selected to run the existing web service.
-Enable HTTP and WebSocket explicitly on that server instance. Additional Borg
-hosts start without a web listener. Their indexers use the same Rust interface
-to write directly to the shared SQL database. No HTTP endpoint accepts index
-data. One forest may span many hosts. A
+The diagram describes the target design. The client serves the static
+web build. The server probes Borg locally. Both profiles expose configuration
+and telemetry today. The indexer, shared catalog and job execution are
+pending. Indexers write directly to SQL. No HTTP endpoint accepts index data.
+One forest may span many hosts. A
 configured server is one tree and owns one or more repositories. Several
 servers may share a host. The active UI selection never limits the set of
 servers being indexed or running jobs. Scope routes, pagination, events,
@@ -47,15 +45,16 @@ a DNS name or the active browser tab.
 
 ### 2.1 One executable, two service profiles
 
-Use one Cargo binary target and one process name, `janusd`. Select the
-service profile explicitly in local startup configuration. Build for each
+Use one Cargo binary target and one process name, `janusd`. Default to the
+server role. Only `--client` activates the client role and the web UI. Build for each
 target platform from the same source. A profile controls initialization
 and registration of services, including listeners and background tasks.
 
 | Service | Server | Client |
 |---|---|---|
 | Configuration, identity, job messages, logging, cancellation | Yes | Yes |
-| Web UI, REST, WebSocket and scheduling | Designated server only | No |
+| Browser UI and client settings | No | Yes |
+| Configuration API and process telemetry | Yes | Yes |
 | Local Borg repository reader, indexer and SQL catalog | Yes | No |
 | Local file selection, backup source and restore destination | No | Yes |
 | Server-side Borg tasks and coordination | Yes | No |
@@ -85,8 +84,8 @@ untrusted peers. Revalidate paths at execution time, including parent
 directories and links. See TASKFRAMEWORK §5. Restrict elevated operations
 such as restoring ownership to separately authorized capabilities.
 
-Archive browsing, filtering and history use SQL and remain available while
-a client is offline. Never redirect a disconnected client's job to the web
+An online client can browse the published catalog even when a separate
+restore destination is offline. Never redirect a disconnected client's job to the web
 server's own filesystem. The client needs no SQL credentials. Commands are
 typed operations with a job ID, expiry and replay protection. Require mutually
 authenticated, encrypted communication. File bytes travel outside the browser
@@ -98,6 +97,12 @@ Use Rust 2024, Cargo, Axum and Tokio. Keep blocking storage work and bounded
 binary decoding off the HTTP executor. Separate HTTP and task budgets from
 import workers. Expose progress, counters, errors and cancellation by WebSocket.
 Only report a percentage or ETA when measurable.
+
+Collect telemetry in both profiles. Time Borg reads and SQL imports
+separately. Stream restore data with bounded buffers and backpressure.
+Measure client receipt and destination writes independently, including
+items, bytes, elapsed time and failures. Report end-to-end throughput
+at the destination. Overlapping stage durations are not additive.
 
 - **Indexer**. Start automatically at daemon startup, periodically and after
   local mutations. Account for independent writers such as scheduled backups.
@@ -196,7 +201,7 @@ revalidate stale cursors after publication. Never preload an entire tree.
 
 ## 8. systemd-Integration
 
-- `janus.service`: startet `janusd`, Type=notify, Restart=on-failure.
+- The Debian development unit `janusd.service` runs `janusd --client` with Type=exec and Restart=on-failure.
 - Scheduling belongs to janusd. Optional OS timers may request an earlier check.
 - Socket-Activation möglich (Phase 2).
 
@@ -258,7 +263,7 @@ cross-network access by matching labels or host names. Membership grants
 Janus operations. OS permissions, restore containment, collision handling
 and protection against misdirected jobs still apply automatically.
 
-Only the designated web instance needs a web listener. The local indexer
+Only client instances serve browser assets. The local indexer
 initiates its SQL connection. No import endpoint is exposed. Use a dedicated
 database per network, a separate schema owner and restricted runtime SQL
 credentials. Clients need no database credentials. Verify the SQL server's
@@ -267,8 +272,7 @@ out of logs. Use typed jobs and bounded input. Never expose arbitrary shell,
 SQL or filesystem passthrough.
 
 The current Rust prototype lacks enrollment and allows configuration
-changes without authentication. Keep it isolated on loopback until the trust
-boundary is enforced. Test one enrollment across two servers, unattended
+changes without authentication. Use loopback or an isolated development network of trusted test devices. Test one enrollment across two servers, unattended
 reconnect, automatic rejection of nonmembers, live revocation and isolation
 between two networks with identical server names.
 

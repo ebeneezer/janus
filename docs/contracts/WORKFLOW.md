@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – UX-Workflow-Vertrag
 
-Version: 0.4.0
+Version: 0.5.0
 Status: ENTWURF (background refresh, previous approved version 0.3.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
@@ -18,7 +18,10 @@ versions and destination client independently of the current selection.
 Mockup 05 remains the visual baseline. Keep its existing navigation,
 detail area and bottom task pane unchanged. The optional dock placement
 described in §2 and §7 is a prior design option, absent from the prototype.
-This revision requests no layout work.
+In the configuration view, the middle Workspace lists only repositories
+belonging to the focused Borg server. Without a focus, show a selection
+hint. The client name belongs in the toolbar. Open client settings only
+from the toolbar gear and preserve the prior selection on close.
 
 ## 2. Hauptbereiche der Oberfläche
 

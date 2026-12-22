@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Optional, read-only API landing page served alongside the REST API.
+//! Janus client UI served alongside the REST API.
 
 use std::{fs, io, path::Path};
 
@@ -25,8 +25,30 @@ pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 			page,
 		)
 	});
-	Ok(app.route("/", index.clone()).route("/index.html", index).route(
-		"/assets/janus-app-icon-256.png",
-		get(move || async move { ([(CONTENT_TYPE, "image/png")], icon) }),
-	))
+	let about = get(|| async {
+		axum::Json(serde_json::json!({
+			"profile": "client",
+			"version": env!("CARGO_PKG_VERSION"),
+			"host": std::env::var("JANUSD_HOST").ok()
+		}))
+	});
+	Ok(app
+		.route("/api/client", about)
+		.route("/", index.clone())
+		.route("/index.html", index)
+		.route(
+			"/assets/janus-app-icon-256.png",
+			get(move || async move { ([(CONTENT_TYPE, "image/png")], icon) }),
+		))
+}
+
+/// A fresh client has no saved workspace. Return JSON null without a missing-route error.
+pub fn with_workspace(app: Router, cfg: crate::janus_cfg::CfgStore) -> Router {
+	app.route(
+		"/api/client/workspace",
+		get(move || async move {
+			let value = cfg.get("janus-workspace").await.map_err(super::ApiError::from)?;
+			Ok::<_, super::ApiError>(axum::Json(value))
+		}),
+	)
 }

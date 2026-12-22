@@ -5,6 +5,7 @@
 mod error;
 mod routes;
 mod routes_repo;
+mod servers;
 pub mod web;
 
 use axum::Router;
@@ -41,6 +42,11 @@ pub fn router(state: AppState) -> Router {
 		.route(
 			"/api/cfg/{key}",
 			axum::routing::get(routes::get_cfg).put(routes::put_cfg),
+		)
+		.route("/api/servers", axum::routing::get(servers::list))
+		.route(
+			"/api/servers/{name}",
+			axum::routing::get(servers::get).put(servers::put),
 		)
 		.route("/api/repos", axum::routing::get(routes_repo::list_repos))
 		.route(

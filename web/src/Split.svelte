@@ -1,0 +1,19 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<script lang="ts">
+	import {layout, persist, reset} from './layout.svelte'
+	import {ui} from './state.svelte'
+	let {field}:{field:'left'|'mid'}=$props()
+	let start=0, initial=0
+	function adjust(w:number) {
+		const min=field==='left'?205:300
+		const max=field==='left'?405:540
+		layout[field]=Math.max(min,Math.min(max,w))
+		persist()
+	}
+</script>
+<button class="split" aria-label={field==='left'?'Resize forest':'Resize workspace'}
+	title="Drag to resize · Double click to reset" disabled={field==='left'&&!!ui.active}
+	onpointerdown={e=>{start=e.clientX;initial=layout[field];e.currentTarget.setPointerCapture(e.pointerId)}}
+	onpointermove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))adjust(initial+e.clientX-start)}}
+	onkeydown={e=>{if(e.key==='ArrowLeft')adjust(layout[field]-12);if(e.key==='ArrowRight')adjust(layout[field]+12)}}
+	ondblclick={()=>{const theme=layout.theme;reset();layout.theme=theme}}></button>

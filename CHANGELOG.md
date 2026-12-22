@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Run the server by default and the Svelte UI with `janusd --client` from one executable.
+- Configure named Borg servers, version selection and repository links. Scope the workspace to the focused server and keep client settings in the toolbar.
+- Collect process telemetry in both profiles. Install the built client assets with the Debian development service.
+
 - janus_borg: Borg subprocess skeleton – dual series pins (1.4.x / 2.0.0b), series-dispatched listing subcommands (list/repo-list), bounded line streaming with persistent buffered readers, cancel ladder (SIGTERM → grace drain → SIGKILL → reap), version probing; stub test matrix plus env-gated live tests
 
 ### Added

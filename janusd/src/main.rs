@@ -3,6 +3,8 @@
 //! janusd binary entry point: HTTP/REST server over the KV store.
 
 mod args;
+mod config_path;
+mod profile;
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -53,10 +55,12 @@ async fn run() -> Result<(), BoxError> {
 		cfg: CfgStore::new(store.clone()),
 		repo: RepoStore::new(store),
 	};
+	let cfg = state.cfg.clone();
 	let mut app = router(state);
-	if let Some(root) = std::env::var_os("JANUSD_WEB_ROOT") {
-		app = janusd::janus_http::web::with_web_root(app, Path::new(&root))?;
+	if args.client {
+		app = janusd::janus_http::web::with_workspace(app, cfg);
 	}
+	let app = profile::configure(app, args.client).await?;
 	let listener = TcpListener::bind(&args.bind).await?;
 	tracing::info!("janusd listening on {} (config db: {})", args.bind, args.config_db);
 	axum::serve(listener, app).await?;

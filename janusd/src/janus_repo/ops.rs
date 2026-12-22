@@ -27,6 +27,11 @@ impl RepoStore {
 			)));
 		}
 		spec.validate()?;
+		if let Some(server) = &spec.server
+			&& self.server(server).await?.is_none()
+		{
+			return Err(Error::InvalidValue("unknown Borg server".into()));
+		}
 		let key = Key::from_parts(&["repo", name])?;
 		self.kv.put(key, spec.to_json()?).await?;
 		Ok(())

@@ -19,6 +19,9 @@ pub struct RepoSpec {
 	pub name: String,
 	/// Borg repository location (`file://`, `ssh://`, `sftp://`, `borg://`).
 	pub location: String,
+	/// Stable server reference. Missing on legacy standalone connections.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub server: Option<String>,
 	/// Optional reference to a secret (passphrase/key) by name.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub secret_ref: Option<String>,
@@ -37,6 +40,7 @@ impl RepoSpec {
 			schema_version: SCHEMA_VERSION,
 			name: name.to_string(),
 			location: location.to_string(),
+			server: None,
 			secret_ref: None,
 			label: None,
 			notes: None,

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus data model
 
-Version: 0.6.0
-Status: ENTWURF (draft for review, supersedes draft 0.5.0)
+Version: 0.7.0
+Status: ENTWURF (draft for review, supersedes draft 0.6.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -92,9 +92,13 @@ preserve arbitrary bytes reversibly. Use binary batches for bulk import.
 
 ### 2.2 Configuration keys
 
-Use `cfg/<name>` and `repo/<name>` for existing records. The planned
-`server/<name>` record holds the selected series. Keep private credentials
-in a local provider and store references only.
+Local SQLite holds `cfg/<name>`, `repo/<name>` and `server/<name>`.
+Server schema 1 stores a stable name, host, port and `borg_version`
+(`"1"` or `"2"`). The optional repository field `server` references that
+name. Legacy connections can be grouped by URL for display. Require
+explicit assignment before using a host's version for Borg operations.
+Server edits preserve the repository URLs. Keep credentials in a local
+provider and store references only.
 
 ### 2.3 Catalog operations
 

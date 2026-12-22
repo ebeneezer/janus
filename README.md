@@ -8,11 +8,12 @@ keeps the exact version the user picked, even when a new backup arrives.
 
 ## Development status
 
-Pre-alpha. The Rust daemon **janusd** runs an Axum/Tokio REST server, manages
-local configuration and repository definitions in SQLite and has a Borg
-subprocess layer. The [HTML mockup](docs/mockups/janus-ui-mockup.html) shows
-the intended interface. The Svelte application, production indexer and SQL
-catalog adapters are planned work.
+Pre-alpha. One Rust executable runs the server by default. With
+`--client` it serves the Svelte 5 UI, manages host and repository
+connections and saves layout preferences in local SQLite. The original
+[HTML mockup](docs/mockups/janus-ui-mockup.html) remains a design reference.
+The production indexer, SQL catalog adapters, archive browser and job
+runner are pending. Saving a connection does not contact Borg.
 
 ## Architecture decisions
 
@@ -25,8 +26,8 @@ catalog adapters are planned work.
 - Reconcile the complete archive inventory. Read only missing or replaced
   archives, and publish a consistent generation atomically. Preserve every
   occurrence, including unchanged files, without copying file contents.
-- Keep Svelte 5, TypeScript and Vite for the browser. The daemon will serve
-  the static build and stream task status over WebSocket.
+- Keep Svelte 5, TypeScript and Vite for the browser. The client serves
+  the static build. WebSocket task updates are planned.
 
 ## Running the current daemon
 
@@ -40,9 +41,20 @@ cargo test --locked
 cargo run --locked -- --bind 127.0.0.1:8420
 ```
 
-The current API provides health, settings and repository definitions.
-The server and client profiles described below are design targets.
-A repository definition alone does not start a backup.
+The default mode probes local Borg at startup and exposes `/api/server`.
+To run the client instead, build and install the static assets as described
+in the [Debian guide](packaging/systemd/README.md), then start
+`janusd --client`. The default web root is `/var/www/janus`. Override
+it with an absolute `JANUSD_WEB_ROOT`. Set `JANUSD_HOST` for the toolbar.
+The workspace lists only the selected host’s repositories. Use the
+toolbar gear for client settings.
+
+Both profiles expose health, local configuration, servers, repository
+definitions and `GET /api/telemetry`. The client adds `/api/client` and
+`/api/client/workspace`. Telemetry shows uptime and per-stage totals
+since startup. HTTP timing ends at response headers and excludes telemetry
+requests. Status codes 400–599 count as errors. Unmeasured stages return
+`null`. Stage counts, bytes and microseconds use decimal strings.
 
 ## Deployment model
 
@@ -50,9 +62,8 @@ One Rust program, **janusd**, runs with a host-specific service profile.
 Each Borg host runs the server profile with local access to its repositories.
 A Janus installation can manage multiple servers, including several on the
 same host. Each server selects Borg 1.4 or 2.x for its repositories.
-The client profile of the same program checks local access and performs
-filesystem operations on each participating machine. Browsing the published catalog
-works even if that client is offline. See the [architecture](docs/contracts/ARCHITECTURE.md)
+The planned client filesystem service will enforce local access and carry
+out restores on each participating machine. See the [architecture](docs/contracts/ARCHITECTURE.md)
 and [restore rules](docs/contracts/TASKFRAMEWORK.md).
 
 ## Trust model

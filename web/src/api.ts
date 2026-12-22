@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+export type Repo = {
+	name:string
+	schema_version:1
+	location:string
+	server?:string
+	label?:string
+	secret_ref?:string
+	notes?:string
+}
+type RecordEntry = {name:string, value:Repo}
+export type Client = {version:string, profile:'client', host:string|null}
+
+export async function request<T>(path:string, method='GET', value?: unknown): Promise<T> {
+	const r = await fetch('/api/' + path, {
+		method, cache:'no-store', signal:AbortSignal.timeout(12000),
+		headers: value ? {'Content-Type':'application/json'} : {},
+		body: value ? JSON.stringify(value) : undefined
+	})
+	if (!r.ok) {
+		const msg = await r.json().catch(() => null)
+		throw new Error(msg?.error || 'Request failed (' + r.status + ')')
+	}
+	return r.status === 204 ? undefined as T : r.json()
+}
+
+export async function repositories() {
+	const list: Repo[] = []
+	let cursor = ''
+	for (;;) {
+		const rows = await request<RecordEntry[]>('repos?limit=250' + cursor)
+		list.push(...rows.map(e => e.value))
+		if (rows.length < 250) return list
+		cursor = '&after=' + encodeURIComponent(rows[rows.length-1].name)
+	}
+}
+
+export function host(location: string):string {
+	try {
+		const url = new URL(location)
+		return url.protocol === 'file:' ? 'Local' : url.host || 'Other'
+	} catch { return 'Other' }
+}

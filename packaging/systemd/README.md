@@ -6,9 +6,12 @@ checks. Every peer able to reach the service can edit the local settings
 and repository definitions. Restrict access in your tailnet. Keep production
 credentials and backup mounts off this machine.
 
-Build as a regular developer from the repository root.
+The unit starts `janusd --client`. The default server profile serves no
+web page. Build from the repository root as a regular developer with Rust
+and Node.js (20.19+ or 22.12+). Node.js is only needed at build time.
 
 ```sh
+(cd web && npm ci && npm run build)
 (cd janusd && cargo test --release --locked && cargo build --release --locked)
 ```
 
@@ -24,7 +27,7 @@ if ! test -f /etc/default/janusd; then
     printf 'JANUSD_TAILSCALE_IPV4=%s\n' "$ip" > /etc/default/janusd
 fi
 install -d -m 0755 /var/www/janus/assets
-install -m 0644 packaging/systemd/web/index.html /var/www/janus/
+install -m 0644 web/dist/index.html /var/www/janus/
 install -m 0644 docs/assets/janus-app-icon-256.png /var/www/janus/assets/
 install -m 0755 janusd/target/release/janusd /usr/local/bin/janusd.next
 mv /usr/local/bin/janusd.next /usr/local/bin/janusd
@@ -40,5 +43,10 @@ curl -fsS "http://$(tailscale ip -4):8420/api/health"
 The unit waits for the configured Tailscale IPv4 address and retries on
 failure. Update the address after re-enrollment if it changes. The service
 owns its SQLite state under `/var/lib/janusd`. It reads only the two web
-assets at startup. Restart after updating either asset. Unset
-`JANUSD_WEB_ROOT` for API-only operation.
+assets at startup. Restart after updating either asset.
+
+Check the installed profiles using temporary loopback ports and databases.
+
+```sh
+python3 janusd/tests/linux/profiles.py /usr/local/bin/janusd /var/www/janus
+```

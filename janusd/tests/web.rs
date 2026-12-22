@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The API landing page serves only its two assets and leaves other routes intact.
+//! The Janus client serves only its two assets and leaves other routes intact.
 
 use axum::Router;
 use axum::body::Body;

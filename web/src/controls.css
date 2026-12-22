@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+input,textarea,select,button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+input,textarea,select{width:100%;padding:10px 12px;background:var(--panel)}
+textarea{resize:vertical}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+fieldset{min-width:0;border:0;margin:0}
+label{font-size:13px;font-weight:590;display:block}
+label>input,label>select,label>textarea,details label{margin-top:6px;font-weight:400;font-size:14px}
+label small{margin-top:5px}
+label small:first-child{display:inline;margin-left:6px}
+summary,button{cursor:pointer}
+summary{font-size:13px;color:var(--accent);font-weight:570}
+details[open] label{margin-top:13px}
+button{padding:9px 13px;font-size:13px;font-weight:580;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+button:hover,button[aria-pressed=true]{color:var(--accent);background:var(--pale)}
+button:disabled{opacity:.6;cursor:default}
+button.plain,button.row{border:none;background:transparent}
+button.row{width:100%;text-align:left;justify-content:flex-start;padding:9px}
+button.icon{padding:8px}
+button.brand{font-size:21px;letter-spacing:-.9px;padding:0;gap:10px}
+.brand img{border-radius:8px}
+button.new{color:var(--accent);background:var(--pale);border-color:transparent}
+button.new:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--paper);border-color:transparent;padding:11px 17px}
+button.primary:hover{filter:brightness(.9)}
+button.danger{color:var(--danger)}
+.line{flex-wrap:wrap}

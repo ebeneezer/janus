@@ -5,6 +5,9 @@
 pub mod error;
 mod list;
 mod model;
+mod server;
+mod server_list;
+pub use server::Server;
 mod ops;
 mod validate;
 
