@@ -42,6 +42,6 @@ async fn plan(p: &Remote, repo: &str) -> Result<String> {
 	let request = hyper::Request::get(&route);
 	p.send(request, vec![])
 		.await
-		.map_err(|_| "Backup destination unavailable or read-only.")?;
+		.map_err(|_| "Backup destination unavailable.")?;
 	Ok(route)
 }

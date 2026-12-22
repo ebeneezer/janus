@@ -2,19 +2,19 @@
 import {read} from './catalog'
 import type {Repo} from './api'
 export type Metrics={files:number,bytes:string,written:string|null,latest_ns:string|null}
-type Inventory={managed?:string[],trash_days?:number,can_create?:boolean,backup?:string[],repositories:string[],borg_version:'1'|'2',metrics?:Record<string,Metrics>|null}
+type Inventory={managed?:string[],trash_days?:number,can_create?:boolean,repositories:string[],borg_version:'1'|'2',metrics?:Record<string,Metrics>|null}
 export async function inventory(name:string,signal?:AbortSignal){
  const data=await read<Inventory>({server:name,view:'repositories'},signal)
  const repos:Repo[]=data.repositories.map(r=>({
-  name:r,trashDays:data.trash_days,server:name,backup:data.backup?.includes(r)??false,location:'',schema_version:1,metrics:data.metrics?.[r]
+  name:r,trashDays:data.trash_days,server:name,location:'',schema_version:1,metrics:data.metrics?.[r]
  }))
  return {repos,canCreate:data.can_create===true,series:data.borg_version}
 }
 
 import {ui,select} from './state.svelte'
 import {tree} from './servers.svelte'
-export function writable(server:string,name?:string){
- return ui.repos.some(r=>r.server===server&&r.name===name&&r.backup)
+export function supportsBackup(server:string){
+ return tree.all.some(s=>s.name===server&&s.borg_version==='1')
 }
 
 export function updateRepos(server:string,info:Awaited<ReturnType<typeof inventory>>){

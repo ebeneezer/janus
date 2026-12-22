@@ -19,7 +19,7 @@ def check(root,cfg,api):
     result=create(name)
     assert result==dict(name=name),result
     assert "error" in create(name)
-    assert inventory()["backup"]==[name]
+    assert set(inventory()["repositories"])=={name,"sample"}
     doc=tomllib.loads((cfg/"server.toml").read_text())
     pin=doc["managed_ids"][name]
     assert Path("exports/"+name+".key").read_text().startswith("BORG_KEY "+pin)

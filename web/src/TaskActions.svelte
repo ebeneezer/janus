@@ -4,7 +4,7 @@
  import {editing} from './editing.svelte'
  import {beginEdit,changeTask} from './taskCommands'
  import {command,progress} from './runs.svelte'
- import {writable} from './peers'
+ import {supportsBackup} from './peers'
  import {ui} from './state.svelte'
  import type {Header} from './tasks'
  let {row}:{row:Header}=$props()
@@ -29,7 +29,7 @@
   {@render icon(X,'Keep task',()=>confirm=false)}
   {@render icon(Check,'Confirm deletion',()=>run(()=>changeTask(row,true)))}
  {:else}
-  {#if !row.disabled&&(row.kind==='restore'||writable(row.server,row.destination))&&active?.state!=='waiting'}
+  {#if !row.disabled&&(row.kind==='restore'||supportsBackup(row.server))&&active?.state!=='waiting'}
    {@render icon(Play,row.start_ms&&row.start_ms>Date.now()?'Schedule task':'Start task',()=>run(()=>command(row,false)))}
   {/if}
   {@render icon(Pencil,'Edit task',()=>run(()=>beginEdit(row,false)))}

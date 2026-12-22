@@ -23,11 +23,11 @@ pub(super) async fn receive(
 ) -> Result<Code, Code> {
 	let device = devices
 		.iter()
-		.find(|(_, d)| !p.2 && d.id == p.1)
+		.find(|(_, d)| d.id == p.1)
 		.ok_or(Code::FORBIDDEN)?
 		.0
 		.clone();
-	let (path, id) = targets.get(&name).ok_or(Code::FORBIDDEN)?.clone();
+	let (path, id) = targets.get(&name).ok_or(Code::NOT_FOUND)?.clone();
 	let access = crate::janus_host::access(&name)
 		.try_read_owned()
 		.map_err(|_| Code::CONFLICT)?;

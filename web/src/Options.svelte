@@ -4,7 +4,7 @@
 	import {ui} from './state.svelte'
 	import {draftFor} from './drafts.svelte'
 	import {define} from './define'
-	import {writable} from './peers'
+	import {supportsBackup} from './peers'
 	import {itemFor} from './tasks'
 	import PathField from './PathField.svelte'
 	import Schedule from './Schedule.svelte'
@@ -22,7 +22,7 @@
 		catch(e){error=(e as Error).message}
 	}
 </script>
-{#if backup&&!writable(server,repo)}<p class="pad">Backups are disabled for this repository.</p>{:else}
+{#if backup&&!supportsBackup(server)}<p class="pad">Backups require a Borg 1.4 server.</p>{:else}
 <form onsubmit={save}>
 	<fieldset class="pad stack" disabled={ui.busy}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}

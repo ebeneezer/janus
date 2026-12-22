@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run an independent backup and trigger a manual index pass via the client."""
-import sys, tempfile, time, os, configparser
+import sys, tempfile, time, os
 from pathlib import Path
 from contextlib import ExitStack
 from index_lab import init, sql, port
@@ -10,11 +10,7 @@ from backup_check import verify, interrupted
 with tempfile.TemporaryDirectory() as root, ExitStack() as stack:
     binary, web = sys.argv[1:]
     init(root,stack)
-    cfg=configparser.ConfigParser()
-    cfg.read("repo/config")
-    repo=cfg["repository"]["id"]
-    os.environ.update(JANUSD_BACKUP_TARGETS="sample="+repo,JANUSD_BACKUP_ROOTS=root+"/src",
-                      JANUSD_RESTORE="1",JANUSD_BACKUP_CACHE=root+"/cachebase")
+    os.environ.update(JANUSD_BACKUP_ROOTS=root+"/src",JANUSD_RESTORE="1")
     sql("GRANT USAGE ON SCHEMA catalog,janus_browse TO janusd_state;"
         "GRANT SELECT ON ALL TABLES IN SCHEMA catalog,janus_browse TO janusd_state")
     peers={"one":port(),"two":port()}

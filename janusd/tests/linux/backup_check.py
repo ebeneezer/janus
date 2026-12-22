@@ -7,7 +7,7 @@ from subprocess import check_output
 def interrupted(addr):
     ctx=ssl.create_default_context(cafile="ca.pem")
     ctx.load_cert_chain("alice.pem","alice.key")
-    for target,expected in [("blocked",403),("sample",502)]:
+    for target,expected in [("unknown",404),("sample",502)]:
         c=http.client.HTTPSConnection(addr,context=ctx,timeout=20)
         c.request("POST","/api/backup/"+target,b"JNB1")
         r=c.getresponse()
@@ -21,6 +21,8 @@ def verify(url,root):
                          {"Content-Type":"application/json"},method=method)
         with urllib.request.urlopen(req,timeout=12) as r:
             return json.loads(r.read() or b'null')
+    listing=api("catalog/read",dict(server="one",view="repositories"))
+    assert listing["repositories"]==["sample"] and "backup" not in listing
     assert api("catalog/read",dict(server="one",view="status"))["ping_ms"]>=0
     assert api("client/hosts/one/check",{})["queued"]
     Path("src").mkdir()

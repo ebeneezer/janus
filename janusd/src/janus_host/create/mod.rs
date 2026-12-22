@@ -34,7 +34,6 @@ pub(crate) fn can_create(c: &Server) -> bool {
 	c.borg_version.as_deref() == Some("1")
 		&& directory("JANUSD_REPOSITORY_ROOT").is_some()
 		&& directory("JANUSD_KEY_EXPORTS").is_some()
-		&& directory("JANUSD_BACKUP_CACHE").is_some()
 		&& crate::janus_catalog::credential("borg-pass").is_ok_and(|p| p.is_file())
 }
 

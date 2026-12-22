@@ -20,8 +20,7 @@ pub(super) async fn send(
 		concat!(include_str!("frames.py"), "\n", include_str!("writer.py")),
 	])
 	.arg(path)
-	.args([id, device, name, policy.spec(), policy.lock_seconds.to_string()])
-	.env("BORG_BASE_DIR", std::env::var("JANUSD_BACKUP_CACHE")?);
+	.args([id, device, name, policy.spec(), policy.lock_seconds.to_string()]);
 	let pass = credential("borg-pass")?;
 	if pass.is_file() {
 		cmd.env("BORG_PASSCOMMAND", format!("cat {}", pass.display()));

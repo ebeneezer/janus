@@ -2,6 +2,7 @@
 # Executed together with frames.py. No checkpoints or publication on a short read.
 from borg.compress import CompressionSpec
 path, expected, device, name, spec, wait = sys.argv[1:]
+require(len(expected) == 64 and not os.path.islink(path) and not os.path.islink(os.path.join(path, "config")))
 with Repository(path, exclusive=True, lock_wait=int(wait), append_only=True) as repo:
     require(repo.id.hex() == expected)
     manifest, key = Manifest.load(repo, (Manifest.Operation.WRITE,))

@@ -1,23 +1,17 @@
 # Backups
 
-Use a dedicated Borg 1.4 repository. Initialize it as the service user with
-append-only mode and encryption. Back up the encrypted key separately.
-Only the server receives the Borg passphrase through the borg-pass credential.
+Every registered Borg 1.4 repository accepts backups from every enrolled
+client. The server resolves a name using the current repositories table in
+its TOML. There is no separate destination list or per-repository switch.
+The writer verifies the Borg ID before committing. Only the server receives
+the passphrase through the borg-pass credential.
 
-On the server, add the destination to the repositories table of the server TOML.
-Grant write access only to that mount and a private, persistent Borg cache
-directory. Leave the other repository mounts read-only. Set the following
-environment variables in a systemd drop-in, replacing the placeholders.
+On Linux the service needs writable mounts for the repository directories
+and a persistent Borg cache. Preserve access for existing Borg writers.
+Use Borg's own BORG_BASE_DIR for its cache and security state.
+Keep an independent copy of the encrypted key for each repository.
+Remove obsolete backup.conf overrides when updating an older installation.
 
-```ini
-[Service]
-Environment=JANUSD_BACKUP_TARGETS=example=<64-hex-repository-id>
-Environment=JANUSD_BACKUP_CACHE=/path/to/private/cache
-```
-
-Restart the server after changing its unit. Use comma-separated name=id
-pairs for multiple destinations. Each enrolled client can create archives
-in any enabled repository. The writer checks the Borg ID before committing.
 On the client set JANUSD_BACKUP_ROOTS to a colon-separated list of absolute
 source roots. Keep service file permissions consistent with that scope.
 
@@ -39,7 +33,7 @@ before retrying. The button next to the indexer timer requests a new pass.
 Grant the server a dedicated empty Ceph directory via JANUSD_REPOSITORY_ROOT
 and a private, separate key directory via JANUSD_KEY_EXPORTS. Set both to
 absolute paths, owned by the service account with mode 0700. Enable the
-corresponding write mounts and keep JANUSD_BACKUP_CACHE and borg-pass in place.
+corresponding write mounts and keep borg-pass in place.
 The plus control in Repositories accepts a name only. The server maintains
 repositories and managed_ids in its TOML. Server backup settings apply to
 new chunks and streams. Quotas apply at repository initialization.
@@ -63,8 +57,7 @@ JANUSD_PRUNE_TARGETS, a comma-separated list of name=borg_id pairs for every
 pre-existing repository. New managed IDs are included automatically.
 Give the maintenance unit writable bind mounts to each repository and the
 managed root, plus a dedicated JANUSD_BACKUP_CACHE. Run janusd --check-prune
-in the unit namespace before enabling. The ordinary server may retain its
-read-only mounts for existing backup sources.
+in the unit namespace before enabling. The ordinary server needs write access to all registered repositories.
 
 Auto-Prune is disabled at zero. A positive day count applies to every
 repository. Borg retains archives within the window plus one older archive

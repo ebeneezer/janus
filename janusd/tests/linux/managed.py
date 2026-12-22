@@ -12,7 +12,7 @@ with TemporaryDirectory() as root,ExitStack() as stack:
     binary,web=sys.argv[1:]
     init(root,stack)
     peers={"one":port(),"two":port()}
-    for tag,folder in [("REPOSITORY_ROOT","new"),("KEY_EXPORTS","exports"),("BACKUP_CACHE","cache")]:
+    for tag,folder in [("REPOSITORY_ROOT","new"),("KEY_EXPORTS","exports")]:
         Path(folder).mkdir(mode=0o700)
         os.environ["JANUSD_"+tag]=root+"/"+folder
     os.environ["JANUSD_BACKUP_ROOTS"]=root+"/src"

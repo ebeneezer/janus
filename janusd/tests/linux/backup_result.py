@@ -14,4 +14,4 @@ def result(api,root,data):
     assert len(archives)==1
     path=root+"/repo::"+archives[0]["name"]
     assert check_output(["borg","extract","--stdout",path,root[1:]+"/src/ä"])==data
-    print("Task name, restricted destination, interrupted upload, overlap and binary comparison OK")
+    print("Task name, registered destination, interrupted upload, overlap and binary comparison OK")

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export type Repo = {
  trashDays?:number
- backup?:boolean
  metrics?:import('./peers').Metrics
 	name:string
 	schema_version:1

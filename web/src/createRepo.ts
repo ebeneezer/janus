@@ -11,7 +11,7 @@ export async function createRepo(server:string,name:string){
  if(result.error)throw Error(result.error)
  if(result.name!==name)throw Error('Check the repository list before retrying.')
  const current=await inventory(server)
- if(!current.repos.some(r=>r.name===name&&r.backup)){
+ if(!current.repos.some(r=>r.name===name)){
   throw Error('Repository created. Reconnect to refresh the list.')
  }
  updateRepos(server,current)

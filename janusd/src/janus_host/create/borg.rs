@@ -10,10 +10,6 @@ pub(super) fn command() -> Result<Command> {
 	}
 	let mut cmd = Command::new("borg");
 	cmd.env("BORG_PASSCOMMAND", format!("cat {}", pass.display()))
-		.env(
-			"BORG_BASE_DIR",
-			super::directory("JANUSD_BACKUP_CACHE").ok_or("Missing cache.")?,
-		)
 		.stdin(Stdio::null())
 		.kill_on_drop(true);
 	Ok(cmd)

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Explicitly pinned targets only. Never trust a path from the sending client.
+//! Every registered repository is a destination. Only the server resolves paths.
 mod ingest;
 mod pipe;
 use super::devices::{Counter, Devices};
 use crate::configuration::Server;
 use axum::{
 	Json, Router,
-	extract::{ConnectInfo, Path, State},
+	extract::{Path, State},
 	http::StatusCode as Code,
 	routing::get,
 };
@@ -18,21 +18,26 @@ type Config = (
 	Arc<tokio::sync::Semaphore>,
 );
 
-pub(crate) fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
+fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
 	if c.borg_version.as_deref() != Some("1") {
 		return BTreeMap::new();
 	}
-	std::env::var("JANUSD_BACKUP_TARGETS")
-		.unwrap_or_default()
-		.split(',')
-		.filter_map(|s| {
-			let (name, id) = s.split_once('=')?;
-			if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
-				return None;
-			}
-			Some((name.to_owned(), (c.repositories.get(name)?.clone(), id.to_owned())))
+	c.repositories
+		.iter()
+		.map(|(name, path)| {
+			let id = c
+				.managed_ids
+				.get(name)
+				.cloned()
+				.or_else(|| {
+					std::fs::read_to_string(path.join("config"))
+						.ok()?
+						.lines()
+						.find_map(|line| line.strip_prefix("id = ").map(str::to_owned))
+				})
+				.unwrap_or_default();
+			(name.clone(), (path.clone(), id))
 		})
-		.chain(crate::janus_host::managed(c))
 		.collect()
 }
 pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
@@ -47,13 +52,9 @@ pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
 			)),
 	)
 }
-async fn check(
-	State(cfg): State<Config>,
-	ConnectInfo(p): ConnectInfo<Counter>,
-	Path(name): Path<String>,
-) -> Result<Json<bool>, Code> {
-	if p.2 || !cfg.1.contains_key(&name) {
-		Err(Code::FORBIDDEN)
+async fn check(State(cfg): State<Config>, Path(name): Path<String>) -> Result<Json<bool>, Code> {
+	if !cfg.1.contains_key(&name) {
+		Err(Code::NOT_FOUND)
 	} else {
 		Ok(Json(true))
 	}
