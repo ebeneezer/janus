@@ -3,7 +3,7 @@
 	import {onMount} from 'svelte'
 	import {read,when,type Entry,type Context,type Version,type Page} from './catalog'
 	let {ctx,item,filter,choose,current}:{ctx:Context,item:Entry,filter:string,
-		choose:(v:Version)=>void,current?:Version}=$props()
+		choose:(v:Version)=>void,current?:import('./tasks').Pin}=$props()
 	let rows=$state<Version[]>([])
 	let busy=$state(false),more=$state(false),failed=$state(false)
 	const stop=new AbortController()

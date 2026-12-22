@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.15 · Restore runner and task cards
+
+- Edit and duplicate into a separate selection. Confirm deletion inline,
+  disable or re-enable schedules and reject stale task updates.
+- Start, schedule and stop independent restores. Persist task state on
+  the owning server and display per-task progress and transfer rates.
+- Read pinned Borg 1.4 entries over the authenticated daemon connection.
+  Use the directory index to resolve a selected subtree and distinguish
+  catalog timeouts from invalid selections.
+- Publish files on the client with atomic replacement of regular files
+  after successful transfer. Serialize overlapping destinations.
+
 ### 0.1.11 · Filesystem navigation
 
 - Start at the client filesystem root for backup and restore. Browse

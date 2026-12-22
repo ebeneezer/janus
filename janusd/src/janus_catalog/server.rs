@@ -8,11 +8,9 @@ use tokio::net::TcpListener;
 
 type Backend = (Arc<Server>, Arc<dyn Catalog>);
 pub(crate) async fn serve(socket: TcpListener, app: Router, config: Arc<devices::Devices>) -> Result<()> {
-	let devices = config;
-
 	let listener = Private {
 		socket,
-		devices,
+		devices: config,
 		acceptor: tls::server()?,
 	};
 	axum::serve(listener, app.into_make_service_with_connect_info::<devices::Counter>()).await?;
@@ -20,6 +18,7 @@ pub(crate) async fn serve(socket: TcpListener, app: Router, config: Arc<devices:
 }
 
 pub(crate) fn api(app: Router, config: &Server, d: Arc<devices::Devices>) -> Result<Router> {
+	let app = super::export::attach(app, config)?;
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Postgres::new()?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
 	crate::janus_release::attach(app.merge(devices::routes(crate::janus_hive::attach(api, config)?, d)))
@@ -46,9 +45,9 @@ async fn read(
 		.map(|data| super::page::response(data, stats))
 		.map_err(|e| {
 			if let Some(pg) = e.downcast_ref::<tokio_postgres::Error>() {
-				tracing::warn!(sqlstate=?pg.code(),"failed to read catalog");
+				tracing::warn!(sqlstate=?pg.code(),"read failed");
 			} else {
-				tracing::warn!("catalog unavailable or generation changed");
+				tracing::warn!("catalog changed");
 			}
 			StatusCode::SERVICE_UNAVAILABLE
 		})

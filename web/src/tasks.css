@@ -15,8 +15,3 @@
 }
 .tasklist{gap:12px;align-items:flex-start;max-height:40dvh;overflow:auto}
 .tasklist .task{flex:0 1 90px;min-width:84px;padding:6px 0}
-.record{max-width:100%;border:1px solid var(--line);border-radius:8px;min-width:0;background:var(--panel)}
-.record[open]{width:min(680px,100%)}
-.record summary{padding:9px 12px;overflow-wrap:anywhere}
-.record summary small{display:inline;margin-left:10px}
-.record .stack{gap:10px;overflow-wrap:anywhere}

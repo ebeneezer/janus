@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {editing} from './editing.svelte'
 	import Rates from './Rates.svelte'
  let {count}:{count:number}=$props()
 	import {ui} from './state.svelte'
@@ -7,7 +8,7 @@
 	import {read} from './catalog'
 	type Status={transfers:import('./rates').Transfers,version:string,cpu_percent:number|null}
 	let data=$state<Status|null>(null)
-	let focus=$derived(ui.active||tree.opened)
+	let focus=$derived(editing.current?.server||ui.active||tree.opened)
 	$effect(()=>{
 		const server=focus
 		data=null

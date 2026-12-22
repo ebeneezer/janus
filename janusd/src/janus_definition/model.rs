@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Definition {
 	pub schema_version: u8,
+	#[serde(default, skip_serializing_if = "std::ops::Not::not")]
+	pub disabled: bool,
 	pub server: String,
 	pub start_ms: Option<u64>,
 	pub interval_minutes: Option<u32>,
@@ -42,11 +44,11 @@ pub(crate) struct Version {
 
 impl Definition {
 	pub fn header(&self, id: &str) -> serde_json::Value {
-		let (kind, n) = match &self.action {
-			Action::Backup { paths, .. } => ("backup", paths.len()),
-			Action::Restore { items, .. } => ("restore", items.len()),
+		let (kind, n, destination) = match &self.action {
+			Action::Backup { paths, repo } => ("backup", paths.len(), repo),
+			Action::Restore { items, target } => ("restore", items.len(), target),
 		};
-		serde_json::json!({"id":id,"server":self.server,"kind":kind,"count":n,
+		serde_json::json!({"id":id,"server":self.server,"kind":kind,"count":n,"destination":destination,"disabled":self.disabled,
     "start_ms":self.start_ms,"interval_minutes":self.interval_minutes,"calendar":self.calendar})
 	}
 }

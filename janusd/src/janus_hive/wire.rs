@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Layout {
+pub(crate) struct Layout {
 	pub schema_version: u8,
 	pub theme: String,
 	pub left: u16,
@@ -30,16 +30,45 @@ pub(super) struct Row {
 
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "method", rename_all = "snake_case", deny_unknown_fields)]
-pub(super) enum Call {
+pub(crate) enum Call {
+	Run {
+		id: String,
+		revision: i64,
+		before: Value,
+		after: Value,
+	},
 	Preferences,
-	Update { layout: Layout, base: i64 },
-	Replicate { after: String },
+	Update {
+		layout: Layout,
+		base: i64,
+	},
+	Replicate {
+		after: String,
+	},
 	Draft,
-	StoreDraft { body: Value },
-	Definitions { after: String },
-	Open { id: String },
-	Save { id: String, task: Definition },
-	Remove { id: String },
+	StoreDraft {
+		body: Value,
+	},
+	Definitions {
+		after: String,
+	},
+	Open {
+		id: String,
+	},
+	Save {
+		id: String,
+		task: Definition,
+		revision: Option<i64>,
+	},
+	Toggle {
+		id: String,
+		revision: i64,
+		disabled: bool,
+	},
+	Remove {
+		id: String,
+		revision: Option<i64>,
+	},
 }
 pub(super) fn valid_id(id: &str) -> bool {
 	id.len() == 32 && id.bytes().all(|c| c.is_ascii_hexdigit())

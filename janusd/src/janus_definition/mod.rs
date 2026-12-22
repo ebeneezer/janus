@@ -8,4 +8,5 @@ mod model;
 #[cfg(test)]
 mod tests;
 mod validate;
-pub(crate) use model::Definition;
+pub(crate) use calendar::Calendar;
+pub(crate) use model::{Action, Definition, Item};

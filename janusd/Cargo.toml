@@ -1,6 +1,6 @@
 [package]
 name = "janusd"
-version = "0.1.11"
+version = "0.1.15"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -23,6 +23,14 @@ http-body-util = "0.1"
 rustls-pemfile = "2"
 toml = "0.9"
 
+tar = "0.4"
+tokio-util = { version = "0.7", features = ["io", "io-util"] }
+futures-util = "0.3"
+chrono = "0.4"
+chrono-tz = "0.10"
+
+rustix = { version = "1", features = ["fs"] }
+tempfile = "3"
 [dev-dependencies]
 http = "1"
 http-body-util = "0.1"

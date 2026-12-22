@@ -9,7 +9,7 @@ export type Mark={entry:Entry,version?:Version}
 export const branches=new SvelteSet<string>()
 export const marks=new SvelteMap<string,Mark>()
 export const markKey=(c:Context,e:Entry)=>JSON.stringify([c.server,c.repo,c.generation,e.origin,e.path])
-export const when=(v:Version)=>new Date(v.started).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
+export const when=(v:Pick<Version,'started'>)=>new Date(v.started).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
 export async function read<T>(body:object,signal?:AbortSignal):Promise<T>{
 	const timeout=AbortSignal.timeout(65000)
 	const res=await fetch('/api/catalog/read',{method:'POST',headers:{'Content-Type':'application/json'},

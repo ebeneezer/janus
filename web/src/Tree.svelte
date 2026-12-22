@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {editing} from './editing.svelte'
 	import {Server,Database,ChevronDown,ChevronRight} from '@lucide/svelte'
 	import {tree} from './servers.svelte'
 	import Switch from './Switch.svelte'
@@ -7,11 +8,11 @@
 	import {ui,select} from './state.svelte'
 	import type {Repo} from './api'
 	let {name,repos}:{name:string,repos:Repo[]}=$props()
-	let expanded=$derived(tree.opened===name && !ui.active)
+	let expanded=$derived(!editing.current&&tree.opened===name&&!ui.active)
 	let source=$derived(tree.all.find(s=>s.name===name))
 </script>
 <div>
-	<button class="row" title={name} aria-label={name} aria-expanded={expanded} aria-pressed={ui.active===name||expanded}
+	<button class="row" title={name} aria-label={name} aria-expanded={expanded} aria-pressed={editing.current?editing.current.server===name:ui.active===name||expanded}
 		disabled={ui.busy} onclick={()=>hostClick(name,expanded)}>
 		<span class="tile"><Server size={18}/></span>
 		<span class="wide crop">{name}<small>{repos.length} {repos.length===1?'repository':'repositories'}

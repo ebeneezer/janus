@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {read,branches,marks,markKey,when,type Page,type Entry,type Context,type Version} from './catalog'
+	import {read,branches,markKey,when,type Page,type Entry,type Context,type Version} from './catalog'
+	import {selection} from './editSelection'
+	const marks=selection()
 	import Branch from './Branch.svelte'
 	import Versions from './Versions.svelte'
 	import Name from './Name.svelte'

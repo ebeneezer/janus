@@ -18,6 +18,7 @@ export async function request<T>(path:string, method='GET', value?: unknown): Pr
 		body: value !== undefined ? JSON.stringify(value) : undefined
 	})
 	if (!r.ok) {
+		if(r.status===409)throw Error("Task changed or removed. Refresh the task list.")
 		const msg = await r.json().catch(() => null)
 		throw new Error(msg?.error || 'Request failed (' + r.status + ')')
 	}

@@ -12,8 +12,10 @@ Pre-alpha. One Rust executable runs the server by default. With
 `--client` it serves the Svelte 5 UI. The client loads device settings
 from its configured server. The file tree, version history, metadata
 filters, multi-repository selections, drafts and task definitions use
-server-side storage. The automatic indexer, scheduler and task runner
-remain pending. See the [device settings decision](docs/decisions/0003-client-state.md)
+server-side storage. The client can schedule and run concurrent restores from
+a Borg 1.4 server. A new run replaces regular files at the selected target.
+Backup execution and automatic indexing remain pending.
+See [restore setup and current limits](packaging/systemd/restore.md). See the [device settings decision](docs/decisions/0003-client-state.md)
 and [signed Linux updates](packaging/update/README.md).
 
 ## Architecture decisions

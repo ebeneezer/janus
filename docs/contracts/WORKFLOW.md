@@ -26,7 +26,7 @@ below takes precedence over historical dock and drag-and-drop proposals.
 | Backup forest | Select a Borg server. |
 | Workspace | Show the focused server, janusd version, CPU, throughput and its repositories. Highlight the focused repository without a checkmark. Show selection counts per repository. |
 | Task Definition | Show the active repository's file tree, versions, filters and task options. |
-| Tasks | Inspect saved definitions in the bottom taskbar. Execution states are reserved for the future runner. |
+| Tasks | Inspect, edit, copy or delete definitions and control individual restore runs. |
 
 Empty columns collapse automatically. A populated column can also be
 minimized and restored manually. The right column is empty until a
@@ -98,9 +98,20 @@ A list refresh must never resubmit a task or reset its schedule.
 
 Only a successful save adds the definition to **Tasks**. Expand a record
 to inspect the paths and timing. Removal requires inline confirmation.
-The current status is **Defined**. Definitions do not start jobs.
-When execution is implemented, the task runner inside client `janusd`
-will request pinned files from server `janusd` and write them locally.
+Place icon buttons at the top right of each task. **Edit** temporarily
+removes the card from this list and opens the original in Task Definition.
+Cancel restores the unchanged card. **Duplicate** keeps it visible and saves
+under a new ID. Preserve the unsaved workspace selection in both cases.
+Disable and enable keep the stored schedule. Use the revision to reject
+stale changes. Do not edit or delete an active run.
+
+After saving, **Start task** or **Schedule task** arms a restore. A saved
+definition is inert until armed. Render progress, bytes, file count and a
+throughput chart on that task. **Stop task** requests cancellation. Show
+the final result and average speed after completion.
+
+The task runner inside client `janusd` requests pinned files from server
+`janusd` and writes them locally.
 Validate access, containment and collisions before writes. Never substitute
 a newer version. After a recurring run finishes, show the task as waiting
 with its next scheduled time. Reuse the same taskbar entry for the next

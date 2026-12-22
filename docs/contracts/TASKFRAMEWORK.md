@@ -12,13 +12,13 @@ Jede Borg-Operation wird als **Task** modelliert. Ein Task ist eine eigenständi
 registrierbare Einheit mit definiertem Interface. Das Framework ist so gestaltet,
 dass neue Tasks ohne Änderung am Kernsystem hinzugefügt werden können.
 
-## 2. Definition and future execution
+## 2. Definition and execution
 
 A definition belongs to one client and one Borg server. A restore can
 combine many repositories on that server into a single target directory.
 Backups select local sources and a single destination repository.
 Persist definitions and schedules on the selected server for this client. Show **Defined** in
-the bottom taskbar. Execution and scheduling are deferred. A saved
+the bottom taskbar. Start or schedule restores explicitly. A saved
 definition alone must never initiate filesystem or archive access.
 
 The optional first start is an instant in UTC milliseconds. A missing
@@ -50,7 +50,12 @@ waiting. Reloading the list has no scheduling or execution side effects.
 
 Today the API stores definitions with `PUT /api/client/definitions/{id}`
 and lists them with `GET /api/client/definitions?server=…`. The UI
-combines these lists. Live run state will come from the client runner.
+combines these lists. Guard revisions on update, disable, enable and delete.
+Only server `janusd` accesses the SQL backend. Store run transitions with
+a conditional update of the current revision and prior run state.
+The client accepts an explicit start through `POST /api/client/runs`,
+reports per-task samples through `GET /api/client/runs` and handles
+`POST /api/client/stop`.
 A stored definition alone is no evidence of an active or waiting run.
 
 ### 2.2 Runner lifetime and recurrence
@@ -82,7 +87,10 @@ retrying its writes. Retry unavailable servers independently.
 
 ### 2.4 Execution lifecycle
 
-The following execution lifecycle applies when a runner is available.
+The runner schedules elapsed intervals from completion. Calendar rules
+use the first occurrence of an ambiguous local time and skip missing wall
+times. A due waiting task is claimed once after recovery. Interrupted
+writes require review. Save the next event only after completion.
 
 ```mermaid
 stateDiagram-v2
@@ -209,7 +217,10 @@ to an external extraction tool. The server never opens the target.
   Resolve parent directories without following symlinks. Keep every
   write beneath the selected destination.
 - Detect collisions across repositories and archives before writing.
-  Stop on conflicts by default. Record any explicit overwrite or skip.
+  Reject overlapping selections. Serialize concurrent jobs that target
+  overlapping paths. A new run replaces existing regular files after the
+  stream has been verified. Reuse the same target on each occurrence.
+  Publication is atomic per file. It does not form a directory transaction.
 - Create archived symlinks as links. Never follow them during restoration.
 - Apply ownership, ACLs and extended attributes as permitted. Report
   omissions and partial writes. Retrying must not silently duplicate a

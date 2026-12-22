@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Round-trip calendar rules and legacy schedules in the isolated hive."""
+from actions import actions
 import urllib.request as http
 from urllib.error import HTTPError
 
@@ -33,3 +34,4 @@ def schedules(call, client):
     assert http.urlopen(http.Request(entry, method='DELETE')).status == 204
     assert not call(url)
     print('Schedule persistence and validation OK')
+    actions(call, url, task)

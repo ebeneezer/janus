@@ -4,6 +4,7 @@ use tokio_postgres::Client;
 
 pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> Result<Value> {
 	match op {
+		Call::Run { .. } => super::run::change(db, host, device, op).await,
 		Call::Definitions { after } if after.is_empty() || valid_id(&after) => {
 			let rows = db
 				.query(
@@ -11,17 +12,15 @@ pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> R
 					&[&host, &device, &after],
 				)
 				.await?;
-			return Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()));
+			Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
 		}
-		Call::Save { id, task }
+		Call::Save { id, task, revision }
 			if valid_id(&id) && task.server == host && task.valid(std::time::UNIX_EPOCH.elapsed()?.as_millis() as u64) =>
 		{
-			db.execute(
-				"INSERT INTO hive.definition AS d(server,device,id,header,body) VALUES($1,$2,$3,$4,$5)
- ON CONFLICT(server,device,id) DO UPDATE SET header=$4,body=$5",
-				&[&host, &device, &id, &task.header(&id), &json!(task)],
-			)
-			.await?;
+			super::changes::save(db, host, device, &id, task, revision).await
+		}
+		Call::Toggle { id, revision, disabled } if valid_id(&id) => {
+			super::changes::toggle(db, host, device, &id, revision, disabled).await
 		}
 		Call::Open { id } if valid_id(&id) => {
 			let row = db
@@ -30,16 +29,18 @@ pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> R
 					&[&host, &device, &id],
 				)
 				.await?;
-			return Ok(row.map_or(Value::Null, |r| r.get(0)));
+			Ok(row.map_or(Value::Null, |r| r.get(0)))
 		}
-		Call::Remove { id } if valid_id(&id) => {
-			db.execute(
-				"DELETE FROM hive.definition WHERE server=$1 AND device=$2 AND id=$3",
-				&[&host, &device, &id],
-			)
-			.await?;
+		Call::Remove { id, revision } if valid_id(&id) => {
+			let count = db
+				.execute(
+					"DELETE FROM hive.definition WHERE server=$1 AND device=$2 AND id=$3 AND header#>>'{run,state}' IS DISTINCT FROM 'running'
+ AND ($4::bigint IS NULL OR COALESCE((header->>'revision')::bigint,0)=$4)",
+					&[&host, &device, &id, &revision],
+				)
+				.await?;
+			Ok(json!(count == 1 || revision.is_none()))
 		}
-		_ => return Err("invalid definition".into()),
+		_ => Err("invalid definition".into()),
 	}
-	Ok(Value::Null)
 }

@@ -4,7 +4,7 @@ use std::time::Duration;
 use tokio::time::timeout;
 
 impl Remote {
-	pub(super) async fn call(&self, op: &Call) -> Result<Value> {
+	pub(crate) async fn call(&self, op: &Call) -> Result<Value> {
 		let req = hyper::Request::post("/api/hive/state");
 		timeout(Duration::from_secs(5), self.send(req, serde_json::to_vec(op)?)).await?
 	}

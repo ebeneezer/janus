@@ -7,8 +7,12 @@ use janusd::janus_telemetry::{Stage, Telemetry};
 use janusd::{janus_borg::series_from_version_string, janus_http::web::with_web_root};
 use tokio::{process::Command, time::timeout};
 
-pub(crate) async fn configure(app: Router, client: bool, catalog: bool) -> Result<Router, super::BoxError> {
-	let stats = Telemetry::new(client);
+pub(crate) async fn configure(
+	app: Router,
+	client: bool,
+	catalog: bool,
+	stats: Telemetry,
+) -> Result<Router, super::BoxError> {
 	if client {
 		let root = env::var_os("JANUSD_WEB_ROOT").unwrap_or_else(|| "/var/www/janus".into());
 		tracing::info!("starting client");

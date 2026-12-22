@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {editing} from './editing.svelte'
 	import ServerStatus from './ServerStatus.svelte'
 	import RepoRow from './RepoRow.svelte'
 	import {Layers} from '@lucide/svelte'
 	import {root,tree} from './servers.svelte'
 	import {ui,select} from './state.svelte'
-	let focus=$derived(ui.active||tree.opened)
+	let focus=$derived(editing.current?.server||ui.active||tree.opened)
 	let repos=$derived(focus ? ui.repos.filter(r=>root(r)===focus) : [])
 	let filter=$state('')
 	$effect(()=>{void focus; filter=''})

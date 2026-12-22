@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! janusd binary entry point: HTTP/REST server over the KV store.
+//! janusd entry point.
 
 mod args;
 mod janus_definition;
 mod janus_hive;
 mod janus_paths;
 mod janus_release;
+mod janus_runner;
 mod profile;
 
 mod configuration;
@@ -17,7 +18,6 @@ use std::process::ExitCode;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
-/// Boxed error for the top-level [`run`] function.
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 #[tokio::main]
@@ -31,7 +31,6 @@ async fn main() -> ExitCode {
 	}
 }
 
-/// Starts the HTTP server; returns on shutdown or error.
 async fn run() -> Result<(), BoxError> {
 	tracing_subscriber::fmt()
 		.with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
@@ -56,8 +55,9 @@ async fn run() -> Result<(), BoxError> {
 		.or(cfg.bind.clone())
 		.unwrap_or_else(|| args::DEFAULT_BIND.into());
 	let secure = !cfg.clients.is_empty() || !cfg.replicas.is_empty();
+	let stats = janusd::janus_telemetry::Telemetry::new(args.client);
 	let app = if args.client {
-		janus_hive::client().await?
+		janus_hive::client(stats.clone()).await?
 	} else {
 		Router::new().route("/api/health", get(async || Json(serde_json::json!({"status":"ok"}))))
 	};
@@ -67,7 +67,7 @@ async fn run() -> Result<(), BoxError> {
 	} else {
 		app
 	};
-	let app = profile::configure(app, args.client, secure).await?;
+	let app = profile::configure(app, args.client, secure, stats).await?;
 	let listener = TcpListener::bind(bind).await?;
 	if secure {
 		return janus_catalog::serve(listener, app, devices).await;

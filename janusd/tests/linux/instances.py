@@ -3,7 +3,7 @@ import os, subprocess, time, urllib.request
 from pathlib import Path
 from lab import port
 
-def start(stack, binary, root, name, peers, client=None):
+def start(stack, binary, root, name, peers, client=None, restore=False):
     address=port() if client else peers[name]
     folder=Path(name+address.split(':')[1]).absolute()
     folder.mkdir()
@@ -23,6 +23,9 @@ def start(stack, binary, root, name, peers, client=None):
         cfg=folder/'server.toml'
         cfg.write_text(f'name="{name}"\n[clients]\nalice="127.0.0.1"\nbob="127.0.0.1"\n'
                        f'[replicas]\n{other}="{peers[other]}"\n')
+        if restore:
+            cfg.write_text('name="one"\nborg_version="1"\n[clients]\nalice="127.0.0.1"\n'
+                           f'[repositories]\nsample="{os.getcwd()}/repo"\n')
         env['JANUSD_CONFIG']=str(cfg)
     process=subprocess.Popen(args,env=env)
     stack.callback(process.wait,timeout=4)

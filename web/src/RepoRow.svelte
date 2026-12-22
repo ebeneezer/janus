@@ -1,18 +1,20 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {editing} from './editing.svelte'
 	import {Database} from '@lucide/svelte'
 	import {ui,select} from './state.svelte'
 	import {open,tree} from './servers.svelte'
 	import {keysFor} from './drafts.svelte'
 	import type {Repo} from './api'
 	let {repo,focus}:{repo:Repo,focus:string}=$props()
-	let active=$derived(repo.name===ui.selected&&focus===ui.active)
-	let count=$derived(keysFor(focus,repo.name).length)
+	let edit=$derived(editing.current)
+	let active=$derived(edit?edit.repo===repo.name:repo.name===ui.selected&&focus===ui.active)
+	let count=$derived(edit?edit.entries(repo.name).length:keysFor(focus,repo.name).length)
 	let name=$derived(repo.label||repo.name)
 </script>
 <button class="row" aria-pressed={active} aria-label={name} disabled={ui.busy}
-	title={active&&tree.remote?'Deselect '+name:name}
-	onclick={()=>active&&tree.remote?open(focus):select(repo.name,focus)}>
+	title={!edit&&active&&tree.remote?'Deselect '+name:name}
+	onclick={()=>edit?edit.focus(repo.name):active&&tree.remote?open(focus):select(repo.name,focus)}>
 	<Database size={17}/><span class="crop">{name}{#if repo.location}<small>{repo.location}</small>{/if}</span>
 	<span class="spacer"></span>
 	{#if count}<span class="badge" title={count+' selected'}>{count}</span>{/if}

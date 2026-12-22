@@ -15,6 +15,18 @@ pub(crate) struct Remote {
 }
 impl Remote {
 	pub(crate) async fn send(&self, request: hyper::http::request::Builder, body: Vec<u8>) -> Result<serde_json::Value> {
+		let res = self.stream(request, body).await?;
+		if !res.status().is_success() {
+			return Err("peer rejected request".into());
+		}
+		let body = Limited::new(res.into_body(), 4_194_304).collect().await?.to_bytes();
+		Ok(serde_json::from_slice(&body)?)
+	}
+	pub(crate) async fn stream(
+		&self,
+		request: hyper::http::request::Builder,
+		body: Vec<u8>,
+	) -> Result<hyper::Response<hyper::body::Incoming>> {
 		let stream = TcpStream::connect(self.address).await?;
 		let host = ServerName::from(self.address.ip());
 		let stream = self.tls.connect(host, stream).await?;
@@ -27,11 +39,6 @@ impl Remote {
 			.header("Content-Type", "application/json")
 			.header("Connection", "close")
 			.body(Full::new(Bytes::from(body)))?;
-		let res = sender.send_request(req).await?;
-		if !res.status().is_success() {
-			return Err("peer rejected request".into());
-		}
-		let body = Limited::new(res.into_body(), 4_194_304).collect().await?.to_bytes();
-		Ok(serde_json::from_slice(&body)?)
+		Ok(sender.send_request(req).await?)
 	}
 }

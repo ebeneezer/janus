@@ -1,0 +1,26 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+CREATE SCHEMA catalog;
+CREATE SCHEMA janus_browse;
+SET search_path=janus_browse,catalog;
+CREATE TABLE snapshot(repo_id int,borg_id bytea,name text,generation_id bigint);
+CREATE TABLE repository(repo_id int,borg_id bytea,name text,manifest_id int);
+CREATE TABLE catalog_generation(repo_id int,manifest_id int,generation_id bigint);
+CREATE TABLE published(archive_id int,repo_id int,origin_id int,borg_id bytea);
+CREATE TABLE node(origin_id int,path text,file_id int,folder bool,parent text);
+CREATE TABLE latest(file_id int,archive_id int,ordinal int,bytes bigint);
+CREATE TABLE file_version(file_id int,version_id int);
+CREATE TABLE member(version_id int,block_id int,item_no int);
+CREATE TABLE archive_block(archive_id int,block_id int,first_entry int);
+CREATE TABLE criteria(version_id int,size bigint);
+INSERT INTO snapshot VALUES(1,'a','sample',1);
+INSERT INTO repository VALUES(1,'a','sample',1);
+INSERT INTO catalog_generation VALUES(1,1,1);
+INSERT INTO published VALUES(1,1,1,decode(:'hash','hex'));
+INSERT INTO node VALUES(1,'probe',1,false,'');
+INSERT INTO latest VALUES(1,1,0,16777216);
+INSERT INTO file_version VALUES(1,1);
+INSERT INTO member VALUES(1,1,0);
+INSERT INTO archive_block VALUES(1,1,0);
+INSERT INTO criteria VALUES(1,16777216);
+GRANT USAGE ON SCHEMA janus_browse TO janusd_state;
+GRANT SELECT ON ALL TABLES IN SCHEMA janus_browse TO janusd_state;

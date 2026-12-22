@@ -8,7 +8,7 @@ use tokio::sync::Semaphore;
 use tokio_postgres::{Config, NoTls};
 
 pub(super) struct Postgres {
-	cfg: Config,
+	pub(super) cfg: Config,
 	reads: Semaphore,
 	searches: Semaphore,
 }

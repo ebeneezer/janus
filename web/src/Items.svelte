@@ -1,14 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {X} from '@lucide/svelte'
 	import type {Action} from './tasks'
-	let {items}:{items:Extract<Action,{kind:'restore'}>['items']}=$props()
+	let {items,remove}:{remove?:(i:number)=>void,items:Extract<Action,{kind:'restore'}>['items']}=$props()
 </script>
 <div class="chosen">
-	{#each items as item}
+	{#each items as item,i}
 		<div>
 			<b>{item.repo}</b>
 			<span title={item.path}>{item.path||'/'}{item.folder&&item.path?'/':''}</span>
 			<small>{item.version?new Date(item.version.started).toLocaleString():'Snapshot '+item.generation}</small>
+			{#if remove}<button type="button" class="icon plain" aria-label={'Remove '+item.repo+' / '+item.path} title="Remove from selection" onclick={()=>remove?.(i)}><X size={14}/></button>{/if}
 		</div>
 	{/each}
 </div>

@@ -30,7 +30,7 @@
 			<Schedule {draft}/>
 			{#if error}<small role="alert">{error}</small>{/if}
 			<div class="line">
-				<small>Definitions only. Execution is unavailable.</small>
+				<small>{backup?"Backup execution is disabled.":"Start from Tasks. Existing files will be replaced."}</small>
 				<span class="spacer"></span>
 				<button class="primary" disabled={!backup&&!keys.length}>{ui.busy?'Saving…':'Save definition'}</button>
 			</div>
