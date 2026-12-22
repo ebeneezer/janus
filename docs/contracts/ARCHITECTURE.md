@@ -148,8 +148,10 @@ indexer connects directly to SQL via its adapter. No import web service,
 network callback or open inbound indexer port is required. Borg changes
 can be discovered locally without exposing an external trigger.
 
-The local SQLite-backed `janus_kv::KvStore` serves bootstrap settings,
-repository and server configuration even if a remote database is offline.
+In server mode, `janusd` reads local TOML configuration and must never
+open a companion SQLite database. Only servers use the catalog backend.
+Clients retain local UI preferences and server endpoints. They obtain the
+repository inventory and catalog pages from the server process.
 Expose the normalized catalog via a separate typed Rust `CatalogStore`
 interface. Keep SQL, transactions, indexes and bulk protocols inside
 adapters. PostgreSQL is the reference target. Test SQLite against the same
@@ -226,20 +228,17 @@ Phase 1: `restore`, `check`.
 Phase 2: `prune`, `compact`, `mount-readonly`, `create` (neuer Snapshot).
 Weitere Tasks werden über dasselbe Interface registriert.
 
-## 10. Konfigurationsobjekt
+## 10. Configuration ownership
 
-Ein zentrales, persistiertes Objekt mit Unterobjekten:
+The server owns its repository definitions, Borg series and listener in
+`/etc/janusd.toml`. Future Hive enrollment places the server's Hive name
+and key there as well. The server never returns the key to the browser.
+Keep PostgreSQL credentials on the server. A separate administrative
+database is a possible future design, pending review.
 
-- `servers[]` – stable server identities, hosts and selected Borg series
-- `clients[]` – enrolled client identities and capabilities
-- `repos[]` – Repository-Definitionen
-- `network` – local membership and trusted peers, with credentials held separately
-- `tasks[]` – Registrierte Task-Typen
-- `jobs[]` – Job-Instanzen und -Historie
-- `cfg[]` – Janus-Eigenkonfiguration: Color-Theme, UI-Sprache, künftige
-  Einstellungen (eigener lokaler SQLite-Speicher, siehe §5)
-
-Im Web-UI wird dieses Objekt als navigierbarer Teilbaum dargestellt.
+Clients connect to server daemons. The local settings gear is the planned
+entry point for the Hive name and key. Client layout preferences remain
+separate from membership and the backup catalog.
 
 ## 11. One trust boundary per Janus network
 

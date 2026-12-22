@@ -24,7 +24,17 @@ Only server instances of `janusd` use the catalog backend. Joining a Hive
 does not distribute database credentials. Clients connect to server
 instances and obtain their repository inventory from them.
 
-## Local settings
+## Server configuration
+
+In server mode, `janusd` keeps the Hive name and key in its protected
+local TOML file, `/etc/janusd.toml`. The proposed fields are `[hive]`,
+`name` and `key`. Restrict read access to the service and host administrator.
+Never expose the configured key in inventory responses, diagnostics,
+telemetry or source control. No server-side SQLite store is permitted.
+The development TLS certificates and SQL credentials serve separate
+purposes and are independent of this proposed Hive key.
+
+## Client settings
 
 Use the existing top-right gear to open **Client settings**. Add a **Janus
 Hive** section alongside **Appearance** on that same page. Enter the symbolic
