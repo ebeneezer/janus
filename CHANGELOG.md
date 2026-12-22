@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.21 · Consistent transition timing
+
+- Use a shared 550 ms duration for highlights, page turns, reveals, progress changes
+  and easing the task ticker in and out. Keep continuous motion at its
+  previous speed and honor reduced motion.
+
 ### 0.1.20 · Host selection
 
 - Extend the existing host selection and hover colors through the settings gear.

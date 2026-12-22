@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {transitionMs} from './motion'
 	import {onMount} from 'svelte'
 	import {ui,refresh} from './state.svelte'
 	import {layout} from './layout.svelte'
@@ -19,7 +20,7 @@
 	$effect(()=>{document.documentElement.dataset.theme=layout.theme})
 </script>
 
-<main>
+<main style:--transition-time={transitionMs+'ms'}>
 	<Toolbar/>
 	{#if ui.settings}<Settings/>{/if}
 	{#if ui.error}<div role="alert">{ui.error}</div>{/if}

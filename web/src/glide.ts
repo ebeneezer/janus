@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {transitionMs} from './motion'
 // Change velocity without resetting the current position, even on a quick reversal.
 export function glide(belt:HTMLElement){
  const card=belt.closest('article')!
@@ -13,7 +14,7 @@ export function glide(belt:HTMLElement){
   const from=speed,to=card.matches(':hover,:focus-within')?0:1
   const started=performance.now()
   function step(now:number){
-   const t=Math.min(1,Math.max(0,(now-started)/480))
+   const t=Math.min(1,Math.max(0,(now-started)/transitionMs))
    speed=from+(to-from)*t*t*(3-2*t)
    player!.playbackRate=speed
    if(t<1)frame=requestAnimationFrame(step)

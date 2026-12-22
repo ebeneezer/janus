@@ -16,5 +16,5 @@
 .localrow input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
 .picker .actions{border-top:1px solid var(--line);padding-top:10px}
 .picker details .localrows{max-height:140px;margin-top:8px}
-@media(prefers-reduced-motion:no-preference){.picker{animation:picker-open .15s ease-out}
+@media(prefers-reduced-motion:no-preference){.picker{animation:picker-open var(--transition-time) ease-out}
 @keyframes picker-open{from{opacity:0;transform:translateY(-4px)}}}

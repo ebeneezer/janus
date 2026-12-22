@@ -30,5 +30,5 @@
  .host.selected button,.host:hover button{color:var(--accent)}
  .row{min-width:0}
  .icon{border-color:transparent;color:var(--muted);background:transparent}
- .icon:hover{background:var(--pale);color:var(--accent);border-color:var(--accent)}
+ .icon:hover{border-color:var(--accent)}
 </style>

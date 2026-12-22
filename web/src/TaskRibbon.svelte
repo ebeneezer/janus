@@ -25,7 +25,7 @@
   .moving{padding-inline:0;mask-image:linear-gradient(90deg,transparent,#000 13px,#000 calc(100% - 13px),transparent)}
   .belt{display:flex;min-width:200%;width:max-content}
   .belt span{display:block;white-space:pre;flex:1;padding:0 24px 0 13px}
-  .ribbon>span{display:block;animation:reveal 480ms ease}
+  .ribbon>span{display:block;animation:reveal var(--transition-time) ease}
  }
  @keyframes reveal{from{opacity:.25}to{opacity:1}}
 </style>

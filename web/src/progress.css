@@ -6,7 +6,7 @@
 .performance progress{width:100%;height:6px;display:block;background:var(--line);
  margin:8px 0 0;border:0;border-radius:6px;overflow:hidden;accent-color:var(--accent)}
 .performance progress::-webkit-progress-bar{background:var(--line)}
-.performance progress::-webkit-progress-value{background:var(--accent);transition:width .35s}
+.performance progress::-webkit-progress-value{background:var(--accent);transition:width var(--transition-time)}
 .performance svg{display:block;width:100%;height:34px;color:var(--accent)}
 .performance polygon{fill:currentColor;opacity:.14}
 .performance polyline{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.7}

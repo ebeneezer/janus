@@ -1,10 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Paint a grouped row once so nested hover states fade as one surface. */
+:is(.host,.entry,.localrow)>button.row{background-color:transparent}
 .pages{overflow:clip}
 .track{display:grid;grid-template-columns:100% 100%;align-items:start}
 .track.next{transform:translateX(-100%)}
 .track>div{min-width:0}
 .track>div[inert]{visibility:hidden;pointer-events:none;max-height:0}
 @media(prefers-reduced-motion:no-preference){
- .track{transition:transform 480ms cubic-bezier(.25,.75,.25,1)}
- .track>div[inert]{transition:visibility 0s linear 480ms}
+ button,.host,.entry,.localrow,.units button span{
+  transition-property:background-color,color,border-color,box-shadow,filter;
+  transition-duration:var(--transition-time);
+  transition-timing-function:cubic-bezier(.25,.75,.25,1)
+ }
+ .track{transition:transform var(--transition-time) cubic-bezier(.25,.75,.25,1)}
+ .track>div[inert]{transition:visibility 0s linear var(--transition-time)}
 }

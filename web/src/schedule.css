@@ -25,6 +25,6 @@
  .timing .types button{flex:1;white-space:nowrap}
 }
 @media(prefers-reduced-motion:no-preference){
- .repeat-plan{animation:reveal 150ms ease-out}
+ .repeat-plan{animation:reveal var(--transition-time) ease-out}
  @keyframes reveal{from{opacity:0;transform:translateY(-3px)}}
 }
