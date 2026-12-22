@@ -2,6 +2,7 @@
 <script lang="ts">
 	import {editing} from './editing.svelte'
 	import RepoStats from './RepoStats.svelte'
+ import DeleteRepo from './DeleteRepo.svelte'
  import RepoIcon from './RepoIcon.svelte'
  import {ui,select} from './state.svelte'
 	import {open,tree} from './servers.svelte'
@@ -13,6 +14,7 @@
 	let count=$derived(edit?edit.entries(repo.name).length:keysFor(focus,repo.name).length)
 	let name=$derived(repo.label||repo.name)
 </script>
+<div class="repo-line">
 <button class="row" aria-pressed={active} aria-label={name} disabled={ui.busy}
 	title={!edit&&active&&tree.remote?'Deselect '+name:name}
 	onclick={()=>edit?edit.focus(repo.name):active&&tree.remote?open(focus):select(repo.name,focus)}>
@@ -23,7 +25,14 @@
 	<span class="spacer"></span>
 	{#if count}<span class="badge" title={count+' selected'}>{count}</span>{/if}
 </button>
+{#if repo.trashDays!=null}
+ <DeleteRepo {repo} {focus} {active} disabled={!!edit||count>0}/>
+{/if}
+</div>
 <style>
+ .repo-line{display:flex;align-items:center;flex-wrap:wrap}
+ .row{flex:1;min-width:0}
+
  .body{min-width:0}
  .crop{display:block}
 	.badge{font-size:12px;border-radius:10px;padding:1px 7px;background:var(--pale);color:var(--accent)}

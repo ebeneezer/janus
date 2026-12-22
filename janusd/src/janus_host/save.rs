@@ -5,7 +5,7 @@ use tokio::{
 	sync::Mutex,
 	time::{Duration, timeout},
 };
-static WRITER: Mutex<()> = Mutex::const_new(());
+pub(super) static WRITER: Mutex<()> = Mutex::const_new(());
 pub(super) async fn apply(data: Update, id: String) -> Result<Value> {
 	let guard = WRITER.lock().await;
 	let file = File::load()?;
@@ -27,20 +27,23 @@ pub(super) async fn apply(data: Update, id: String) -> Result<Value> {
 		std::net::TcpListener::bind(addr).map_err(|_| "Address unavailable.")?;
 	}
 	super::validate::check(&next, &id)?;
+	let result = install(&file, &text, next).await;
+	drop(guard);
+	result
+}
+pub(super) async fn install(file: &File, text: &str, next: Server) -> Result<Value> {
 	let mut active = ACTIVE.subscribe();
 	file
-		.replace(&file.raw, &text)
+		.replace(&file.raw, text)
 		.map_err(|_| "Cannot replace server file. Reload.")?;
 	if !matches!(
 		timeout(Duration::from_secs(5), active.wait_for(|v| v.as_ref() == Some(&next))).await,
 		Ok(Ok(_))
 	) {
 		file
-			.replace(&text, &file.raw)
+			.replace(text, &file.raw)
 			.map_err(|_| "Reload failed. Check the server file.")?;
 		return Err("Server rejected settings. Original file restored.");
 	}
-	let result = File::load()?.response();
-	drop(guard);
-	Ok(result)
+	Ok(File::load()?.response())
 }

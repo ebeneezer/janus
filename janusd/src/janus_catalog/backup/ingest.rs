@@ -15,7 +15,7 @@ use std::{
 type Lock = Arc<tokio::sync::Mutex<()>>;
 static LOCKS: LazyLock<Mutex<HashMap<PathBuf, Lock>>> = LazyLock::new(Default::default);
 pub(super) async fn receive(
-	State((devices, targets)): State<Config>,
+	State((devices, targets, policy, slots)): State<Config>,
 	ConnectInfo(p): ConnectInfo<Counter>,
 	Path(name): Path<String>,
 	Extension(stats): Extension<Telemetry>,
@@ -28,11 +28,16 @@ pub(super) async fn receive(
 		.0
 		.clone();
 	let (path, id) = targets.get(&name).ok_or(Code::FORBIDDEN)?.clone();
+	let access = crate::janus_host::access(&name)
+		.try_read_owned()
+		.map_err(|_| Code::CONFLICT)?;
 	let lock = LOCKS.lock().unwrap().entry(path.clone()).or_default().clone();
 	tokio::spawn(async move {
+		let _access = access;
 		let _guard = lock.lock().await;
+		let _slot = slots.acquire().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 		let start = Instant::now();
-		let result = pipe::send(&path, id, device, body).await;
+		let result = pipe::send(&path, id, device, body, policy).await;
 		let (files, bytes) = result.as_ref().copied().unwrap_or_default();
 		stats.record(Stage::BackupWrite, start.elapsed(), files, bytes, result.is_err());
 		result.map_err(|_| {

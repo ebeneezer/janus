@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.25 · Managed repositories and server retention
+
+- Add the plus button to Repositories and open Backup after creating an encrypted repository.
+- Protect active streams and saved tasks. Confirm a managed repository name before moving it to Trash.
+- Configure backup compression, concurrency, timeouts, quota, archive pruning and Trash retention in Host settings.
+- Verify every configured repository before applying scheduled retention. Auto-Prune defaults to off.
+
 ### 0.1.24 · Consistent task cards and repository feedback
 
 - Match task and repository backgrounds. Limit the progress fill to active transfers.

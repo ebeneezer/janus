@@ -17,9 +17,9 @@ export async function refresh(){
 				const info=await inventory(name)
 				await loadDraft(name)
 				return {name,...info}
-			}catch{return {name,repos:[],series:undefined}}
+			}catch{return {name,repos:[],series:undefined,canCreate:false}}
 		}))
-		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series} as Server))
+		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series,canCreate:h.canCreate} as Server))
 		ui.repos=hosts.flatMap(h=>h.repos)
 		if(!ui.client)open(tree.all[0]?.name??'')
 		ui.client=client

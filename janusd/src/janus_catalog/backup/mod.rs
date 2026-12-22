@@ -11,9 +11,14 @@ use axum::{
 	routing::get,
 };
 use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
-type Config = (Arc<Devices>, BTreeMap<String, (PathBuf, String)>);
+type Config = (
+	Arc<Devices>,
+	BTreeMap<String, (PathBuf, String)>,
+	crate::janus_host::Policy,
+	Arc<tokio::sync::Semaphore>,
+);
 
-pub(super) fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
+pub(crate) fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
 	if c.borg_version.as_deref() != Some("1") {
 		return BTreeMap::new();
 	}
@@ -27,13 +32,19 @@ pub(super) fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
 			}
 			Some((name.to_owned(), (c.repositories.get(name)?.clone(), id.to_owned())))
 		})
+		.chain(crate::janus_host::managed(c))
 		.collect()
 }
 pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
 	app.merge(
 		Router::new()
 			.route("/api/backup/{repo}", get(check).post(ingest::receive))
-			.with_state((d, targets(c))),
+			.with_state((
+				d,
+				targets(c),
+				c.backup.clone(),
+				Arc::new(tokio::sync::Semaphore::new(c.backup.parallel as usize)),
+			)),
 	)
 }
 async fn check(

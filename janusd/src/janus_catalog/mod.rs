@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-mod backup;
+pub(crate) mod backup;
 mod client;
 mod criteria;
 mod database;

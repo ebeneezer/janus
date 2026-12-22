@@ -32,6 +32,7 @@ async fn send(
 	if peer.2 || items.is_empty() || items.iter().any(|i| !host.repositories.contains_key(&i.repo)) {
 		return Err(Code::BAD_REQUEST);
 	}
+	let leases = super::pipe::leases(&items)?;
 	let plan = db.plan(&items).await.map_err(|e| {
 		if let Some(err) = e.downcast_ref::<tokio_postgres::Error>() {
 			tracing::warn!(code=?err.code(),"restore plan query failed");
@@ -51,7 +52,10 @@ async fn send(
 		.map(|((repo, archive), rows)| (host.repositories[&repo].clone(), archive, rows))
 		.collect();
 	super::pipe::run(
-		serde_json::to_vec(&groups).map_err(|_| Code::INTERNAL_SERVER_ERROR)?,
+		(
+			serde_json::to_vec(&groups).map_err(|_| Code::INTERNAL_SERVER_ERROR)?,
+			leases,
+		),
 		plan.count,
 		plan.bytes,
 		stats,

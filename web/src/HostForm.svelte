@@ -28,6 +28,9 @@
 <form onsubmit={save}>
  <fieldset class="pad" disabled={busy}>
   <HostFields {host}/>
+  {#if host.backup?.prune_days&&host.backup.prune_days!==current.host.backup?.prune_days}
+   <small>Saving enables scheduled archive deletion on every repository.</small>
+  {/if}
   <PeerFields {host}/>
   {#if change}
    <label><input type="checkbox" required bind:checked={acknowledged}/> Apply network changes

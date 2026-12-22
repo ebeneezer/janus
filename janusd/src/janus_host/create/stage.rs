@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use super::{Result, borg};
+use std::{
+	fs::{self, OpenOptions},
+	io::Write,
+	path::Path,
+};
+use tokio::time::{Duration, timeout};
+
+pub(super) async fn initialize(path: &Path, key: &Path, quota: u32) -> Result<String> {
+	if key.symlink_metadata().is_ok() {
+		return Err("Repository key already exists.");
+	}
+	fs::create_dir(path).map_err(|_| "Name unavailable or repository storage inaccessible.")?;
+	let result = async {
+		let (id, bytes) = timeout(Duration::from_secs(35), borg::init(path, quota))
+			.await
+			.map_err(|_| "Borg initialization timed out.")??;
+		let error = "Could not save the encrypted repository key.";
+		let mut out = OpenOptions::new()
+			.create_new(true)
+			.write(true)
+			.open(key)
+			.map_err(|_| error)?;
+		if out.write_all(&bytes).and_then(|_| out.sync_all()).is_err() {
+			let _ = fs::remove_file(key);
+			return Err(error);
+		}
+		Ok(id)
+	}
+	.await;
+	// Only the private directory exclusively created above, before TOML publication.
+	if result.is_err() && fs::remove_dir_all(path).is_err() {
+		tracing::warn!("unpublished directory needs attention");
+	}
+	result
+}

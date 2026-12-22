@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {read} from './catalog'
 import {progress,type Indexer} from './indexing.svelte'
-import {inventory} from './peers'
-import {ui} from './state.svelte'
+import {inventory,updateRepos} from './peers'
 
 export type Status={ping_ms?:number,indexer?:Indexer,version:string,cpu_percent:number|null,deadline?:number}
 export function poll(server:string,show:(data:Status|null)=>void){
@@ -29,11 +28,7 @@ export function poll(server:string,show:(data:Status|null)=>void){
    if(cycle!==stamp){
     const info=await inventory(server,signal).catch(()=>null)
     if(!info||signal.aborted)return
-    for(const row of ui.repos.filter(r=>r.server===server)){
-     const repo=info.repos.find(r=>r.name===row.name)
-     row.metrics=repo?.metrics
-     row.backup=repo?.backup
-    }
+    updateRepos(server,info)
     stamp=cycle
    }
   }catch{

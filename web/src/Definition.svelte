@@ -12,12 +12,12 @@
 	let ctx=$state(untrack(()=>({server,repo,generation:''})))
 	let keys=$derived(keysFor(server))
 	let count=$derived(countRepos(keys))
-	let backup=$state(false),next=$state<boolean|null>(null)
+	let backup=$state(ui.startBackup),next=$state<boolean|null>(null)
 	let back:HTMLButtonElement,go=$state<HTMLButtonElement>()
-	async function turn(forward:boolean){
-		next=forward
+	async function turn(f:boolean){
+		next=f
 		await tick()
-		const el=forward?back:go
+		const el=f?back:go
 		el?.focus({preventScroll:true})
 	}
 </script>

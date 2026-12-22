@@ -4,12 +4,13 @@ import {tree,root} from './servers.svelte'
 import { repositories, request, type Repo, type Client } from './api'
 
 export const ui = $state({
-	client:null as Client|null, repos:[] as Repo[], active:'', selected:'',
+	client:null as Client|null, repos:[] as Repo[], active:'', selected:'',startBackup:false,
 	panel:'new' as 'new'|'edit'|'host', settings:false, query:'', online:false,
 	loading:true, busy:false, error:'', message:'', revision:0
 })
 
-export function select(name:string,host=ui.active||tree.opened) {
+export function select(name:string,host=ui.active||tree.opened,backup=false) {
+	ui.startBackup=backup
 	const r = ui.repos.find(r=>r.name === name && (!tree.remote||r.server===host))
 	ui.settings = false
 	if(r)panes.right=false

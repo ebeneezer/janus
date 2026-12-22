@@ -33,6 +33,12 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
+	if std::env::args().len() == 2
+		&& let Some(op) = std::env::args().nth(1)
+		&& matches!(op.as_str(), "--check-prune" | "--prune")
+	{
+		return janus_host::prune(op == "--check-prune").await.map_err(Into::into);
+	}
 	let args = match args::parse() {
 		Ok(args) => args,
 		Err(msg) if msg == args::HELP_REQUESTED => {

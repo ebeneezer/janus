@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export type Repo = {
+ trashDays?:number
  backup?:boolean
  metrics?:import('./peers').Metrics
 	name:string
@@ -13,9 +14,9 @@ export type Repo = {
 type RecordEntry = {name:string, value:Repo}
 export type Client = {version:string, profile:'client', host:string|null}
 
-export async function request<T>(path:string, method='GET', value?: unknown): Promise<T> {
+export async function request<T>(path:string, method='GET', value?: unknown,timeout=12000): Promise<T> {
 	const r = await fetch('/api/' + path, {
-		method, cache:'no-store', signal:AbortSignal.timeout(12000),
+		method, cache:'no-store', signal:AbortSignal.timeout(timeout),
 		headers: value !== undefined ? {'Content-Type':'application/json'} : {},
 		body: value !== undefined ? JSON.stringify(value) : undefined
 	})

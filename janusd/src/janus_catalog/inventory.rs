@@ -12,5 +12,5 @@ pub(super) async fn list(c: &Server, db: &dyn Catalog, q: &Request) -> Value {
 	if let Some(map) = metrics.as_object_mut() {
 		map.retain(|name, _| c.repositories.contains_key(name));
 	}
-	json!({"borg_version":c.borg_version,"backup":super::backup::targets(c).keys().collect::<Vec<_>>(),"repositories":names,"metrics":metrics})
+	json!({"trash_days":c.backup.purge_days,"managed":crate::janus_host::managed(c).map(|(n,_)|n).collect::<Vec<_>>(),"can_create":crate::janus_host::can_create(c),"borg_version":c.borg_version,"backup":super::backup::targets(c).keys().collect::<Vec<_>>(),"repositories":names,"metrics":metrics})
 }

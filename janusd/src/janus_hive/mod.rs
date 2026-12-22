@@ -32,3 +32,16 @@ pub(crate) struct Hub {
 	primary: String,
 	first: InitialLayout,
 }
+
+pub(crate) async fn referenced(host: &str, name: &str) -> Result<bool> {
+	let db = backend::Backend::new(host.to_owned())?.open().await?;
+	Ok(db
+		.query_one(
+			"SELECT EXISTS(SELECT 1 FROM hive.definition WHERE server=$1 AND
+ (body->'action'->>'repo'=$2 OR EXISTS
+ (SELECT 1 FROM jsonb_array_elements(body->'action'->'items') i WHERE i->>'repo'=$2)))",
+			&[&host, &name],
+		)
+		.await?
+		.get(0))
+}

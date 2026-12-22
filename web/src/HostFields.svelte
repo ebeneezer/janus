@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import BackupFields from './BackupFields.svelte'
  import type {Host} from './hostEdit'
  let {host}:{host:Host}=$props()
 </script>
@@ -30,6 +31,7 @@
   <input type="number" min="1" max="86400" required step="1" bind:value={host.indexer.interval_seconds}/>
  </label>
 </div>
+{#if host.backup&&host.borg_version==='1'}<BackupFields p={host.backup}/>{/if}
 <style>
  div{border-block:1px solid var(--line);padding:13px 0}
  .enable{display:flex;align-items:center;gap:9px;margin-bottom:10px}

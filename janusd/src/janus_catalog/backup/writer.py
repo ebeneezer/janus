@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Executed together with frames.py. No checkpoints or publication on a short read.
-path, expected, device, name = sys.argv[1:]
-with Repository(path, exclusive=True, lock_wait=30, append_only=True) as repo:
+from borg.compress import CompressionSpec
+path, expected, device, name, spec, wait = sys.argv[1:]
+with Repository(path, exclusive=True, lock_wait=int(wait), append_only=True) as repo:
     require(repo.id.hex() == expected)
     manifest, key = Manifest.load(repo, (Manifest.Operation.WRITE,))
-    with Cache(repo, key, manifest, lock_wait=10) as cache:
+    key.compressor = CompressionSpec(spec).compressor
+    with Cache(repo, key, manifest, lock_wait=int(wait)) as cache:
         archive = Archive(repo, key, manifest, name, cache=cache, create=True,
                           checkpoint_interval=0)
         cp = ChunksProcessor(cache=cache, key=key, add_item=archive.add_item,

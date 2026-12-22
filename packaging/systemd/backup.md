@@ -33,3 +33,35 @@ Uploads to a repository are serialized. The server waits for both the
 end marker and a clean HTTP end before publishing, then wakes the indexer.
 If the connection drops during the final commit, check the archive list
 before retrying. The button next to the indexer timer requests a new pass.
+
+## Managed storage
+
+Grant the server a dedicated empty Ceph directory via JANUSD_REPOSITORY_ROOT
+and a private, separate key directory via JANUSD_KEY_EXPORTS. Set both to
+absolute paths, owned by the service account with mode 0700. Enable the
+corresponding write mounts and keep JANUSD_BACKUP_CACHE and borg-pass in place.
+The plus control in Repositories accepts a name only. The server maintains
+repositories and managed_ids in its TOML. Server backup settings apply to
+new chunks and streams. Quotas apply at repository initialization.
+
+Only newly managed repositories offer deletion. Remove references in saved
+tasks first. Confirm the exact name to move the repository into .trash under
+the managed root. The server checks signed-in host configuration, directory
+identity, timestamp and the separate encrypted key export before removing
+expired data at startup and hourly. The default is 30 days. Zero suspends
+automatic removal. Key exports and catalog history remain. Names stay reserved.
+
+## Archive pruning
+
+Install janusd-prune.service and its hourly timer. Both server and maintenance
+units need an EnvironmentFile with JANUSD_REPOSITORY_ROOT and
+JANUSD_PRUNE_TARGETS, a comma-separated list of name=borg_id pairs for every
+pre-existing repository. New managed IDs are included automatically.
+Give the maintenance unit writable bind mounts to each repository and the
+managed root, plus a dedicated JANUSD_BACKUP_CACHE. Run janusd --check-prune
+in the unit namespace before enabling. The ordinary server may retain its
+read-only mounts for existing backup sources.
+
+Auto-Prune is disabled at zero. A positive day count applies to every
+repository. Borg retains archives within the window plus one older archive
+per repository. This is independent of Trash. Pruning does not run compact.

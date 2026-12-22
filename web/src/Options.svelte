@@ -22,7 +22,7 @@
 		catch(e){error=(e as Error).message}
 	}
 </script>
-{#if backup&&!writable(server,repo)}<p class="pad">This repository is read-only.</p>{:else}
+{#if backup&&!writable(server,repo)}<p class="pad">Backups are disabled for this repository.</p>{:else}
 <form onsubmit={save}>
 	<fieldset class="pad stack" disabled={ui.busy}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}

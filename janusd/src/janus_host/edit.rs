@@ -20,6 +20,8 @@ pub(super) struct Host {
 	borg_version: Option<String>,
 	loglevel: Option<u8>,
 	indexer: crate::janus_index::Settings,
+	#[serde(default)]
+	backup: Option<super::Policy>,
 	clients: BTreeMap<String, IpAddr>,
 	replicas: BTreeMap<String, SocketAddr>,
 }
@@ -31,6 +33,7 @@ impl From<&Server> for Host {
 			borg_version: c.borg_version.clone(),
 			loglevel: c.loglevel,
 			indexer: c.indexer.clone(),
+			backup: Some(c.backup.clone()),
 			clients: c.clients.clone(),
 			replicas: c.replicas.clone(),
 		}
@@ -43,7 +46,10 @@ impl Host {
 			.map_err(|_| "Invalid server file.")?;
 		let encode = |h: &Host| toml_edit::ser::to_document(h).map_err(|_| "Invalid settings.");
 		let before = encode(&Self::from(old))?;
-		let after = encode(self)?;
+		let mut after = encode(self)?;
+		if self.backup.is_none() {
+			after["backup"] = before["backup"].clone();
+		}
 		for (k, _) in before.iter() {
 			if !after.contains_key(k) {
 				doc.remove(k);

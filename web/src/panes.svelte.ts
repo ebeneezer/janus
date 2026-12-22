@@ -7,7 +7,7 @@ type Field=keyof typeof panes
 export function empty(field:Field){
 	const focus=editing.current?.server||ui.active||tree.opened
 	if(field==='right')return tree.remote&&!ui.selected&&!editing.current
-	if(field==='mid')return !focus||!ui.repos.some(r=>root(r)===focus)
+	if(field==='mid')return !focus||(!ui.repos.some(r=>root(r)===focus)&&!tree.all.some(h=>h.name===focus&&h.canCreate))
 	return tree.remote&&!tree.all.length
 }
 export function folded(field:Field){
