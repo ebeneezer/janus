@@ -20,6 +20,8 @@ pub(crate) struct Server {
 	#[serde(default)]
 	pub repositories: BTreeMap<String, PathBuf>,
 	#[serde(default)]
+	pub retired: BTreeMap<String, crate::janus_host::Retired>,
+	#[serde(default)]
 	pub managed_ids: BTreeMap<String, String>,
 }
 

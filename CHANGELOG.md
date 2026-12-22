@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.27 · Inline repository removal
+
+- Show the Trash icon on hover and focus on every repository. Use the
+  same cancel and commit buttons as Tasks. Include original bind mounts in
+  the server Trash lifecycle with an identity check before each move.
+
 ### 0.1.26 · Borg storage owners
 
 - Verify all configured storage owners and launch Borg using each data directory's

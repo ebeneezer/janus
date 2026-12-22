@@ -6,7 +6,7 @@ mod policy;
 pub(crate) use access::access;
 pub(crate) use policy::Policy;
 mod create;
-pub(crate) use create::{can_create, managed, prune, verify, worker};
+pub(crate) use create::{Retired, can_create, managed, process, prune, verify, worker};
 mod disk;
 mod edit;
 mod format;

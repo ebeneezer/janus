@@ -6,7 +6,7 @@ type Inventory={managed?:string[],trash_days?:number,can_create?:boolean,backup?
 export async function inventory(name:string,signal?:AbortSignal){
  const data=await read<Inventory>({server:name,view:'repositories'},signal)
  const repos:Repo[]=data.repositories.map(r=>({
-  name:r,trashDays:data.managed?.includes(r)?data.trash_days:undefined,server:name,backup:data.backup?.includes(r)??false,location:'',schema_version:1,metrics:data.metrics?.[r]
+  name:r,trashDays:data.trash_days,server:name,backup:data.backup?.includes(r)??false,location:'',schema_version:1,metrics:data.metrics?.[r]
  }))
  return {repos,canCreate:data.can_create===true,series:data.borg_version}
 }

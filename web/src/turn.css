@@ -7,7 +7,7 @@
 .track>div{min-width:0}
 .track>div[inert]{visibility:hidden;pointer-events:none;max-height:0}
 @media(prefers-reduced-motion:no-preference){
- button,.record,.host,.entry,.localrow,.units button span{
+ button,.repo-line,.record,.host,.entry,.localrow,.units button span{
   transition-property:background-color,color,border-color,box-shadow,filter;
   transition-duration:var(--transition-time);
   transition-timing-function:cubic-bezier(.25,.75,.25,1)

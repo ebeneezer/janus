@@ -15,6 +15,9 @@ pub(super) async fn apply(name: String, id: String) -> Result<Value> {
 		return Err("Repository creation is disabled on this server.");
 	}
 	validate::check(&file.cfg, &id)?;
+	if file.cfg.retired.keys().any(|s| s.eq_ignore_ascii_case(&name)) {
+		return Err("Name reserved for a retired repository.");
+	}
 	if file
 		.cfg
 		.repositories

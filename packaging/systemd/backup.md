@@ -44,9 +44,13 @@ The plus control in Repositories accepts a name only. The server maintains
 repositories and managed_ids in its TOML. Server backup settings apply to
 new chunks and streams. Quotas apply at repository initialization.
 
-Only newly managed repositories offer deletion. Remove references in saved
-tasks first. Confirm the exact name to move the repository into .trash under
-the managed root. The server checks signed-in host configuration, directory
+All repositories offer deletion on hover or focus. Remove task references
+first. Confirm the inline action to move a managed repository into .trash.
+For existing bind mounts, set JANUSD_EXISTING_ROOT in prune.env and install
+the janusd-trash service, path and timer. Give that service a single
+writable bind of the parent directory with a private .janus-trash directory.
+Use optional mounts in the HTTP and retention units so removal survives a
+restart. The service matches each retired ID against the configured pin. The server checks signed-in host configuration, directory
 identity, timestamp and the separate encrypted key export before removing
 expired data at startup and hourly. The default is 30 days. Zero suspends
 automatic removal. Key exports and catalog history remain. Names stay reserved.

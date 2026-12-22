@@ -25,12 +25,14 @@
 	<span class="spacer"></span>
 	{#if count}<span class="badge" title={count+' selected'}>{count}</span>{/if}
 </button>
-{#if repo.trashDays!=null}
+{#if tree.remote}
  <DeleteRepo {repo} {focus} {active} disabled={!!edit||count>0}/>
 {/if}
 </div>
 <style>
- .repo-line{display:flex;align-items:center;flex-wrap:wrap}
+ .repo-line{display:flex;align-items:center;flex-wrap:wrap;border-radius:8px}
+ .repo-line:hover,.repo-line:has([aria-pressed=true]){background:var(--pale)}
+ .repo-line .row{background:transparent}
  .row{flex:1;min-width:0}
 
  .body{min-width:0}

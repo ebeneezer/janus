@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Apply repository changes to Janus Trash
+[Path]
+PathChanged=/etc/janusd.d/server.toml
+[Install]
+WantedBy=multi-user.target

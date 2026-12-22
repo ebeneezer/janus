@@ -5,34 +5,39 @@
  import type {Repo} from './api'
  import {removeRepo} from './createRepo'
  let {repo,focus,active,disabled}:{repo:Repo,focus:string,active:boolean,disabled:boolean}=$props()
- let opened=$state(false),confirm=$state(''),error=$state('')
- let hint=$derived(opened?'Cancel deletion':'Delete repository '+repo.name)
- async function remove(e:SubmitEvent){
-  e.preventDefault()
-  if(ui.busy||disabled||confirm!==repo.name)return
+ let confirm=$state(false),error=$state('')
+ let warning=$derived(repo.trashDays?'Trash · '+repo.trashDays+' d?':'Move to Trash?')
+ async function remove(){
+  if(ui.busy||disabled||!confirm)return
   ui.busy=true
-  try{await removeRepo(focus,repo.name,confirm,active)}
+  try{await removeRepo(focus,repo.name,repo.name,active)}
   catch(e){error=(e as Error).message}
   finally{ui.busy=false}
  }
 </script>
-<button class="icon fold" title={hint} aria-label={hint} disabled={ui.busy||!opened&&disabled}
- onclick={()=>{opened=!opened;confirm=error=''}}>
- {#if opened}<X size={16}/>{:else}<Trash2 size={16}/>{/if}
-</button>
-{#if opened}
- <form onsubmit={remove}>
-  <label>Move {repo.name} to Trash?
-   <small>{repo.trashDays?'Permanent deletion after '+repo.trashDays+' days.':'Automatic deletion paused.'} Name remains reserved.</small>
-   <input placeholder="Type the repository name" bind:value={confirm} disabled={ui.busy}/>
-  </label>
-  <button class="icon fold" disabled={disabled||ui.busy||confirm!==repo.name} title="Move to Trash" aria-label="Move to Trash"><Check size={16}/></button>
-  {#if error}<small role="alert">{error}</small>{/if}
- </form>
+{#snippet icon(I:typeof Trash2,hint:string,op:()=>void)}
+ <button class="icon fold" title={hint} aria-label={hint} disabled={ui.busy||disabled&&I!==X} onclick={op}>
+  <I size={16}/>
+ </button>
+{/snippet}
+{#if confirm}
+ <small>{warning}</small>
+ {@render icon(X,'Keep repository',()=>{confirm=false;error=''})}
+ {@render icon(Check,'Confirm deletion',remove)}
+ {#if error}<small role="alert">{error}</small>{/if}
+{:else}
+ <span class="remove-action">
+  {@render icon(Trash2,'Delete repository '+repo.name,()=>confirm=true)}
+ </span>
 {/if}
 <style>
  .fold{position:static}
- form{display:flex;align-items:end;gap:6px;flex-wrap:wrap;flex-basis:100%;padding:8px}
- label{flex:1;min-width:0;overflow-wrap:anywhere}
+ small{color:var(--danger);padding-inline:4px}
  [role=alert]{width:100%}
+ .remove-action{display:flex}
+ @media(hover:hover){
+  .remove-action{transition:opacity var(--transition-time)}
+  :global(.repo-line:not(:hover):not(:focus-within)) .remove-action{opacity:0;pointer-events:none}
+ }
+ @media(prefers-reduced-motion:reduce){.remove-action{transition:none}}
 </style>

@@ -8,6 +8,8 @@ pub(crate) use prune::run as prune;
 pub(crate) use scope::verify;
 mod purge;
 mod receipt;
+mod retired;
+pub(crate) use retired::{Retired, process};
 mod remove;
 mod trash;
 pub(crate) use purge::worker;

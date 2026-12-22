@@ -33,6 +33,9 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
+	if std::env::args().skip(1).eq(["--trash"]) {
+		return janus_host::process().map_err(Into::into);
+	}
 	if std::env::args().len() == 2
 		&& let Some(op) = std::env::args().nth(1)
 		&& matches!(op.as_str(), "--check-prune" | "--prune")
