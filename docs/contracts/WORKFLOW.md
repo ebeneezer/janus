@@ -23,6 +23,11 @@ belonging to the focused Borg server. Without a focus, show a selection
 hint. The client name belongs in the toolbar. Open client settings only
 from the toolbar gear and preserve the prior selection on close.
 
+The [deferred Janus Hive proposal](../decisions/0002-janus-hive.md) places
+the Hive name and enrollment key on this same Client settings page, in a
+Janus Hive section alongside Appearance. Keep the key separate from
+persisted layout preferences.
+
 ## 2. Hauptbereiche der Oberfläche
 
 ```mermaid

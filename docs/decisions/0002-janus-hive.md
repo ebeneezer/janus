@@ -24,6 +24,19 @@ Only server instances of `janusd` use the catalog backend. Joining a Hive
 does not distribute database credentials. Clients connect to server
 instances and obtain their repository inventory from them.
 
+## Local settings
+
+Use the existing top-right gear to open **Client settings**. Add a **Janus
+Hive** section alongside **Appearance** on that same page. Enter the symbolic
+Hive name and enrollment key here. Leave the middle Workspace for the focused
+server’s repositories.
+
+The proposed form should mask the key during entry and clear the input after
+submission. Show the Hive name and membership state when returning to settings.
+Keep secrets out of theme preferences, browser storage, URLs, logs and
+telemetry. Storage and rotation of any long-lived device credential remain
+part of the future enrollment design.
+
 ## Deferred decisions
 
 The maintainer suggested a long key, mentioning SHA as an example. The
