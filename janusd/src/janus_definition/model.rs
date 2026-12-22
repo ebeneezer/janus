@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Definition {
+pub(crate) struct Definition {
 	pub schema_version: u8,
 	pub server: String,
 	pub start_ms: Option<u64>,
@@ -13,14 +13,14 @@ pub(super) struct Definition {
 
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-pub(super) enum Action {
+pub(crate) enum Action {
 	Restore { target: String, items: Vec<Item> },
 	Backup { repo: String, paths: Vec<String> },
 }
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Item {
+pub(crate) struct Item {
 	pub repo: String,
 	pub generation: String,
 	pub origin: i32,
@@ -32,7 +32,7 @@ pub(super) struct Item {
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Version {
+pub(crate) struct Version {
 	pub archive: String,
 	pub ordinal: u64,
 	pub started: String,

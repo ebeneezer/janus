@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, tls};
+pub(crate) use super::identities::load;
 use axum::body::HttpBody;
 use axum::{
 	Json, Router,
@@ -14,32 +14,14 @@ use tokio_rustls::rustls::pki_types::CertificateDer;
 
 pub(crate) struct Device {
 	pub ip: IpAddr,
+	pub id: String,
+	pub replica: bool,
 	pub cert: CertificateDer<'static>,
 	pub metric: Arc<Sample>,
 }
 pub(crate) type Devices = BTreeMap<String, Device>;
-pub(crate) fn load(peers: &BTreeMap<String, IpAddr>) -> Result<Arc<Devices>> {
-	let mut devices = Devices::new();
-	for (name, &ip) in peers {
-		janusd::janus_ident::validate_name(name)?;
-		let cert = tls::certs(&format!("{name}.pem"))?
-			.into_iter()
-			.next()
-			.ok_or("empty certificate")?;
-		devices.insert(
-			name.clone(),
-			Device {
-				ip,
-				cert,
-				metric: Arc::default(),
-			},
-		);
-	}
-	Ok(Arc::new(devices))
-}
-
 #[derive(Clone, Debug)]
-pub(crate) struct Counter(pub Arc<Sample>);
+pub(crate) struct Counter(pub Arc<Sample>, pub String, pub bool);
 async fn record(ConnectInfo(c): ConnectInfo<Counter>, req: Request, next: Next) -> Response {
 	let now = Instant::now();
 	let resp = next.run(req).await;
@@ -59,6 +41,7 @@ pub(crate) fn routes(api: Router, devices: Arc<Devices>) -> Router {
 			Json(
 				devices
 					.iter()
+					.filter(|(_, d)| !d.replica)
 					.map(|(name, d)| (name.clone(), d.metric.snapshot()))
 					.collect::<BTreeMap<_, _>>(),
 			)

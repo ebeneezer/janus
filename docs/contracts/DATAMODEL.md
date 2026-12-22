@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus data model
 
-Version: 0.8.0
-Status: ENTWURF (draft for review, supersedes draft 0.7.0)
+Version: 0.9.0
+Status: ENTWURF (draft for review, supersedes draft 0.8.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -20,7 +20,7 @@ One server is one root in the forest. A host can run several servers.
 Configure the Borg series on each server (`1` for 1.4.x, `2` for 2.x).
 A repository refers to the server and has its own verified Borg identity,
 location, optional credential reference and published manifest pointer.
-Keep connection configuration in the local store. Never infer the series
+Keep repository configuration on its owning server. Never infer the series
 from a stored path or assume that two repositories with the same name
 are identical. Require explicit assignment for legacy records.
 
@@ -86,24 +86,19 @@ substitute a newer version. Local filesystem rules apply on the target.
 
 ### 2.1 Representation
 
-Local configuration uses bounded JSON records with a schema version.
+Client settings and definitions use bounded JSON records with a schema version.
 Expose 64-bit IDs and sizes as decimal strings to browser clients and
 preserve arbitrary bytes reversibly. Use binary batches for bulk import.
 
-### 2.2 Configuration keys
+### 2.2 Device and server records
 
-Only the client opens SQLite. Save appearance under `cfg/janus-workspace`.
-The standalone client retains legacy keys `repo/<name>` and `server/<name>`.
-When connected, repository inventory comes from the configured server.
-Server bootstrap uses TOML and protected credentials.
-
-Save a definition and its compact taskbar header atomically under
-`definition/<id>` and `task-index/<id>`. Delete both in one batch. A
-definition carries the server, operation, timing and paths. The current
-client is the local endpoint. File pins identify the archive and ordinal.
-Directory selections identify a catalog snapshot and origin. Validate
-all references before execution. Stored definitions carry no execution
-authority.
+Use the separate [administrative schema](../../janusd/sql/state.sql) on
+each server. Device profiles in `hive.preference` replicate by revision
+and issuer. The owning server stores `hive.draft` and `hive.definition`
+per device. The taskbar header and definition are written together.
+File pins identify the archive and ordinal. Directory selections retain
+a catalog snapshot and origin. Saved definitions carry no execution
+authority. See [device state](../decisions/0003-client-state.md).
 
 ### 2.3 Catalog operations
 
@@ -119,9 +114,9 @@ persistent IDs. Use leases, bounded memory and eviction per ARCHITECTURE §6.
 
 ### 2.5 Bootstrap
 
-Client-local SQLite settings remain usable when the shared catalog is offline.
-Persist selected language, theme and workspace settings here. Do not
-maintain parallel copies of the relational catalog in local JSON.
+Load settings for the authenticated device from the configured server.
+Use defaults only for a new profile. The client has no persistent SQL
+store or TOML file.
 
 ## 3. Background reconciliation
 
@@ -157,7 +152,7 @@ repeated notifications, interruptions and concurrent readers in tests.
 ## 4. SQL adapters
 
 PostgreSQL uses binary COPY FROM STDIN with set-based operations.
-SQLite uses prepared statements in bounded transactions. Other SQL engines
+Other SQL engines
 may choose their own bulk protocol. Test identical occurrence history,
 pagination, rollback, publication, restore pins and byte fidelity on every
 adapter. Store UTC instants and retain raw Borg time precision. Keep schema

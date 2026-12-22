@@ -33,13 +33,13 @@ impl Listener for Private {
 					.values()
 					.find(|p| p.ip == addr.ip() && Some(&p.cert) == cert)
 				{
-					return (stream, (addr, Counter(p.metric.clone())));
+					return (stream, (addr, Counter(p.metric.clone(), p.id.clone(), p.replica)));
 				}
 			}
 		}
 	}
 	fn local_addr(&self) -> io::Result<Self::Addr> {
-		Ok((self.socket.local_addr()?, Counter(Arc::default())))
+		Ok((self.socket.local_addr()?, Counter(Arc::default(), String::new(), false)))
 	}
 }
 impl Connected<IncomingStream<'_, Private>> for Counter {

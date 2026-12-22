@@ -20,7 +20,7 @@
 				</button>
 			{/each}
 		</div>
-		<p>Column widths and appearance are saved on this Janus client.</p>
+		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
 	</div>
 </dialog>

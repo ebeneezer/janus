@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+use super::{
+	Result,
+	devices::{Device, Devices},
+	tls,
+};
+use crate::configuration::Server;
+use aws_lc_rs::digest::{SHA256, digest};
+use std::sync::Arc;
+pub(crate) fn load(cfg: &Server) -> Result<Arc<Devices>> {
+	let mut devices = Devices::new();
+	let clients = cfg.clients.iter().map(|(k, v)| (k, *v, false));
+	let replicas = cfg.replicas.iter().map(|(k, v)| (k, v.ip(), true));
+	for (name, ip, replica) in clients.chain(replicas) {
+		janusd::janus_ident::validate_name(name)?;
+		let cert = tls::certs(&format!("{name}.pem"))?
+			.into_iter()
+			.next()
+			.ok_or("empty certificate")?;
+		let id = hex(digest(&SHA256, cert.as_ref()).as_ref());
+		if devices.contains_key(name) || devices.values().any(|d| d.id == id) {
+			return Err("duplicate device".into());
+		}
+		devices.insert(
+			name.clone(),
+			Device {
+				ip,
+				cert,
+				id,
+				replica,
+				metric: Arc::default(),
+			},
+		);
+	}
+	Ok(Arc::new(devices))
+}
+fn hex(data: &[u8]) -> String {
+	use std::fmt::Write;
+	let mut s = String::with_capacity(data.len() * 2);
+	for b in data {
+		write!(s, "{b:02x}").unwrap()
+	}
+	s
+}

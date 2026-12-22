@@ -35,7 +35,7 @@ pub(super) fn server() -> Result<TlsAcceptor> {
 		.with_single_cert(certs("cert.pem")?, key()?)?;
 	Ok(TlsAcceptor::from(Arc::new(cfg)))
 }
-pub(super) fn client() -> Result<TlsConnector> {
+pub(crate) fn client() -> Result<TlsConnector> {
 	let cfg = ClientConfig::builder_with_provider(default_provider().into())
 		.with_safe_default_protocol_versions()?
 		.with_root_certificates(roots()?)

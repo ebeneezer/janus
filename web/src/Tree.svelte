@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
 	import {Server,Database,ChevronDown,ChevronRight} from '@lucide/svelte'
-	import {tree,open} from './servers.svelte'
+	import {tree} from './servers.svelte'
+	import Switch from './Switch.svelte'
+	import {hostClick} from './hostClick'
 	import {ui,select} from './state.svelte'
 	import type {Repo} from './api'
 	let {name,repos}:{name:string,repos:Repo[]}=$props()
@@ -10,12 +12,13 @@
 </script>
 <div>
 	<button class="row" title={name} aria-label={name} aria-expanded={expanded} aria-pressed={ui.active===name||expanded}
-		disabled={ui.busy} onclick={()=>{if(expanded)tree.opened='';else open(name)}}>
+		disabled={ui.busy} onclick={()=>hostClick(name,expanded)}>
 		<span class="tile"><Server size={18}/></span>
 		<span class="wide crop">{name}<small>{repos.length} {repos.length===1?'repository':'repositories'}
 			{source?.borg_version?' · Borg '+(source.borg_version==='1'?'1.4':'2.x'):''}</small></span>
 		<span class="wide">{#if expanded}<ChevronDown size={14}/>{:else}<ChevronRight size={14}/>{/if}</span>
 	</button>
+	{#if tree.pending===name}<Switch {name}/>{/if}
 	{#if expanded}
 		<div class="branches">
 			{#each repos as repo}

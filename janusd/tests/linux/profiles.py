@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory() as data, contextlib.ExitStack() as stack:
             port = sock.getsockname()[1]
         args = [binary,'--bind',f'127.0.0.1:{port}']
         if mode=='client':
-            args+=['--client','--config-db',data+'/client.db']
+            args+=['--client']
         process = subprocess.Popen(args, env=dict(os.environ,JANUSD_WEB_ROOT=root))
         stack.callback(process.wait, timeout=3)
         stack.callback(process.terminate)

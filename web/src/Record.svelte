@@ -6,7 +6,7 @@
 	import {ui} from './state.svelte'
 	import Items from './Items.svelte'
 	let {row}:{row:Header}=$props()
-	let src=$derived(url+'/'+row.id)
+	let src=$derived(url+'/'+row.id+'?server='+encodeURIComponent(row.server))
 	let expanded=$state(false),confirm=$state(false),error=$state('')
 	async function remove(){
 		try{await request(src,'DELETE');await refreshTasks()}

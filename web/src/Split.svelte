@@ -7,7 +7,7 @@
 	function adjust(w:number) {
 		const min=field==='left'?205:300
 		const max=field==='left'?405:540
-		layout[field]=Math.max(min,Math.min(max,w))
+		layout[field]=Math.max(min,Math.min(max,Math.round(w)))
 		persist()
 	}
 </script>

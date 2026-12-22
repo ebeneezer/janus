@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {flush} from "./draftSync"
 import {marks,read} from './catalog'
 import {plan,itemFor,type Action} from './tasks'
 import {forget,type Draft} from './drafts.svelte'
@@ -26,6 +27,8 @@ export async function define(server:string,repo:string,backup:boolean,draft:Draf
 		await store({...time,action,schema_version:1})
 		if(!backup)keys.forEach(k=>marks.delete(k))
 		forget(server,backup?repo:undefined)
+		const cleared=await flush(server).then(()=>true,()=>false)
 		open(server)
+		if(!cleared)ui.error='Definition saved. Could not clear the draft.'
 	}finally{ui.busy=false}
 }

@@ -11,7 +11,7 @@ export function countRepos(keys:string[]){
 export type Draft={
 	path:string, delay:boolean, start:string, repeat:boolean, every:number, unit:number
 }
-const drafts=$state<Record<string,Draft>>({})
+export const drafts=$state<Record<string,Draft>>({})
 export function draftFor(server:string,backupRepo?:string){
 	const id=JSON.stringify([server,backupRepo])
 	if(!drafts[id])drafts[id]={path:'',delay:false,start:'',repeat:false,every:1,unit:1440}

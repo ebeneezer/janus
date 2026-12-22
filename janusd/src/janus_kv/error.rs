@@ -10,7 +10,4 @@ pub enum Error {
 	/// The caller supplied invalid input (e.g. a bad key part).
 	#[error("invalid input: {0}")]
 	InvalidInput(String),
-	/// The SQLite backend failed.
-	#[error("sqlite backend: {0}")]
-	Sqlite(#[from] rusqlite::Error),
 }

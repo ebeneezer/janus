@@ -22,7 +22,7 @@ pub(crate) async fn serve(socket: TcpListener, app: Router, config: Arc<devices:
 pub(crate) fn api(app: Router, config: &Server, d: Arc<devices::Devices>) -> Result<Router> {
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Postgres::new()?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
-	crate::janus_release::attach(app.merge(devices::routes(api, d)))
+	crate::janus_release::attach(app.merge(devices::routes(crate::janus_hive::attach(api, config)?, d)))
 }
 async fn read(
 	axum::Extension(stats): axum::Extension<janusd::janus_telemetry::Telemetry>,

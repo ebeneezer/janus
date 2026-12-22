@@ -4,13 +4,14 @@ mod client;
 mod criteria;
 mod database;
 pub(crate) mod devices;
+mod identities;
 mod listener;
 mod page;
 mod query;
 mod server;
 mod statements;
-mod tls;
-mod transport;
+pub(crate) mod tls;
+pub(crate) mod transport;
 
 use serde::{Deserialize, Serialize};
 

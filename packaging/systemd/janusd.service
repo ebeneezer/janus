@@ -20,7 +20,7 @@ EnvironmentFile=/etc/default/janusd
 Environment=JANUSD_HOST=%H
 Environment=JANUSD_WEB_ROOT=/var/www/janus
 ExecStartPre=:/bin/sh -ec 'test -n "$JANUSD_TAILSCALE_IPV4" && test "$(/usr/bin/tailscale ip -4)" = "$JANUSD_TAILSCALE_IPV4"'
-ExecStart=/usr/local/bin/janusd --client --bind ${JANUSD_TAILSCALE_IPV4}:8420 --config-db /var/lib/janusd/config.sqlite3
+ExecStart=/usr/local/bin/janusd --client --bind ${JANUSD_TAILSCALE_IPV4}:8420
 Restart=on-failure
 RestartSec=10s
 NoNewPrivileges=yes

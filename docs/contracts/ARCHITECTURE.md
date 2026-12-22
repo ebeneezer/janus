@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.9.0
-Status: ENTWURF (draft for review, supersedes draft 0.8.0)
+Version: 0.10.0
+Status: ENTWURF (draft for review, supersedes draft 0.9.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -21,7 +21,7 @@ The existing HTML mockup and Svelte design remain the UI baseline.
 ```mermaid
 flowchart LR
     Browser["Svelte 5"] --> Client["janusd --client · Axum and Tokio"]
-    Client --> Config["Local SQLite configuration"]
+    Server --> Config["Server-owned settings, drafts and definitions"]
     Client <-->|local permissions| FS["Client filesystem"]
     Client <-->|queries, jobs and status| Server["janusd · Borg host"]
     Server --> Runner["Task runner"]
@@ -33,7 +33,7 @@ flowchart LR
 ```
 
 The diagram describes the target design. The client serves the static
-web build and stores definitions locally. The server probes Borg and
+web build and retrieves settings from its configured contact server. The server probes Borg and
 reads the published PostgreSQL catalog through its adapter. Both profiles
 report telemetry. Client connections use provisioned TLS identities.
 The automatic indexer and task runner are pending. Indexers will write
@@ -60,7 +60,7 @@ and registration of services, including listeners and background tasks.
 | Configuration, identity, job messages, logging, cancellation | Yes | Yes |
 | Browser UI and client settings | No | Yes |
 | Process telemetry | Yes | Yes |
-| Client preferences and definition storage | No | Yes |
+| Persist preferences, drafts and definitions | Yes | No |
 | Local Borg repository reader, indexer and SQL catalog | Yes | No |
 | Local file selection, backup source and restore destination | No | Yes |
 | Server-side Borg tasks and coordination | Yes | No |
@@ -156,12 +156,11 @@ can be discovered locally without exposing an external trigger.
 
 In server mode, `janusd` reads local TOML configuration and must never
 open a companion SQLite database. Only servers use the catalog backend.
-Clients retain local UI preferences and server endpoints. They obtain the
+Clients keep a server binding and provisioned device credentials. They obtain the
 repository inventory and catalog pages from the server process.
 Expose the normalized catalog via a separate typed Rust `CatalogStore`
 interface. Keep SQL, transactions, indexes and bulk protocols inside
-adapters. PostgreSQL is the reference target. Test SQLite against the same
-behavior and permit other SQL adapters. No document store is required.
+adapters. PostgreSQL is the reference target. Permit other SQL adapters. No document store is required.
 Borg owns backup contents and deduplication. SQL stores metadata and
 relationships, including every occurrence in an archive. Never mirror the
 catalog as a second set of JSON objects in the configuration store.
@@ -239,12 +238,11 @@ Weitere Tasks werden über dasselbe Interface registriert.
 The server owns its repository definitions, Borg series and listener in
 `/etc/janusd.toml`. Future Hive enrollment places the server's Hive name
 and key there as well. The server never returns the key to the browser.
-Keep PostgreSQL credentials on the server. A separate administrative
-database is a possible future design, pending review.
-
-Clients connect to server daemons. The local settings gear is the planned
-entry point for the Hive name and key. Client layout preferences remain
-separate from membership and the backup catalog.
+Keep PostgreSQL credentials on the server. See the
+[device state decision](../decisions/0003-client-state.md). Clients obtain
+settings when connecting to the configured daemon. Only the server
+reads its TOML and connects to its administrative database. No network
+discovery or client settings file is needed.
 
 ## 11. One trust boundary per Janus network
 
@@ -272,14 +270,14 @@ and protection against misdirected jobs still apply automatically.
 
 Only client instances serve browser assets. The local indexer
 initiates its SQL connection. No import endpoint is exposed. Use a dedicated
-database per network, a separate schema owner and restricted runtime SQL
+administrative store per server, a separate schema owner and restricted runtime SQL
 credentials. Clients need no database credentials. Verify the SQL server's
 identity and use encrypted transport. Keep secrets, file content and raw paths
 out of logs. Use typed jobs and bounded input. Never expose arbitrary shell,
 SQL or filesystem passthrough.
 
-The current Rust prototype lacks enrollment and allows configuration
-changes without authentication. Use loopback or an isolated development network of trusted test devices. Test one enrollment across two servers, unattended
+The development service uses pinned certificates between daemons. It permits UI
+changes without a separate browser login. Use loopback or an isolated development network of trusted test devices. Test one enrollment across two servers, unattended
 reconnect, automatic rejection of nonmembers, live revocation and isolation
 between two networks with identical server names.
 

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {Database,Check} from '@lucide/svelte'
+	import {Database} from '@lucide/svelte'
 	import {ui,select} from './state.svelte'
 	import {open,tree} from './servers.svelte'
 	import {keysFor} from './drafts.svelte'
@@ -16,7 +16,6 @@
 	<Database size={17}/><span class="crop">{name}{#if repo.location}<small>{repo.location}</small>{/if}</span>
 	<span class="spacer"></span>
 	{#if count}<span class="badge" title={count+' selected'}>{count}</span>{/if}
-	{#if active}<Check size={16}/>{/if}
 </button>
 <style>
 	.badge{font-size:12px;border-radius:10px;padding:1px 7px;background:var(--pale);color:var(--accent)}

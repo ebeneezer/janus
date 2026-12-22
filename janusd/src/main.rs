@@ -3,12 +3,11 @@
 //! janusd binary entry point: HTTP/REST server over the KV store.
 
 mod args;
-mod config_path;
 mod janus_definition;
+mod janus_hive;
 mod janus_release;
 mod profile;
 
-mod client_store;
 mod configuration;
 mod cpu;
 mod janus_catalog;
@@ -55,13 +54,13 @@ async fn run() -> Result<(), BoxError> {
 		.bind
 		.or(cfg.bind.clone())
 		.unwrap_or_else(|| args::DEFAULT_BIND.into());
-	let secure = !cfg.clients.is_empty();
+	let secure = !cfg.clients.is_empty() || !cfg.replicas.is_empty();
 	let app = if args.client {
-		client_store::open(args.config_db)?
+		janus_hive::client().await?
 	} else {
 		Router::new().route("/api/health", get(async || Json(serde_json::json!({"status":"ok"}))))
 	};
-	let devices = janus_catalog::devices::load(&cfg.clients)?;
+	let devices = janus_catalog::devices::load(&cfg)?;
 	let app = if secure {
 		janus_catalog::api(app, &cfg, devices.clone())?
 	} else {

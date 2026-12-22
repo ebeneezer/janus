@@ -12,6 +12,8 @@ pub(crate) struct Server {
 	#[serde(default)]
 	pub clients: BTreeMap<String, IpAddr>,
 	#[serde(default)]
+	pub replicas: BTreeMap<String, std::net::SocketAddr>,
+	#[serde(default)]
 	pub repositories: BTreeMap<String, PathBuf>,
 }
 

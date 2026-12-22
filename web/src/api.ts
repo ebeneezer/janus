@@ -14,8 +14,8 @@ export type Client = {version:string, profile:'client', host:string|null}
 export async function request<T>(path:string, method='GET', value?: unknown): Promise<T> {
 	const r = await fetch('/api/' + path, {
 		method, cache:'no-store', signal:AbortSignal.timeout(12000),
-		headers: value ? {'Content-Type':'application/json'} : {},
-		body: value ? JSON.stringify(value) : undefined
+		headers: value !== undefined ? {'Content-Type':'application/json'} : {},
+		body: value !== undefined ? JSON.stringify(value) : undefined
 	})
 	if (!r.ok) {
 		const msg = await r.json().catch(() => null)

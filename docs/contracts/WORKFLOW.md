@@ -24,7 +24,7 @@ below takes precedence over historical dock and drag-and-drop proposals.
 |---|---|
 | Toolbar | Client version, connection and host name. Hover, tap or focus the name for client telemetry. Open client settings via the gear. |
 | Backup forest | Select a Borg server. |
-| Workspace | Show the focused server, janusd version, CPU, throughput and its repositories. Mark the focused repository and show selection counts per repository. |
+| Workspace | Show the focused server, janusd version, CPU, throughput and its repositories. Highlight the focused repository without a checkmark. Show selection counts per repository. |
 | Task Definition | Show the active repository's file tree, versions, filters and task options. |
 | Tasks | Inspect saved definitions in the bottom taskbar. Execution states are reserved for the future runner. |
 
@@ -129,9 +129,10 @@ name and a one-time invitation here. Keep secrets out of UI preferences.
   unten); Scrollen bleibt auf die betroffenen Panels beschränkt.
 - Layoutänderungen werden sofort gesichert (entprellt) – ohne explizites
   „Speichern“.
-- Save layout preferences and submitted definitions in client-local storage.
-  In-progress marks and expanded branches survive repository changes in
-  the open page. Reloading ends the unsaved editing session.
+- Save settings and in-progress edits on the server. Switching servers
+  during editing presents **Stay** and **Switch** inline. Escape cancels.
+  A repository change on the same server requires no confirmation.
+  Preserve the last acknowledged draft across reloads.
 
 ## 6. Design-Sprache
 

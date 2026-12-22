@@ -2,7 +2,7 @@
 <script lang="ts">
 	import {onMount} from 'svelte'
 	import {ui,refresh} from './state.svelte'
-	import {layout,loadLayout} from './layout.svelte'
+	import {layout} from './layout.svelte'
 	import Pane from './Pane.svelte'
  import {folded} from './panes.svelte'
  import Toolbar from './Toolbar.svelte'
@@ -10,10 +10,12 @@
 	import Workspace from './Workspace.svelte'
 	import Settings from './Settings.svelte'
 	import {tree} from './servers.svelte'
+	import {sync} from "./draftSync"
 	import Details from './Details.svelte'
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
-	onMount(()=>{void refresh(); void loadLayout()})
+	onMount(()=>{void refresh()})
+	$effect(()=>{for(const host of tree.all)sync(host.name)})
 	$effect(()=>{document.documentElement.dataset.theme=layout.theme})
 </script>
 

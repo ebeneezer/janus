@@ -9,11 +9,12 @@ keeps the exact version the user picked, even when a new backup arrives.
 ## Development status
 
 Pre-alpha. One Rust executable runs the server by default. With
-`--client` it serves the Svelte 5 UI, manages host and repository
-connections and saves layout preferences in local SQLite. The original
-[HTML mockup](docs/mockups/janus-ui-mockup.html) remains a design reference.
-The production indexer, SQL catalog adapters, archive browser and job
-runner are pending. Saving a connection does not contact Borg.
+`--client` it serves the Svelte 5 UI. The client loads device settings
+from its configured server. The file tree, version history, metadata
+filters, multi-repository selections, drafts and task definitions use
+server-side storage. The automatic indexer, scheduler and task runner
+remain pending. See the [device settings decision](docs/decisions/0003-client-state.md)
+and [signed Linux updates](packaging/update/README.md).
 
 ## Architecture decisions
 
@@ -21,8 +22,7 @@ runner are pending. Saving a connection does not contact Borg.
   version-specific binary reader. Keep the Borg CLI for operational tasks
   and explicit compatibility paths.
 - Expose a normalized relational catalog through one typed Rust interface.
-  PostgreSQL is the reference implementation target. SQLite exercises the
-  same behavior. Another SQL engine can provide its own bulk loader.
+  PostgreSQL is the reference adapter. Other SQL engines can provide their own bulk loaders.
 - Reconcile the complete archive inventory. Read only missing or replaced
   archives, and publish a consistent generation atomically. Preserve every
   occurrence, including unchanged files, without copying file contents.
@@ -49,12 +49,12 @@ it with an absolute `JANUSD_WEB_ROOT`. Set `JANUSD_HOST` for the toolbar.
 The workspace lists only the selected host’s repositories. Use the
 toolbar gear for client settings.
 
-Both profiles expose health, local configuration, servers, repository
-definitions and `GET /api/telemetry`. The client adds `/api/client` and
-`/api/client/workspace`. Telemetry shows uptime and per-stage totals
-since startup. HTTP timing ends at response headers and excludes telemetry
-requests. Status codes 400–599 count as errors. Unmeasured stages return
-`null`. Stage counts, bytes and microseconds use decimal strings.
+Both profiles expose health and process telemetry. Only the client
+serves the browser application. Supply the client endpoint through
+`JANUSD_PEERS` and its identity through systemd credentials. The client
+loads settings over the same authenticated channel as repository metadata.
+No local client database is opened. Hover over the client name for its
+telemetry. The server's version and CPU appear in the Workspace.
 
 ## Deployment model
 
@@ -73,7 +73,7 @@ is a closed unit. Every member can perform every Janus operation throughout
 the network after a single enrollment. Nonmembers have no access. Use separate Janus networks for
 separate trust domains. The target design uses the existing web service
 for user interactions. Indexers write directly through an in-process SQL
-adapter. The current prototype has no enrollment or access control. Limit access to trusted test devices.
+adapter. The prototype uses provisioned TLS identities between daemons. Limit browser access to trusted test devices. Automatic enrollment is pending.
 
 ## Contracts
 

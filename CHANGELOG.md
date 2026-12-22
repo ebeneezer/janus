@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.8 · Server-owned client state
+
+- Retrieve the enrolled device's layout directly from its configured server.
+  Replicate preferences between configured servers without a leader.
+- Store drafts and saved task definitions on the selected server. Save
+  changes automatically, including an explicitly cleared draft.
+- Remove the SQLite dependency and client configuration database option.
+- Keep the repository highlight and per-repository selection count.
+  Confirm a server switch during editing inline.
+- Add catalog browsing, generation pins, filters, server and client
+  telemetry, signed Linux updates and separate task definition storage.
+  Execution remains deferred.
+
 ### Design drafts
 
 - Define a single janusd executable with server and client profiles. Enrollment gives a client access to every server in its Janus network.

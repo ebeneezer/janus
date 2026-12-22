@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Poll trusted, certificate-bound peers, including when clients are offline.
+use super::{
+	Arc, Call, Remote, Result, Row,
+	backend::{Backend, merge},
+};
+use crate::{configuration::Server, janus_catalog::tls};
+use std::time::Duration;
+
+pub(super) fn start(cfg: &Server, db: Arc<Backend>) -> Result<()> {
+	for addr in cfg.replicas.values() {
+		let peer = Remote {
+			address: *addr,
+			tls: tls::client()?,
+		};
+		let local = db.clone();
+		tokio::spawn(async move {
+			loop {
+				if pull(&peer, &local).await.is_err() {
+					tracing::warn!("profile synchronization deferred")
+				}
+				tokio::time::sleep(Duration::from_secs(15)).await;
+			}
+		});
+	}
+	Ok(())
+}
+async fn pull(peer: &Remote, store: &Backend) -> Result<()> {
+	let mut after = String::new();
+	loop {
+		let rows: Vec<Row> = serde_json::from_value(peer.call(&Call::Replicate { after: after.clone() }).await?)?;
+		if rows.is_empty() {
+			return Ok(());
+		}
+		let permit = store.permits.try_acquire()?;
+		let db = store.open().await?;
+		for row in &rows {
+			if row.device <= after {
+				return Err("invalid replication order".into());
+			}
+			merge(&db, row).await?;
+			after.clone_from(&row.device);
+		}
+		drop(permit);
+		if rows.len() < 64 {
+			return Ok(());
+		}
+	}
+}

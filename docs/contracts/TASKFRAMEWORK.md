@@ -17,7 +17,7 @@ dass neue Tasks ohne Änderung am Kernsystem hinzugefügt werden können.
 A definition belongs to one client and one Borg server. A restore can
 combine many repositories on that server into a single target directory.
 Backups select local sources and a single destination repository.
-Save a definition on the client with its schedule. Show **Defined** in
+Persist definitions and schedules on the selected server for this client. Show **Defined** in
 the bottom taskbar. Execution and scheduling are deferred. A saved
 definition alone must never initiate filesystem or archive access.
 

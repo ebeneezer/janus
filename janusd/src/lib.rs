@@ -2,8 +2,8 @@
 
 //! janusd: the Janus backup daemon (tranche R-2 skeleton).
 //!
-//! Provides the canonical KV store API with its SQLite reference
-//! adapter, typed Janus self-configuration (`janus_cfg`), and the
+//! Provides the canonical KV store API
+//! with typed Janus self-configuration (`janus_cfg`), and the
 //! axum HTTP/REST skeleton (`janus_http`).
 
 #![deny(missing_docs)]
