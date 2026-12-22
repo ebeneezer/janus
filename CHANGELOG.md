@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.20 · Host selection
+
+- Extend the existing host selection and hover colors through the settings gear.
+
 ### 0.1.19 · Finish task progress smoothly
 
 - Keep the last live reading while retrieving the final task state. Continue

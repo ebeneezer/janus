@@ -11,7 +11,7 @@
  let series=$derived(tree.all.find(s=>s.name===name)?.borg_version)
 </script>
 <div>
- <div class="host">
+ <div class={['host',{selected}]}>
   <button class="row" title={name} aria-label={name} aria-pressed={selected} disabled={ui.busy}
    onclick={()=>hostClick(name,selected&&!ui.active)}>
    <span class="tile"><Server size={18}/></span>
@@ -25,7 +25,9 @@
  {#if tree.pending===name}<Switch {name}/>{/if}
 </div>
 <style>
- .host{display:flex;align-items:center;gap:3px}
+ .host{display:flex;align-items:center;gap:3px;border-radius:8px}
+ .host.selected,.host:hover{background:var(--pale)}
+ .host.selected button,.host:hover button{color:var(--accent)}
  .row{min-width:0}
  .icon{border-color:transparent;color:var(--muted);background:transparent}
  .icon:hover{background:var(--pale);color:var(--accent);border-color:var(--accent)}
