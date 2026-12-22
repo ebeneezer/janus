@@ -12,6 +12,7 @@ mod schedule;
 mod target;
 #[cfg(test)]
 mod tests;
+mod throughput;
 mod unpack;
 mod worker;
 use crate::janus_catalog::transport::Remote;

@@ -2,12 +2,11 @@
 <script lang="ts">
 	import {editing} from './editing.svelte'
 	import {progress,type Indexer} from './indexing.svelte'
-	import Rates from './Rates.svelte'
  let {count}:{count:number}=$props()
 	import {ui} from './state.svelte'
 	import {tree} from './servers.svelte'
 	import {read} from './catalog'
-	type Status={indexer?:Indexer,transfers:import('./rates').Transfers,version:string,cpu_percent:number|null}
+	type Status={indexer?:Indexer,version:string,cpu_percent:number|null}
 	let data=$state<Status|null>(null)
 	let focus=$derived(editing.current?.server||ui.active||tree.opened)
 	$effect(()=>{
@@ -39,6 +38,5 @@
 		 {#if data?.indexer}
 			<div title="Server configuration · [indexer] in janusd.toml"><small>Indexer</small>{data.indexer.enabled?data.indexer.interval_seconds+' s':'Off'}</div>
 		{/if}
-		<Rates values={data?.transfers}/>
 	</div>
 {/if}

@@ -7,7 +7,7 @@ use super::{
 use crate::configuration::Server;
 use aws_lc_rs::digest::{SHA256, digest};
 use std::sync::Arc;
-pub(crate) fn load(cfg: &Server) -> Result<Arc<Devices>> {
+pub(crate) fn load(cfg: &Server, prior: Option<&Devices>) -> Result<Arc<Devices>> {
 	let mut devices = Devices::new();
 	let clients = cfg.clients.iter().map(|(k, v)| (k, *v, false));
 	let replicas = cfg.replicas.iter().map(|(k, v)| (k, v.ip(), true));
@@ -21,6 +21,10 @@ pub(crate) fn load(cfg: &Server) -> Result<Arc<Devices>> {
 		if devices.contains_key(name) || devices.values().any(|d| d.id == id) {
 			return Err("duplicate device".into());
 		}
+		let metric = prior
+			.and_then(|d| d.values().find(|p| p.id == id))
+			.map(|p| p.metric.clone())
+			.unwrap_or_default();
 		devices.insert(
 			name.clone(),
 			Device {
@@ -28,7 +32,7 @@ pub(crate) fn load(cfg: &Server) -> Result<Arc<Devices>> {
 				cert,
 				id,
 				replica,
-				metric: Arc::default(),
+				metric,
 			},
 		);
 	}

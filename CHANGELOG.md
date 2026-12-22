@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.17 · Live server configuration and task rates
+
+- Reload changed server TOML, retain working settings on failure and
+  expose four cumulative journal levels. Drain active restore requests.
+- Show file and byte rates per task below the task list header.
+  Pulse the active repository icon and slow the task page transition.
+
 ### 0.1.16 · Incremental server indexing
 
 - Check local Borg 1.4 inventories at startup and on a configurable timer.

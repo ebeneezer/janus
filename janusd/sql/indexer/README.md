@@ -19,7 +19,8 @@ owner, with the previous importer stopped.
    materialized read tables with views over their existing data. Active block
    counts and tips resolve generations and archive positions on demand.
 3. Run `grants.sql`. Supply a root-only libpq-style connection string through
-   systemd `LoadCredential=indexer:/etc/janusd/indexer`. The current SQL
+   systemd `LoadCredential=indexer:/etc/janusd/indexer` or supply an
+   encrypted credential with `LoadCredentialEncrypted=indexer:/etc/janusd/indexer.cred`. The current SQL
    transport uses a private LAN without TLS. Clients only use the daemon.
 
 Enable the [server configuration](../../../packaging/systemd/indexer.md).
@@ -27,7 +28,7 @@ Whole archives commit as durable staging. Publication atomically switches
 membership, tree, search and totals. Old metadata is retained. A saved
 directory restore requires its original source inventory to remain available.
 File pins require the selected occurrence. Disable indexing by setting
-`enabled = false` and restarting. The read views remain usable.
+`enabled = false` and saving the file. The read views remain usable.
 
 From `janusd/`, run `python3 -B tests/linux/indexer.py /absolute/path/to/janusd`
 and repeat with `index_scale.py`. Both tests create private PostgreSQL clusters

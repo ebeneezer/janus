@@ -5,6 +5,6 @@
 .track>div{min-width:0}
 .track>div[inert]{visibility:hidden;pointer-events:none;max-height:0}
 @media(prefers-reduced-motion:no-preference){
- .track{transition:transform 240ms cubic-bezier(.25,.75,.25,1)}
- .track>div[inert]{transition:visibility 0s linear 240ms}
+ .track{transition:transform 480ms cubic-bezier(.25,.75,.25,1)}
+ .track>div[inert]{transition:visibility 0s linear 480ms}
 }

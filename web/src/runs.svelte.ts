@@ -6,7 +6,7 @@ import {bar,refreshTasks} from './taskbar.svelte'
 export type Run={
  state:'waiting'|'running'|'complete'|'failed'|'stopped'
  stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
- chart?:number[],rate?:number,average?:number,elapsed?:number
+ chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
 }
 export const activity=$state({rows:{} as Record<string,Run>,offline:false})
 export function progress(row:Header){

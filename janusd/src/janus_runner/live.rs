@@ -26,7 +26,6 @@ pub(super) async fn launch(
 	let job = super::worker::execute(&t, &p, m.clone(), stats).await;
 	sampler.abort();
 	let mut result = m.finish();
-	result["rate"] = result["average"].clone();
 	result["state"] = match job {
 		Ok(Some(at)) => {
 			result["due"] = json!(at);

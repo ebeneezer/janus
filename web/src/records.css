@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-.tasklist .task{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding-top:3px}
 .tasklist .fold{position:static;color:var(--muted)}
 .tasklist .fold:hover{color:var(--accent);border-color:var(--accent);background:var(--pale)}
 .tasklist .fold.danger:hover{color:var(--danger);border-color:var(--danger);background:var(--paper)}
@@ -15,6 +14,13 @@
 .task-actions small{color:var(--danger);padding-inline:6px}
 .record [role=alert]{clear:both}
 @media(max-width:500px){
- .tasklist{padding:12px;gap:6px}
  .task-actions .icon{padding:6px}
+}
+.tasklist{font-size:13px;padding-top:0}
+.tasklist h2{padding-right:10px}
+.task-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;max-height:40dvh;overflow:auto}
+.task-grid .record{flex-shrink:1}
+@media(max-width:680px){
+ .tasklist h2{padding-left:11px}
+ .task-grid{padding:10px;gap:9px;max-height:55dvh}
 }

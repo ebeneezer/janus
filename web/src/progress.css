@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-.performance{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;
- clear:both;padding:4px 14px 12px;align-items:end;font-variant-numeric:tabular-nums}
+.performance{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 18px;
+ clear:both;padding:4px 14px 12px;align-items:center;font-variant-numeric:tabular-nums}
 .performance strong{font-size:14px;color:var(--accent)}
 .performance small{margin-top:5px;font-size:11px;overflow-wrap:anywhere}
 .performance progress{width:100%;height:6px;display:block;background:var(--line);
@@ -12,3 +12,5 @@
 .performance polyline{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-width:1.7}
 .record .run-error{color:var(--danger);padding:0 14px 10px}
 @media(prefers-reduced-motion:reduce){.performance progress::-webkit-progress-value{transition:none}}
+.volume{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
+.performance svg{height:46px}

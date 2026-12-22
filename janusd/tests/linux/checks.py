@@ -14,7 +14,7 @@ def monitor(api, count, status,minimum=None):
                 if status=='complete':
                     for s in states:
                         assert s['files']==1 and s['bytes']==s['total']==16777216
-                        assert s['average']>0
+                        assert s['average']>0 and s['files_per_second']>0
                 return
             if any(s.get('state')=='failed' for s in states) and status=='complete':
                 raise AssertionError(states)

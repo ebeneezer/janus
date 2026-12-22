@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
 	import {editing} from './editing.svelte'
-	import {Server,Database,ChevronDown,ChevronRight} from '@lucide/svelte'
+	import {Server,ChevronDown,ChevronRight} from '@lucide/svelte'
 	import {tree} from './servers.svelte'
-	import Switch from './Switch.svelte'
+	import RepoIcon from './RepoIcon.svelte'
+ import Switch from './Switch.svelte'
 	import {hostClick} from './hostClick'
 	import {ui,select} from './state.svelte'
 	import type {Repo} from './api'
@@ -24,7 +25,7 @@
 		<div class="branches">
 			{#each repos as repo}
 				<button class="row" disabled={ui.busy} onclick={()=>select(repo.name,name)}>
-					<Database size={14}/><span class="crop">{repo.label||repo.name}</span>
+					<RepoIcon server={name} repo={repo.name} size={14}/><span class="crop">{repo.label||repo.name}</span>
 				</button>
 			{/each}
 		</div>

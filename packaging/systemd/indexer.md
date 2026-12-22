@@ -12,13 +12,13 @@ interval_seconds = 60
 ```
 
 The default is off. The interval defaults to 60 seconds and accepts 1 to
-86400 seconds. Restart the server to reload TOML. The first pass starts
+86400 seconds. The server [reloads TOML automatically](configuration.md). The first pass starts
 immediately. One background worker checks repositories in sequence. Passes
 never overlap. Long passes delay the next check. A changed manifest gets one
 immediate follow-up. Timeouts and failures retry on a later pass.
 
 The client's Workspace reports the interval or Off next to the server CPU.
-An animated repository icon indicates work. Hover over the icon for details.
+A green pulse on the repository icon indicates work. Hover over the icon for details.
 The existing server status response includes each repository's latest check,
 retry state and last change, including decoded entries and publication time.
 

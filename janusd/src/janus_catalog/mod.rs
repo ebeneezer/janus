@@ -6,7 +6,7 @@ mod database;
 pub(crate) mod devices;
 mod export;
 mod identities;
-mod listener;
+pub(crate) mod listener;
 mod page;
 mod pipe;
 mod plan;
@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 type Error = super::BoxError;
 type Result<T> = std::result::Result<T, Error>;
 pub(crate) use client::attach;
-pub(crate) use server::{api, serve};
+pub(crate) use server::api;
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "snake_case")]

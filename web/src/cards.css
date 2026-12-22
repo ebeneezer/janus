@@ -6,16 +6,12 @@
 .search{position:relative}
 .search svg{position:absolute;left:10px;top:17px;color:var(--muted)}
 .search input{padding-left:32px}
-footer{background:var(--paper);border-top:1px solid var(--line);padding:20px 24px;gap:28px;flex-wrap:wrap;font-size:13px}
-.task{flex:1;min-width:170px}
-.task small{margin-top:5px}
 .metric{gap:clamp(16px,3.6vw,54px);flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .metric div{font-weight:610;min-width:64px}
 .metric small{margin-bottom:4px}
 .servermetric{gap:12px;justify-content:space-between;padding:0 4px 9px;font-size:13px;border-bottom:1px solid var(--line)}
 .servermetric b{overflow-wrap:anywhere}
 .servermetric b span{color:var(--accent);background:var(--pale);border-radius:9px;padding:2px 7px}
-.servermetric .rates{width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .toolbar .metric{gap:clamp(9px,2vw,32px);font-size:13px}
 .metric .rates{display:flex;gap:14px}
 .metric div{min-width:0}

@@ -13,5 +13,3 @@
  .types button,.switches button.new{padding:7px 9px}
  .filterbar{padding:10px}
 }
-.tasklist{gap:12px;align-items:flex-start;max-height:40dvh;overflow:auto}
-.tasklist .task{flex:0 1 90px;min-width:84px;padding:6px 0}

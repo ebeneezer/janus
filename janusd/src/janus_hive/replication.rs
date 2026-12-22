@@ -7,14 +7,14 @@ use super::{
 use crate::{configuration::Server, janus_catalog::tls};
 use std::time::Duration;
 
-pub(super) fn start(cfg: &Server, db: Arc<Backend>) -> Result<()> {
+pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::JoinSet<()>) -> Result<()> {
 	for addr in cfg.replicas.values() {
 		let peer = Remote {
 			address: *addr,
 			tls: tls::client()?,
 		};
 		let local = db.clone();
-		tokio::spawn(async move {
+		workers.spawn(async move {
 			loop {
 				if pull(&peer, &local).await.is_err() {
 					tracing::warn!("profile synchronization deferred")

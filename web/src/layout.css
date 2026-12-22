@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 main{max-width:1680px;margin:auto;min-height:100dvh;display:flex;flex-direction:column}
-.toolbar,.status,.brand,h2,.line,.row,footer,b,.metric{display:flex;align-items:center;gap:10px}
+.toolbar,.status,.brand,h2,.line,.row,b,.metric{display:flex;align-items:center;gap:10px}
 .toolbar{padding:13px 22px;background:var(--paper);border-bottom:1px solid var(--line)}
 .release,.status{font-size:13px;color:var(--muted)}
 .status{margin-right:12px}

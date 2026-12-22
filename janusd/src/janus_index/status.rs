@@ -10,6 +10,9 @@ impl Status {
 			json!({"enabled":enabled,"interval_seconds":seconds,"repositories":{}}),
 		)))
 	}
+	pub fn interval(&self, n: u64) {
+		self.0.lock().unwrap()["interval_seconds"] = json!(n);
+	}
 	pub fn snapshot(&self) -> Value {
 		self.0.lock().unwrap().clone()
 	}

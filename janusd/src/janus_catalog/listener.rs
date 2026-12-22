@@ -11,7 +11,7 @@ use tokio::{
 };
 use tokio_rustls::{TlsAcceptor, server::TlsStream};
 
-pub(super) struct Private {
+pub(crate) struct Private {
 	pub socket: TcpListener,
 	pub acceptor: TlsAcceptor,
 	pub devices: Arc<Devices>,

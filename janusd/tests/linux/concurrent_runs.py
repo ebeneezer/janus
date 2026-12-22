@@ -23,7 +23,8 @@ def exercise(url,path,archive):
             if 'run' not in t:
                 api('runs',t)
     for name in 'ab':save(name)
-    arm()
+    from reload_stream import crossing
+    crossing(url,arm,api)
     monitor(api,2,'complete')
     for name in 'ab':
         assert (Path(name)/'probe').read_bytes()==Path('probe').read_bytes()

@@ -1,61 +1,56 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-use std::{env, path::Path, process::Stdio, time::Duration};
-
+//! Probe Borg once and preserve host telemetry across revisions.
 use axum::{Json, Router, routing::get};
-use janusd::janus_telemetry::{Stage, Telemetry};
-use janusd::{janus_borg::series_from_version_string, janus_http::web::with_web_root};
+use janusd::{
+	janus_borg::series_from_version_string,
+	janus_telemetry::{Stage, Telemetry},
+};
+use std::{env, process::Stdio, time::Duration};
 use tokio::{process::Command, time::timeout};
-
-pub(crate) async fn configure(
-	app: Router,
-	client: bool,
-	catalog: bool,
-	stats: Telemetry,
-	cfg: &crate::configuration::Server,
-) -> Result<Router, super::BoxError> {
-	if client {
-		let root = env::var_os("JANUSD_WEB_ROOT").unwrap_or_else(|| "/var/www/janus".into());
-		tracing::info!("starting client");
-		return Ok(stats.attach(with_web_root(app, Path::new(&root))?));
-	}
-	let started = std::time::Instant::now();
-	let version = borg_version().await;
-	stats.record(Stage::BorgProbe, started.elapsed(), 0, 0, version.is_none());
-	let index = crate::janus_index::start(cfg, &stats);
-	let cpu = crate::cpu::sample();
-	let info = serde_json::json!({
-		"profile": "server",
-		"version": env!("CARGO_PKG_VERSION"),
-		"host": env::var("JANUSD_HOST").ok(),
-		"borg_version": version,
-		"catalog": catalog,
-		"tasks": false
-	});
-	tracing::info!("starting server");
-	let active = stats.clone();
-	Ok(stats.attach(app.route(
-		"/api/server",
-		get(move || async move {
-			let mut data = info;
-			data["transfers"] = active.transfers();
-			data["indexer"] = index.snapshot();
-			data["cpu_percent"] = serde_json::json!(cpu());
-			Json(data)
-		}),
-	)))
+#[derive(Clone)]
+pub(crate) struct Profile {
+	pub stats: Telemetry,
+	info: serde_json::Value,
+	cpu: std::sync::Arc<dyn Fn() -> Option<f32> + Sync + Send>,
+	index: crate::janus_index::Report,
 }
-
+impl Profile {
+	pub async fn new(stats: Telemetry, index: crate::janus_index::Report) -> Self {
+		let started = std::time::Instant::now();
+		let version = borg_version().await;
+		stats.record(Stage::BorgProbe, started.elapsed(), 0, 0, version.is_none());
+		let info = serde_json::json!({"profile":"server","version":env!("CARGO_PKG_VERSION"),"host":env::var("JANUSD_HOST").ok(),"borg_version":version,"tasks":false});
+		Self {
+			stats,
+			info,
+			cpu: std::sync::Arc::new(crate::cpu::sample()),
+			index,
+		}
+	}
+	pub fn attach(self, app: Router, catalog: bool) -> Router {
+		let active = self.stats.clone();
+		self.stats.attach(app.route(
+			"/api/server",
+			get(move || async move {
+				let mut data = self.info;
+				data["catalog"] = catalog.into();
+				data["loglevel"] = crate::janus_log::level().into();
+				data["transfers"] = active.transfers();
+				data["indexer"] = self.index.borrow().snapshot();
+				data["cpu_percent"] = serde_json::json!((self.cpu)());
+				Json(data)
+			}),
+		))
+	}
+}
 async fn borg_version() -> Option<String> {
 	let mut cmd = Command::new("borg");
 	cmd.arg("--version").kill_on_drop(true).stdin(Stdio::null());
-	let output = timeout(Duration::from_secs(5), cmd.output()).await.ok()?.ok()?;
-	if !output.status.success() {
+	let out = timeout(Duration::from_secs(5), cmd.output()).await.ok()?.ok()?;
+	if !out.status.success() {
 		return None;
 	}
-	let line = std::str::from_utf8(&output.stdout).ok()?.lines().next()?;
-	if series_from_version_string(line).is_none() {
-		tracing::warn!("unrecognized Borg series");
-	}
+	let line = std::str::from_utf8(&out.stdout).ok()?.lines().next()?;
+	series_from_version_string(line)?;
 	Some(line.into())
 }

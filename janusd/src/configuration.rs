@@ -3,10 +3,11 @@
 use serde::Deserialize;
 use std::{collections::BTreeMap, env, fs, net::IpAddr, path::PathBuf};
 
-#[derive(Deserialize, Default, Clone)]
+#[derive(Deserialize, Default, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Server {
 	pub name: String,
+	pub loglevel: Option<u8>,
 	#[serde(default)]
 	pub indexer: crate::janus_index::Settings,
 	pub borg_version: Option<String>,
@@ -30,6 +31,11 @@ impl Server {
 		};
 		let cfg: Self = toml::from_str(&raw).map_err(|_| "invalid janusd TOML")?;
 		janusd::janus_ident::validate_name(&cfg.name)?;
+		if let Some(n) = cfg.loglevel
+			&& !(1..=4).contains(&n)
+		{
+			return Err("loglevel must be 1 to 4".into());
+		}
 		if cfg.indexer.enabled
 			&& (cfg.borg_version.as_deref() != Some("1") || !(1..=86400).contains(&cfg.indexer.interval_seconds))
 		{

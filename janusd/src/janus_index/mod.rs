@@ -13,12 +13,13 @@ use source::Source;
 use std::path::Path;
 use tokio_postgres::Client;
 type Result<T> = std::result::Result<T, crate::BoxError>;
-pub(crate) use watch::start;
+mod control;
+pub(crate) use control::{Control, Report};
 
 #[derive(serde::Deserialize, PartialEq)]
 struct Inventory(String, String, Vec<String>);
 
-#[derive(serde::Deserialize, Clone)]
+#[derive(serde::Deserialize, Clone, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Settings {
 	pub enabled: bool,

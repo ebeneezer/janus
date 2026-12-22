@@ -1,27 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::devices;
-use super::{Request, Result, database::Postgres, listener::Private, query::Catalog, tls};
+use super::{Request, Result, database::Postgres, query::Catalog};
 use crate::configuration::Server;
 use axum::{Json, Router, extract::State, http::StatusCode, routing::post};
 use std::sync::Arc;
-use tokio::net::TcpListener;
 
 type Backend = (Arc<Server>, Arc<dyn Catalog>);
-pub(crate) async fn serve(socket: TcpListener, app: Router, config: Arc<devices::Devices>) -> Result<()> {
-	let listener = Private {
-		socket,
-		devices: config,
-		acceptor: tls::server()?,
-	};
-	axum::serve(listener, app.into_make_service_with_connect_info::<devices::Counter>()).await?;
-	Ok(())
-}
-
-pub(crate) fn api(app: Router, config: &Server, d: Arc<devices::Devices>) -> Result<Router> {
-	let app = super::export::attach(app, config)?;
+pub(crate) fn api(
+	app: Router,
+	config: &Server,
+	d: Arc<devices::Devices>,
+	workers: &mut tokio::task::JoinSet<()>,
+) -> Result<Router> {
+	let app = crate::janus_release::attach(super::export::attach(app, config)?)?;
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Postgres::new()?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
-	crate::janus_release::attach(app.merge(devices::routes(crate::janus_hive::attach(api, config)?, d)))
+	Ok(app.merge(devices::routes(crate::janus_hive::attach(api, config, workers)?, d)))
 }
 async fn read(
 	axum::Extension(stats): axum::Extension<janusd::janus_telemetry::Telemetry>,

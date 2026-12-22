@@ -27,7 +27,7 @@ fn key() -> Result<PrivateKeyDer<'static>> {
 	rustls_pemfile::private_key(&mut BufReader::new(File::open(credential("key.pem")?)?))?
 		.ok_or_else(|| "missing identity".into())
 }
-pub(super) fn server() -> Result<TlsAcceptor> {
+pub(crate) fn server() -> Result<TlsAcceptor> {
 	let verify = WebPkiClientVerifier::builder_with_provider(Arc::new(roots()?), default_provider().into()).build()?;
 	let cfg = ServerConfig::builder_with_provider(default_provider().into())
 		.with_safe_default_protocol_versions()?
