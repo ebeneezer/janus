@@ -43,6 +43,10 @@ pub(crate) async fn client() -> Result<Router> {
 			"/api/health",
 			get(|| async { Json(serde_json::json!({"status":"ok"})) }),
 		)
+		.route(
+			"/api/client/paths",
+			axum::routing::post(crate::janus_paths::read).layer(axum::extract::DefaultBodyLimit::max(16384)),
+		)
 		.route("/api/client/workspace", get(options::workspace))
 		.route("/api/cfg/janus-workspace", put(options::save))
 		.route("/api/client/draft", get(options::draft).put(options::persist))

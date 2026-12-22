@@ -49,6 +49,30 @@ curl -fsS "http://$(tailscale ip -4):8420/api/health"
 The unit waits for the configured Tailscale IPv4 address and retries on
 failure. Update the address after re-enrollment if it changes. The client reads the installed web assets at startup. Restart after updating either asset.
 
+### Local path picker
+
+Only the client profile serves the local directory picker. Its root
+lists are host policy. Supply separate colon-delimited absolute paths
+without trailing slashes in the service environment. Empty lists disable
+browsing for that operation. Never include credential or service roots.
+
+The development client uses these values in the existing environment file.
+
+```ini
+JANUSD_BACKUP_ROOTS=/usr/share/doc
+JANUSD_RESTORE_ROOTS=/var/lib/janusd/restore
+```
+
+Create the restore directory under the service state directory, owned by
+the service user with mode 0700. Restart the client to reload policy.
+The picker lists metadata, skips links and special files, and omits names
+that cannot be represented by the line-oriented UTF-8 path editor.
+Only accessible directories can be browsed. A write check is advisory.
+No files are opened for backup or created for restore. Typed paths and
+saved selections must be validated by the future runner at execution.
+
+### Tests
+
 Check the installed profiles using temporary loopback ports and databases.
 
 ```sh

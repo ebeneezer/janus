@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.10 · Client path picker
+
+- Browse approved local folders inline. Filter each directory, page
+  through results and select multiple backup files and folders.
+- Choose one writable restore directory. Keep manual path editing and
+  discard unconfirmed picker changes on cancel.
+
 ### 0.1.9 · Graphical task schedules
 
 - Slide between file selection and destination settings in the task

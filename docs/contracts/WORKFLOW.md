@@ -59,6 +59,16 @@ Accumulate marks from all repositories of this server only. Check the
 combined selection under **Target & time**. **Edit selection** returns
 to the tree. A backup uses local source paths and one selected repository.
 
+#### Client paths
+
+Open **Browse** inline beside a path field. The client machine is named
+above the picker. Open a directory by name and use the breadcrumb to go
+back. Filter only the current directory. For backup, use checkboxes to
+collect folders or files across pages and locations. Review or remove
+individual paths in the selection list. For restore, open a writable
+directory and choose **Use folder**. Apply changes explicitly. Cancel
+leaves the draft intact. Manual input remains available for planned paths.
+
 ### 3.4 Timing
 
 Start immediately or choose a future local date and time. The first run

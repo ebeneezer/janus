@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.picker{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;border-radius:12px;
+ background:var(--panel);border:1px solid var(--line);padding:12px;margin-top:8px}
+.picker .trail{gap:4px;color:var(--muted)}
+.picker .trail button{padding:6px;color:var(--accent);overflow-wrap:anywhere;min-width:0;white-space:pre-wrap}
+.picker .trail button:hover{background:var(--pale)}
+.picker input[type=search]{background:var(--paper);font-size:13px;padding:8px 11px}
+.localrows{overflow:auto;max-height:clamp(150px,32dvh,420px);border-radius:8px;
+ padding:6px;background:var(--paper);overscroll-behavior:contain}
+.localrows>small{display:block;padding:12px}
+.localrow{display:flex;align-items:center;gap:4px;border-radius:7px;padding:0 6px;font-size:13px}
+.localrow.checked,.localrow:hover{background:var(--pale)}
+.localrow .row{min-width:0;font-weight:500}
+.localrow svg{flex:none;color:var(--accent)}
+.localrow span{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
+.localrow input[type=checkbox]{width:16px;height:16px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.picker .actions{border-top:1px solid var(--line);padding-top:10px}
+.picker details .localrows{max-height:140px;margin-top:8px}
+@media(prefers-reduced-motion:no-preference){.picker{animation:picker-open .15s ease-out}
+@keyframes picker-open{from{opacity:0;transform:translateY(-4px)}}}

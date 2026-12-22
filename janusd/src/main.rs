@@ -5,6 +5,7 @@
 mod args;
 mod janus_definition;
 mod janus_hive;
+mod janus_paths;
 mod janus_release;
 mod profile;
 
