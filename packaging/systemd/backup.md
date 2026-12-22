@@ -65,3 +65,13 @@ read-only mounts for existing backup sources.
 Auto-Prune is disabled at zero. A positive day count applies to every
 repository. Borg retains archives within the window plus one older archive
 per repository. This is independent of Trash. Pruning does not run compact.
+
+For mixed storage owners, use a one-shot systemd override only on the
+retention unit. Set JANUSD_PRUNE_OWNERS to a comma-separated allowlist
+of numeric uid:gid pairs for the existing data directories. Give this
+unit the ability to change uid and gid and traverse the pinned bind mounts.
+Keep its private network, read-only system and restricted mount namespace.
+Create a mode 0700 cache directory named for each uid, owned by that uid,
+under a root-owned, traversable JANUSD_BACKUP_CACHE. The maintenance
+process checks every target and drops to the matching owner before running
+Borg. It passes the credential using an inherited descriptor.

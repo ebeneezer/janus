@@ -10,6 +10,9 @@ pub(crate) async fn run(check: bool) -> Result<()> {
 		return Ok(());
 	}
 	super::scope::verify(&c, true)?;
+	for path in c.repositories.values() {
+		super::owner::check(path).await?;
+	}
 	let mut failed = false;
 	for (name, path) in &c.repositories {
 		if check {
@@ -34,6 +37,9 @@ pub(crate) async fn run(check: bool) -> Result<()> {
 
 async fn prune(path: &Path, p: &crate::janus_host::Policy) -> bool {
 	let Ok(mut cmd) = borg::command() else { return false };
+	if super::owner::prepare(path, &mut cmd).is_err() {
+		return false;
+	}
 	cmd.arg("prune")
 		.arg("--umask=0007")
 		.arg(format!("--keep-within={}d", p.prune_days))

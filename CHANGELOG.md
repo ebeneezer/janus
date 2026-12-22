@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.26 · Borg storage owners
+
+- Verify all configured storage owners and launch Borg using each data directory's
+  owner in the isolated retention unit. Preserve current Ceph permissions.
+
 ### 0.1.25 · Managed repositories and server retention
 
 - Add the plus button to Repositories and open Backup after creating an encrypted repository.
