@@ -118,6 +118,12 @@ Load settings for the authenticated device from the configured server.
 Use defaults only for a new profile. The client has no persistent SQL
 store or TOML file.
 
+For automatic recovery, the future runner also needs server-owned
+registration state for recurring tasks. Retain the logical client binding,
+enabled state, schedule anchor and last run outcome per task. Preserve
+the distinction between a saved definition and an enabled task. These
+fields are planned additions to the current definition store.
+
 ## 3. Background reconciliation
 
 ### 3.1 Incremental import

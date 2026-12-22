@@ -65,6 +65,23 @@ the same task. Closing the browser, reloading or switching repositories
 has no effect on that registration. The next event is handled by the
 daemon without a browser timer or a second submission from the UI.
 
+### 2.3 Recovery
+
+On startup or reconnection, client `janusd` retrieves the enrolled
+client's recurring tasks and their schedules from each owning server.
+Rebuild the in-memory schedule without an open UI or a local task database.
+For a replacement machine this follows recovery of its logical client
+identity. See [device recovery](../decisions/0003-client-state.md#recovery-after-client-loss).
+
+Register each enabled recurring task once per owning server and task ID.
+Repeated connections must not create duplicate timers. Use the saved
+schedule and last run state to reconstruct the next event. A reconnect
+alone never triggers a restore. Do not automatically run drafts, inactive
+definitions or completed one-off tasks. Resolve an interrupted run before
+retrying its writes. Retry unavailable servers independently.
+
+### 2.4 Execution lifecycle
+
 The following execution lifecycle applies when a runner is available.
 
 ```mermaid

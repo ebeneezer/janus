@@ -34,6 +34,22 @@ identity migration. Enrollment and automatic renewal remain separate work.
   supplies the contact endpoint, UI binding and device credentials.
   A saved definition does not authorize execution.
 
+## Recovery after client loss
+
+The target design keeps client preferences and recurring task definitions
+on the servers so that rebuilding a client needs no copy of its local
+application state. The client still needs a configured contact and an
+enrolled identity. On connection, recover preferences from the contact
+and recurring tasks from their owning servers. No browser is required.
+See [runner recovery](../contracts/TASKFRAMEWORK.md#23-recovery).
+
+The current implementation can retrieve definitions again with the same
+enrolled certificate. A replacement certificate has a different fingerprint.
+The proposed replacement flow binds a new credential to the existing
+logical client during enrollment and retires the previous binding. A
+hostname or matching network address alone cannot establish continuity.
+Automatic replacement and runner recovery remain future work.
+
 ## Provisioning
 
 Create an isolated administrative database for each server. Run
