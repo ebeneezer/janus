@@ -30,6 +30,7 @@
 			</div>
 			<Items items={[...edit.items.values()]} {remove}/>
 		{/if}
+		{#if !picking}<label>Task name<input maxlength="100" placeholder="Optional" bind:value={edit.draft.name}/></label>{/if}
 		<PathField host={ui.client?.host||location.hostname} backup={edit.backup} bind:path={edit.draft.path} bind:picking/>
 		{#if !picking}
 			{#if edit.backup}<div>Destination · {edit.server} / {edit.repo}</div>{/if}

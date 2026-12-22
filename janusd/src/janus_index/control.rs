@@ -55,7 +55,7 @@ impl Control {
 				pass(&c, &state, &stats).await;
 				let pause = interval.saturating_sub(start.elapsed()).max(Duration::from_secs(1));
 				state.due(Instant::now() + pause);
-				tokio::select! {_=sleep(pause)=>{},v=period.changed()=>if v.is_err(){break}}
+				tokio::select! {_=sleep(pause)=>{},_=super::RECHECK.notified()=>{},v=period.changed()=>if v.is_err(){break}}
 			}
 		}));
 	}

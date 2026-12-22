@@ -7,11 +7,16 @@ pub(super) async fn execute(t: &Task, p: &Remote, m: Arc<Meter>, stats: Telemetr
 	if d.disabled || d.server != t.server || !d.valid(0) {
 		return Err("Definition changed".into());
 	}
-	let Action::Restore { items, target } = &d.action else {
-		return Err("Restore only".into());
-	};
+
 	let anchor = t.run["anchor"].as_i64().unwrap_or_else(now);
 	super::schedule::next(&d, anchor, now())?;
+	if let Action::Backup { repo, paths } = &d.action {
+		super::backup::send(p, repo, paths.clone(), m, stats).await?;
+		return super::schedule::next(&d, anchor, now());
+	}
+	let Action::Restore { items, target } = &d.action else {
+		unreachable!()
+	};
 	let claim = super::claims::Claim::reserve(target, items, &m).await?;
 	let request = hyper::Request::post("/api/restore");
 	let body = serde_json::to_vec(items)?;

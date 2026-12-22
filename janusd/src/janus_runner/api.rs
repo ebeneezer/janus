@@ -43,7 +43,10 @@ async fn stop(State((_, live)): State<Control>, Json(t): Json<Task>) -> Result<C
 }
 async fn arm(State((h, _)): State<Control>, Json(t): Json<Task>) -> Result<Code, Code> {
 	let p = h.links.get(&t.server).ok_or(Code::NOT_FOUND)?;
-	if t.kind != "restore" || t.disabled || matches!(t.run["state"].as_str(), Some("running" | "waiting")) {
+	if !matches!(t.kind.as_str(), "restore" | "backup")
+		|| t.disabled
+		|| matches!(t.run["state"].as_str(), Some("running" | "waiting"))
+	{
 		return Err(Code::CONFLICT);
 	}
 	let at = t.start_ms.unwrap_or(0).max(now());

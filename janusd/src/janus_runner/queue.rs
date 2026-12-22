@@ -20,7 +20,10 @@ async fn scan(name: &str, p: &Remote, live: &Active, stats: &Telemetry, boot: i6
 		let more = rows.len() == 50;
 		for row in rows {
 			after = row.id.clone();
-			if row.server != name || row.disabled || row.kind != "restore" || live.lock().unwrap().contains_key(&row.key())
+			if row.server != name
+				|| row.disabled
+				|| !matches!(row.kind.as_str(), "restore" | "backup")
+				|| live.lock().unwrap().contains_key(&row.key())
 			{
 				continue;
 			}

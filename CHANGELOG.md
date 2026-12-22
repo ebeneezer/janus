@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.23 · Client backups and named tasks
+
+- Send file and directory backups to an explicit Borg 1.4 destination. Publish only
+  after the complete binary upload. Trigger a catalog check after commit.
+- Keep optional names on new, edited and copied tasks, including minimized cards.
+- Report client TCP connection time and allow an immediate check of the selected server.
+- Use common panel controls and close the column separators at the Tasks boundary.
+
 ### 0.1.22 · Servers heading
 
 - Share the Servers label between the expanded panel and its collapsed rail.

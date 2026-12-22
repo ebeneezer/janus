@@ -26,7 +26,7 @@ pub(super) async fn change(db: &Client, host: &str, device: &str, op: Call) -> R
 			"UPDATE hive.definition SET header=jsonb_set(header,'{run}',$6::jsonb)
  WHERE server=$1 AND device=$2 AND id=$3 AND COALESCE((header->>'revision')::bigint,0)=$4
  AND COALESCE(header->'run','null'::jsonb)=$5
- AND NOT COALESCE((body->>'disabled')::bool,false) AND body->'action'->>'kind'='restore'",
+ AND NOT COALESCE((body->>'disabled')::bool,false) AND body->'action'->>'kind' IN ('restore','backup')",
 			&[&host, &device, &id, &revision, &before, &after],
 		)
 		.await?;

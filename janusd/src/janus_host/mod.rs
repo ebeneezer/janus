@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Only authenticated client devices can edit the server they reached.
+mod check;
 mod disk;
 mod edit;
 mod format;
@@ -19,7 +20,7 @@ pub(crate) fn activated(c: &Server) {
 	ACTIVE.send_replace(Some(c.clone()));
 }
 pub(crate) fn server(app: Router) -> Router {
-	app.route(
+	check::server(app).route(
 		"/api/host",
 		get(read).put(write).layer(axum::extract::DefaultBodyLimit::max(65536)),
 	)

@@ -19,7 +19,7 @@
    <div class="volume"><strong>{pct===null?(active?'Preparing…':'—'):pct+'%'}</strong>
     <span>{r.files||0} {r.files===1?'file':'files'}</span>
    </div>
-   <progress max="100" value={pct??undefined} aria-label="Restore progress"></progress>
+   <progress max="100" value={pct??undefined} aria-label="Transfer progress"></progress>
    <small>{mb(r.bytes)}{#if r.total&&r.bytes!==r.total} / {mb(r.total)}{/if}</small>
   </div>
   <svg viewBox="0 0 140 34" preserveAspectRatio="none" role="img" aria-label="Transfer rate history">

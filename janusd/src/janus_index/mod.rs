@@ -7,6 +7,7 @@ mod source;
 mod status;
 mod store;
 mod watch;
+pub(crate) static RECHECK: tokio::sync::Notify = tokio::sync::Notify::const_new();
 use janusd::janus_telemetry::{Stage, Telemetry};
 use serde_json::{Value, json};
 use source::Source;

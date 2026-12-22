@@ -32,7 +32,7 @@ restart. The client profile has no TOML file.
 
 See [indexer setup](indexer.md).
 
-## Editing a host in Backup forest
+## Editing a host in Servers
 
 The gear opens host settings in the left pane. An enrolled client sends a
 typed settings update over the existing authenticated connection. The

@@ -4,6 +4,7 @@
 	import {ui} from './state.svelte'
 	import {draftFor} from './drafts.svelte'
 	import {define} from './define'
+	import {writable} from './peers'
 	import {itemFor} from './tasks'
 	import PathField from './PathField.svelte'
 	import Schedule from './Schedule.svelte'
@@ -21,19 +22,22 @@
 		catch(e){error=(e as Error).message}
 	}
 </script>
+{#if backup&&!writable(server,repo)}<p class="pad">This repository is read-only.</p>{:else}
 <form onsubmit={save}>
 	<fieldset class="pad stack" disabled={ui.busy}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}
+		{#if !picking}<label>Task name<input maxlength="100" placeholder="Optional" bind:value={draft.name}/></label>{/if}
 		<PathField {host} {backup} bind:path={draft.path} bind:picking/>
 		{#if !picking}
 			{#if backup}<div>Destination · {server} / {repo}</div>{/if}
 			<Schedule {draft}/>
 			{#if error}<small role="alert">{error}</small>{/if}
 			<div class="line">
-				<small>{backup?"Backup execution is disabled.":"Start from Tasks. Existing files will be replaced."}</small>
+				<small>{backup?"Start from Tasks. Creates a new archive.":"Start from Tasks. Existing files will be replaced."}</small>
 				<span class="spacer"></span>
 				<button class="primary" disabled={!backup&&!keys.length}>{ui.busy?'Saving…':'Save definition'}</button>
 			</div>
 		{/if}
 	</fieldset>
 </form>
+{/if}

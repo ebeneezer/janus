@@ -17,7 +17,7 @@
    <span class="tile"><Server size={18}/></span>
    <span class="crop">{name}<small>{series?'Borg '+(series==='1'?'1.4':'2.x'):'Unavailable'}</small></span>
   </button>
-  <button class="icon" title={'Edit host '+name} aria-label={'Edit host '+name} disabled={ui.busy}
+  <button class="icon fold" title={'Edit host '+name} aria-label={'Edit host '+name} disabled={ui.busy}
    onclick={()=>{tree.pending='';tree.configure=name}}>
    <Settings size={16}/>
   </button>
@@ -29,6 +29,5 @@
  .host.selected,.host:hover{background:var(--pale)}
  .host.selected button,.host:hover button{color:var(--accent)}
  .row{min-width:0}
- .icon{border-color:transparent;color:var(--muted);background:transparent}
- .icon:hover{border-color:var(--accent)}
+ .fold{position:static}
 </style>

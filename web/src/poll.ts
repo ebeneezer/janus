@@ -4,7 +4,7 @@ import {progress,type Indexer} from './indexing.svelte'
 import {inventory} from './peers'
 import {ui} from './state.svelte'
 
-export type Status={indexer?:Indexer,version:string,cpu_percent:number|null,deadline?:number}
+export type Status={ping_ms?:number,indexer?:Indexer,version:string,cpu_percent:number|null,deadline?:number}
 export function poll(server:string,show:(data:Status|null)=>void){
  const stop=new AbortController()
  const {signal}=stop
@@ -29,7 +29,9 @@ export function poll(server:string,show:(data:Status|null)=>void){
     const info=await inventory(server,signal).catch(()=>null)
     if(!info||signal.aborted)return
     for(const row of ui.repos.filter(r=>r.server===server)){
-     row.metrics=info.repos.find(r=>r.name===row.name)?.metrics
+     const repo=info.repos.find(r=>r.name===row.name)
+     row.metrics=repo?.metrics
+     row.backup=repo?.backup
     }
     stamp=cycle
    }
@@ -40,7 +42,9 @@ export function poll(server:string,show:(data:Status|null)=>void){
    if(!signal.aborted)timer=window.setTimeout(update,delay)
   }
  }
+ const kick=()=>{clearTimeout(timer);timer=window.setTimeout(update,350)}
+ window.addEventListener('janus-check',kick)
  document.addEventListener('visibilitychange',update)
  void update()
- return ()=>{clearTimeout(timer);stop.abort();document.removeEventListener('visibilitychange',update)}
+ return ()=>{clearTimeout(timer);stop.abort();window.removeEventListener('janus-check',kick);document.removeEventListener('visibilitychange',update)}
 }

@@ -12,7 +12,7 @@ impl Definition {
 				("restore", items.len(), target, names, size)
 			}
 		};
-		serde_json::json!({"id":id,"server":self.server,"kind":kind,"count":n,"destination":destination,"disabled":self.disabled,
+		serde_json::json!({"id":id,"name":self.name,"server":self.server,"kind":kind,"count":n,"destination":destination,"disabled":self.disabled,
  "start_ms":self.start_ms,"interval_minutes":self.interval_minutes,"calendar":self.calendar,"repos":repos,"planned":planned})
 	}
 }

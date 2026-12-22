@@ -26,7 +26,6 @@ export function observe(){
    if(watch){
     const rows=await request<Record<string,Run>>('client/runs')
     if(done)return
-    // The runner commits the terminal state before dropping its live meter.
     if(Object.keys(activity.rows).some(key=>!rows[key])){
      await refreshTasks()
      if(done)return
@@ -42,9 +41,10 @@ export function observe(){
  void poll()
  return ()=>{done=true;clearTimeout(timer)}
 }
-export function status(r?:Run){
+export function status(r?:Run,backup=false){
  if(!r)return 'Defined'
  if(r.stopping)return 'Stopping…'
+ if(backup&&r.state==='running'&&r.total)return r.bytes===r.total?'Saving archive…':'Sending backup…'
  if(r.state==='running'&&!r.bytes)return r.total?'Reading archive…':'Preparing…'
  if(r.state==='waiting'&&r.due)return 'Waiting · '+new Date(r.due).toLocaleString()
  return r.state[0].toUpperCase()+r.state.slice(1)

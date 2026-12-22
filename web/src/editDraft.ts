@@ -8,7 +8,7 @@ export function editDraft(t:Task):Draft{
 	const unit=n?[10080,1440,60,1].find(x=>n%x===0)!:1440
 	const start=t.start_ms?new Date(t.start_ms):null
 	const a=t.action
-	const d:Draft={...initial(),delay:!!start,repeat:!!(c||n),unit,every:n?n/unit:1,
+	const d:Draft={...initial(),name:t.name||"",delay:!!start,repeat:!!(c||n),unit,every:n?n/unit:1,
 		path:a.kind==='restore'?a.target:a.paths.join('\n'),
 		start:start?new Date(+start-start.getTimezoneOffset()*60000).toISOString().slice(0,16):''}
 	if(c){

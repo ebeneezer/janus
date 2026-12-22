@@ -7,7 +7,7 @@ const belongs=(id:string,server:string)=>JSON.parse(id)[0]===server
 export function snapshot(server:string):Snapshot|null{
 	const selected=keysFor(server).map(k=>[k,marks.get(k)!] as [string,Mark])
 	const forms=Object.entries(drafts).filter(([id,d])=>belongs(id,server)&&
-		(d.path||d.delay||d.start||d.repeat||d.every!==1||d.unit!==1440))
+		(d.name||d.path||d.delay||d.start||d.repeat||d.every!==1||d.unit!==1440))
 	return selected.length||forms.length?{schema_version:1,server,marks:selected,forms}:null
 }
 export function restore(server:string,state:Snapshot|null){

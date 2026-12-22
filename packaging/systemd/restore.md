@@ -46,7 +46,7 @@ and modification times at second resolution are restored. Original modes,
 ownership, ACLs and extended attributes are not restored. The export can
 spend considerable time reading archive metadata before emitting bytes.
 The UI reports rates over the elapsed run, including preparation.
-Backup definitions remain editable. Archive creation is disabled.
+See [Backup](backup.md) for enabling new archives on individual pinned targets.
 
 ## Verification
 

@@ -1,19 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-.tasklist .fold{position:static;color:var(--muted)}
-.tasklist .fold:hover{color:var(--accent);border-color:var(--accent);background:var(--pale)}
-.tasklist .fold.danger:hover{color:var(--danger);border-color:var(--danger);background:var(--paper)}
+.tasklist .fold,.servermetric .fold{position:static}
+.servermetric .fold{margin-inline-start:auto}
 .record{flex:0 0 min(445px,100%);min-width:0;max-width:100%;background:var(--panel);
  border:1px solid var(--line);border-radius:10px;overflow:hidden;overflow-wrap:anywhere}
 .record.expanded{flex-basis:680px}
-.record.inactive .task-actions [aria-label="Enable task"]{color:var(--accent);background:var(--pale)}
 .record .stack{gap:10px;border-top:1px solid var(--line)}
 .task-actions{display:flex;align-items:center;float:right;margin:4px 0 0;max-width:calc(100% - 42px);flex-wrap:wrap;gap:1px}
 .task-actions small{color:var(--danger);padding-inline:6px}
 .record [role=alert]{clear:both}
-@media(max-width:500px){
- .task-actions .icon{padding:6px}
-}
-.tasklist{font-size:13px;padding-top:0}
+.tasklist{font-size:13px;border-top:1px solid var(--line)}
 .tasklist h2{padding-right:10px}
 .task-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;max-height:40dvh;overflow:auto}
 .task-grid .record{flex-shrink:1}

@@ -10,7 +10,7 @@ export function countRepos(keys:string[]){
 	return new Set(keys.map(key=>JSON.parse(key)[1])).size
 }
 export type Draft=ReturnType<typeof initial>&{
-	path:string, delay:boolean, start:string, repeat:boolean, every:number, unit:number
+	name?:string, path:string, delay:boolean, start:string, repeat:boolean, every:number, unit:number
 }
 export const drafts=$state<Record<string,Draft>>({})
 export function draftFor(server:string,backupRepo?:string){

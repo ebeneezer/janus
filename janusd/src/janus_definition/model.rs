@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Definition {
 	pub schema_version: u8,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub name: Option<String>,
 	#[serde(default, skip_serializing_if = "std::ops::Not::not")]
 	pub disabled: bool,
 	pub server: String,
@@ -42,4 +44,8 @@ pub(crate) struct Version {
 	pub archive: String,
 	pub ordinal: u64,
 	pub started: String,
+}
+
+pub(super) fn bad_label(s: &str) -> bool {
+	s.trim().is_empty() || s.chars().count() > 100 || s.chars().any(char::is_control)
 }

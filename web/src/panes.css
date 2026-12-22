@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .desk{grid-template-columns:var(--l) 6px var(--m) 6px var(--r)}
 .pane{position:relative;min-width:0}
-.fold{position:absolute;z-index:1;right:25px;top:28px;background:transparent;border-color:transparent}
+.fold{position:absolute;z-index:1;right:25px;top:28px;}
+button.icon.fold{color:var(--muted);background:transparent;border-color:transparent;width:34px;height:34px;flex:none}
+button.icon.fold:enabled:hover,button.icon.fold:focus-visible{color:var(--accent);background:var(--pale);border-color:var(--accent)}
 .pane h2{padding-right:48px;overflow-wrap:anywhere}
 .pane h2 button{flex:none}
 .pane.closed>.zone{display:none}

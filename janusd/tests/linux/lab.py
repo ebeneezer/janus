@@ -17,7 +17,7 @@ def setup(path, stack):
     stack.callback(run,'pg_ctl','-D','db','-m','fast','-w','stop')
     run('psql','-d','postgres','-c','CREATE ROLE janusd_state LOGIN')
     alg=['-newkey','ed25519','-nodes','-days','1']
-    run('openssl','req','-x509',*alg,'-subj','/CN=lab','-keyout','ca.key','-out','ca.pem')
+    run('openssl','req','-x509',*alg,'-addext','keyUsage=critical,keyCertSign,cRLSign','-subj','/CN=lab','-keyout','ca.key','-out','ca.pem')
     Path('ext').write_text('subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth,clientAuth\n')
     for name in ('alice','bob','one','two'):
         run('openssl','req','-new','-newkey','ed25519','-nodes','-subj','/CN='+name,

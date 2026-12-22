@@ -13,6 +13,7 @@ impl Definition {
 	pub fn valid(&self, now: u64) -> bool {
 		if self.schema_version != 1
 			|| !name(&self.server)
+			|| self.name.as_deref().is_some_and(super::model::bad_label)
 			|| self.start_ms.is_some_and(|t| t <= now || t > 253402300799999)
 			|| self.interval_minutes == Some(0)
 			|| self

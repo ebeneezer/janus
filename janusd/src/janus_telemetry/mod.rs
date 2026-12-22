@@ -28,15 +28,21 @@ pub enum Stage {
 	RestoreReceive,
 	/// Complete writes to the local destination.
 	RestoreWrite,
+	/// Payload streamed from the source.
+	BackupSend,
+	/// New archive committed by Borg.
+	BackupWrite,
 }
 
-const NAMES: [&str; 6] = [
+const NAMES: [&str; 8] = [
 	"http",
 	"borg_probe",
 	"borg_read",
 	"sql_import",
 	"restore_receive",
 	"restore_write",
+	"backup_send",
+	"backup_write",
 ];
 
 /// Shared, bounded measurements without path or identity labels.
