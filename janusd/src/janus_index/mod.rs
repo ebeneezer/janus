@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Server-only reconciliation. All SQL stays on the server.
+mod bulk;
+mod ingest;
+mod publish;
+mod source;
+mod status;
+mod store;
+mod watch;
+use janusd::janus_telemetry::{Stage, Telemetry};
+use serde_json::{Value, json};
+use source::Source;
+use std::path::Path;
+use tokio_postgres::Client;
+type Result<T> = std::result::Result<T, crate::BoxError>;
+pub(crate) use watch::start;
+
+#[derive(serde::Deserialize, PartialEq)]
+struct Inventory(String, String, Vec<String>);
+
+#[derive(serde::Deserialize, Clone)]
+#[serde(default, deny_unknown_fields)]
+pub(crate) struct Settings {
+	pub enabled: bool,
+	pub interval_seconds: u64,
+}
+impl Default for Settings {
+	fn default() -> Self {
+		Self {
+			enabled: false,
+			interval_seconds: 60,
+		}
+	}
+}
+#[async_trait::async_trait]
+trait CatalogStore {
+	async fn reconcile(&self, name: &str, path: &Path, stats: &Telemetry) -> Result<Value>;
+}
+struct Postgres;
+fn clock() -> std::time::Instant {
+	std::time::Instant::now()
+}

@@ -13,6 +13,7 @@ mod profile;
 mod configuration;
 mod cpu;
 mod janus_catalog;
+mod janus_index;
 use axum::{Json, Router, routing::get};
 use std::process::ExitCode;
 use tokio::net::TcpListener;
@@ -67,7 +68,7 @@ async fn run() -> Result<(), BoxError> {
 	} else {
 		app
 	};
-	let app = profile::configure(app, args.client, secure, stats).await?;
+	let app = profile::configure(app, args.client, secure, stats, &cfg).await?;
 	let listener = TcpListener::bind(bind).await?;
 	if secure {
 		return janus_catalog::serve(listener, app, devices).await;

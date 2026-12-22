@@ -34,11 +34,18 @@ impl Catalog for Postgres {
 			&self.reads
 		};
 		let permit = tokio::time::timeout(Duration::from_secs(5), limit.acquire()).await??;
-		let (db, conn) = self.cfg.connect(NoTls).await?;
+		let (mut db, conn) = self.cfg.connect(NoTls).await?;
 		tokio::spawn(async move {
 			let _ = conn.await;
 		});
-		let res = query::execute(&db, q).await;
+		let tx = db
+			.build_transaction()
+			.isolation_level(tokio_postgres::IsolationLevel::RepeatableRead)
+			.read_only(true)
+			.start()
+			.await?;
+		let res = query::execute(&tx, q).await;
+		tx.commit().await?;
 		drop(permit);
 		res
 	}

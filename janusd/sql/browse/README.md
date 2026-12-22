@@ -5,8 +5,7 @@ The numbered SQL files derive the browse tables from an existing populated
 Borg metadata catalog in schema `catalog`. They do not read Borg repositories.
 They assume the reference PostgreSQL 18 catalog and UTF-8 database, including
 `current_archive`, block memberships and the published generation pointer.
-These scripts are a one-time build, separate from the future incremental
-indexer. Do not run them against an existing `janus_browse` schema.
+These scripts are a one-time build, separate from the [incremental indexer](../indexer/README.md). Do not run them against an existing `janus_browse` schema.
 
 On a fresh test catalog with a stable published inventory, run all nine
 files in lexical order in one psql session as the schema owner. Reserve

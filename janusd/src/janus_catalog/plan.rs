@@ -23,21 +23,25 @@ impl super::database::Postgres {
 				.version
 				.as_ref()
 				.map_or(("", 0), |v| (v.archive.as_str(), v.ordinal as i64));
-			let rows = db
-				.query(
-					include_str!("plan.sql"),
-					&[
-						&i.repo,
-						&i.generation,
-						&i.origin,
-						&i.path,
-						&i.folder,
-						&i.file,
-						&hash,
-						&ordinal,
-					],
-				)
-				.await?;
+			let params: &[&(dyn tokio_postgres::types::ToSql + Sync)] = &[
+				&i.repo,
+				&i.generation,
+				&i.origin,
+				&i.path,
+				&i.folder,
+				&i.file,
+				&hash,
+				&ordinal,
+			];
+			let mut rows = db.query(include_str!("plan.sql"), params).await?;
+			if rows.is_empty()
+				&& db
+					.query_one("select to_regclass('janus_browse.retained') is not null", &[])
+					.await?
+					.get(0)
+			{
+				rows = db.query(include_str!("pinned.sql"), params).await?;
+			}
 			if rows.is_empty() || rows.len() + result.count > 250000 {
 				return Err("snapshot unavailable or selection too large".into());
 			}

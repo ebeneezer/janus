@@ -12,6 +12,7 @@ pub(crate) async fn configure(
 	client: bool,
 	catalog: bool,
 	stats: Telemetry,
+	cfg: &crate::configuration::Server,
 ) -> Result<Router, super::BoxError> {
 	if client {
 		let root = env::var_os("JANUSD_WEB_ROOT").unwrap_or_else(|| "/var/www/janus".into());
@@ -21,6 +22,7 @@ pub(crate) async fn configure(
 	let started = std::time::Instant::now();
 	let version = borg_version().await;
 	stats.record(Stage::BorgProbe, started.elapsed(), 0, 0, version.is_none());
+	let index = crate::janus_index::start(cfg, &stats);
 	let cpu = crate::cpu::sample();
 	let info = serde_json::json!({
 		"profile": "server",
@@ -37,6 +39,7 @@ pub(crate) async fn configure(
 		get(move || async move {
 			let mut data = info;
 			data["transfers"] = active.transfers();
+			data["indexer"] = index.snapshot();
 			data["cpu_percent"] = serde_json::json!(cpu());
 			Json(data)
 		}),

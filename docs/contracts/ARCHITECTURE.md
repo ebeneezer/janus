@@ -41,8 +41,8 @@ The diagram describes the target design. The client serves the static
 web build and retrieves settings from its configured contact server. The server probes Borg and
 reads the published PostgreSQL catalog through its adapter. Both profiles
 report telemetry. Client connections use provisioned TLS identities.
-The automatic indexer and task runner are pending. Indexers will write
-directly to SQL. No HTTP endpoint accepts index data.
+The client runs restore tasks. The optional [server indexer](../../packaging/systemd/indexer.md)
+reads Borg 1.4 and writes through the PostgreSQL adapter. No HTTP endpoint accepts index data.
 See [signed Linux updates](../../packaging/update/README.md) for delivery
 of the shared executable, web build and UI sources.
 

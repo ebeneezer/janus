@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 WITH origins AS MATERIALIZED (
- SELECT origin_id,display_bytes(hostname) name FROM origin WHERE repo_id=$1
+ SELECT origin_id,display_bytes(hostname) name FROM origin o WHERE repo_id=$1 AND EXISTS (SELECT FROM published p WHERE p.origin_id=o.origin_id)
 ), src AS (
  SELECT origin_id,name FROM origins WHERE origin_id=($2::jsonb->>'origin')::int
  OR (($2->>'origin')::int=0 AND (SELECT count(*) FROM origins)=1)

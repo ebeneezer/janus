@@ -7,6 +7,8 @@ use std::{collections::BTreeMap, env, fs, net::IpAddr, path::PathBuf};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Server {
 	pub name: String,
+	#[serde(default)]
+	pub indexer: crate::janus_index::Settings,
 	pub borg_version: Option<String>,
 	pub bind: Option<String>,
 	#[serde(default)]
@@ -28,6 +30,11 @@ impl Server {
 		};
 		let cfg: Self = toml::from_str(&raw).map_err(|_| "invalid janusd TOML")?;
 		janusd::janus_ident::validate_name(&cfg.name)?;
+		if cfg.indexer.enabled
+			&& (cfg.borg_version.as_deref() != Some("1") || !(1..=86400).contains(&cfg.indexer.interval_seconds))
+		{
+			return Err("Indexer needs Borg 1.4 and a 1..86400 second interval".into());
+		}
 		if !matches!(cfg.borg_version.as_deref(), None | Some("1" | "2")) {
 			return Err("invalid Borg series".into());
 		}

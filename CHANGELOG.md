@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.16 · Incremental server indexing
+
+- Check local Borg 1.4 inventories at startup and on a configurable timer.
+  Import missing archive metadata using binary PostgreSQL COPY.
+- Reuse shared blocks, recover staged archives after interruption and
+  publish the tree, search data and selection totals together.
+- Report indexer status in the Workspace. Keep restore pins tied to their
+  original inventory when a later backup appears.
+
 ### 0.1.15 · Restore runner and task cards
 
 - Edit and duplicate into a separate selection. Confirm deletion inline,
