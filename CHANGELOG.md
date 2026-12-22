@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.31 · Archive retention
+
+- Run Auto-Prune as the same service account for every repository. Remove owner lists and account switching.
+
 ### 0.1.30 · Backup destinations and cursor feedback
 
 - Back up to any registered Borg 1.4 repository. Remove the per-repository backup list and UI permission checks.

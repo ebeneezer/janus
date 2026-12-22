@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Managed Borg 1.4 repositories. The client supplies only a logical name.
 mod borg;
-mod owner;
 mod prune;
 mod scope;
 pub(crate) use prune::run as prune;

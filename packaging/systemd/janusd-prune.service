@@ -7,8 +7,7 @@ ConditionPathExists=/etc/janusd.toml
 [Service]
 Type=oneshot
 User=janusd
-Group=borg
-SupplementaryGroups=janusd
+Group=janusd
 UMask=0007
 EnvironmentFile=/etc/janusd/prune.env
 LoadCredentialEncrypted=borg-pass:/etc/janusd/borg-pass.cred

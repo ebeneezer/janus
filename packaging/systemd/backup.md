@@ -55,20 +55,12 @@ Install janusd-prune.service and its hourly timer. Both server and maintenance
 units need an EnvironmentFile with JANUSD_REPOSITORY_ROOT and
 JANUSD_PRUNE_TARGETS, a comma-separated list of name=borg_id pairs for every
 pre-existing repository. New managed IDs are included automatically.
-Give the maintenance unit writable bind mounts to each repository and the
-managed root, plus a dedicated JANUSD_BACKUP_CACHE. Run janusd --check-prune
-in the unit namespace before enabling. The ordinary server needs write access to all registered repositories.
+Run both units as janusd with the same writable storage and BORG_BASE_DIR.
+Remove any old owners.conf override before upgrading the maintenance unit.
+File ownership never selects the running account. Run janusd --check-prune
+in the service environment to verify the actual filesystem access and the
+Borg IDs without removing archives.
 
 Auto-Prune is disabled at zero. A positive day count applies to every
 repository. Borg retains archives within the window plus one older archive
 per repository. This is independent of Trash. Pruning does not run compact.
-
-For mixed storage owners, use a one-shot systemd override only on the
-retention unit. Set JANUSD_PRUNE_OWNERS to a comma-separated allowlist
-of numeric uid:gid pairs for the existing data directories. Give this
-unit the ability to change uid and gid and traverse the pinned bind mounts.
-Keep its private network, read-only system and restricted mount namespace.
-Create a mode 0700 cache directory named for each uid, owned by that uid,
-under a root-owned, traversable JANUSD_BACKUP_CACHE. The maintenance
-process checks every target and drops to the matching owner before running
-Borg. It passes the credential using an inherited descriptor.
