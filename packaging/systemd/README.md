@@ -51,25 +51,20 @@ failure. Update the address after re-enrollment if it changes. The client reads 
 
 ### Local path picker
 
-Only the client profile serves the local directory picker. Its root
-lists are host policy. Supply separate colon-delimited absolute paths
-without trailing slashes in the service environment. Empty lists disable
-browsing for that operation. Never include credential or service roots.
+The development client starts at the filesystem root for both operations.
+The service account gets CAP_DAC_READ_SEARCH, which can bypass ordinary
+read and directory search permissions. This applies to the process, so
+limit access to trusted devices. The HTTP picker only provides directory
+metadata. Paths are visible to clients able to reach this web service,
+including names in private home directories. ProtectSystem remains strict.
 
-The development client uses these values in the existing environment file.
-
-```ini
-JANUSD_BACKUP_ROOTS=/usr/share/doc
-JANUSD_RESTORE_ROOTS=/var/lib/janusd/restore
-```
-
-Create the restore directory under the service state directory, owned by
-the service user with mode 0700. Restart the client to reload policy.
-The picker lists metadata, skips links and special files, and omits names
-that cannot be represented by the line-oriented UTF-8 path editor.
-Only accessible directories can be browsed. A write check is advisory.
-No files are opened for backup or created for restore. Typed paths and
-saved selections must be validated by the future runner at execution.
+The environment file may override JANUSD_BACKUP_ROOTS or
+JANUSD_RESTORE_ROOTS with narrower colon-separated absolute roots.
+Remove old demo limits on upgrade. A standalone binary without the unit
+needs a root for each operation. No browser request can change the host
+policy. The picker skips links, special files and names that cannot be
+represented by the UTF-8 path editor. It never creates a target. A future
+runner must independently validate permissions and containment.
 
 ### Tests
 

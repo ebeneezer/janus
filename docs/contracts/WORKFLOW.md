@@ -65,8 +65,11 @@ Open **Browse** inline beside a path field. The client machine is named
 above the picker. Open a directory by name and use the breadcrumb to go
 back. Filter only the current directory. For backup, use checkboxes to
 collect folders or files across pages and locations. Review or remove
-individual paths in the selection list. For restore, open a writable
-directory and choose **Use folder**. Apply changes explicitly. Cancel
+individual paths in the selection list. For restore, choose any local directory
+including the filesystem root. The availability of write access during
+definition is advisory. An optional relative subfolder may include
+several components. Opening the picker again resolves the existing
+parent without creating directories. Check actual access at execution. Apply changes explicitly. Cancel
 leaves the draft intact. Manual input remains available for planned paths.
 
 ### 3.4 Timing

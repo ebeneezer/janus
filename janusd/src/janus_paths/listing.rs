@@ -21,6 +21,10 @@ pub(super) fn list(q: Query, roots: &str) -> Result<Page, ()> {
 		return Err(());
 	}
 	p.root = roots.find(|r| Path::new(&q.path).starts_with(r)).ok_or(())?.into();
+	if q.plan && !q.backup {
+		p.base = super::target::existing(&p.root, &q.path)?.into();
+		return Ok(p);
+	}
 	let mut d = open(&q.path).map_err(|_| ())?;
 	let fd = d.as_raw_fd();
 	p.writable = allowed(fd, ".", false, true);

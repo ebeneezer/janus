@@ -5,6 +5,7 @@
 	import {Picker} from './picker.svelte'
 	import LocalRows from './LocalRows.svelte'
 	import LocalSelection from './LocalSelection.svelte'
+	import RestorePath from './RestorePath.svelte'
 	import './picker.css'
 	let {initial,backup,close}:{initial:string,backup:boolean,close:(s?:string)=>void}=$props()
 	const p=untrack(()=>new Picker(backup,initial))
@@ -15,7 +16,7 @@
 <div class="picker">
 	<div class="line trail">
 		<button type="button" class="plain" bind:this={home} onclick={()=>p.open('')}>
-			<HardDrive size={16}/>Locations
+			<HardDrive size={16}/>{p.page?.root==='/'?'Filesystem':'Locations'}
 		</button>
 		{#each p.crumbs as path,i}
 			<ChevronRight size={14}/>
@@ -29,16 +30,16 @@
 			value={p.filter} oninput={e=>p.open(p.path,e.currentTarget.value)}/>
 	{/if}
 	<LocalRows {p}/>
-	{#if backup&&p.selected.length}<LocalSelection {p}/>{/if}
-	<div class="line actions">
-		{#if !backup&&p.path&&p.page}
-			<small>{p.page.writable?'Writable':'Read only'}</small>
-		{/if}
-		<span class="spacer"></span>
-		<button type="button" onclick={()=>close()}>Cancel</button>
-		<button type="button" class="primary" disabled={backup?!p.selected.length:!p.page?.writable}
-			onclick={()=>close(backup?p.selected.join('\n'):p.path)}>
-			<Check size={15}/>{backup?'Use selection':'Use folder'}
-		</button>
-	</div>
+	{#if backup}
+		{#if p.selected.length}<LocalSelection {p}/>{/if}
+		<div class="line actions">
+			<span class="spacer"></span>
+			<button type="button" onclick={()=>close()}>Cancel</button>
+			<button type="button" class="primary" disabled={!p.selected.length} onclick={()=>close(p.selected.join('\n'))}>
+				<Check size={15}/>Use selection
+			</button>
+		</div>
+	{:else}
+		<RestorePath {p} {close}/>
+	{/if}
 </div>

@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.11 · Filesystem navigation
+
+- Start at the client filesystem root for backup and restore. Browse
+  home directories with elevated read and search access on the Debian
+  client. Keep the web process under the service account.
+- Select destinations independently of current write access. Plan a
+  nested folder without creating it and reopen it in the same draft.
+
 ### 0.1.10 · Client path picker
 
 - Browse approved local folders inline. Filter each directory, page

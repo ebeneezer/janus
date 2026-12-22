@@ -10,16 +10,17 @@ use std::os::fd::{AsRawFd, RawFd};
 const NO_LINK: AtFlags = AtFlags::AT_SYMLINK_NOFOLLOW;
 
 pub(super) fn valid(s: &str) -> bool {
-	s.len() <= 4096
-		&& s.starts_with('/')
-		&& !s.chars().any(char::is_control)
-		&& s[1..].split('/').all(|p| !matches!(p, "" | "." | ".."))
+	s == "/"
+		|| s.len() <= 4096
+			&& s.starts_with('/')
+			&& !s.chars().any(char::is_control)
+			&& s[1..].split('/').all(|p| !matches!(p, "" | "." | ".."))
 }
 
 pub(super) fn open(path: &str) -> nix::Result<Dir> {
 	let flags = OFlag::O_CLOEXEC | OFlag::O_DIRECTORY | OFlag::O_NOFOLLOW | OFlag::O_RDONLY;
 	let mut d = Dir::open("/", flags, Mode::empty())?;
-	for name in path[1..].split('/') {
+	for name in path[1..].split('/').filter(|name| !name.is_empty()) {
 		d = Dir::openat(Some(d.as_raw_fd()), name, flags, Mode::empty())?;
 	}
 	Ok(d)
@@ -30,7 +31,7 @@ pub(super) fn allowed(fd: RawFd, name: &str, file: bool, write: bool) -> bool {
 	if !file {
 		flags |= A::X_OK
 	}
-	faccessat(Some(fd), name, flags, NO_LINK).is_ok()
+	faccessat(Some(fd), name, flags, NO_LINK | AtFlags::AT_EACCESS).is_ok()
 }
 pub(super) fn file(fd: RawFd, e: &Entry) -> Option<bool> {
 	match e.file_type() {

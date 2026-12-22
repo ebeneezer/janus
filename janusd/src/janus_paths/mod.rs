@@ -2,6 +2,7 @@
 //! Local directory metadata for the client UI. No file reads or writes.
 mod access;
 mod listing;
+mod target;
 #[cfg(test)]
 mod tests;
 
@@ -18,6 +19,8 @@ use tokio::sync::Semaphore;
 #[serde(deny_unknown_fields)]
 pub(crate) struct Query {
 	backup: bool,
+	#[serde(default)]
+	plan: bool,
 	path: String,
 	#[serde(default)]
 	filter: String,
@@ -33,6 +36,7 @@ struct Item {
 #[derive(Serialize, Default)]
 struct Page {
 	root: String,
+	base: String,
 	writable: bool,
 	rows: Vec<Item>,
 	next: Option<(bool, String)>,
