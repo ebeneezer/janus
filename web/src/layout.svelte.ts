@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {tree} from './servers.svelte'
 import {request} from './api'
 import {ui} from './state.svelte'
 
@@ -18,6 +19,7 @@ export async function loadLayout() {
 let timer:ReturnType<typeof setTimeout>
 export function persist() {
 	clearTimeout(timer)
+	if(!tree.all.length)return
 	timer = setTimeout(async()=>{
 		try { await request(key,'PUT',{schema_version:1,...layout}) }
 		catch(e) { ui.error='Layout could not be saved. '+String(e) }

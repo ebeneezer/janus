@@ -10,9 +10,13 @@ pub(super) async fn send(
 	id: String,
 	device: String,
 	body: Body,
-	policy: crate::janus_host::Policy,
+	server: std::sync::Arc<crate::configuration::Server>,
 ) -> Result<(u64, u64)> {
 	let mut cmd = Command::new("python3");
+	let policy = &server.backup;
+	if let Some(dir) = &server.storage.cache {
+		cmd.env("BORG_BASE_DIR", dir);
+	}
 	let name = format!("janus-{device}-{}", chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.9fZ"));
 	cmd.args([
 		"-I",

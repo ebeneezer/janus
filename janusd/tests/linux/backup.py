@@ -10,13 +10,14 @@ from backup_check import verify, interrupted
 with tempfile.TemporaryDirectory() as root, ExitStack() as stack:
     binary, web = sys.argv[1:]
     init(root,stack)
-    os.environ.update(JANUSD_BACKUP_ROOTS=root+"/src",JANUSD_RESTORE="1")
+    os.environ.update(JANUSD_BACKUP_ROOTS=root+"/src")
     sql("GRANT USAGE ON SCHEMA catalog,janus_browse TO janusd_state;"
         "GRANT SELECT ON ALL TABLES IN SCHEMA catalog,janus_browse TO janusd_state")
     peers={"one":port(),"two":port()}
     start(stack,binary,web,"one",peers,restore=True)
     folder=Path("one"+peers["one"].split(":")[1])
-    (folder/"indexer").write_bytes(Path("indexer").read_bytes())
+    path=folder/"server.toml"
+    path.write_text(path.read_text().replace('[database]',f'[database]\nindexer="host={root} dbname=one user=janusd_indexer"'))
     with (folder/"server.toml").open("a") as out:
         out.write("[indexer]\nenabled=true\ninterval_seconds=600\n")
     url=start(stack,binary,web,"alice",peers,"one")

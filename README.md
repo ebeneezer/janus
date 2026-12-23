@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus
 
 <p align="center"><img src="docs/assets/janus-repo-logo-400.png" width="200" alt="Janus logo — two faces looking back and forth, symbolizing backup and restore"></p>
@@ -16,7 +17,7 @@ server-side storage. The client can schedule and run concurrent restores from
 a Borg 1.4 server. A new run replaces regular files at the selected target.
 Borg 1.4 servers can [index in the background](packaging/systemd/indexer.md)
 with PostgreSQL. [Server settings and logging](packaging/systemd/configuration.md)
-can be adjusted while the daemon runs. Backup execution remains pending.
+can be adjusted while the daemon runs. See [backup support and limits](packaging/systemd/backup.md).
 See [restore setup and current limits](packaging/systemd/restore.md). See the [device settings decision](docs/decisions/0003-client-state.md)
 and [signed Linux updates](packaging/update/README.md).
 
@@ -46,19 +47,12 @@ cargo run --locked -- --bind 127.0.0.1:8420
 ```
 
 The default mode probes local Borg at startup and exposes `/api/server`.
-To run the client instead, build and install the static assets as described
-in the [Debian guide](packaging/systemd/README.md), then start
-`janusd --client`. The default web root is `/var/www/janus`. Override
-it with an absolute `JANUSD_WEB_ROOT`. Set `JANUSD_HOST` for the toolbar.
-The workspace lists only the selected host’s repositories. Use the
-toolbar gear for client settings.
-
-Both profiles expose health and process telemetry. Only the client
-serves the browser application. Supply the client endpoint through
-`JANUSD_PEERS` and its identity through systemd credentials. The client
-loads settings over the same authenticated channel as repository metadata.
-No local client database is opened. Hover over the client name for its
-telemetry. The server's version and CPU appear in the Workspace.
+Build the Svelte UI before compiling the release. The binary embeds the
+UI and icon. Start the client with `janusd --client`. Its Servers pane
+accepts a single-use invitation. The client discovers other servers from
+authenticated peers and loads settings over the same connection. No local
+client database is opened. Both profiles expose health and telemetry.
+See the [installation and troubleshooting guide](packaging/systemd/README.md).
 
 ## Deployment model
 
@@ -77,7 +71,7 @@ is a closed unit. Every member can perform every Janus operation throughout
 the network after a single enrollment. Nonmembers have no access. Use separate Janus networks for
 separate trust domains. The target design uses the existing web service
 for user interactions. Indexers write directly through an in-process SQL
-adapter. The prototype uses provisioned TLS identities between daemons. Limit browser access to trusted test devices. Automatic enrollment is pending.
+adapter. The prototype uses provisioned TLS identities between daemons. Limit browser access to trusted test devices. New clients can join with a single-use key.
 
 ## Contracts
 

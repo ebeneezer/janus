@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-import os, subprocess, time, urllib.request
+import os,subprocess,time,urllib.request
 from pathlib import Path
 from lab import port
 
@@ -15,17 +15,19 @@ def start(stack, binary, root, name, peers, client=None, restore=False):
     args=[binary,'--bind',address]
     if client:
         args+=['--client']
-        env['JANUSD_PEERS']=client+'='+peers[client]
+        cfg=folder/'client.toml'
+        cfg.write_text(f'[servers]\n{client}="{peers[client]}"\n')
+        env['JANUSD_CONFIG']=str(cfg)
     else:
         other='one' if name=='two' else 'two'
-        for tag in ('postgres','state'):
-            (folder/tag).write_text(f'host={os.getcwd()} dbname={name} user=janusd_state')
         cfg=folder/'server.toml'
-        cfg.write_text(f'name="{name}"\n[clients]\nalice="127.0.0.1"\nbob="127.0.0.1"\n'
+        cfg.write_text(f'name="{name}"\nbind="{address}"\n[clients]\nalice="127.0.0.1"\nbob="127.0.0.1"\n'
                        f'[replicas]\n{other}="{peers[other]}"\n')
         if restore:
             cfg.write_text('name="one"\nborg_version="1"\n[clients]\nalice="127.0.0.1"\n'
                            f'[repositories]\nsample="{os.getcwd()}/repo"\n')
+        dsn=f'host={os.getcwd()} dbname={name} user=janusd_state'
+        cfg.write_text(cfg.read_text().replace('[clients]',f'[database]\ncatalog="{dsn}"\nstate="{dsn}"\n[clients]'))
         env['JANUSD_CONFIG']=str(cfg)
     process=subprocess.Popen(args,env=env)
     stack.callback(process.wait,timeout=4)

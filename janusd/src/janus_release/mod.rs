@@ -9,14 +9,14 @@ use axum::{
 	http::StatusCode as Code,
 	routing::get,
 };
-use std::{env, path::PathBuf, sync::Arc};
+use std::{path::PathBuf, sync::Arc};
 use storage::Store;
 
-pub(crate) fn attach(app: Router) -> Result<Router, super::BoxError> {
-	let Some(dir) = env::var_os("JANUSD_RELEASE_DIR") else {
+pub(crate) fn attach(app: Router, dir: Option<PathBuf>) -> Result<Router, super::BoxError> {
+	let Some(dir) = dir else {
 		return Ok(app);
 	};
-	let store = Store::load(PathBuf::from(dir))?;
+	let store = Store::load(dir)?;
 	let api = Router::new()
 		.route("/api/release", get(download).put(upload))
 		.layer(DefaultBodyLimit::max(32 * 1024 * 1024))

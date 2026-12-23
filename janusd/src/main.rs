@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Shared binary. Only the server observes TOML.
+//! Shared binary. The start mode selects the TOML schema.
 mod args;
 mod configuration;
 mod cpu;
 mod janus_catalog;
+mod janus_client;
 mod janus_definition;
 mod janus_hive;
 mod janus_host;
@@ -54,11 +55,5 @@ async fn run() -> Result<(), BoxError> {
 	if !args.client {
 		return janus_runtime::run(args.bind, stats, log).await;
 	}
-	let app = janus_hive::client(stats.clone()).await?;
-	let root = std::env::var_os("JANUSD_WEB_ROOT").unwrap_or_else(|| "/var/www/janus".into());
-	let app = janusd::janus_http::web::with_web_root(app, std::path::Path::new(&root))?;
-	let socket = tokio::net::TcpListener::bind(args.bind.as_deref().unwrap_or(args::DEFAULT_BIND)).await?;
-	tracing::info!("starting client");
-	axum::serve(socket, stats.attach(app)).await?;
-	Ok(())
+	janus_client::serve(args.bind, stats).await
 }

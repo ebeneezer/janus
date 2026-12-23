@@ -14,7 +14,7 @@ use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
 type Config = (
 	Arc<Devices>,
 	BTreeMap<String, (PathBuf, String)>,
-	crate::janus_host::Policy,
+	Arc<Server>,
 	Arc<tokio::sync::Semaphore>,
 );
 
@@ -26,7 +26,7 @@ fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
 		.iter()
 		.map(|(name, path)| {
 			let id = c
-				.managed_ids
+				.repository_ids
 				.get(name)
 				.cloned()
 				.or_else(|| {
@@ -47,7 +47,7 @@ pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
 			.with_state((
 				d,
 				targets(c),
-				c.backup.clone(),
+				Arc::new(c.clone()),
 				Arc::new(tokio::sync::Semaphore::new(c.backup.parallel as usize)),
 			)),
 	)

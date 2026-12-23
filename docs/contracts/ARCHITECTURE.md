@@ -250,18 +250,17 @@ Weitere Tasks werden über dasselbe Interface registriert.
 
 ## 10. Configuration ownership
 
-The server owns its repository definitions, Borg series and listener in
-`/etc/janusd.toml`. Future Hive enrollment places the server's Hive name
-and key there as well. The server never returns the key to the browser.
-Keep PostgreSQL credentials on the server. See the
-[device state decision](../decisions/0003-client-state.md). Clients obtain
-settings when connecting to the configured daemon. Only the server
-reads its TOML and connects to its administrative database. No network
-discovery or client settings file is needed.
+Each host uses one protected settings file, `/etc/janusd.toml`.
+On the server it defines Borg repositories, identities, maintenance,
+database endpoints and listener settings. Only servers access SQL.
+On the client it holds local bootstrap settings, its device identity and
+the verified server list. Start with no servers and join by invitation.
+The client obtains other servers automatically over authenticated connections.
+See [device state](../decisions/0003-client-state.md).
 
 ## 11. One trust boundary per Janus network
 
-See the [deferred Janus Hive enrollment proposal](../decisions/0002-janus-hive.md).
+See the [Janus Hive enrollment decision](../decisions/0002-janus-hive.md).
 
 Enroll a machine once. Every member can perform every Janus operation
 throughout that network, including configuration and maintenance.

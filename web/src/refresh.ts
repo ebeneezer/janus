@@ -11,7 +11,6 @@ export async function refresh(){
 	ui.error=''
 	try{
 		const [client,peers]=await Promise.all([request<Client>('client'),request<string[]>('client/peers'),loadLayout()])
-		if(!peers.length)throw Error('No Janus server configured.')
 		const hosts=await Promise.all(peers.map(async name=>{
 			try{
 				const info=await inventory(name)
@@ -21,7 +20,7 @@ export async function refresh(){
 		}))
 		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series,canCreate:h.canCreate} as Server))
 		ui.repos=hosts.flatMap(h=>h.repos)
-		if(!ui.client)open(tree.all[0]?.name??'')
+		if(!ui.client||!tree.opened&&peers.length&&!ui.active)open(tree.all[0]?.name??'')
 		ui.client=client
 		ui.online=true
 		if(ui.selected&&!ui.repos.some(r=>r.name===ui.selected&&r.server===ui.active))select('')

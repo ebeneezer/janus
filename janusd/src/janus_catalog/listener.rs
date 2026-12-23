@@ -23,11 +23,21 @@ impl Listener for Private {
 	async fn accept(&mut self) -> (Self::Io, Self::Addr) {
 		loop {
 			let (socket, addr) = Listener::accept(&mut self.socket).await;
-			if !self.devices.values().any(|p| p.ip == addr.ip()) {
+			let gate = crate::janus_hive::invite::gate();
+			if gate.is_none() && !self.devices.values().any(|p| p.ip == addr.ip()) {
 				continue;
 			}
-			if let Ok(Ok(stream)) = timeout(Duration::from_secs(4), self.acceptor.accept(socket)).await {
+			if let Ok(Ok(stream)) = timeout(
+				Duration::from_secs(4),
+				gate.as_ref().unwrap_or(&self.acceptor).accept(socket),
+			)
+			.await
+			{
 				let cert = stream.get_ref().1.peer_certificates().and_then(|x| x.first());
+				if cert.is_none() && gate.is_some() {
+					crate::janus_hive::invite::accept(stream);
+					continue;
+				}
 				if let Some(p) = self
 					.devices
 					.values()

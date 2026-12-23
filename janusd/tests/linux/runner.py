@@ -11,7 +11,7 @@ fixture=Path(__file__).with_name('fixture.sql').absolute()
 with tempfile.TemporaryDirectory() as path,contextlib.ExitStack() as stack:
     setup(path,stack)
     os.environ.update(BORG_BASE_DIR=path+'/borg',BORG_CACHE_DIR=path+'/cache',
-                      BORG_SECURITY_DIR=path+'/security',JANUSD_RESTORE='1')
+                      BORG_SECURITY_DIR=path+'/security')
     Path('probe').write_bytes(os.urandom(16*1024**2))
     run('borg','init','--encryption=none','./repo')
     run('borg','create','-C','none','./repo::trial','probe')

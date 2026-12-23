@@ -14,6 +14,7 @@ mod page;
 mod pipe;
 mod plan;
 mod query;
+pub(crate) mod secret;
 mod server;
 mod statements;
 pub(crate) mod tls;

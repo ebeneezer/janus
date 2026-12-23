@@ -1,19 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # 0003 · Device settings without a leader
 
-**Accepted architecture.** Each client has a configured contact server and
-its own provisioned identity. At connection time it requests its settings
-directly from that server over mutual TLS. No broadcast, multicast,
-network search, discovery service or automatic connection to unknown
-addresses. In the development service, `JANUSD_PEERS` supplies an explicit
-`name=ip:port` binding. When multiple bindings are provisioned, the first
-serves as that client's contact, with no extra authority in the Hive.
+**Accepted architecture.** A client can start without a server. A single
+invitation provides the first contact. The client learns other servers
+from its authenticated peers. No broadcast, network scan or leader is used.
+The first contact serves preferences without any extra authority.
 
 The connecting certificate must match the server's enrolled device and
 source address. The database key for this deployment is the SHA-256
 fingerprint of the authenticated client certificate. The browser never
 provides an identity. Replacing a certificate currently requires a managed
-identity migration. Enrollment and automatic renewal remain separate work.
+identity migration. Certificate renewal remains separate work.
 
 ## Ownership
 
@@ -29,9 +26,8 @@ identity migration. Enrollment and automatic renewal remain separate work.
 - Drafts and definitions belong to the selected Borg server and device.
   Changing repository on that server keeps the task. Server changes during
   editing require an inline decision. Flush the draft before switching.
-- The client retains in-memory UI state only. No client TOML file or SQLite
-  database is required. Operating-system service configuration still
-  supplies the contact endpoint, UI binding and device credentials.
+- The single client TOML holds binding, local roots, identity and contacts.
+  No SQLite database is required. Preferences and tasks stay server-side.
   A saved definition does not authorize execution.
 
 ## Recovery after client loss
@@ -55,9 +51,8 @@ Automatic replacement and runner recovery remain future work.
 Create an isolated administrative database for each server. Run
 [`state.sql`](../../janusd/sql/state.sql) as its owner with an existing
 restricted login `janusd_state`. Permit that role to connect only to this
-database from the server host. Supply its connection string through a
-systemd credential named `state`. Keep the separate `postgres` credential
-and catalog reader grants unchanged. The lab SQL links currently use
+database from the server host. Supply connection parameters in the server TOML
+and keep passwords in the encrypted system credential. The lab SQL links currently use
 SCRAM over the private LAN without TLS.
 
 Configure client identities under `[clients]` in the server TOML. For

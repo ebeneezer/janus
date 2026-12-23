@@ -13,7 +13,7 @@ pub(super) async fn apply(name: String, client: String) -> Result<Value> {
 	let _lease = crate::janus_host::access(&name)
 		.try_write_owned()
 		.map_err(|_| "Repository busy.")?;
-	if crate::janus_hive::referenced(&cfg.name, &name)
+	if crate::janus_hive::referenced(cfg, &name)
 		.await
 		.map_err(|_| "Cannot verify task list.")?
 	{
@@ -30,13 +30,13 @@ pub(super) async fn apply(name: String, client: String) -> Result<Value> {
 	let Some((_, (path, id))) = target else {
 		return super::retired::request(file, name, doc).await;
 	};
-	doc["managed_ids"]
+	doc["repository_ids"]
 		.as_table_like_mut()
 		.ok_or("Invalid registry.")?
 		.remove(&name);
 	let text = doc.to_string();
 	let next = crate::configuration::Server::parse(&text).map_err(|_| "Invalid server file.")?;
-	let dest = trash::destination(&path, &id)?;
+	let dest = trash::destination(cfg, &path, &id)?;
 	std::fs::rename(&path, &dest).map_err(|_| "Cannot move repository.")?;
 	if let Err(e) = save::install(&file, &text, next).await {
 		if !path.exists() {
@@ -45,6 +45,6 @@ pub(super) async fn apply(name: String, client: String) -> Result<Value> {
 		return Err(e);
 	}
 	tracing::info!(repo=%name,"repository moved to trash");
-	trash::record(&name, &id)?;
+	trash::record(cfg, &name, &id)?;
 	Ok(json!({"removed":name}))
 }

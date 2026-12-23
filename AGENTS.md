@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Agent Instructions
 
 ## Before any implementation work
@@ -24,7 +25,8 @@
 ## Architecture
 
 - See `docs/contracts/ARCHITECTURE.md` for the component overview.
-- The typed Rust catalog interface owns all relational catalog operations. Keep database-specific SQL and batch loading inside adapters. The local KV store owns bootstrap configuration.
+- The typed Rust catalog interface owns all relational catalog operations. Keep database-specific SQL and batch loading inside adapters. The single settings file on each machine is `/etc/janusd.toml`.
+- **Protected infrastructure, by maintainer decision.** Keep application settings in this one TOML. No sidecar settings, environment files, unit overrides, local databases, standalone web assets or new installed files without an explicit maintainer decision. Units only start and contain processes. Keep secret storage and signed updates separate from editable settings. Check the installed file inventory and the journal after deployment.
 - Task framework via `JanusTask` trait registry.
 - Select Borg 1.4 or 2.x per configured Borg server. Keep binary metadata ingestion separate from version-specific CLI tasks. Never silently fall back across versions.
 - Develop and test on macOS and Linux. Keep systemd, credential providers, file watching and platform paths at the edges. Preserve archive path bytes independently of the development filesystem.

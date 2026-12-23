@@ -1,39 +1,35 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Development instance. Access is limited by the host's Tailscale policy.
 [Unit]
-Description=Janus development client
-Requires=tailscaled.service
-After=tailscaled.service network-online.target
+Description=Janus server
+After=network-online.target
 Wants=network-online.target
-PartOf=tailscaled.service
-StartLimitIntervalSec=0
+RequiresMountsFor=/data/borg/repos /data/janus-repositories /data/janusd-borg-cache
 
 [Service]
 Type=exec
 User=janusd
 Group=janusd
-StateDirectory=janusd
-StateDirectoryMode=0700
-WorkingDirectory=/var/lib/janusd
 UMask=0077
-Environment=JANUSD_BACKUP_ROOTS=/ JANUSD_RESTORE_ROOTS=/
-EnvironmentFile=/etc/default/janusd
-Environment=JANUSD_HOST=%H
-Environment=JANUSD_WEB_ROOT=/var/www/janus
-ExecStartPre=:/bin/sh -ec 'test -n "$JANUSD_TAILSCALE_IPV4" && test "$(/usr/bin/tailscale ip -4)" = "$JANUSD_TAILSCALE_IPV4"'
-ExecStart=/usr/local/bin/janusd --client --bind ${JANUSD_TAILSCALE_IPV4}:8420
-Restart=on-failure
-RestartSec=10s
+ExecStart=/opt/janusd/janusd
+LoadCredentialEncrypted=identity:/etc/janusd/identity.cred
+LoadCredentialEncrypted=borg-pass:/etc/janusd/borg-pass.cred
+LoadCredential=release.der:/etc/janusd/release.der
+StandardOutput=journal
+StandardError=journal
 NoNewPrivileges=yes
-CapabilityBoundingSet=CAP_DAC_READ_SEARCH
-AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=
 ProtectSystem=strict
-ProtectHome=read-only
-PrivateTmp=no
+ProtectHome=yes
+TemporaryFileSystem=/data:ro
+BindPaths=/data/borg/repos /data/janusd-borg-cache /data/janus-repositories
+ReadWritePaths=/data/borg/repos /data/janusd-borg-cache /data/janus-repositories /var/lib/janus-update/relay /etc/janusd.d
+PrivateTmp=yes
 PrivateDevices=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 RestrictSUIDSGID=yes
 LockPersonality=yes
+Restart=on-failure
+RestartSec=8s
 
 [Install]
 WantedBy=multi-user.target

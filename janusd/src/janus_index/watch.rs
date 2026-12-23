@@ -8,7 +8,8 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 		state.record(name, "checking", None);
 		for attempt in 0..2 {
 			let t = clock();
-			let work = Postgres.reconcile(name, path, stats);
+			let store = Postgres(&c.database);
+			let work = store.reconcile(name, path, stats);
 			match tokio::time::timeout(Duration::from_secs(7200), work)
 				.await
 				.unwrap_or_else(|e| Err(e.into()))

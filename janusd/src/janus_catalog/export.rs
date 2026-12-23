@@ -13,10 +13,10 @@ use std::sync::Arc;
 type Config = (Server, Arc<Postgres>);
 
 pub(super) fn attach(app: Router, c: &Server) -> super::Result<Router> {
-	if c.borg_version.as_deref() != Some("1") || std::env::var("JANUSD_RESTORE").as_deref() != Ok("1") {
+	if c.borg_version.as_deref() != Some("1") {
 		return Ok(app);
 	}
-	let db = Arc::new(Postgres::new()?);
+	let db = Arc::new(Postgres::new(c)?);
 	Ok(app.merge(
 		Router::new()
 			.route("/api/restore", post(send))

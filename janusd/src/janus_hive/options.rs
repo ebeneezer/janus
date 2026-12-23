@@ -4,14 +4,12 @@ use axum::extract::Query;
 use serde::Deserialize;
 
 pub(super) async fn load(h: &Hub) -> Result<Option<Row>, Code> {
-	let value = h.query(&h.primary, Call::Preferences).await?;
+	let value = h.query(&h.primary(), Call::Preferences).await?;
 	serde_json::from_value(value.0).map_err(|_| Code::BAD_GATEWAY)
 }
 pub(super) async fn workspace(State(h): State<Hub>) -> Result<Json<Option<Layout>>, Code> {
-	if let Some((time, layout)) = h.first.lock().unwrap().take()
-		&& time.elapsed().as_secs() < 10
-	{
-		return Ok(Json(layout));
+	if h.names().is_empty() {
+		return Ok(Json(None));
 	}
 	Ok(Json(load(&h).await?.map(|r| r.layout)))
 }
@@ -19,9 +17,9 @@ pub(super) async fn save(State(h): State<Hub>, Json(layout): Json<Layout>) -> Re
 	if !layout.valid() {
 		return Err(Code::BAD_REQUEST);
 	}
-	h.first.lock().unwrap().take();
+
 	let base = load(&h).await?.map_or(0, |v| v.revision);
-	let _ = h.query(&h.primary, Call::Update { layout, base }).await?;
+	let _ = h.query(&h.primary(), Call::Update { layout, base }).await?;
 	Ok(Code::NO_CONTENT)
 }
 #[derive(Deserialize)]

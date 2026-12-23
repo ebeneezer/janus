@@ -3,7 +3,7 @@
 mod borg;
 mod prune;
 mod scope;
-pub(crate) use prune::run as prune;
+pub(crate) use prune::{hourly, run as prune};
 pub(crate) use scope::verify;
 mod purge;
 mod receipt;
@@ -17,28 +17,28 @@ mod routes;
 mod stage;
 use super::{Result, Server};
 pub(super) use routes::{client, server};
-use std::{env, path::PathBuf};
+use std::path::PathBuf;
 
 fn valid(name: &str) -> bool {
 	name.len() <= 64
 		&& name.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
 		&& name.bytes().all(|x| x.is_ascii_alphanumeric() || b"-_.".contains(&x))
 }
-fn directory(key: &str) -> Option<PathBuf> {
-	let p = PathBuf::from(env::var_os(key)?);
+fn directory(value: &Option<PathBuf>) -> Option<PathBuf> {
+	let p = value.clone()?;
 	(p.is_absolute() && p.parent().is_some() && p.is_dir() && p.canonicalize().ok()? == p).then_some(p)
 }
 
 pub(crate) fn can_create(c: &Server) -> bool {
 	c.borg_version.as_deref() == Some("1")
-		&& directory("JANUSD_REPOSITORY_ROOT").is_some()
-		&& directory("JANUSD_KEY_EXPORTS").is_some()
+		&& directory(&c.storage.repository_root).is_some()
+		&& directory(&c.storage.key_exports).is_some()
 		&& crate::janus_catalog::credential("borg-pass").is_ok_and(|p| p.is_file())
 }
 
 pub(crate) fn managed(c: &Server) -> impl Iterator<Item = (String, (PathBuf, String))> + '_ {
-	let root = directory("JANUSD_REPOSITORY_ROOT");
-	c.managed_ids.iter().filter_map(move |(name, id)| {
+	let root = directory(&c.storage.repository_root);
+	c.repository_ids.iter().filter_map(move |(name, id)| {
 		if !valid(name) || id.len() != 64 || !id.bytes().all(|x| x.is_ascii_hexdigit()) {
 			return None;
 		}

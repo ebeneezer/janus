@@ -38,7 +38,7 @@ impl Default for Settings {
 trait CatalogStore {
 	async fn reconcile(&self, name: &str, path: &Path, stats: &Telemetry) -> Result<Value>;
 }
-struct Postgres;
+struct Postgres<'a>(&'a crate::configuration::Database);
 fn clock() -> std::time::Instant {
 	std::time::Instant::now()
 }

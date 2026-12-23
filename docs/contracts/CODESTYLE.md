@@ -30,7 +30,7 @@ Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erf
 - Performance- und Speicheroptimierungen anhand reproduzierbarer Messungen
   validieren; keine Komplexität für hypothetische Engpässe hinzufügen.
 - Use a typed Rust catalog interface. SQL and bulk operations stay inside the
-  adapter. Use the local KV interface for bootstrap configuration.
+  adapter. Use the single per-host Janus TOML for bootstrap settings.
 - Decode metadata as a bounded stream of binary records with backpressure.
   Preserve byte paths and split records across block boundaries. Limit
   diagnostic JSON and CLI line sizes. Drain both subprocess pipes concurrently.

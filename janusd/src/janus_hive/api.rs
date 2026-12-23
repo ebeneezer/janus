@@ -8,11 +8,11 @@ pub(super) struct Page {
 	after: Option<String>,
 }
 pub(super) async fn list(State(h): State<Hub>, Query(q): Query<Page>) -> Result<Json<Value>, Code> {
-	if h.links.is_empty() {
+	if h.names().is_empty() {
 		return Ok(Json(serde_json::json!([])));
 	}
 	h.query(
-		q.server.as_ref().unwrap_or(&h.primary),
+		q.server.as_ref().unwrap_or(&h.primary()),
 		Call::Definitions {
 			after: q.after.unwrap_or_default(),
 		},
@@ -25,7 +25,7 @@ pub(super) async fn one(
 	Path(id): Path<String>,
 ) -> Result<Json<Value>, Code> {
 	let row = h
-		.query(q.server.as_ref().unwrap_or(&h.primary), Call::Open { id })
+		.query(q.server.as_ref().unwrap_or(&h.primary()), Call::Open { id })
 		.await?;
 	if row.is_null() {
 		return Err(Code::NOT_FOUND);

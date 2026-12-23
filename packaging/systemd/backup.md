@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Backups
 
 Every registered Borg 1.4 repository accepts backups from every enrolled
@@ -8,11 +9,10 @@ the passphrase through the borg-pass credential.
 
 On Linux the service needs writable mounts for the repository directories
 and a persistent Borg cache. Preserve access for existing Borg writers.
-Use Borg's own BORG_BASE_DIR for its cache and security state.
+Use the cache directory set by [storage] in the server TOML.
 Keep an independent copy of the encrypted key for each repository.
-Remove obsolete backup.conf overrides when updating an older installation.
 
-On the client set JANUSD_BACKUP_ROOTS to a colon-separated list of absolute
+On the client set backup_roots in the client TOML to a colon-separated list of absolute
 source roots. Keep service file permissions consistent with that scope.
 
 Choose Backup, select sources, optionally name and schedule the task, save
@@ -30,37 +30,30 @@ before retrying. The button next to the indexer timer requests a new pass.
 
 ## Managed storage
 
-Grant the server a dedicated empty Ceph directory via JANUSD_REPOSITORY_ROOT
-and a private, separate key directory via JANUSD_KEY_EXPORTS. Set both to
+Grant the server a dedicated empty Ceph directory via storage.repository_root
+and a private, separate key directory via storage.key_exports. Set both to
 absolute paths, owned by the service account with mode 0700. Enable the
 corresponding write mounts and keep borg-pass in place.
 The plus control in Repositories accepts a name only. The server maintains
-repositories and managed_ids in its TOML. Server backup settings apply to
+repositories and repository_ids in its TOML. Server backup settings apply to
 new chunks and streams. Quotas apply at repository initialization.
 
 All repositories offer deletion on hover or focus. Remove task references
 first. Confirm the inline action to move a managed repository into .trash.
-For existing bind mounts, set JANUSD_EXISTING_ROOT in prune.env and install
-the janusd-trash service, path and timer. Give that service a single
-writable bind of the parent directory with a private .janus-trash directory.
-Use optional mounts in the HTTP and retention units so removal survives a
-restart. The service matches each retired ID against the configured pin. The server checks signed-in host configuration, directory
-identity, timestamp and the separate encrypted key export before removing
-expired data at startup and hourly. The default is 30 days. Zero suspends
-automatic removal. Key exports and catalog history remain. Names stay reserved.
+For existing repositories set storage.existing_root and provide a writable
+parent with a private .janus-trash directory. The running server moves
+retired directories after reload and checks expiry on startup and hourly.
+Only pinned repository IDs may be moved. Managed repositories use their
+own .trash and key receipts. The default expiry is 30 days. Zero suspends
+automatic removal. Key exports and catalog history remain.
 
 ## Archive pruning
 
-Install janusd-prune.service and its hourly timer. Both server and maintenance
-units need an EnvironmentFile with JANUSD_REPOSITORY_ROOT and
-JANUSD_PRUNE_TARGETS, a comma-separated list of name=borg_id pairs for every
-pre-existing repository. New managed IDs are included automatically.
-Run both units as janusd with the same writable storage and BORG_BASE_DIR.
-Remove any old owners.conf override before upgrading the maintenance unit.
-File ownership never selects the running account. Run janusd --check-prune
-in the service environment to verify the actual filesystem access and the
-Borg IDs without removing archives.
+The server checks archive retention hourly. The repository_ids table maps
+each repository name to its Borg ID. New repositories are pinned at creation.
+Run janusd --check-prune under the service account to check filesystem
+access and Borg IDs without removing archives.
 
 Auto-Prune is disabled at zero. A positive day count applies to every
-repository. Borg retains archives within the window plus one older archive
+repository. Borg retains archives within the window and at least the last archive
 per repository. This is independent of Trash. Pruning does not run compact.

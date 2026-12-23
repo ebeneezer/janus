@@ -13,36 +13,33 @@ pub(crate) struct Retired {
 	pub requested: i64,
 }
 
-fn pinned(name: &str, id: &str) -> bool {
+fn pinned(c: &Server, name: &str, id: &str) -> bool {
 	valid(name)
 		&& id.len() == 64
 		&& id.bytes().all(|x| x.is_ascii_hexdigit())
-		&& std::env::var("JANUSD_PRUNE_TARGETS")
-			.unwrap_or_default()
-			.split(',')
-			.any(|p| p == format!("{name}={id}"))
+		&& c.repository_ids.get(name).is_some_and(|p| p == id)
 }
 
 pub(super) async fn request(file: File, name: String, mut doc: toml_edit::DocumentMut) -> Result<Value> {
 	let path = file.cfg.repositories.get(&name).ok_or("Unknown repository.")?;
-	let root = std::env::var_os("JANUSD_EXISTING_ROOT").ok_or("Repository storage unavailable.")?;
-	let id = std::env::var("JANUSD_PRUNE_TARGETS")
-		.unwrap_or_default()
-		.split(',')
-		.find_map(|p| p.strip_prefix(&format!("{name}=")))
-		.unwrap_or_default()
-		.to_owned();
-	if !pinned(&name, &id) || &std::path::PathBuf::from(root).join(&name) != path || !trash::matches(path, &id) {
+	let root = directory(&file.cfg.storage.existing_root).ok_or("Repository storage unavailable.")?;
+	let id = file
+		.cfg
+		.repository_ids
+		.get(&name)
+		.ok_or("Unknown repository identity.")?;
+	if !pinned(&file.cfg, &name, id) || &root.join(&name) != path || !trash::matches(path, id) {
 		return Err("Check repository identity.");
 	}
 	if path.join("lock.exclusive").exists() {
 		return Err("Repository busy.");
 	}
-	doc["retired"][&name]["id"] = toml_edit::value(id);
+	doc["retired"][&name]["id"] = toml_edit::value(id.as_str());
 	doc["retired"][&name]["requested"] = toml_edit::value(chrono::Utc::now().timestamp());
 	let text = doc.to_string();
 	let next = Server::parse(&text).map_err(|_| "Invalid server file.")?;
 	save::install(&file, &text, next).await?;
+	super::purge::WAKE.notify_one();
 	tracing::info!(repo=%name,"repository queued for trash");
 	Ok(json!({"removed":name}))
 }

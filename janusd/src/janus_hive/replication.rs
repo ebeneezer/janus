@@ -16,6 +16,9 @@ pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::J
 		let local = db.clone();
 		workers.spawn(async move {
 			loop {
+				if super::members::sync(&peer).await.is_err() {
+					tracing::warn!("member sync deferred")
+				}
 				if pull(&peer, &local).await.is_err() {
 					tracing::warn!("profile synchronization deferred")
 				}

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import Invite from './Invite.svelte'
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
 	import {ui} from './state.svelte'
@@ -22,6 +23,7 @@
 		</div>
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
+		<Invite/>
 	</div>
 </dialog>
 <style>

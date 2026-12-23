@@ -9,17 +9,18 @@ from lab import setup,run,port
 with TemporaryDirectory() as root, ExitStack() as stack:
     binary,web=sys.argv[1:]
     setup(root,stack)
-    os.environ.update(BORG_BASE_DIR=root+"/cache",JANUSD_EXISTING_ROOT=root)
+    os.environ.update(BORG_BASE_DIR=root+"/cache")
     run("borg","init","--encryption=none",root+"/sample")
     c=configparser.ConfigParser()
     c.read("sample/config")
     pin=c["repository"]["id"]
-    os.environ["JANUSD_PRUNE_TARGETS"]="sample="+pin
     Path(".janus-trash").mkdir()
     peers={"one":port(),"two":port()}
     start(stack,binary,web,"one",peers,restore=True)
     cfg=next(Path().glob("one*/server.toml"))
     cfg.write_text(cfg.read_text().replace("/repo\"","/sample\""))
+    with cfg.open("a") as out:
+        out.write(f'[storage]\nexisting_root="{root}"\n[repository_ids]\nsample="{pin}"\n')
     os.environ["JANUSD_CONFIG"]=str(cfg.absolute())
     url=start(stack,binary,web,"alice",peers,"one")
     time.sleep(2)

@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Unit]
-Description=Verify and activate a signed Janus distribution
+Description=Verify and activate signed Janus releases
 After=network-online.target
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -I -B -c "import sys,runpy;sys.path.insert(0,'/usr/local/lib/janus-update');runpy.run_module('update')"
-UMask=0022
+ExecStart=/usr/bin/python3 -I -B /opt/janusd/update.py
+UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
 ReadWritePaths=/opt/janusd /var/lib/janus-update
-InaccessiblePaths=-/data -/etc/janusd/postgres -/etc/janus-signing
+InaccessiblePaths=-/data -/etc/janusd/identity.cred -/etc/janusd/borg-pass.cred -/etc/janus-signing
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 TimeoutStartSec=180

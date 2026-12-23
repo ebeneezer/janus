@@ -2,9 +2,8 @@
 use super::{CatalogStore, Client, Path, Postgres, Result, Source, Telemetry, Value, ingest, json, publish};
 use std::collections::HashSet;
 use tokio_postgres::NoTls;
-async fn connect() -> Result<Client> {
-	let file = crate::janus_catalog::credential("indexer")?;
-	let mut cfg: tokio_postgres::Config = std::fs::read_to_string(file)?.trim().parse()?;
+async fn connect(d: &crate::configuration::Database) -> Result<Client> {
+	let mut cfg = d.connection("indexer")?;
 	let (db, conn) = cfg
 		.application_name("janusd-indexer")
 		.connect_timeout(std::time::Duration::from_secs(5))
@@ -16,10 +15,10 @@ async fn connect() -> Result<Client> {
 	Ok(db)
 }
 #[async_trait::async_trait]
-impl CatalogStore for Postgres {
+impl CatalogStore for Postgres<'_> {
 	async fn reconcile(&self, name: &str, path: &Path, stats: &Telemetry) -> Result<Value> {
 		let (mut src, head) = Source::open(path).await?;
-		let mut db = connect().await?;
+		let mut db = connect(self.0).await?;
 		let (rid, old) = publish::lock(&db, name, &head.0).await?;
 		if old == head.1 {
 			src.finish().await?;

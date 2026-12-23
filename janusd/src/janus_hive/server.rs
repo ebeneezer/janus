@@ -6,8 +6,10 @@ use crate::{configuration::Server, janus_catalog::devices::Counter};
 use axum::{extract::ConnectInfo, routing::post};
 
 pub(crate) fn attach(app: Router, cfg: &Server, workers: &mut tokio::task::JoinSet<()>) -> Result<Router> {
-	let db = Arc::new(Backend::new(cfg.name.clone())?);
+	let app = super::members::share(cfg, app);
+	let db = Arc::new(Backend::new(cfg)?);
 	replication::start(cfg, db.clone(), workers)?;
+	let app = super::directory::share(cfg, app).route("/api/hive/invite", post(super::invite::issue));
 	Ok(app.merge(Router::new().route("/api/hive/state", post(handle)).with_state(db)))
 }
 

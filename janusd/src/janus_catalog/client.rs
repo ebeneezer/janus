@@ -8,10 +8,13 @@ use tokio::time::timeout;
 
 pub(crate) fn attach(app: Router, hub: Hub) -> Router {
 	let app = crate::janus_host::client(app, hub.clone());
-	let names: Vec<_> = hub.links.keys().cloned().collect();
+	let list = hub.clone();
 	app.route(
 		"/api/client/peers",
-		axum::routing::get(move || async move { Json(names) }),
+		axum::routing::get(move || {
+			let names = list.names();
+			async move { Json(names) }
+		}),
 	)
 	.merge(Router::new().route("/api/catalog/read", post(read)).with_state(hub))
 }
@@ -24,8 +27,7 @@ async fn read(
 		return Err(ApiError::bad_request("Invalid catalog request."));
 	}
 	let peer = hub
-		.links
-		.get(&q.server)
+		.peer(&q.server)
 		.ok_or_else(|| ApiError::not_found("Unknown server."))?;
 	let (req, body) = match q.view {
 		super::View::Status => (hyper::Request::get("/api/server"), vec![]),

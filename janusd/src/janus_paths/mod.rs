@@ -12,7 +12,7 @@ use axum::{
 	response::IntoResponse,
 };
 use serde::{Deserialize, Serialize};
-use std::env;
+
 use tokio::sync::Semaphore;
 
 #[derive(Deserialize, Default)]
@@ -51,12 +51,7 @@ pub(crate) async fn read(Json(q): Json<Query>) -> Result<impl IntoResponse, Stat
 		return Err(StatusCode::BAD_REQUEST);
 	}
 	let slot = SLOTS.try_acquire().map_err(|_| StatusCode::TOO_MANY_REQUESTS)?;
-	let key = if q.backup {
-		"JANUSD_BACKUP_ROOTS"
-	} else {
-		"JANUSD_RESTORE_ROOTS"
-	};
-	let roots = env::var(key).unwrap_or_default();
+	let roots = crate::janus_client::roots(q.backup);
 	let page = tokio::task::spawn_blocking(move || {
 		let result = listing::list(q, &roots);
 		drop(slot);

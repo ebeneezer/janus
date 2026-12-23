@@ -21,7 +21,7 @@ def check(root,cfg,api):
     assert "error" in create(name)
     assert set(inventory()["repositories"])=={name,"sample"}
     doc=tomllib.loads((cfg/"server.toml").read_text())
-    pin=doc["managed_ids"][name]
+    pin=doc["repository_ids"][name]
     assert Path("exports/"+name+".key").read_text().startswith("BORG_KEY "+pin)
     repo=root+"/new/"+name
     assert "storage_quota = 2000000000" in Path(repo,"config").read_text()

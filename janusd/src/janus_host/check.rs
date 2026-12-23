@@ -29,7 +29,7 @@ pub(super) fn client(app: Router, hub: Hub) -> Router {
 	)
 }
 async fn forward(State(hub): State<Hub>, Path(name): Path<String>, Json(_): Json<serde_json::Value>) -> Reply {
-	let peer = hub.links.get(&name).ok_or(Code::NOT_FOUND)?;
+	let peer = hub.peer(&name).ok_or(Code::NOT_FOUND)?;
 	let req = hyper::Request::post("/api/host/check");
 	tokio::time::timeout(std::time::Duration::from_secs(9), peer.send(req, b"{}".to_vec()))
 		.await

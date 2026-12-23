@@ -26,7 +26,10 @@ impl Control {
 	pub(crate) async fn apply(&mut self, old: Option<&Server>, c: &Server, stats: &Telemetry) {
 		let secs = c.indexer.interval_seconds;
 		if old.is_some_and(|o| {
-			o.repositories == c.repositories && o.indexer.enabled == c.indexer.enabled && o.borg_version == c.borg_version
+			o.database == c.database
+				&& o.repositories == c.repositories
+				&& o.indexer.enabled == c.indexer.enabled
+				&& o.borg_version == c.borg_version
 		}) {
 			if *self.period.borrow() != secs {
 				self.period.send_replace(secs);

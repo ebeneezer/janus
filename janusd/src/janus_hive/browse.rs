@@ -11,7 +11,7 @@ impl Remote {
 }
 impl Hub {
 	pub(super) fn pick(&self, server: &str) -> std::result::Result<Remote, Code> {
-		self.links.get(server).cloned().ok_or(Code::SERVICE_UNAVAILABLE)
+		self.peer(server).ok_or(Code::SERVICE_UNAVAILABLE)
 	}
 	pub(super) async fn query(&self, server: &str, q: Call) -> std::result::Result<Json<Value>, Code> {
 		self

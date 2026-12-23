@@ -1,75 +1,53 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Debian development service
+# Linux installation
 
-Use an enrolled, isolated test host. The browser has no separate sign-in. Every peer able to reach the service can edit device settings and task definitions. Restrict access in your tailnet. Keep production
-credentials and backup mounts off this machine.
+One binary, one settings file per machine. This directory contains two
+service templates. Install only the matching one as `janusd.service`.
+Use `client.service` on the Tailscale development client and
+`janusd.service` on the Borg host. They define process lifecycle, OS
+access and mounts. Do not put Janus settings into units or drop-ins.
 
-This unit installs the standalone binary. On [managed releases](../update/README.md)
-a systemd drop-in selects the binary and assets under `/opt/janusd/current`.
-For a connected client configure `JANUSD_PEERS=name=ip:port` and load
-`ca.pem`, `cert.pem` and `key.pem` using systemd credentials. See
-[server-side device storage](../../docs/decisions/0003-client-state.md).
-Remove the old `--config-db` option when upgrading and migrate existing
-settings and definitions before switching.
+Build `web` with `npm ci && npm run build` before building
+`janusd` with `cargo build --release --locked`. The client embeds the
+page and icon. The installed binary is `/opt/janusd/janusd`.
+[Signed updates](../update/README.md) replace it atomically.
 
-The unit starts `janusd --client`. The default server profile serves no
-web page. Build from the repository root as a regular developer with Rust
-and Node.js (20.19+ or 22.12+). Node.js is only needed at build time.
+## Find settings and faults
 
-```sh
-(cd web && npm ci && npm run build)
-(cd janusd && cargo test --release --locked && cargo build --release --locked)
-```
+- Inspect the active configuration path with `readlink -f /etc/janusd.toml`.
+  It points to the host's only TOML in `/etc/janusd.d`. Give the directory
+  to root:janusd with mode 0770 and the file to janusd with mode 0600.
+  Only this directory under /etc needs write access for atomic saves.
+- Check `systemctl status janusd` and `journalctl -u janusd -f`.
+  Check the updater with `journalctl -u janusd-update`.
+- Check the binary version with `janusd --help`. Compare the version in the
+  client header and the server status in Repositories.
+- Never paste TOML or loaded credentials into issues or logs.
 
-After inspecting the build, run the following as the host administrator
-from the repository root. Set the address on the first install only.
+## Client
 
-```sh
-set -eu
-getent passwd janusd >/dev/null || useradd --system --user-group --no-create-home --home-dir /var/lib/janusd --shell /usr/sbin/nologin janusd
-if ! test -f /etc/default/janusd; then
-    ip=$(tailscale ip -4)
-    test -n "$ip"
-    printf 'JANUSD_TAILSCALE_IPV4=%s\n' "$ip" > /etc/default/janusd
-fi
-install -d -m 0755 /var/www/janus/assets
-install -m 0644 web/dist/index.html /var/www/janus/
-install -m 0644 docs/assets/janus-app-icon-256.png /var/www/janus/assets/
-install -m 0755 janusd/target/release/janusd /usr/local/bin/janusd.next
-mv /usr/local/bin/janusd.next /usr/local/bin/janusd
-install -m 0644 packaging/systemd/janusd.service /etc/systemd/system/
-systemd-analyze verify /etc/systemd/system/janusd.service
-systemctl daemon-reload
-systemctl enable janusd
-systemctl restart janusd
-systemctl is-active janusd
-curl -fsS "http://$(tailscale ip -4):8420/api/health"
-```
+The only local state is bootstrap data. An empty server table is valid.
+Use `bind` for the HTTP socket (loopback by default). For the development
+service set `tailscale = true` and bind to the machine's Tailscale IPv4
+and port. The startup check rejects any mismatch. Configure `backup_roots`
+and `restore_roots` as colon-separated absolute paths. OS mounts and
+permissions still apply.
 
-The unit waits for the configured Tailscale IPv4 address and retries on
-failure. Update the address after re-enrollment if it changes. The client reads the installed web assets at startup. Restart after updating either asset.
+An existing member chooses Settings → Create invitation key. On the new
+client paste it into Servers → Join Hive. The client stores its own
+identity and verified server addresses in the same TOML. It retrieves
+personal settings and tasks directly from the servers. No SQL, standalone
+peer list, web root or client database is required. Manual client bootstrap
+edits take effect at restart.
 
-### Local path picker
+## Server
 
-The development client starts at the filesystem root for both operations.
-The service account gets CAP_DAC_READ_SEARCH, which can bypass ordinary
-read and directory search permissions. This applies to the process, so
-limit access to trusted devices. The HTTP picker only provides directory
-metadata. Paths are visible to clients able to reach this web service,
-including names in private home directories. ProtectSystem remains strict.
-
-The environment file may override JANUSD_BACKUP_ROOTS or
-JANUSD_RESTORE_ROOTS with narrower colon-separated absolute roots.
-Remove old demo limits on upgrade. A standalone binary without the unit
-needs a root for each operation. No browser request can change the host
-policy. The picker skips links, special files and names that cannot be
-represented by the UTF-8 path editor. It never creates a target. A future
-runner must independently validate permissions and containment.
-
-### Tests
-
-Check the installed profiles using temporary loopback ports and databases.
-
-```sh
-python3 janusd/tests/linux/profiles.py /usr/local/bin/janusd /var/www/janus
-```
+See [settings](configuration.md), [indexer](indexer.md), [backups](backup.md)
+and [restores](restore.md). The server uses the encrypted system credential
+`identity.cred` for existing TLS secrets, enrolled certificate pins and
+database passwords. It contains a map of credential names to secret strings.
+Supply `ca.pem`, `cert.pem`, `key.pem`, existing peer certificates by name,
+and the passwords named `postgres`, `state` and `indexer` as appropriate.
+Encrypt with systemd-creds using credential name `identity`. Keep the Borg
+passphrase in its independent encrypted `borg-pass` credential. Preserve
+repository recovery keys separately. None of these are configuration sources.

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
-	Request, Result, credential,
+	Request, Result,
 	query::{self, Catalog},
 };
-use std::{fs, time::Duration};
+use std::time::Duration;
 use tokio::sync::Semaphore;
 use tokio_postgres::{Config, NoTls};
 
@@ -13,8 +13,8 @@ pub(super) struct Postgres {
 	searches: Semaphore,
 }
 impl Postgres {
-	pub fn new() -> Result<Self> {
-		let mut cfg: Config = fs::read_to_string(credential("postgres")?)?.trim().parse()?;
+	pub fn new(server: &crate::configuration::Server) -> Result<Self> {
+		let mut cfg: Config = server.database.connection("postgres")?;
 		cfg.connect_timeout(Duration::from_secs(4)).application_name("janusd-reader")
    .options("-cdefault_transaction_read_only=on -cstatement_timeout=50000 -cjit=off -csearch_path=pg_catalog,janus_browse,catalog");
 		Ok(Self {

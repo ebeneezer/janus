@@ -6,13 +6,13 @@ pub(crate) fn process() -> Result<()> {
 	if c.retired.is_empty() {
 		return Ok(());
 	}
-	let root = directory("JANUSD_EXISTING_ROOT").ok_or("Missing storage root.")?;
+	let root = directory(&c.storage.existing_root).ok_or("Missing storage root.")?;
 	let bin = root.join(".janus-trash");
 	if !bin.is_dir() || bin.is_symlink() {
 		return Err("Missing Trash.");
 	}
 	for (name, r) in &c.retired {
-		if c.repositories.contains_key(name) || !pinned(name, &r.id) || r.requested <= 0 {
+		if c.repositories.contains_key(name) || !pinned(&c, name, &r.id) || r.requested <= 0 {
 			return Err("Invalid retirement.");
 		}
 		let from = root.join(name);

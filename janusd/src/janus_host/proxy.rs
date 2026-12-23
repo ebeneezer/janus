@@ -23,7 +23,7 @@ async fn write(State(hub): State<Hub>, Path(name): Path<String>, Json(data): Jso
 	forward(hub, name, Some(body)).await
 }
 async fn forward(hub: Hub, name: String, data: Option<Vec<u8>>) -> Reply {
-	let peer = hub.links.get(&name).ok_or(StatusCode::NOT_FOUND)?;
+	let peer = hub.peer(&name).ok_or(StatusCode::NOT_FOUND)?;
 	let req = if data.is_some() {
 		hyper::Request::put("/api/host")
 	} else {

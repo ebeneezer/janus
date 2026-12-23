@@ -8,6 +8,7 @@ use crate::{Telemetry, configuration::Server, janus_index::Control, janus_log::L
 type Result<T> = std::result::Result<T, crate::BoxError>;
 
 pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Result<()> {
+	tokio::spawn(crate::janus_host::hourly());
 	tokio::spawn(crate::janus_host::worker());
 	let mut stamp = file::stamp();
 	let mut cfg = Server::load()?;

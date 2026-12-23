@@ -37,6 +37,21 @@ impl Server {
 				return Err("absolute repository path required".into());
 			}
 		}
+		for p in [
+			&cfg.storage.repository_root,
+			&cfg.storage.existing_root,
+			&cfg.storage.key_exports,
+			&cfg.storage.release_dir,
+			&cfg.storage.cache,
+		]
+		.into_iter()
+		.flatten()
+		{
+			if !p.is_absolute() || p.parent().is_none() || p.components().any(|c| c == std::path::Component::ParentDir) {
+				return Err("invalid storage path".into());
+			}
+		}
+		cfg.database.validate()?;
 		Ok(cfg)
 	}
 }

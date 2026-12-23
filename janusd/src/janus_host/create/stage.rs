@@ -7,13 +7,13 @@ use std::{
 };
 use tokio::time::{Duration, timeout};
 
-pub(super) async fn initialize(path: &Path, key: &Path, quota: u32) -> Result<String> {
+pub(super) async fn initialize(path: &Path, key: &Path, cfg: &crate::configuration::Server) -> Result<String> {
 	if key.symlink_metadata().is_ok() {
 		return Err("Repository key already exists.");
 	}
 	fs::create_dir(path).map_err(|_| "Name unavailable or repository storage inaccessible.")?;
 	let result = async {
-		let (id, bytes) = timeout(Duration::from_secs(35), borg::init(path, quota))
+		let (id, bytes) = timeout(Duration::from_secs(35), borg::init(path, cfg))
 			.await
 			.map_err(|_| "Borg initialization timed out.")??;
 		let error = "Could not save the encrypted repository key.";

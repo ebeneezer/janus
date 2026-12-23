@@ -17,9 +17,10 @@ def init(root,stack):
     run('psql','-Xq','-v','ON_ERROR_STOP=1','-d','one',*[v for f in files for v in ('-f',f)])
     os.environ.update(CREDENTIALS_DIRECTORY=root,JANUSD_CONFIG=root+'/server.toml',
         BORG_BASE_DIR=root+'/borg',BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK='yes')
-    Path('indexer').write_text(f'host={root} dbname=one user=janusd_indexer')
     Path('server.toml').write_text(f"""name="lab"
 borg_version="1"
+[database]
+indexer="host={root} dbname=one user=janusd_indexer"
 [repositories]
 sample="{root}/repo"
 [indexer]

@@ -19,6 +19,10 @@ pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 	}
 	let page = Bytes::from(fs::read(root.join("index.html"))?);
 	let icon = Bytes::from(fs::read(root.join("assets/janus-app-icon-256.png"))?);
+	Ok(mount(app, page, icon))
+}
+/// Serve two immutable assets from the running executable.
+pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 	let index = get(move || async move {
 		(
 			[(CONTENT_TYPE, "text/html; charset=utf-8"), (CACHE_CONTROL, "no-store")],
@@ -29,17 +33,16 @@ pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 		axum::Json(serde_json::json!({
 			"profile": "client",
 			"version": env!("CARGO_PKG_VERSION"),
-			"host": std::env::var("JANUSD_HOST").ok()
+			"host": std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned())
 		}))
 	});
-	Ok(app
-		.route("/api/client", about)
+	app.route("/api/client", about)
 		.route("/", index.clone())
 		.route("/index.html", index)
 		.route(
 			"/assets/janus-app-icon-256.png",
 			get(move || async move { ([(CONTENT_TYPE, "image/png")], icon) }),
-		))
+		)
 }
 
 /// A fresh client has no saved workspace. Return JSON null without a missing-route error.

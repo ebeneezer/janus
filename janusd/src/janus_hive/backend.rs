@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Row};
-use std::{fs, time::Duration};
+use std::time::Duration;
 use tokio_postgres::{Client, Config, NoTls};
 
 pub(super) struct Backend {
@@ -10,14 +10,13 @@ pub(super) struct Backend {
 }
 
 impl Backend {
-	pub fn new(name: String) -> Result<Self> {
-		let path = crate::janus_catalog::credential("state")?;
-		let mut config: Config = fs::read_to_string(path)?.trim().parse()?;
+	pub fn new(cfg: &crate::configuration::Server) -> Result<Self> {
+		let mut config = cfg.database.connection("state")?;
 		config
 			.application_name("janusd-state")
 			.connect_timeout(Duration::from_secs(3));
 		Ok(Self {
-			name,
+			name: cfg.name.clone(),
 			config,
 			permits: tokio::sync::Semaphore::new(5),
 		})

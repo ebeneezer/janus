@@ -11,14 +11,21 @@ use std::sync::atomic::Ordering::Relaxed;
 type Control = (Hub, Active);
 pub(crate) fn attach(app: Router, h: Hub, stats: janusd::janus_telemetry::Telemetry) -> Router {
 	let live = Active::default();
-	for (name, p) in h.links.iter() {
-		tokio::spawn(super::queue::listen(
-			name.clone(),
-			p.clone(),
-			live.clone(),
-			stats.clone(),
-		));
-	}
+	let watch = h.clone();
+	let group = live.clone();
+	tokio::spawn(async move {
+		let mut known = std::collections::BTreeSet::new();
+		loop {
+			for name in watch.names() {
+				if known.insert(name.clone())
+					&& let Some(p) = watch.peer(&name)
+				{
+					tokio::spawn(super::queue::listen(name, p, group.clone(), stats.clone()));
+				}
+			}
+			tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+		}
+	});
 	app.merge(
 		Router::new()
 			.route("/api/client/runs", get(snapshot).post(arm))
@@ -42,7 +49,7 @@ async fn stop(State((_, live)): State<Control>, Json(t): Json<Task>) -> Result<C
 	Ok(Code::NO_CONTENT)
 }
 async fn arm(State((h, _)): State<Control>, Json(t): Json<Task>) -> Result<Code, Code> {
-	let p = h.links.get(&t.server).ok_or(Code::NOT_FOUND)?;
+	let p = h.peer(&t.server).ok_or(Code::NOT_FOUND)?;
 	if !matches!(t.kind.as_str(), "restore" | "backup")
 		|| t.disabled
 		|| matches!(t.run["state"].as_str(), Some("running" | "waiting"))
@@ -51,7 +58,7 @@ async fn arm(State((h, _)): State<Control>, Json(t): Json<Task>) -> Result<Code,
 	}
 	let at = t.start_ms.unwrap_or(0).max(now());
 	let r = json!({"state":"waiting","due":at,"anchor":at});
-	if !t.change(p, r).await.map_err(|_| Code::BAD_GATEWAY)? {
+	if !t.change(&p, r).await.map_err(|_| Code::BAD_GATEWAY)? {
 		return Err(Code::CONFLICT);
 	}
 	Ok(Code::NO_CONTENT)

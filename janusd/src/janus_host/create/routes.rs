@@ -59,7 +59,7 @@ async fn forward(
 	method: axum::http::Method,
 	Json(data): Json<New>,
 ) -> Reply {
-	let peer = hub.links.get(&name).ok_or(Code::NOT_FOUND)?;
+	let peer = hub.peer(&name).ok_or(Code::NOT_FOUND)?;
 	let body = serde_json::to_vec(&data).map_err(|_| Code::BAD_REQUEST)?;
 	let req = hyper::Request::builder().method(method).uri("/api/host/repositories");
 	timeout(Duration::from_secs(50), peer.send(req, body))

@@ -1,44 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Arc, Hub, Remote, Result, Router, api, mutate, options};
+use super::{Hub, Result, Router, api, mutate, options};
 use crate::janus_catalog::{self, tls};
+use crate::janus_client::file::Client;
 use axum::{
 	Json,
 	routing::{get, put},
 };
-use std::{collections::BTreeMap, env};
 
-pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry) -> Result<Router> {
-	let mut links = BTreeMap::new();
-	let mut primary = String::new();
-	if let Ok(list) = env::var("JANUSD_PEERS") {
-		let tls = tls::client()?;
-		for pair in list.split(',') {
-			let (name, addr) = pair.split_once('=').ok_or("invalid server binding")?;
-			janusd::janus_ident::validate_name(name)?;
-			if primary.is_empty() {
-				primary = name.to_owned()
-			}
-			links.insert(
-				name.to_string(),
-				Remote {
-					address: addr.parse()?,
+pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Client) -> Result<Router> {
+	let hub = Hub::default();
+	if !cfg.servers.is_empty() {
+		let tls = if cfg.identity.is_empty() {
+			tls::client()?
+		} else {
+			tls::connect(&cfg.identity, true)?
+		};
+		for (name, addr) in cfg.servers {
+			janusd::janus_ident::validate_name(&name)?;
+			hub.add(
+				name,
+				super::Remote {
+					address: addr,
 					tls: tls.clone(),
 				},
 			);
 		}
 	}
-	let hub = Hub {
-		first: Default::default(),
-		links: Arc::new(links),
-		primary,
-	};
-	if !hub.links.is_empty() {
-		match options::load(&hub).await {
-			Ok(row) => *hub.first.lock().unwrap() = Some((std::time::Instant::now(), row.map(|v| v.layout))),
-			Err(_) => tracing::warn!("profile unavailable, retry on connection"),
-		}
-	}
-	let app = Router::new()
+	tokio::spawn(super::directory::poll(hub.clone()));
+	let app = super::admit::attach(Router::new())
 		.route(
 			"/api/health",
 			get(|| async { Json(serde_json::json!({"status":"ok"})) }),

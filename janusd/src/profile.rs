@@ -5,7 +5,7 @@ use janusd::{
 	janus_borg::series_from_version_string,
 	janus_telemetry::{Stage, Telemetry},
 };
-use std::{env, process::Stdio, time::Duration};
+use std::{process::Stdio, time::Duration};
 use tokio::{process::Command, time::timeout};
 #[derive(Clone)]
 pub(crate) struct Profile {
@@ -19,7 +19,7 @@ impl Profile {
 		let started = std::time::Instant::now();
 		let version = borg_version().await;
 		stats.record(Stage::BorgProbe, started.elapsed(), 0, 0, version.is_none());
-		let info = serde_json::json!({"profile":"server","version":env!("CARGO_PKG_VERSION"),"host":env::var("JANUSD_HOST").ok(),"borg_version":version,"tasks":false});
+		let info = serde_json::json!({"profile":"server","version":env!("CARGO_PKG_VERSION"),"host":std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned()),"borg_version":version,"tasks":false});
 		Self {
 			stats,
 			info,

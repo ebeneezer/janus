@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! One short-lived service instance, separate from the web and catalog mounts.
+//! Hourly server-side retention.
 use super::{Result, Server, borg};
 use std::path::Path;
+
+pub(crate) async fn hourly() {
+	loop {
+		let delay = 3600 - chrono::Utc::now().timestamp().rem_euclid(3600);
+		tokio::time::sleep(std::time::Duration::from_secs(delay as u64)).await;
+		if let Ok(file) = super::super::disk::File::load()
+			&& file.cfg.backup.prune_days > 0
+			&& let Err(e) = run(false).await
+		{
+			tracing::warn!(%e,"prune deferred")
+		}
+	}
+}
 
 pub(crate) async fn run(check: bool) -> Result<()> {
 	let c = Server::load().map_err(|_| "Cannot load server settings.")?;
@@ -19,7 +32,7 @@ pub(crate) async fn run(check: bool) -> Result<()> {
 		if Server::load().ok().as_ref() != Some(&c) {
 			return Err("Configuration changed. Retry on next pass.");
 		}
-		if prune(path, &c.backup).await {
+		if prune(path, &c).await {
 			tracing::info!(repo=%name,days,"archive retention checked")
 		} else {
 			failed = true;
@@ -32,8 +45,9 @@ pub(crate) async fn run(check: bool) -> Result<()> {
 	Ok(())
 }
 
-async fn prune(path: &Path, p: &crate::janus_host::Policy) -> bool {
-	let Ok(mut cmd) = borg::command() else { return false };
+async fn prune(path: &Path, c: &Server) -> bool {
+	let p = &c.backup;
+	let Ok(mut cmd) = borg::command(c) else { return false };
 	cmd.arg("prune")
 		.arg("--umask=0007")
 		.arg(format!("--keep-within={}d", p.prune_days))

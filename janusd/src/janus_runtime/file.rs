@@ -41,8 +41,7 @@ pub(super) async fn next(last: &mut Stamp) -> Result<Server> {
 
 pub(crate) fn check(cfg: &Server) -> Result<()> {
 	if cfg.indexer.enabled {
-		let path = crate::janus_catalog::credential("indexer")?;
-		fs::read_to_string(path)?.trim().parse::<tokio_postgres::Config>()?;
+		cfg.database.connection("indexer")?;
 	}
 	Ok(())
 }

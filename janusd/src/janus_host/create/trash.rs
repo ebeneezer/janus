@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, directory};
+use super::{Result, Server, directory};
 use std::{
 	fs,
 	io::Write,
@@ -13,8 +13,8 @@ pub(super) fn matches(path: &Path, id: &str) -> bool {
 		&& fs::read_to_string(cfg).is_ok_and(|s| s.lines().any(|l| l.strip_prefix("id = ") == Some(id)))
 }
 
-pub(super) fn bin() -> Result<PathBuf> {
-	let trash = directory("JANUSD_REPOSITORY_ROOT")
+pub(super) fn bin(c: &Server) -> Result<PathBuf> {
+	let trash = directory(&c.storage.repository_root)
 		.ok_or("Missing root.")?
 		.join(".trash");
 	if trash.is_symlink() {
@@ -23,11 +23,11 @@ pub(super) fn bin() -> Result<PathBuf> {
 	Ok(trash)
 }
 
-pub(super) fn destination(path: &Path, id: &str) -> Result<PathBuf> {
+pub(super) fn destination(c: &Server, path: &Path, id: &str) -> Result<PathBuf> {
 	if !matches(path, id) || path.join("lock.exclusive").exists() {
 		return Err("Repository busy or identity changed.");
 	}
-	let trash = bin()?;
+	let trash = bin(c)?;
 	fs::create_dir_all(&trash).map_err(|_| "Cannot open trash.")?;
 	let dest = trash.join(id);
 	if dest.symlink_metadata().is_ok() {
@@ -36,9 +36,9 @@ pub(super) fn destination(path: &Path, id: &str) -> Result<PathBuf> {
 	Ok(dest)
 }
 
-pub(super) fn record(name: &str, id: &str) -> Result<()> {
+pub(super) fn record(c: &Server, name: &str, id: &str) -> Result<()> {
 	let failure = "Moved to trash. Check retention marker on the server.";
-	let mark = directory("JANUSD_KEY_EXPORTS")
+	let mark = directory(&c.storage.key_exports)
 		.ok_or(failure)?
 		.join(format!("trash-{id}"));
 	let mut file = fs::File::create_new(mark).map_err(|_| failure)?;

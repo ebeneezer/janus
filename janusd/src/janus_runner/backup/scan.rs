@@ -4,7 +4,7 @@ use std::fs::Metadata;
 use std::os::unix::fs::MetadataExt;
 
 pub(super) fn roots(paths: Vec<String>) -> Result<Vec<String>> {
-	let allowed = std::env::var("JANUSD_BACKUP_ROOTS").unwrap_or_default();
+	let allowed = crate::janus_client::roots(true);
 	let mut result: Vec<String> = Vec::new();
 	for s in paths.into_iter().collect::<std::collections::BTreeSet<_>>() {
 		let p = Path::new(&s);

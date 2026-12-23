@@ -21,9 +21,9 @@ owner, with the previous importer stopped.
 3. Apply `clocks.sql` with psql and ON_ERROR_STOP. This is also the upgrade
    path from 0.1.17. It adds one nullable column and populates it under
    the writer lock. Allow temporary disk space and time for the initial rollup.
-4. Run `grants.sql`. Supply a root-only libpq-style connection string through
-   systemd `LoadCredential=indexer:/etc/janusd/indexer` or supply an
-   encrypted credential with `LoadCredentialEncrypted=indexer:/etc/janusd/indexer.cred`. The current SQL
+4. Run `grants.sql`. Put nonsecret libpq parameters in database.indexer
+   in the server TOML. Use the indexer password from the encrypted
+   service identity. The current SQL
    transport uses a private LAN without TLS. Clients only use the daemon.
 
 Enable the [server configuration](../../../packaging/systemd/indexer.md).

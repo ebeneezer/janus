@@ -17,7 +17,7 @@ pub(super) struct Toggle {
 }
 
 async fn send(h: Hub, s: Scope, op: Call) -> Reply {
-	let Json(result) = h.query(s.server.as_ref().unwrap_or(&h.primary), op).await?;
+	let Json(result) = h.query(s.server.as_ref().unwrap_or(&h.primary()), op).await?;
 	if result == Value::Bool(false) {
 		Err(Code::CONFLICT)
 	} else {

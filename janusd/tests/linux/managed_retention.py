@@ -8,7 +8,7 @@ from subprocess import check_call,check_output,run,DEVNULL
 def scope():
     cfg=configparser.ConfigParser()
     cfg.read("repo/config")
-    os.environ["JANUSD_PRUNE_TARGETS"]="sample="+cfg["repository"]["id"]
+    return cfg["repository"]["id"]
 
 
 def exercise(root,cfg,api,name):
@@ -25,7 +25,9 @@ def exercise(root,cfg,api,name):
         for n in [1,2]:
             check_call(["borg","create","--timestamp",f"2001-01-0{n}T00:00:00",
                         p+"::old"+str(n),"src"])
-    wrong=dict(env,JANUSD_PRUNE_TARGETS="")
+    bad=cfg/"wrong.toml"
+    bad.write_text((cfg/"server.toml").read_text().replace(scope(),"0"*64))
+    wrong=dict(env,JANUSD_CONFIG=str(bad.absolute()))
     assert run([binary,"--prune"],env=wrong).returncode
     def names(p):
         return check_output(["borg","list","--short",p]).decode().splitlines()

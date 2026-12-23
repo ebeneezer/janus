@@ -22,7 +22,7 @@ pub(super) async fn apply(name: String, id: String) -> Result<Value> {
 		.cfg
 		.repositories
 		.keys()
-		.chain(file.cfg.managed_ids.keys())
+		.chain(file.cfg.repository_ids.keys())
 		.any(|s| s.eq_ignore_ascii_case(&name))
 	{
 		return Err("Repository name already in use.");
@@ -31,15 +31,15 @@ pub(super) async fn apply(name: String, id: String) -> Result<Value> {
 		.raw
 		.parse::<toml_edit::DocumentMut>()
 		.map_err(|_| "Invalid server file.")?;
-	let path = directory("JANUSD_REPOSITORY_ROOT")
+	let path = directory(&file.cfg.storage.repository_root)
 		.ok_or("Missing repository root.")?
 		.join(&name);
-	let key = directory("JANUSD_KEY_EXPORTS")
+	let key = directory(&file.cfg.storage.key_exports)
 		.ok_or("Missing key directory.")?
 		.join(format!("{name}.key"));
 	doc["repositories"][&name] = toml_edit::value(path.to_str().ok_or("Invalid repository root.")?);
-	let pin = super::stage::initialize(&path, &key, file.cfg.backup.quota_gb).await?;
-	doc["managed_ids"][&name] = toml_edit::value(pin);
+	let pin = super::stage::initialize(&path, &key, &file.cfg).await?;
+	doc["repository_ids"][&name] = toml_edit::value(pin);
 	let text = doc.to_string();
 	let next = Server::parse(&text).map_err(|_| "Check server configuration.")?;
 	save::install(&file, &text, next).await.map_err(|_| {

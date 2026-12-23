@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
 	import {transitionMs} from './motion'
+	import {observe} from './discovery'
 	import {onMount} from 'svelte'
 	import {ui,refresh} from './state.svelte'
 	import {layout} from './layout.svelte'
@@ -16,7 +17,7 @@
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
 	const serversTitle='Servers'
-	onMount(()=>{void refresh()})
+	onMount(()=>{void refresh();return observe()})
 	$effect(()=>{for(const host of tree.all)sync(host.name)})
 	$effect(()=>{document.documentElement.dataset.theme=layout.theme})
 </script>

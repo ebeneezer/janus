@@ -12,21 +12,21 @@ with TemporaryDirectory() as root,ExitStack() as stack:
     binary,web=sys.argv[1:]
     init(root,stack)
     peers={"one":port(),"two":port()}
-    for tag,folder in [("REPOSITORY_ROOT","new"),("KEY_EXPORTS","exports")]:
+    for folder in ("new","exports"):
         Path(folder).mkdir(mode=0o700)
-        os.environ["JANUSD_"+tag]=root+"/"+folder
     os.environ["JANUSD_BACKUP_ROOTS"]=root+"/src"
     sql("GRANT USAGE ON SCHEMA catalog,janus_browse TO janusd_state;"
         "GRANT SELECT ON ALL TABLES IN SCHEMA catalog,janus_browse TO janusd_state")
     from managed_retention import scope
-    scope()
     os.environ["TEST_BINARY"]=binary
     process=start(stack,binary,web,"one",peers,restore=True)
     cfg=Path("one"+peers["one"].split(":")[1])
     secret=secrets.token_hex(32)
     (cfg/"borg-pass").write_text(secret)
-    (cfg/"indexer").write_bytes(Path("indexer").read_bytes())
+    path=cfg/"server.toml"
+    path.write_text(path.read_text().replace('[database]',f'[database]\nindexer="host={root} dbname=one user=janusd_indexer"'))
     with (cfg/"server.toml").open("a") as out:
+        out.write(f'[storage]\nrepository_root="{root}/new"\nkey_exports="{root}/exports"\n[repository_ids]\nsample="{scope()}"\n')
         out.write("[indexer]\nenabled=true\ninterval_seconds=600\n")
     url=start(stack,binary,web,"alice",peers,"one")
     def api(name,data=None,method=None):

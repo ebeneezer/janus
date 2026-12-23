@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # 0002 · Janus Hive enrollment
 
-**Design direction agreed. Enrollment implementation deferred.**
+**Client invitations implemented. First server creation remains a separate step.**
 
 One Janus Hive is one [trust domain](0001-network-trust.md). A symbolic
 name helps people recognize their Hive. Independent Hives isolate devices
@@ -19,23 +19,23 @@ source control and logs. Use separate release signing keys.
 
 ## Joining
 
-1. A member server creates a short-lived, single-use invitation.
-2. On a client, open **Client settings** with the toolbar gear. Enter the
-   Hive name and invitation in **Janus Hive**, alongside **Appearance**.
-   Clear the masked invitation after use. Never store it in UI preferences.
-   A second server joins through the same admission protocol.
-3. The joining device generates its own local key pair. At least one server
-   in the existing Hive must confirm admission and bind the device identity.
-   The private Hive key stays on the issuing server.
-4. Show the Hive name and membership state. Verify devices automatically
-   on subsequent connections. A member has full Janus application access.
-   Revocation ends that membership.
+A connected member opens Settings and requests a key from the focused
+server. One invitation per issuer is held in memory. The key contains
+an endpoint, public trust anchor and random one-use secret. It expires
+after ten minutes, on replacement or on server restart. It grants full
+membership. Transfer it privately and keep it out of URLs and logs.
 
-## Lifecycle
+A client without servers accepts the key in Servers. It creates a local
+device key and certificate. During a pending invitation a separate handler
+on the same TLS socket accepts enrollment only. It cannot reach the HTTP
+router. The server consumes the invitation and pins the device certificate
+and observed IP before the client makes a mutual TLS request. Replicas
+exchange new public pins. The client verifies peer identities before
+storing the server list in its single protected TOML. No broadcast occurs.
 
-Renew device credentials in the background. Support revocation and planned
-issuer changes with an overlap period. Invitation and certificate lifetimes,
-revocation propagation and recovery procedures remain to be specified.
-The current deployment uses explicitly provisioned TLS identities and LAN
-address restrictions. There is no automatic enrollment yet. Hive sections
-are not yet valid in the current server TOML schema.
+## Limits
+
+Server peers still require mutual provisioning. Automatic discovery adds
+reachable servers. Renames, removal, key renewal, revocation propagation
+and device replacement need separate handling. A lost enrollment response
+may leave a registered device on the server. Issue a new invitation to retry.
