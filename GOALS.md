@@ -3,6 +3,7 @@
 
 Apply these goals to every change.
 
+- **Maximum automation.** Maximize automation across the entire Janus project. Apply this goal to every component and workflow, from development and testing through builds, deployment, operation and maintenance. Automate repeatable work wherever possible while preserving security and required maintainer approvals.
 - **Maximum speed.** Optimize janusd for maximum speed. Measure performance on representative workloads.
 - **Maximum security.** Encrypt all communication between janusd instances. Never fall back to plaintext.
 - **Database performance.** Maximize throughput and minimize latency when communicating with the database backend.
@@ -21,7 +22,7 @@ Rust and Svelte are the only approved implementation languages. Keep all
 Janus runtime code, test harnesses, build and update tools free of Python.
 Do not add scripts or embed interpreter calls. The existing Svelte UI uses
 TypeScript for its component logic. Borg remains a separately installed
-executable. Select the subprocess by the server's configured series and
+executable. Detect the series from the server's local Borg executable and
 refuse mismatches. Keep the original Borg 1.4 server and its archives
 separate from the Alpine Borg 2 test system.
 
