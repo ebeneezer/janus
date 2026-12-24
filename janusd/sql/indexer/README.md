@@ -33,10 +33,10 @@ directory restore requires its original source inventory to remain available.
 File pins require the selected occurrence. Disable indexing by setting
 `enabled = false` and saving the file. The read views remain usable.
 
-From `janusd/`, run `python3 -B tests/linux/indexer.py /absolute/path/to/janusd`
-and repeat with `index_scale.py`. Both tests create private PostgreSQL clusters
-and disposable Borg repositories. Run as a regular user with PostgreSQL
-tools, Python, Borg 1.4 and OpenSSL on PATH.
+From `janusd/`, run `cargo test --release --locked --test linux -- --ignored indexer:: scale:: shrink::`.
+The [Linux integration instructions](../../tests/linux/README.md) describe
+the required tools. These tests create private PostgreSQL clusters and
+disposable Borg repositories.
 
 ## Folder metrics
 
@@ -52,4 +52,4 @@ removals anywhere in the archive inventory. Only committed data is visible.
 
 Repository size is the sum of logical root sizes across origins. The backup
 date is the latest published archive end, falling back to its start time.
-The index check time is separate. Validate with tests/linux/shrink.py.
+The index check time is separate. Validate with the `shrink::deleting_archives` integration test.

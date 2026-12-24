@@ -8,8 +8,8 @@ No database connection or Borg credential is required on the client.
 ## Server
 
 Configure the existing mutually authenticated listener, Borg series 1,
-absolute repository paths and the catalog read role. Install Borg 1.4
-with its Python bindings available to the system Python. Use the encrypted
+absolute repository paths and the catalog read role. Install the matching
+Borg CLI on the server. Use the encrypted
 systemd credential borg-pass for the repository passphrase. Use private
 temporary storage. The server shares its storage with the backup writer.
 
@@ -50,10 +50,8 @@ See [Backup](backup.md) for archive creation on registered repositories.
 
 ## Verification
 
-From `janusd`, run `cargo test --locked` and build the release. With the
-PostgreSQL tools, OpenSSL and Borg 1.4 in PATH, run
-`python3 -B tests/linux/runner.py /path/to/janusd /path/to/web` as a
-non-root user. The web directory must contain both the built page and
-the application icon. The test creates a private SQL cluster, TLS
-identities and an isolated Borg archive. It checks parallel restores,
-replacement, duplicate starts, cancellation and recurrence.
+From `janusd/`, follow the [Linux integration instructions](../../janusd/tests/linux/README.md)
+and run `cargo test --release --locked --test linux -- --ignored runner:: backup::`.
+This uses a private SQL cluster, TLS identities and isolated Borg archives.
+It checks parallel restores, replacement, duplicate starts, cancellation,
+recurrence and exact symbolic link targets and timestamps.

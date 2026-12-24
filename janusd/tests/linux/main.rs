@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Linux loopback integration tests. See README.md for disposable lab prerequisites.
+#![cfg(target_os = "linux")]
+use lab::Lab;
+use process::Node;
+use serde_json::{Value as V, json};
+use std::{
+	fs,
+	io::{Read, Write},
+	os::unix::{ffi::OsStrExt, fs::symlink},
+	path::{Path, PathBuf},
+	process::{Child, Command, Stdio},
+	time::{Duration, Instant, UNIX_EPOCH},
+};
+
+mod identities;
+mod lab;
+mod postgres;
+mod process;
+mod server;
+mod transport;
+
+const BIN: &str = env!("CARGO_BIN_EXE_janusd");
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+const DEF: &str = "client/definitions";
+const RUNS: &str = "client/runs";
+const HOST: &str = "client/hosts/one";
+const REPOS: &str = "client/hosts/one/repositories";
+mod helpers;
+use helpers::*;
+mod actions;
+mod admission;
+mod backup;
+mod catalog;
+mod control;
+mod crossing;
+mod discovery;
+mod encrypted;
+mod existing;
+mod expiry;
+mod hive;
+mod host;
+mod indexer;
+mod links;
+mod managed;
+mod monitor;
+mod pins;
+mod policy;
+mod profiles;
+mod reload;
+mod restored;
+mod retention;
+mod runner;
+mod safety;
+mod scale;
+mod schedules;
+mod shrink;

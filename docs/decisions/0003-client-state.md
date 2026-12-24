@@ -62,8 +62,8 @@ Configure both directions for mutual synchronization. Server certificates
 for peer synchronization must allow both TLS roles. Use distinct device
 and server credentials. The pull interval is 15 seconds.
 
-The loopback test in `janusd/tests/linux/hive.py` runs with two databases,
-two servers and two device identities. Run from `janusd/` as a non-root
-user with PostgreSQL tools and OpenSSL on PATH, passing the binary and
-installed web root as arguments. It uses a temporary directory, private SQL
-socket and disposable certificates.
+From `janusd/`, follow the [Linux integration instructions](../../janusd/tests/linux/README.md)
+and run `cargo test --release --locked --test linux -- --ignored hive:: admission:: discovery::`.
+The loopback tests cover isolated profiles, replication, joining, replay
+rejection and the automatic appearance of a new server on both running
+clients. Each run uses disposable certificates and a private SQL socket.
