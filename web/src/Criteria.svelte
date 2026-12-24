@@ -25,7 +25,7 @@
 		<label>Size {key==='min'?'from':'to'}
 			<span class="bytes"><input name={key} type="number" min="0" step="any"/>
 				<select name={key+'Unit'} aria-label={key+' unit'}>
-					{#each ['B','KiB','MiB','GiB','TiB'] as unit,i}<option value={i}>{unit}</option>{/each}
+					{#each ['B','kB','MB','GB','TB'] as unit,i}<option value={i}>{unit}</option>{/each}
 				</select>
 			</span>
 		</label>

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.43 · Decimal units
+
+- Use whole bytes, decimal sizes and MB/s across the web interface. Size filters use decimal units too.
+
 ### 0.1.42 · Borg 2 indexing and task visibility
 
 - Index Borg 2.0.0b25 by archive ID. Apply janusd/sql/indexer/borg2.sql before enabling it on an existing catalog.

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import type {Run} from './runs.svelte'
- import {percent,mb} from './taskStats'
+ import {percent} from './taskStats'
+ import {amount} from './amounts'
  import './progress.css'
  import TaskRates from './TaskRates.svelte'
  let {r}:{r:Run}=$props()
@@ -20,7 +21,7 @@
     <span>{r.files||0} {r.files===1?'file':'files'}</span>
    </div>
    <progress max="100" value={pct??undefined} aria-label="Transfer progress"></progress>
-   <small>{mb(r.bytes)}{#if r.total&&r.bytes!==r.total} / {mb(r.total)}{/if}</small>
+   <small>{amount(r.bytes)}{#if r.total&&r.bytes!==r.total} / {amount(r.total)}{/if}</small>
   </div>
   <svg viewBox="0 0 140 34" preserveAspectRatio="none" role="img" aria-label="Transfer rate history">
    <polygon points={'0,33 '+points+' 140,33'}/>

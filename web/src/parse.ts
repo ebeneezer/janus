@@ -6,7 +6,7 @@ export function parse(data:FormData){
 	if(text('kind'))result.kind=Number(text('kind'))
 	for(const k of ['min','max']){
 		if(!text(k))continue
-		const value=Number(text(k))*1024**Number(text(k+'Unit'))
+		const value=Number(text(k))*1000**Number(text(k+'Unit'))
 		if(!Number.isFinite(value)||value<0||value>Number.MAX_SAFE_INTEGER)
 			throw new Error('Invalid size.')
 		result[k]=k==='min'?Math.ceil(value):Math.floor(value)

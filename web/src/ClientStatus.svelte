@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {amount} from './amounts'
 	import Rates from './Rates.svelte'
  import {Activity} from '@lucide/svelte'
 	import {onMount} from 'svelte'
@@ -36,7 +37,7 @@
 			{/if}
 		<Rates values={data.transfers}/>
 		{#if data.transfers?.catalog}
-			<span>Catalog · {data.transfers.catalog.files.toLocaleString()} file entries · {(Number(data.transfers.catalog.bytes)/1048576).toFixed(2)} MiB</span>
+			<span>Catalog · {data.transfers.catalog.files.toLocaleString()} file entries · {amount(data.transfers.catalog.bytes)}</span>
 		{/if}
   {:else}<small>No measurements available</small>{/if}
 	</div>

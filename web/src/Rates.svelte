@@ -7,8 +7,8 @@
 <div class="rates">
 	{#each rows as [title,rate]}
 		<div title={rate?rate.files+' files · '+rate.bytes+' B':'No file transfers measured'}>
-			<small>{title} · files/s · MiB/s</small>
-			{rate?rate.files_per_second.toFixed(1)+' · '+rate.mib_per_second.toFixed(2):'—'}
+			<small>{title} · files/s · MB/s</small>
+			{rate?rate.files_per_second.toFixed(1)+' · '+(rate.mib_per_second*1.048576).toLocaleString(undefined,{maximumFractionDigits:2}):'—'}
 		</div>
 	{/each}
 </div>

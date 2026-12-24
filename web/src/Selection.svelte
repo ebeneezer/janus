@@ -6,15 +6,14 @@
 	import {summary} from './summary'
 	let {keys,count}:{keys:string[],count:number}=$props()
 	let total=$derived(summary(keys.map(k=>marks.get(k)!)))
-	const fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2})
-	let mb=$derived(total.bytes>0n&&total.bytes<10000n?'<0.01':fmt.format(Number(total.bytes)/1000000))
+	import {amount} from './amounts'
 </script>
 <div class="selection">
 	<span>{keys.length} selected</span>
 	{#if count>1}<span>{count} repositories</span>{/if}
 	<span>{total.files.toLocaleString()} {total.files===1?'file':'files'}</span>
 	<span>{total.folders.toLocaleString()} {total.folders===1?'folder':'folders'}</span>
-	<span title={total.bytes.toLocaleString()+' bytes'}>{mb} MB</span>
+	<span title={total.bytes.toLocaleString()+' bytes'}>{amount(total.bytes)}</span>
 	<button disabled={ui.busy} class="plain" aria-label="Clear selection across all repositories" title="Clear selection across all repositories"
 		onclick={()=>keys.forEach(k=>marks.delete(k))}><X size={14}/></button>
 </div>
