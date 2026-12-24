@@ -5,6 +5,7 @@
  import {tree} from './servers.svelte'
  import {settings,type Config} from './hostEdit'
  import HostForm from './HostForm.svelte'
+ import Invite from './Invite.svelte'
  let {name}:{name:string}=$props()
  let current=$state<Config>()
  let busy=$state(false),error=$state('')
@@ -25,6 +26,7 @@
  <span class="crop" title={name}>{name}</span>
 </div>
 {#if current}
+ <Invite server={name} disabled={busy}/>
  <HostForm {current} bind:busy/>
 {:else if error}
  <div role="alert">{error}<button disabled={busy} onclick={load}><RefreshCw size={14}/>Retry</button></div>

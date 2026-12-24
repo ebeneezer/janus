@@ -29,7 +29,9 @@
      </div>
     </div>
     <div inert={!editing}>
-     {#if editing}<HostEditor name={tree.configure}/>{/if}
+     {#if editing}
+      {#key tree.configure}<HostEditor name={tree.configure}/>{/key}
+     {/if}
     </div>
    </div>
   </div>

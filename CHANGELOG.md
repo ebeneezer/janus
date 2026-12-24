@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.34 · Hive invitations
+
+- Create invitation keys from the gear beside a server in **Servers**.
+  The server being edited issues the key, regardless of workspace focus.
+
 ### 0.1.31 · Archive retention
 
 - Run Auto-Prune as the same service account for every repository. Remove owner lists and account switching.

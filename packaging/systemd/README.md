@@ -33,8 +33,11 @@ and port. The startup check rejects any mismatch. Configure `backup_roots`
 and `restore_roots` as colon-separated absolute paths. OS mounts and
 permissions still apply.
 
-An existing member chooses Settings → Create invitation key. On the new
-client paste it into Servers → Join Hive. The client stores its own
+In **Servers**, an existing member opens the gear beside the server
+that should issue the invitation and chooses **Create invitation key**.
+Copy the key before closing the editor and share it privately. On the new
+client, paste it into **Servers** and choose **Join Hive** within ten
+minutes. The client stores its own
 identity and verified server addresses in the same TOML. It retrieves
 personal settings and tasks directly from the servers. No SQL, standalone
 peer list, web root or client database is required. Manual client bootstrap

@@ -19,13 +19,15 @@ source control and logs. Use separate release signing keys.
 
 ## Joining
 
-A connected member opens Settings and requests a key from the focused
-server. One invitation per issuer is held in memory. The key contains
+A connected member opens the gear beside any connected server in
+**Servers** and chooses **Create invitation key**. That server issues
+the key even when a different server is focused. Closing the editor
+hides the key. Each issuer keeps one invitation in memory. The key contains
 an endpoint, public trust anchor and random one-use secret. It expires
 after ten minutes, on replacement or on server restart. It grants full
 membership. Transfer it privately and keep it out of URLs and logs.
 
-A client without servers accepts the key in Servers. It creates a local
+A client without servers accepts the key through **Join Hive** in **Servers**. It creates a local
 device key and certificate. During a pending invitation a separate handler
 on the same TLS socket accepts enrollment only. It cannot reach the HTTP
 router. The server consumes the invitation and pins the device certificate

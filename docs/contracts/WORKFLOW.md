@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – UX-Workflow-Vertrag
 
-Version: 0.6.0
+Version: 0.6.1
 Status: ENTWURF (background refresh, previous approved version 0.3.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
@@ -156,11 +156,13 @@ Refresh page results coherently on publication. Retain selection and
 filter context where possible. Never rebind an existing restore pin.
 Show the destination machine and permitted root before executing a job.
 
-## 4. Client settings
+## 4. Client settings and Hive invitations
 
-Use the toolbar gear for appearance and workspace settings. The planned
-[Janus Hive enrollment](../decisions/0002-janus-hive.md) adds the Hive
-name and a one-time invitation here. Keep secrets out of UI preferences.
+Use the toolbar gear for appearance and workspace settings. For
+[Janus Hive enrollment](../decisions/0002-janus-hive.md), open the gear
+beside a server in **Servers**. Request the key from that saved server,
+independent of workspace focus and unsaved edits. Hide the key when
+closing or switching editors. Keep secrets out of UI preferences.
 
 ## 5. Responsive Verhalten
 
