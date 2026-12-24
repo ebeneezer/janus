@@ -2,7 +2,7 @@
 use super::{Result, Value, Writer, advance, fields::Fields};
 impl Writer {
 	pub(super) fn attributes(&mut self, mut f: Fields) -> Result<i32> {
-		let raw = Fields(f.0.clone()).pack()?;
+		let raw = f.pack()?;
 		if let Some(id) = self.attrs.get(&raw) {
 			return Ok(*id);
 		}

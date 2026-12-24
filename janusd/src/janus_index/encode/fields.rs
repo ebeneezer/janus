@@ -26,9 +26,32 @@ impl Fields {
 		self.0.remove(i);
 		Some(n)
 	}
-	pub fn pack(self) -> Result<Vec<u8>> {
+	// Prior catalog rows use MessagePack BIN for every byte string, even UTF-8.
+	pub fn pack(&mut self) -> Result<Vec<u8>> {
+		let mut fields = Value::Map(std::mem::take(&mut self.0));
+		binary(&mut fields);
 		let mut b = Vec::new();
-		rmpv::encode::write_value(&mut b, &Value::Map(self.0))?;
+		rmpv::encode::write_value(&mut b, &fields)?;
+		if let Value::Map(map) = fields {
+			self.0 = map;
+		}
 		Ok(b)
+	}
+}
+fn binary(v: &mut Value) {
+	match v {
+		Value::String(_) => {
+			if let Value::String(s) = std::mem::replace(v, Value::Nil) {
+				*v = Value::Binary(s.into_bytes());
+			}
+		}
+		Value::Array(a) => a.iter_mut().for_each(binary),
+		Value::Map(m) => {
+			for (k, x) in m {
+				binary(k);
+				binary(x);
+			}
+		}
+		_ => {}
 	}
 }

@@ -44,3 +44,10 @@ fn preserve_signed_nanoseconds() {
 	assert_eq!(f.number("ctime"), Some(-4));
 	assert_eq!(f.number("ctime"), None);
 }
+#[test]
+fn binary_catalog_keys() -> Result<()> {
+	let mut f = fields::Fields(vec![("user".into(), "a".into())]);
+	assert_eq!(f.pack()?, b"\x81\xc4\x04user\xc4\x01a");
+	assert_eq!(f.take("user").as_slice(), Some(b"a".as_slice()));
+	Ok(())
+}
