@@ -23,6 +23,10 @@ and explain its consequences.
 3. Present implementation proposals with churn estimates and risk assessment
    before writing code.
 
+## Release checks
+
+Require zero warnings for every build. Keep warning denial enabled in both Cargo packages and in the web check. Run `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings` from `janusd/` on macOS and for both Linux targets. Run `npm run build` from `web/`. Fix the causes of warnings and repeat the checks before signing. Do not bypass diagnostics.
+
 ## Code conventions
 
 - Backend: Rust (Edition 2024). See `docs/contracts/CODESTYLE.md`.

@@ -38,12 +38,11 @@ impl Lab {
 impl Drop for Lab {
 	fn drop(&mut self) {
 		for db in &self.db {
-			if self
+			if !self
 				.db_admin("postgres")
 				.args(["-c", &format!("DROP DATABASE {db} WITH (FORCE)")])
 				.status()
 				.is_ok_and(|s| s.success())
-				== false
 			{
 				eprintln!("Clean up test database {db}");
 			}

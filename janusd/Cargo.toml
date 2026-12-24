@@ -33,9 +33,13 @@ chrono-tz = "0.10"
 
 rustix = { version = "1", features = ["fs"] }
 tempfile = "3"
-zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 rmpv = "1"
+
+[target.'cfg(all(target_os = "linux", target_arch = "x86_64", any(target_env = "gnu", target_env = "musl")))'.dependencies]
+zip.workspace = true
+
 [dev-dependencies]
+zip.workspace = true
 http = "1"
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }
@@ -43,6 +47,15 @@ tower = { version = "0.5", features = ["util"] }
 [workspace]
 members = ["frameworks"]
 default-members = ["."]
+
+[workspace.dependencies]
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[workspace.lints.rust]
+warnings = "deny"
+
+[lints]
+workspace = true
 
 [build-dependencies]
 janus-frameworks = { path = "frameworks" }

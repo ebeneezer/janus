@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, archive, devices::Counter};
+use super::{Result, archive, devices::Counter, plan::Rows};
 mod contents;
 mod lease;
 mod select;
@@ -13,7 +13,6 @@ use janusd::janus_telemetry::{Flow, Stage, Telemetry};
 pub(super) use lease::leases;
 use std::{io, path::PathBuf, time::Instant};
 use tokio_util::io::{ReaderStream, SyncIoBridge};
-type Rows = Vec<(i64, Vec<u8>, Option<i64>)>;
 type Group = (PathBuf, String, Rows);
 
 pub(super) async fn run(

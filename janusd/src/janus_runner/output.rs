@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Meter, Result, target};
 use rustix::fs::{CWD, renameat};
+#[cfg(target_os = "linux")]
+use std::os::fd::AsRawFd;
 use std::{
 	collections::{BTreeMap, BTreeSet},
-	os::fd::{AsRawFd, OwnedFd},
+	os::fd::OwnedFd,
 	path::{Path, PathBuf},
 };
 

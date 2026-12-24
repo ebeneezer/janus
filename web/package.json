@@ -4,7 +4,7 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check": "svelte-check --fail-on-warnings --tsconfig ./tsconfig.json",
     "build": "cargo run --quiet --locked --manifest-path ../janusd/frameworks/Cargo.toml -- --web"
   },
   "devDependencies": {

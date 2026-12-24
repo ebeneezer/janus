@@ -3,9 +3,12 @@ use super::Result;
 use crate::janus_definition::Item;
 use std::collections::{BTreeMap, HashSet};
 
+/// Archive ordinals, original path bytes and optional modification times in nanoseconds.
+pub(super) type Rows = Vec<(i64, Vec<u8>, Option<i64>)>;
+
 #[derive(Default)]
 pub(crate) struct Plan {
-	pub groups: BTreeMap<(String, String), Vec<(i64, Vec<u8>, Option<i64>)>>,
+	pub groups: BTreeMap<(String, String), Rows>,
 	pub bytes: u64,
 	pub count: usize,
 }

@@ -26,10 +26,10 @@ impl Tracker {
 		}
 	}
 	pub fn record(&mut self, i: i64, name: &[u8]) -> Result<()> {
-		if let Some((p, t)) = self.wanted.remove(&i) {
-			if display(&p) != name || self.times.insert(p, (self.seen[name], t)).is_some() {
-				return Err("invalid archive selection".into());
-			}
+		if let Some((p, t)) = self.wanted.remove(&i)
+			&& (display(&p) != name || self.times.insert(p, (self.seen[name], t)).is_some())
+		{
+			return Err("invalid archive selection".into());
 		}
 		if let Some(n) = self.seen.get_mut(name) {
 			*n += 1;
