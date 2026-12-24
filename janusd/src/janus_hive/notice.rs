@@ -8,7 +8,8 @@ use tokio::{
 };
 
 use std::sync::LazyLock;
-static SERVERS: LazyLock<watch::Sender<u64>> = LazyLock::new(|| watch::Sender::new(1));
+static SERVERS: LazyLock<watch::Sender<u64>> =
+	LazyLock::new(|| watch::Sender::new(chrono::Utc::now().timestamp_micros().unsigned_abs()));
 #[derive(serde::Deserialize)]
 pub(super) struct Cursor {
 	pub(super) after: u64,
