@@ -29,18 +29,29 @@ retry state and last change, including decoded entries and publication time.
 
 ## Host setup
 
-Install Python 3, msgpack and Borg 1.4 in the system Python environment.
-The Rust executable embeds the reader and starts it with Python isolation.
-Keep repository mounts read-only. The reader uses lock-free access and
-checks for an exclusive writer before and after reading. It reopens Borg
-and compares inventories before publication. Independent backups may race
-the final check. The next pass reconciles further changes. Avoid overlapping
-maintenance such as compaction. No file content is imported.
+Install the Borg 1.4 CLI. Janus runs the version probe and lists the
+repository. For each new archive it checks the ID in the archive header
+and decodes the raw MessagePack item blocks in Rust. The reader retains
+byte paths, record ordinals and metadata spanning block boundaries. For
+Janus tar imports, the archive comment identifies the source device and
+the entry marker preserves the original nanosecond modification time.
+
+Keep repository mounts read-only. The reader checks for an exclusive
+writer and changes to the Borg transaction before publishing. Each CLI
+read uses a private temporary directory with links to the repository
+data, config and index files. Borg writes its lock there. Independent
+backups may still race the final check. The next pass reconciles changes.
+Avoid overlapping maintenance such as compaction.
+
+The generation key is a SHA-256 fingerprint of the Borg transaction,
+repository ID and ordered archive IDs. Existing catalogs publish a new
+generation on the first upgraded pass. Archive IDs and previous rows
+remain intact. The final inventory must match before publication.
 
 Use the existing `borg-pass` service credential for encrypted repositories.
-Set aside private temporary space for one archive's newly decoded metadata
-in binary COPY format. Size it for a full new archive on initial import.
-PostgreSQL needs space for staging, permanent rows, indexes and WAL.
-The service user needs no access to a database owner credential.
+Reserve private temporary space for one archive's raw metadata blocks
+and its newly decoded binary COPY rows. PostgreSQL needs staging,
+permanent rows, indexes and WAL. The service user needs no database
+owner credential. File contents stay in Borg.
 
 [PostgreSQL setup and tests](../../janusd/sql/indexer/README.md)

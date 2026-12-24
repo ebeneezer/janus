@@ -1,72 +1,57 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Inventory, Result};
-use std::{path::Path, process::Stdio};
-use tokio::{
-	io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines},
-	process::{Child, Command},
-};
-const SCRIPT: &str = concat!(
-	include_str!("copy.py"),
-	"\n",
-	include_str!("item.py"),
-	"\n",
-	include_str!("blocks.py"),
-	"\n",
-	include_str!("delta.py"),
-	"\n",
-	include_str!("read.py")
-);
+//! Read the manifest and archive headers with the configured Borg 1.4 CLI.
+use super::{Inventory, Path, Result, Value};
+use janusd::janus_borg::{BorgSeries, probe_version};
+use std::{collections::HashMap, path::PathBuf};
+
+mod bytes;
+mod checkpoint;
+mod command;
+mod header;
+mod inventory;
+mod view;
+pub(super) use bytes::{bytes, hex, raw};
+pub(super) use header::Archive;
+
 pub struct Source {
-	child: Child,
-	data: Lines<BufReader<tokio::process::ChildStdout>>,
 	pub dir: tempfile::TempDir,
+	repo: PathBuf,
+	names: HashMap<String, String>,
+	tx: u64,
 }
 impl Source {
 	pub async fn open(path: &Path) -> Result<(Self, Inventory)> {
-		let dir = tempfile::tempdir()?;
-		let mut cmd = Command::new("python3");
-		let pass = crate::janus_catalog::credential("borg-pass")?;
-		if pass.is_file() {
-			cmd.env("BORG_PASSCOMMAND", format!("cat {}", pass.display()));
-		}
-		let mut child = cmd
-			.kill_on_drop(true)
-			.args(["-I", "-c", SCRIPT])
-			.arg(path)
-			.env("BORG_BASE_DIR", dir.path())
-			.current_dir(dir.path())
-			.stdout(Stdio::piped())
-			.stdin(Stdio::piped())
-			.stderr(Stdio::null())
-			.spawn()?;
-		let data = BufReader::new(child.stdout.take().unwrap()).lines();
-		let mut src = Self { child, data, dir };
-		let state = src.read().await?;
-		Ok((src, state))
-	}
-	pub async fn read<T: serde::de::DeserializeOwned>(&mut self) -> Result<T> {
-		let Some(line) = self.data.next_line().await? else {
-			return Err(
-				match self.child.wait().await?.code() {
-					Some(75) => "repository busy",
-					Some(76) => "incompatible Borg",
-					_ => "Borg reader stopped",
-				}
-				.into(),
-			);
+		probe_version("borg", BorgSeries::V1_4)
+			.await
+			.map_err(|_| "incompatible Borg")?;
+		let mut src = Self {
+			dir: tempfile::tempdir()?,
+			repo: path.to_owned(),
+			names: HashMap::new(),
+			tx: view::revision(path)?,
 		};
-		Ok(serde_json::from_str(&line)?)
+		let inv = src.inventory().await?;
+		src.check()?;
+		Ok((src, inv))
 	}
-	pub async fn send(&mut self, mut s: String) -> Result<()> {
-		s.push('\n');
-		self.child.stdin.as_mut().unwrap().write_all(s.as_bytes()).await?;
+	fn check(&self) -> Result<()> {
+		if view::revision(&self.repo)? != self.tx {
+			return Err("repository busy".into());
+		}
 		Ok(())
 	}
-	pub async fn finish(mut self) -> Result<()> {
-		drop(self.child.stdin.take());
-		if !self.child.wait().await?.success() {
+	pub async fn dump(&self, name: &str) -> Result<tempfile::TempDir> {
+		let work = tempfile::tempdir_in(&self.dir)?;
+		let target = view::location(&self.repo, work.path(), name)?;
+		let ok = command::borg(work.path())?
+			.args(["debug", "dump-archive-items"])
+			.arg(target)
+			.status()
+			.await?;
+		self.check()?;
+		if !ok.success() {
 			return Err("Borg failed".into());
 		}
-		Ok(())
+		Ok(work)
 	}
 }

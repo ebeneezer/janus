@@ -2,6 +2,7 @@
 -- One source can alternate small and large jobs. Choose by shared metadata.
 WITH recent AS MATERIALIZED (
  SELECT archive_id FROM catalog.archive WHERE origin_id=$1 AND NOT checkpoint
+ AND (coalesce(substring(comment_bytes from 1 for 9)=convert_to('janus-v1:','UTF8'),false)=$3)
  ORDER BY started_at DESC,archive_id DESC LIMIT 8
 ), previous AS (
  SELECT archive_id FROM recent JOIN catalog.archive_block USING(archive_id)

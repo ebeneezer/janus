@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Server-only reconciliation. All SQL stays on the server.
 mod bulk;
+mod encode;
 mod ingest;
 mod publish;
 mod reason;
