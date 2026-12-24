@@ -4,7 +4,7 @@ Description=Verify and activate signed Janus releases
 After=network-online.target
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -I -B /opt/janusd/update.py
+ExecStart=/opt/janusd/janusd --update
 UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes

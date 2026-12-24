@@ -2,6 +2,9 @@
 //! Signed, opaque Linux distribution. Only the mutual TLS listener includes this route.
 mod packet;
 mod storage;
+#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+#[path = "../../../packaging/update/run.rs"]
+pub(crate) mod update;
 use axum::{
 	Router,
 	body::Bytes,
@@ -14,7 +17,8 @@ use storage::Store;
 
 pub(crate) fn attach(app: Router, dir: Option<PathBuf>) -> Result<Router, super::BoxError> {
 	let Some(dir) = dir else {
-		return Ok(app);
+		let off = get(async || Code::NOT_FOUND).head(async || Code::NOT_IMPLEMENTED);
+		return Ok(app.route("/api/release", off));
 	};
 	let store = Store::load(dir)?;
 	let api = Router::new()

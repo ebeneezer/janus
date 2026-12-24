@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Build-only package signer.
+#[path = "../../packaging/update/sources.rs"]
+mod sources;
+#[path = "../../packaging/update/version.rs"]
+mod version;
+use aws_lc_rs::signature::Ed25519KeyPair;
+use std::{
+	fs::File,
+	io::{BufReader, Write},
+	path::PathBuf,
+};
+use version::{LIMIT, TARGET};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<()> {
+	if !cfg!(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")) {
+		return Err("unsupported package target".into());
+	}
+	let args: Vec<_> = std::env::args_os().skip(1).map(PathBuf::from).collect();
+	let [root, binary, key, dest] = args.as_slice() else {
+		return Err("expected ROOT BINARY PRIVATE_KEY OUTPUT".into());
+	};
+	let n = version::build(binary).await?;
+	let mut data = vec![0; 64];
+	data.extend_from_slice(TARGET);
+	data.extend(n.to_be_bytes());
+	data.extend(sources::archive(&root.join("web"), binary)?);
+	if data.len() > LIMIT {
+		return Err("package exceeds 32 MiB".into());
+	}
+	let pem = rustls_pemfile::private_key(&mut BufReader::new(File::open(key)?))?.ok_or("missing private key")?;
+	let signer = Ed25519KeyPair::from_pkcs8(pem.secret_der()).map_err(|_| "invalid Ed25519 key")?;
+	let sig = signer.sign(&data[64..]);
+	data[..64].copy_from_slice(sig.as_ref());
+	let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().ok_or("missing output directory")?)?;
+	tmp.write_all(&data)?;
+	tmp.as_file().sync_all()?;
+	tmp.persist(dest)?;
+	println!("Signed release {n} at {}", dest.display());
+	Ok(())
+}
