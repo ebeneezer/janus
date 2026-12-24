@@ -2,7 +2,6 @@
 use super::{Inventory, Result, Source, command, hex, raw, view};
 use aws_lc_rs::digest::{Context, SHA256};
 use std::process::Stdio;
-use tokio::io::AsyncReadExt;
 #[derive(serde::Deserialize)]
 struct List {
 	repository: Repo,
@@ -22,23 +21,25 @@ impl Source {
 		let work = self.dir.path();
 		let root = view::location(&self.repo, work, "")?;
 		let mut child = command::borg(work)?
-			.args(["list", "--json", "--sort-by", "timestamp", "--consider-checkpoints"])
+			.args([
+				"list",
+				"--show-version",
+				"--json",
+				"--sort-by",
+				"timestamp",
+				"--consider-checkpoints",
+			])
 			.arg(root)
 			.stdout(Stdio::piped())
+			.stderr(Stdio::piped())
 			.spawn()?;
-		let mut buf = Vec::new();
-		const MAX: u64 = 128 << 20;
-		child
-			.stdout
-			.take()
-			.ok_or("Borg failed")?
-			.take(MAX)
-			.read_to_end(&mut buf)
-			.await?;
-		if buf.len() as u64 == MAX || !child.wait().await?.success() {
-			self.check()?;
-			return Err("Borg failed".into());
-		}
+		let buf = match command::read(&mut child).await {
+			Ok(data) => data,
+			Err(e) => {
+				self.check()?;
+				return Err(e);
+			}
+		};
 		let list: List = serde_json::from_slice(&buf)?;
 		let mut hash = Context::new(&SHA256);
 		hash.update(&self.tx.to_be_bytes());

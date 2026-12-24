@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Read the manifest and archive headers with the configured Borg 1.4 CLI.
 use super::{Inventory, Path, Result, Value};
-use janusd::janus_borg::{BorgSeries, probe_version};
 use std::{collections::HashMap, path::PathBuf};
 
 mod bytes;
@@ -21,9 +20,9 @@ pub struct Source {
 }
 impl Source {
 	pub async fn open(path: &Path) -> Result<(Self, Inventory)> {
-		probe_version("borg", BorgSeries::V1_4)
-			.await
-			.map_err(|_| "incompatible Borg")?;
+		if crate::configuration::borg::series().as_deref() != Some("1") {
+			return Err("incompatible Borg".into());
+		}
 		let mut src = Self {
 			dir: tempfile::tempdir()?,
 			repo: path.to_owned(),
@@ -34,7 +33,7 @@ impl Source {
 		src.check()?;
 		Ok((src, inv))
 	}
-	fn check(&self) -> Result<()> {
+	pub(super) fn check(&self) -> Result<()> {
 		if view::revision(&self.repo)? != self.tx {
 			return Err("repository busy".into());
 		}

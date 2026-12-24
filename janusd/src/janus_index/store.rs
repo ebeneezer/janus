@@ -37,14 +37,14 @@ impl CatalogStore for Postgres<'_> {
 		}
 		drop(src);
 		let (check, current) = Source::open(path).await?;
-		drop(check);
 		if current != head {
 			return Ok(json!({"rescan":true}));
 		}
 		let start = super::clock();
 		let removed = publish::apply(&mut db, rid, &old, &head).await?;
+		let rescan = check.check().is_err();
 		Ok(
-			json!({"changed":true,"added":added,"removed":removed,"decoded":entries,"chunks":blocks,"publish_ms":start.elapsed().as_millis()}),
+			json!({"changed":true,"rescan":rescan,"added":added,"removed":removed,"decoded":entries,"chunks":blocks,"publish_ms":start.elapsed().as_millis()}),
 		)
 	}
 }

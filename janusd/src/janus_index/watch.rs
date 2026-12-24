@@ -15,22 +15,23 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 				.unwrap_or_else(|e| Err(e.into()))
 			{
 				Ok(mut info) => {
-					if info["rescan"] == true {
+					let rescan = info["rescan"] == true;
+					let changed = info["changed"] == true;
+					if rescan && !changed {
 						if attempt == 0 {
 							continue;
 						}
 						state.record(name, "retry", Some(info));
 						break;
 					}
-					let changed = info["changed"] == true;
 					info["elapsed_ms"] = json!(t.elapsed().as_millis());
 					if changed {
 						tracing::info!(repo=%name,change=%info,"catalog published")
 					} else {
 						tracing::debug!(repo=%name,elapsed_ms=%info["elapsed_ms"],"catalog unchanged")
 					}
-					state.record(name, "ready", Some(info));
-					if !changed || attempt > 0 {
+					state.record(name, if rescan { "retry" } else { "ready" }, Some(info));
+					if !rescan || attempt > 0 {
 						break;
 					}
 				}

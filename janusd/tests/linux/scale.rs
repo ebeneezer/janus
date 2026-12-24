@@ -13,6 +13,8 @@ fn mixed_blocks() {
 	let total = || l.sql("SELECT files,bytes FROM janus_browse.totals WHERE path=''");
 	println!("initial {}", l.published(&n, 1)["last_change"]);
 	assert_eq!(total(), "15000|15000");
+	let unchanged = n.wait(|r| r["result"]["changed"] == false);
+	println!("unchanged {}", unchanged["result"]);
 	l.write("data/00000", "abc");
 	fs::remove_file(l.p("data/10000")).unwrap();
 	l.write("data/new", "0");
