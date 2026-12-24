@@ -25,3 +25,21 @@ export function caption(row:Header,r?:Run){
  if(fps!=null)tags.push(fmt.format(fps)+' files/s')
  return tags.filter(Boolean).join('  ·  ')
 }
+
+export function countdown(r:Run|undefined,show:(s:string)=>void){
+ const rate=r&&speed(r)
+ if(r?.state!=='running'||r.stopping||!rate||rate<=0||!r.total||!r.bytes||r.total<=r.bytes){
+  show('')
+  return
+ }
+ const start=performance.now(),left=(r.total-r.bytes)/rate
+ function tick(){
+  const age=(performance.now()-start)/1000
+  const s=Math.max(1,Math.ceil(left-age))
+  const time=[Math.floor(s/3600),Math.floor(s/60)%60,s%60]
+  show(age<5?'ETA '+time.map(n=>String(n).padStart(2,'0')).join(':'):'')
+ }
+ tick()
+ const timer=setInterval(tick,1000)
+ return ()=>clearInterval(timer)
+}

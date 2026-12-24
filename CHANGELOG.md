@@ -6,9 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 0.1.43 · Decimal units
+### 0.1.43 · Decimal units and task ETA
 
 - Use whole bytes, decimal sizes and MB/s across the web interface. Size filters use decimal units too.
+- Show estimated transfer time remaining in the task header, based on the average since start.
 
 ### 0.1.42 · Borg 2 indexing and task visibility
 
