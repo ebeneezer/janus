@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Code-Style-Vertrag
 
-Version: 0.5.1
+Version: 0.5.2
 Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erforderlich
 
 ## 1. Backend (Rust)
@@ -34,7 +34,9 @@ Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erf
 - Decode metadata as a bounded stream of binary records with backpressure.
   Preserve byte paths and split records across block boundaries. Limit
   diagnostic JSON and CLI line sizes. Drain both subprocess pipes concurrently.
-- Test server and client profiles on macOS and Linux. No generic code may
+- Test server and client profiles on Linux on Janus-Dev. Suspend macOS
+  development and testing until the maintainer explicitly resumes them.
+  No generic code may
   depend on systemd, Homebrew paths, filesystem case folding or Unicode normalization.
 - Cache begrenzt, mit explizitem Eigentum und Ref-Count-Leases.
 - Debug-Logs speichern niemals Payloads oder Secrets.

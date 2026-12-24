@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.11.0
-Status: ENTWURF (draft for review, supersedes draft 0.10.0)
+Version: 0.11.1
+Status: ENTWURF (draft for review, supersedes draft 0.11.0)
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 
@@ -11,9 +11,10 @@ The [network trust decision](../decisions/0001-network-trust.md) is accepted for
 Janus explores and restores Borg archives. The deployed system includes a
 browser, an SQL catalog and instances of one Rust program, `janusd`.
 Run a server instance on each managed Borg host and a client instance
-on each participating workstation or other backup/restore endpoint. Development
-starts on Debian. Retain portability to macOS. Keep OS service management,
-filesystem APIs, identities and credential stores behind platform boundaries.
+on each participating workstation or other backup/restore endpoint.
+Develop and test on Linux on Janus-Dev. Preserve portability.
+Keep OS service management, filesystem APIs, identities and credential
+stores behind platform boundaries.
 The existing HTML mockup and Svelte design remain the UI baseline.
 
 ## 2. Components

@@ -23,9 +23,20 @@ and explain its consequences.
 3. Present implementation proposals with churn estimates and risk assessment
    before writing code.
 
+## Development host
+
+Develop, build, lint and test Janus on Linux on Janus-Dev, the Proxmox LXC.
+Use `ssh janus-dev` and work in `/home/idoc/Developer/Janus`. Use the Mac only
+as a control terminal. All macOS development, builds, tests and Clippy runs
+are suspended until Dr. Raus explicitly authorizes their resumption.
+
+## Performance tests
+
+Use the real Janus client and at least 100 GB (100,000,000,000 bytes) of real source data per run. Verify the selected byte total before starting. Do not run direct Borg backups or use synthetic backup data.
+
 ## Release checks
 
-Require zero warnings for every build. Keep warning denial enabled in both Cargo packages and in the web check. Run `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings` from `janusd/` on macOS and for both Linux targets. Run `npm run build` from `web/`. Fix the causes of warnings and repeat the checks before signing. Do not bypass diagnostics.
+Require zero warnings for every build. Keep warning denial enabled in both Cargo packages and in the web check. From `janusd/` on Janus-Dev, run `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings`. Repeat Clippy with `--target x86_64-unknown-linux-musl` before `--` for Alpine. Run `npm run build` from `web/`. Fix the causes of warnings and repeat the checks before signing. Do not bypass diagnostics.
 
 ## Code conventions
 
@@ -47,7 +58,7 @@ Require zero warnings for every build. Keep warning denial enabled in both Cargo
 - **Protected infrastructure, by maintainer decision.** Keep application settings in this one TOML. No sidecar settings, environment files, unit overrides, local databases, standalone web assets or new installed files without an explicit maintainer decision. Units only start and contain processes. Keep secret storage and signed updates separate from editable settings. Check the installed file inventory and the journal after deployment.
 - Task framework via `JanusTask` trait registry.
 - Detect the local Borg series on each server. Never add a manual version switch. Keep binary metadata ingestion separate from version-specific CLI tasks. Never silently fall back across versions.
-- Develop and test on macOS and Linux. Keep systemd, credential providers, file watching and platform paths at the edges. Preserve archive path bytes independently of the development filesystem.
+- Test the client and server profiles on Linux. Keep systemd, credential providers, file watching and platform paths at the edges. Preserve archive path bytes independently of the development filesystem.
 - Use a single Rust executable and process name, `janusd`, with server and client profiles. The client profile enforces local filesystem policy. Keep the browser outside the filesystem trust boundary.
 - Follow the [accepted trust model](docs/decisions/0001-network-trust.md). Membership grants all Janus operations within one network. Separate networks provide isolation.
 
