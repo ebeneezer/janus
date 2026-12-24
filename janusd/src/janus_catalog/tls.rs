@@ -11,7 +11,9 @@ use tokio_rustls::{
 	},
 };
 mod client;
+mod peer;
 pub(crate) use client::{client, connect};
+pub(crate) use peer::{for_host, outbound};
 pub(crate) fn decode(pem: &[u8]) -> Result<Vec<CertificateDer<'static>>> {
 	Ok(rustls_pemfile::certs(&mut &pem[..]).collect::<std::io::Result<_>>()?)
 }

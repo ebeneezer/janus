@@ -37,7 +37,7 @@ pub fn parse() -> Result<Args, String> {
 /// Returns the usage text.
 pub fn help() -> String {
 	format!(
-		"janusd {}\n\nUsage: janusd [OPTIONS]\n\nOptions:\n  --client          Serve the client web UI (default: server)\n  --bind ADDR       Bind address (default: {DEFAULT_BIND})\n  --trash           Process server Trash once\n  --check-prune     Verify all retention targets without pruning\n  --prune           Run configured archive retention once\n  --update          Apply signed updates (Linux x86-64 GNU)\n  --help            Show this help\n",
+		"janusd {}\n\nUsage: janusd [OPTIONS]\n\nOptions:\n  --client          Serve the client web UI (default: server)\n  --bind ADDR       Bind address (default: {DEFAULT_BIND})\n  --trash           Process server Trash once\n  --check-prune     Verify all retention targets without pruning\n  --prune           Run configured archive retention once\n  --server-card     Export public server identity for trusted exchange\n  --accept-server   Import trusted peer card from stdin\n  --update          Apply signed updates (Linux x86-64 GNU or musl)\n  --help            Show this help\n",
 		env!("CARGO_PKG_VERSION")
 	)
 }

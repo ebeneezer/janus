@@ -1,0 +1,39 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{packages}{12 \quad / \quad SOFTWARE UPDATES}{Choose the native package}
+Each \href{https://github.com/ebeneezer/janus/releases/latest}{Janus release on GitHub}
+offers two signed packages. Both contain the client and server. Choose by
+the operating system of the machine where Janus will run. Public downloads
+require no GitHub login.
+\sub{First installation on Linux x86-64}
+\step{1}{Obtain the public verification key from your trusted administrator
+through an independent channel. Install it as \texttt{/etc/janusd/release.der},
+owned by root. Keep the signing key off the target host.}
+\step{2}{Download \texttt{janusd-linux-x86\_64-gnu.janus} for Debian or
+\texttt{janusd-linux-x86\_64-musl.janus} for Alpine. Save it as
+\texttt{release.janus} in an empty working directory. Install OpenSSL
+and unzip. Run each command separately and stop on any error.}
+{\small\begin{verbatim}
+head -c 64 release.janus > signature
+tail -c +65 release.janus > message
+openssl pkeyutl -verify -pubin -keyform DER -rawin \
+  -inkey /etc/janusd/release.der -sigfile signature -in message
+\end{verbatim}}
+\step{3}{Continue only after successful signature verification. Select one
+offset below. Extract the signed archive, then check the target and version
+against your chosen release.}
+{\small\begin{verbatim}
+# Debian only
+tail -c +32 message > payload.zip
+# Alpine only
+tail -c +37 message > payload.zip
+# Both
+unzip payload.zip janusd
+chmod 755 janusd
+./janusd --release-target
+./janusd --help
+\end{verbatim}}
+\hint{Expect \texttt{gnu} on Debian or \texttt{musl} on Alpine. Return to
+\hyperlink{install}{page 2} or \hyperlink{alpine}{page 12}. Follow the
+\href{https://github.com/ebeneezer/janus/blob/v0.1.38/packaging/update/README.md}{updater guide}
+to enable the systemd timer or Alpine cron entry. Future updates select the
+native package automatically and roll back if service startup fails.}

@@ -1,20 +1,38 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Signed updates on Linux x86-64 (GNU, systemd)
+# Signed Linux x86-64 updates
+
+Publish both assets on the same public GitHub release, tagged vMAJOR.MINOR.PATCH.
+Keep the version in the tag identical to the binary version. A scheduled check
+reads the latest release redirect over HTTPS. Only a newer native package is
+downloaded. The ABI, release number and archive are signed. The client also
+checks the extracted binary's target and version. The original v1 prefix
+identifies GNU builds. The musl prefix is distinct.
+
+| System | Asset | Service |
+| --- | --- | --- |
+| Debian | janusd-linux-x86_64-gnu.janus | systemd |
+| Alpine | janusd-linux-x86_64-musl.janus | OpenRC |
+
+See the [user manual](../../manual/manual.pdf) for first installation.
 
 ## Signing host
 
-Build the web UI and Rust release first. From the repository root run
+Build the web UI and both Rust targets from the same checkout. Install
+musl-tools and the rustup target x86_64-unknown-linux-musl for a Debian
+cross-build. Set CC_x86_64_unknown_linux_musl and
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER to musl-gcc. Run the signing
+example once per target, setting BINARY and OUTPUT to the matching paths.
 
 ```sh
 cargo run --manifest-path janusd/Cargo.toml --locked --release --example janus-package -- \
-  "$PWD" "$PWD/janusd/target/release/janusd" "$PRIVATE_KEY" "$OUTPUT"
+  "$PWD" "$BINARY" "$PRIVATE_KEY" "$OUTPUT"
 ```
 
 Use a protected Ed25519 PKCS#8 PEM key on the signing host only.
 The build-only Rust tool produces one v1 `.janus` package with the binary,
 embedded UI and corresponding web sources. Only the executable is installed.
 
-## Deployment
+## Debian deployment
 
 Install the reviewed binary at `/opt/janusd/janusd` and public Ed25519 DER
 trust anchor at `/etc/janusd/release.der`. Both and their parent directories
@@ -28,7 +46,48 @@ On existing hosts, switch to the new unit only after installing a release
 that supports `--update`. Confirm the timer works before retiring the
 previous standalone updater. Upgrades from 0.1.31 also need the TOML
 migration, as earlier installers used a different payload layout.
-Do not deploy this unit or GNU payload on Alpine.
+## Alpine deployment
+
+Make the unprivileged janusd account the owner of /var/lib/janusd. Use a
+root-owned executable OpenRC service at /etc/init.d/janusd. On a client
+enable the client argument and omit server credentials. For a server supply
+identity and borg-pass in its protected credentials directory. Require all
+repository mounts before starting.
+
+```sh
+#!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-3.0-or-later
+supervisor=supervise-daemon
+command=/opt/janusd/janusd
+# command_args="--client"
+command_user=janusd:janusd
+directory=/var/lib/janusd
+umask=0077
+respawn_delay=5
+respawn_max=5
+respawn_period=60
+output_logger="logger -t janusd"
+error_logger="logger -t janusd -p daemon.err"
+export HOME=/var/lib/janusd
+export CREDENTIALS_DIRECTORY=/etc/janusd
+export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/rc/bin:/usr/libexec/rc/sbin
+
+depend() {
+    need net syslog
+    after localmount
+}
+```
+
+Install the public key in /etc/janusd/release.der and the native application
+under /opt/janusd with root ownership. Install CA certificates and OpenSSL.
+Create /var/lib/janus-update and its inbox as root, mode 0700. For servers
+also create the relay directory. An empty relay directory identifies
+the server even with the HTTP relay disabled. Use root's existing crontab
+and enable crond. Do not add a separate updater executable.
+
+```cron
+*/5 * * * * /opt/janusd/janusd --update 2>&1 | /usr/bin/logger -t janusd-update
+```
 
 ## Delivery and recovery
 

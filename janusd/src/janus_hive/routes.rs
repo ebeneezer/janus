@@ -10,20 +10,15 @@ use axum::{
 pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Client) -> Result<Router> {
 	let hub = Hub::default();
 	if !cfg.servers.is_empty() {
-		let tls = if cfg.identity.is_empty() {
+		let tls = if !cfg.identity.contains_key("cert.pem") {
 			tls::client()?
 		} else {
 			tls::connect(&cfg.identity, true)?
 		};
 		for (name, addr) in cfg.servers {
 			janusd::janus_ident::validate_name(&name)?;
-			hub.add(
-				name,
-				super::Remote {
-					address: addr,
-					tls: tls.clone(),
-				},
-			);
+			let tls = tls::for_host(&cfg.identity, &name, &tls)?;
+			hub.add(name, super::Remote { address: addr, tls });
 		}
 	}
 	let app = super::admit::attach(Router::new())

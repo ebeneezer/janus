@@ -8,10 +8,10 @@ use crate::{configuration::Server, janus_catalog::tls};
 use std::time::Duration;
 
 pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::JoinSet<()>) -> Result<()> {
-	for addr in cfg.replicas.values() {
+	for (name, addr) in &cfg.replicas {
 		let peer = Remote {
 			address: *addr,
-			tls: tls::client()?,
+			tls: tls::outbound(cfg, name)?,
 		};
 		let local = db.clone();
 		workers.spawn(async move {

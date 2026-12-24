@@ -1,0 +1,38 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{alpine}{11 \quad / \quad ALPINE LINUX}{Run either profile on Alpine}
+On x86-64 Alpine Linux, install the \ui{musl} build on each host. You can
+use an Alpine client with a Debian server or the reverse. Only the server
+needs Borg and the PostgreSQL connection details.
+\sub{Prepare a fresh host}
+Follow \hyperlink{packages}{page 13} to verify and extract the executable.
+As root, prepare the service user and install the binary.
+{\small\begin{verbatim}
+addgroup -S janusd
+adduser -S -D -h /var/lib/janusd -G janusd janusd
+mkdir -p /opt/janusd /etc/janusd.d
+install -m755 janusd /opt/janusd/janusd
+chown root:janusd /etc/janusd.d
+chmod 770 /etc/janusd.d
+\end{verbatim}}
+\step{1}{\ui{Server.} Follow page 3 for the databases and server settings.
+Set \texttt{enabled = false} under \texttt{[indexer]} for Borg 2.
+Make the Borg executable accessible to the service user. Mount the
+repository volume before startup. Provide the identity bundle and Borg
+passphrase in the protected credentials directory.}
+\step{2}{\ui{Client.} Use the client settings on page 4. For a local test,
+set \texttt{bind = "127.0.0.1:8420"} and \texttt{tailscale = false}.
+Grant read access to backup sources and write access to restore targets.
+Install OpenSSL for enrollment.}
+\sub{Start the selected service with OpenRC}
+For either profile, link its protected settings file to
+\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v0.1.38/packaging/update/README.md}{OpenRC template}
+for \texttt{/etc/init.d/janusd}. Set the client argument only on a client.
+{\small\begin{verbatim}
+chmod 755 /etc/init.d/janusd
+rc-update add janusd default
+rc-service janusd start
+rc-service janusd status
+\end{verbatim}}
+\hint{On the client open \texttt{http://127.0.0.1:8420/} locally and
+follow page 5. On the server check the service log with \texttt{logread}
+or inspect \texttt{/var/log/messages}.}

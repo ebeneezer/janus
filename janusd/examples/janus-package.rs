@@ -10,21 +10,33 @@ use std::{
 	io::{BufReader, Write},
 	path::PathBuf,
 };
-use version::{LIMIT, TARGET};
+#[path = "../../packaging/update/platform.rs"]
+#[allow(dead_code)]
+mod platform;
+#[path = "../../packaging/update/target.rs"]
+mod target;
+use version::LIMIT;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
-	if !cfg!(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu")) {
-		return Err("unsupported package target".into());
-	}
 	let args: Vec<_> = std::env::args_os().skip(1).map(PathBuf::from).collect();
 	let [root, binary, key, dest] = args.as_slice() else {
 		return Err("expected ROOT BINARY PRIVATE_KEY OUTPUT".into());
 	};
 	let n = version::build(binary).await?;
+	let abi = target::identify(binary).await?;
+	if dest.file_name().is_none_or(|f| {
+		f != format!(
+			"janusd-linux-x86_64-{}.janus",
+			if abi == platform::GNU { "gnu" } else { "musl" }
+		)
+		.as_str()
+	}) {
+		return Err("wrong package filename".into());
+	}
 	let mut data = vec![0; 64];
-	data.extend_from_slice(TARGET);
+	data.extend_from_slice(abi);
 	data.extend(n.to_be_bytes());
 	data.extend(sources::archive(&root.join("web"), binary)?);
 	if data.len() > LIMIT {

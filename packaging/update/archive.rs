@@ -24,7 +24,7 @@ fn only_extract_binary() -> Result<()> {
 	assert_eq!(check.len(), 7);
 	assert!(check.by_name("sources/src/App.svelte").is_ok());
 	assert!(check.by_name("sources/src/link").is_err());
-	let mut data = vec![0; 64 + version::TARGET.len() + 8];
+	let mut data = vec![0; 64 + crate::janus_release::platform::TARGET.len() + 8];
 	data.extend(zip);
 	let dir = tempfile::tempdir()?;
 	let path = dir.path().join("program");

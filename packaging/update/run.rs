@@ -2,8 +2,12 @@
 //! One shot under the isolated Linux updater unit.
 #[cfg(test)]
 mod archive;
+mod github;
+mod https;
+use super::platform;
 mod install;
 mod network;
+mod openrc;
 mod peers;
 #[cfg(test)]
 mod rollback;
@@ -12,6 +16,7 @@ mod service;
 #[cfg(test)]
 mod sources;
 mod storage;
+mod target;
 #[cfg(test)]
 mod tests;
 mod version;
@@ -46,7 +51,8 @@ pub(crate) async fn run() -> Result<()> {
 	if server && local.try_exists()? {
 		sources.push(local.clone())
 	}
-	let best = select::Choice::find(&key, active, skip, &sources, &targets).await;
+	let mut best = select::Choice::find(&key, active, skip, &sources, &targets).await;
+	best.online(&key, skip).await;
 	if best.number > active {
 		install::activate(home, &failed, best.number, &best.data).await?;
 		if !server {

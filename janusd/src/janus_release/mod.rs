@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Signed, opaque Linux distribution. Only the mutual TLS listener includes this route.
 mod packet;
+#[path = "../../../packaging/update/platform.rs"]
+pub(crate) mod platform;
 mod storage;
-#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+#[cfg(all(
+	target_os = "linux",
+	target_arch = "x86_64",
+	any(target_env = "gnu", target_env = "musl")
+))]
 #[path = "../../../packaging/update/run.rs"]
 pub(crate) mod update;
 use axum::{

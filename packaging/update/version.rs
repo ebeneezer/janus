@@ -2,7 +2,6 @@
 use super::Result;
 use std::{path::Path, time::Duration};
 
-pub(super) const TARGET: &[u8] = b"janusd/linux-x86_64/v1\0";
 pub(super) const LIMIT: usize = 32 * 1024 * 1024;
 pub(super) const MAX_BINARY: u64 = 100 * 1024 * 1024;
 
@@ -19,7 +18,7 @@ pub(super) async fn build(path: &Path) -> Result<u64> {
 	}
 	number(fields.next().ok_or("missing version")?)
 }
-fn number(version: &str) -> Result<u64> {
+pub(super) fn number(version: &str) -> Result<u64> {
 	let mut values = version.split('.');
 	let mut n = 0;
 	for _ in 0..3 {

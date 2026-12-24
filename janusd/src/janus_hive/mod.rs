@@ -7,6 +7,7 @@ mod browse;
 mod changes;
 mod definitions;
 mod directory;
+mod discovery;
 mod forms;
 pub(crate) mod invite;
 mod join;

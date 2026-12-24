@@ -35,6 +35,16 @@ and observed IP before the client makes a mutual TLS request. Replicas
 exchange new public pins. The client verifies peer identities before
 storing the server list in its single protected TOML. No broadcast occurs.
 
+## Server admission
+
+Exchange public server cards through an authenticated administrative
+channel as described in the [manual](../../manual/manual.pdf). Each host
+retains its private key. Pair the new server first, then accept its card
+on the established server. The latter notifies enrolled clients. Each
+client verifies the advertised server's TLS identity and name before
+adding it to the existing server list. Each extra trust anchor is scoped
+to that named server. This is separate from client invitations.
+
 ## Limits
 
 Server peers still require mutual provisioning. Automatic discovery adds

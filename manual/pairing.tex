@@ -1,0 +1,34 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{pairing}{13 \quad / \quad MEMBERSHIP}{Add a server to an existing Hive}
+An administrator pairs the two servers once. In this example, \ui{alpha}
+already belongs to the Hive and \ui{beta} is the new server. For a new
+client, use \hyperlink{join}{Join Hive on page 5}.
+\sub{Before pairing}
+Both servers need their own Janus service identity. Open an authenticated
+SSH session to each host. Run the commands as the Janus service user on
+each host with \texttt{CREDENTIALS\_DIRECTORY} set to that service's
+credentials directory.
+\hint{All Hive members have the same access to Janus operations. Only pair
+servers you trust with that access. Use separate Hives for different groups
+of trusted devices.}
+\sub{Exchange the public server cards}
+\step{1}{On \ui{both servers}, run the following command. Keep track of
+which host produced each JSON card.}
+{\small\begin{verbatim}
+/opt/janusd/janusd --server-card
+\end{verbatim}}
+Exchange only the public JSON cards through the authenticated SSH sessions.
+The cards contain no keys. Never copy the service credentials between hosts.
+\step{2}{On \ui{beta}, run the command below. Paste the complete JSON card
+from \ui{alpha} into standard input. Press Enter, then Ctrl+D on an empty
+line. Wait for the command to succeed before continuing.}
+{\small\begin{verbatim}
+/opt/janusd/janusd --accept-server
+\end{verbatim}}
+\step{3}{On \ui{alpha}, run the same command and supply the card from
+\ui{beta} in the same way. This admits beta to the Hive.}
+\sub{Check the server list}
+On an enrolled client, check that \ui{beta} appears under \ui{Servers} and
+the current selection stays unchanged. Janus reloads the configuration and
+refreshes the list automatically. Leave active work open. No manual settings
+changes or service restarts are needed.

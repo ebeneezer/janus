@@ -5,17 +5,22 @@
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU32, Ordering};
-
-static DIR_SEQ: AtomicU32 = AtomicU32::new(0);
-
-/// Creates a unique temp dir for one test (counter avoids stub clashes).
-pub fn temp_dir(name: &str) -> PathBuf {
-	let seq = DIR_SEQ.fetch_add(1, Ordering::Relaxed);
-	let dir = std::env::temp_dir().join(format!("janus-borg-test-{name}-{}-{seq}", std::process::id()));
-	let _ = fs::remove_dir_all(&dir);
-	fs::create_dir_all(&dir).expect("temp dir");
-	dir
+/// Drop the directory and its executable stubs when the test finishes.
+pub struct Scratch(tempfile::TempDir);
+impl std::ops::Deref for Scratch {
+	type Target = Path;
+	fn deref(&self) -> &Path {
+		self.0.path()
+	}
+}
+/// Own one private directory per invocation.
+pub fn temp_dir(name: &str) -> Scratch {
+	Scratch(
+		tempfile::Builder::new()
+			.prefix(&format!("janus-borg-test-{name}-"))
+			.tempdir()
+			.expect("temp dir"),
+	)
 }
 
 /// Writes an executable stub script with the given body.

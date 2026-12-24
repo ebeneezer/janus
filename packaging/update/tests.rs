@@ -12,9 +12,16 @@ async fn reject_tampering_downgrade_and_failed_release() -> Result<()> {
 	let path = tmp.path().join("key");
 	fs::write(&path, der)?;
 	let key = Public::load(&path)?;
+	let other = if cfg!(target_env = "musl") {
+		platform::GNU
+	} else {
+		platform::MUSL
+	};
+	let msg = [other, &5u64.to_be_bytes()].concat();
+	assert!(key.verify(&[server.sign(&msg).as_ref(), &msg].concat()).is_none());
 	let mut files = vec![];
 	for n in [1u64, 2, 4, 3, 9] {
-		let mut msg = version::TARGET.to_vec();
+		let mut msg = crate::janus_release::platform::TARGET.to_vec();
 		msg.extend(n.to_be_bytes());
 		let sig = server.sign(&msg);
 		if n == 9 {

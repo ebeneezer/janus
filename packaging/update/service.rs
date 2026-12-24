@@ -8,11 +8,14 @@ use std::{
 	time::Duration,
 };
 
-fn same(a: &Path, b: &Path) -> Result<bool> {
+pub(super) fn same(a: &Path, b: &Path) -> Result<bool> {
 	let (a, b) = (a.metadata()?, b.metadata()?);
 	Ok(a.dev() == b.dev() && a.ino() == b.ino())
 }
 pub(super) fn restart(live: &Path) -> Result<()> {
+	if cfg!(target_env = "musl") {
+		return super::openrc::restart(live);
+	}
 	let cmd = || Command::new("/usr/bin/systemctl");
 	if !cmd().args(["restart", "janusd.service"]).status()?.success() {
 		return Err("service restart failed".into());

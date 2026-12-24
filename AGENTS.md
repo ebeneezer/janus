@@ -4,6 +4,17 @@
 Read [the project goals](GOALS.md) first and apply them to every change.
 Maximize automation across the entire repository and throughout the project lifecycle.
 
+## Mandatory delegation policy
+
+Prefer subagents for independent work. Before starting parallel assignments,
+separate them by objective, ownership, evidence and acceptance criteria.
+Give each subagent a fresh context with the relevant maintainer decisions
+and a clearly bounded scope. Keep dependent changes and final integration
+under the lead agent's control. Review results before reporting completion.
+Do not carry instructions from one workstream into another without checking
+their scope. When asking the maintainer for a decision, recommend an option
+and explain its consequences.
+
 ## Before any implementation work
 
 1. Read ALL contract documents under `docs/contracts/` first.

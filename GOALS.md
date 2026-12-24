@@ -4,6 +4,7 @@
 Apply these goals to every change.
 
 - **Maximum automation.** Maximize automation across the entire Janus project. Apply this goal to every component and workflow, from development and testing through builds, deployment, operation and maintenance. Automate repeatable work wherever possible while preserving security and required maintainer approvals.
+- **Automatic manual updates.** Whenever a feature is introduced or changed, the assistant must update the English LaTeX user manual and any affected annotated screenshots without a separate maintainer request. Rebuild and review the PDF and commit it with the feature before release.
 - **Maximum speed.** Optimize janusd for maximum speed. Measure performance on representative workloads.
 - **Maximum security.** Encrypt all communication between janusd instances. Never fall back to plaintext.
 - **Database performance.** Maximize throughput and minimize latency when communicating with the database backend.
@@ -39,5 +40,6 @@ Use the production PostgreSQL server for database tests. Create disposable Janus
 - Follow the [update instructions](packaging/update/README.md) and verify
   signatures and rollback with disposable keys. The isolated updater uses
   the same janusd binary, removing one standalone file on migrated hosts.
+- Verify admission on the existing test Hive. An isolated setup cannot establish successful enrollment. Clean up generated test data after each run.
 - Keep the Hive test with two running clients. New servers must appear on
   both clients without restarting a service or changing the active server.

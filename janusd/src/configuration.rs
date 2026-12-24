@@ -24,6 +24,9 @@ pub(crate) struct Server {
 	#[serde(default)]
 	pub replicas: BTreeMap<String, std::net::SocketAddr>,
 	#[serde(default)]
+	pub replica_ca: crate::janus_client::file::Identity,
+	pub outbound_cert: Option<String>,
+	#[serde(default)]
 	pub repositories: BTreeMap<String, PathBuf>,
 	#[serde(default)]
 	pub retired: BTreeMap<String, crate::janus_host::Retired>,

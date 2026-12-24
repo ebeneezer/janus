@@ -12,6 +12,18 @@ pub(super) struct Choice {
 	pub(super) data: Bytes,
 }
 impl Choice {
+	pub(super) async fn online(&mut self, key: &Public, failed: u64) {
+		let check = super::github::fetch(self.number, failed, key);
+		match tokio::time::timeout(std::time::Duration::from_secs(45), check).await {
+			Ok(Ok(Some(bytes))) => {
+				self.consider(key, failed, Ok(bytes));
+				tracing::info!(release = self.number, "verified GitHub package");
+			}
+			Ok(Ok(None)) => {}
+			Ok(Err(e)) => tracing::warn!("GitHub release unavailable: {e}"),
+			Err(_) => tracing::warn!("GitHub release timed out"),
+		}
+	}
 	fn consider(&mut self, key: &Public, failed: u64, input: Result<Bytes>) {
 		if let Ok(data) = input
 			&& let Some(n) = key.verify(&data)

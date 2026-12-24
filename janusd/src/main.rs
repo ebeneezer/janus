@@ -34,9 +34,8 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
-	#[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
-	if std::env::args().skip(1).eq(["--update"]) {
-		return janus_release::update::run().await;
+	if let Some(result) = janus_host::pairing::command().await {
+		return result;
 	}
 	if std::env::args().skip(1).eq(["--trash"]) {
 		configuration::borg::detect(None).await;

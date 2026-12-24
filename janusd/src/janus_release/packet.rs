@@ -15,7 +15,7 @@ impl Public {
 	pub fn verify(&self, data: &[u8]) -> Option<u64> {
 		let sig = data.get(..64)?;
 		let message = data.get(64..)?;
-		let encoded = message.strip_prefix(b"janusd/linux-x86_64/v1\0")?.get(..8)?;
+		let encoded = message.strip_prefix(super::platform::TARGET)?.get(..8)?;
 		UnparsedPublicKey::new(&ED25519, self.0).verify(message, sig).ok()?;
 		Some(u64::from_be_bytes(encoded.try_into().ok()?))
 	}

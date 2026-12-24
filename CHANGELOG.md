@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.38 · Native Linux updates
+
+- Download signed GNU and musl builds from the same GitHub release.
+- Verify the build target before activation and check service recovery on OpenRC.
+- Pair servers using public identities and announce verified peers to enrolled clients.
+- Document Alpine server and client installation and release verification.
+
 ### 0.1.34 · Hive invitations
 
 - Create invitation keys from the gear beside a server in **Servers**.

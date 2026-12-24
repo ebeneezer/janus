@@ -9,6 +9,7 @@ mod create;
 pub(crate) use create::{Retired, can_create, maintenance, managed, process, prune, verify, worker};
 mod disk;
 mod member;
+pub(crate) mod pairing;
 pub(crate) use member::register;
 mod edit;
 mod format;

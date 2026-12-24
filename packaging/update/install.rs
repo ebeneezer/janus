@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
+	super::platform::TARGET,
 	Result, storage,
-	version::{self, MAX_BINARY, TARGET},
+	version::{self, MAX_BINARY},
 };
 use std::{
 	fs::{self, File, Permissions},
@@ -33,7 +34,7 @@ pub(super) async fn activate(home: &Path, failed: &Path, n: u64, data: &[u8]) ->
 	let stage = tempfile::tempdir_in(home)?;
 	let new = stage.path().join("after");
 	extract(data, &new)?;
-	if version::build(&new).await? != n {
+	if version::build(&new).await? != n || super::target::identify(&new).await? != TARGET {
 		return Err("version mismatch".into());
 	}
 	swap(home, failed, n, &new, super::service::restart)

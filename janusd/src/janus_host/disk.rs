@@ -11,13 +11,18 @@ pub(super) struct File {
 }
 impl File {
 	pub fn load() -> Result<Self> {
+		let file = Self::local()?;
+		if ACTIVE.borrow().as_ref() != Some(&file.cfg) {
+			return Err("Server settings pending or rejected. Reload.");
+		}
+		Ok(file)
+	}
+	pub fn local() -> Result<Self> {
 		let path = std::env::var_os("JANUSD_CONFIG").unwrap_or_else(|| "/etc/janusd.toml".into());
 		let path = fs::canonicalize(path).map_err(|_| "Missing server file.")?;
 		let raw = fs::read_to_string(&path).map_err(|_| "Cannot read server file.")?;
 		let cfg = Server::parse(&raw).map_err(|_| "Invalid server file.")?;
-		if ACTIVE.borrow().as_ref() != Some(&cfg) {
-			return Err("Server settings pending or rejected. Reload.");
-		}
+
 		let revision = format!("{:?}", digest(&SHA256, raw.as_bytes()));
 		Ok(Self {
 			path,
