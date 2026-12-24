@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.51 · Repository deletion
+
+- Keep the repository name and statistics visible above the deletion warning. Keep both confirmation controls together, including in narrow panes.
+- Delete managed repositories in place after validating their identity and clearing the catalog. No intermediate directory move or Trash access is required.
+
 ### 0.1.50 · Managed repository removal
 
 - Keep the current selection and task definition when creating a repository.

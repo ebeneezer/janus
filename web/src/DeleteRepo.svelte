@@ -22,10 +22,12 @@
  </button>
 {/snippet}
 {#if confirm===target}
- <small>{warning}</small>
- {@render icon(X,'Keep repository',()=>{confirm='';error=''})}
- {@render icon(Check,'Confirm deletion',remove)}
- {#if error}<small role="alert">{error}</small>{/if}
+ <div class="confirm" role="group" aria-label={warning}>
+  <small>{warning}</small>
+  {@render icon(X,'Keep repository',()=>{confirm='';error=''})}
+  {@render icon(Check,'Confirm deletion',remove)}
+  {#if error}<small role="alert">{error}</small>{/if}
+ </div>
 {:else}
  <span class="remove-action">
   {@render icon(Trash2,'Delete repository '+repo.name,()=>confirm=target)}
@@ -33,8 +35,9 @@
 {/if}
 <style>
  .fold{position:static}
- small{color:var(--danger);padding-inline:4px}
- [role=alert]{width:100%}
+ .confirm{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;padding:0 0 6px 9px}
+ small{color:var(--danger);overflow-wrap:anywhere}
+ [role=alert]{grid-column:1/-1;padding:6px 0}
  .remove-action{display:flex}
  @media(hover:hover){
   .remove-action{transition:opacity var(--transition-time)}

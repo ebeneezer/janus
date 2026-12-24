@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
 	super::{disk::File, save},
-	Result, Server, directory, receipt, trash,
+	Result, Server, directory,
 };
 mod storage;
 use crate::janus_index::erase::Writer;
@@ -20,9 +20,7 @@ pub(super) async fn run(file: &File, text: &str, name: &str, path: &Path, id: &s
 	let key = directory(&c.storage.key_exports)
 		.ok_or("Missing key directory.")?
 		.join(format!("{name}.key"));
-	if !storage::ready(&key, path) || !receipt::matches(&key, id) {
-		return Err("Check the repository key and storage permissions.");
-	}
+	storage::check(path, &key, id)?;
 	let mut db = Writer::open(&c.database)
 		.await
 		.map_err(|_| "Catalog writer unavailable.")?;
@@ -30,21 +28,23 @@ pub(super) async fn run(file: &File, text: &str, name: &str, path: &Path, id: &s
 		tracing::warn!(repo=name,reason=%e,"catalog deletion rejected");
 		"Cannot clear catalog. Check the indexer and deletion setup."
 	})?;
-	let dest = trash::destination(c, path, id)?;
-	storage::stage(path, &dest)?;
-	if let Err(e) = save::install(file, text, next).await {
-		storage::stage(&dest, path)?;
-		return Err(e);
-	}
+	save::install(file, text, next).await?;
 	if tx.commit().await.is_err() {
-		storage::rollback(file, text, path, &dest).await?;
+		storage::rollback(file, text).await?;
 		return Err("Catalog commit failed. Check the index.");
 	}
 	db.release();
+	let repo = path.to_owned();
 	let pin = id.to_owned();
-	tokio::task::spawn_blocking(move || storage::finish(&dest, &key, &pin))
+	let result = tokio::task::spawn_blocking(move || storage::finish(&repo, &key, &pin))
 		.await
-		.map_err(|_| "Repository cleanup interrupted.")??;
+		.map_err(|_| "Repository cleanup interrupted.")?;
+	if let Err(e) = result {
+		if super::trash::matches(path, id) {
+			storage::rollback(file, text).await?;
+		}
+		return Err(e);
+	}
 	tracing::info!(repo = name, "managed repository deleted");
 	Ok(json!({"removed":name}))
 }

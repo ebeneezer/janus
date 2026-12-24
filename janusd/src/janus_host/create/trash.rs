@@ -21,16 +21,3 @@ pub(super) fn bin(c: &Server) -> Result<PathBuf> {
 	}
 	Ok(trash)
 }
-
-pub(super) fn destination(c: &Server, path: &Path, id: &str) -> Result<PathBuf> {
-	if !matches(path, id) || path.join("lock.exclusive").symlink_metadata().is_ok() {
-		return Err("Repository busy or identity changed.");
-	}
-	let trash = bin(c)?;
-	fs::create_dir_all(&trash).map_err(|_| "Cannot open trash.")?;
-	let dest = trash.join(id);
-	if dest.symlink_metadata().is_ok() {
-		return Err("Already in trash.");
-	}
-	Ok(dest)
-}

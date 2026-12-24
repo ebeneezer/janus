@@ -19,7 +19,7 @@ sample="{pin}"
 	l
 }
 #[test]
-#[ignore = "private PostgreSQL and empty managed repositories"]
+#[ignore = "central test DB and Borg 1.4"]
 fn reuse() {
 	let l = setup();
 	let (_server, a) = l.pair();
@@ -32,9 +32,10 @@ fn reuse() {
 		a.catalog("repositories")["erase"][name].clone()
 	};
 	let delete = |token: &V| a.expect("DELETE", REPOS, &json!({"name":name,"confirm":token}), 200);
+	l.write("new/.trash", "guard");
 	let first = create();
 	let pin = l.pin("new/Demo-1.2");
-	assert!(first.is_string() && delete(&json!(name))["error"].is_string());
+	assert!(delete(&json!(name))["error"].is_string());
 	let key = "exports/Demo-1.2.key";
 	let data = l.text(key);
 	l.mkdir("new/Demo-1.2/lock.exclusive");
@@ -46,7 +47,7 @@ fn reuse() {
 	assert_eq!(l.pin("new/Demo-1.2"), pin);
 	assert_eq!(delete(&first), json!({"removed":name}));
 	assert!(!l.p(key).exists() && !l.p("new/Demo-1.2").exists());
-	assert!(!l.p(&format!("new/.trash/{pin}")).exists());
+	assert_eq!(l.text("new/.trash"), "guard");
 	assert_eq!(
 		l.sql("SELECT count(*) FROM catalog.repository WHERE name='Demo-1.2'"),
 		"0"
