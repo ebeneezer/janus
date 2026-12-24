@@ -6,6 +6,7 @@ Apply these goals to every change.
 - **Maximum speed.** Optimize janusd for maximum speed. Measure performance on representative workloads.
 - **Maximum security.** Encrypt all communication between janusd instances. Never fall back to plaintext.
 - **Database performance.** Maximize throughput and minimize latency when communicating with the database backend.
+- **Live configuration.** Avoid restarting any Janus service solely to apply configuration changes wherever possible. On Hive admission, notify all clients to refresh the server list automatically. Preserve the current selection and active work.
 - **Current frameworks.** Use the latest stable releases of all direct Rust and web dependencies for each build. Stop if they cannot be verified or used.
 
 ## Protected infrastructure
