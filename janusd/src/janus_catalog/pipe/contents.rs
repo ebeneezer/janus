@@ -49,3 +49,6 @@ pub(super) fn export(groups: Vec<Group>, v2: bool, out: impl Write) -> Result<()
 	tar.into_inner()?.flush()?;
 	Ok(())
 }
+
+#[cfg(test)]
+mod tests;

@@ -11,7 +11,14 @@ pub(super) fn copy(files: &mut Times, out: &mut tar::Builder<impl Write>, input:
 		if kind.is_dir() && path.ends_with(b"/") {
 			path.pop();
 		}
-		let Some(time) = files.remove(&path) else { continue };
+		let Some((skip, _)) = files.get_mut(&path) else {
+			continue;
+		};
+		if *skip > 0 {
+			*skip -= 1;
+			continue;
+		}
+		let (_, time) = files.remove(&path).unwrap();
 		if !kind.is_symlink() && !kind.is_file() && !kind.is_dir() {
 			return Err("unsupported item".into());
 		}

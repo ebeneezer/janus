@@ -6,7 +6,8 @@ use std::{
 	ffi::OsStr,
 	io::{BufRead, BufReader},
 };
-pub(super) type Times = HashMap<Vec<u8>, Option<i64>>;
+mod occurrences;
+pub(super) type Times = HashMap<Vec<u8>, (usize, Option<i64>)>;
 
 pub(super) fn verify(s: &Source, target: &OsStr, rows: Rows) -> Result<Times> {
 	let mut child = s
@@ -15,8 +16,7 @@ pub(super) fn verify(s: &Source, target: &OsStr, rows: Rows) -> Result<Times> {
 		.arg(target)
 		.spawn()?;
 	let mut input = BufReader::new(child.stdout.take().unwrap());
-	let mut pending: HashMap<_, _> = rows.into_iter().map(|(i, p, t)| (i, (p, t))).collect();
-	let mut times = Times::new();
+	let mut tracker = occurrences::Tracker::new(rows);
 	let mut id = Vec::new();
 	let mut path = Vec::new();
 	let mut i = 0;
@@ -28,12 +28,7 @@ pub(super) fn verify(s: &Source, target: &OsStr, rows: Rows) -> Result<Times> {
 			{
 				return Err("invalid archive inventory".into());
 			}
-			if let Some((p, t)) = pending.remove(&i) {
-				// Borg replaces invalid UTF-8 on display. Always check the raw tar name as well.
-				if (std::str::from_utf8(&p).is_ok() && p != path) || times.insert(p, t).is_some() {
-					return Err("invalid archive selection".into());
-				}
-			}
+			tracker.record(i, &path)?;
 			i += 1;
 			id.clear();
 			path.clear();
@@ -45,8 +40,8 @@ pub(super) fn verify(s: &Source, target: &OsStr, rows: Rows) -> Result<Times> {
 	}
 	let status = child.wait()?;
 	checked?;
-	if !status.success() || !pending.is_empty() {
+	if !status.success() {
 		return Err("incomplete inventory".into());
 	}
-	Ok(times)
+	tracker.finish()
 }
