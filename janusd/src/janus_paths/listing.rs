@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Item, Page, Query, access::*};
-use std::{collections::BTreeSet, os::fd::AsRawFd, path::Path};
+use std::{collections::BTreeSet, os::fd::AsFd, path::Path};
 const SIZE: usize = 96;
 
 pub(super) fn list(q: Query, roots: &str) -> Result<Page, ()> {
@@ -8,7 +8,7 @@ pub(super) fn list(q: Query, roots: &str) -> Result<Page, ()> {
 	let mut roots = roots.split(':').filter(|s| valid(s));
 	if q.path.is_empty() {
 		for s in roots {
-			let available = open(s).is_ok_and(|d| allowed(d.as_raw_fd(), ".", false, false));
+			let available = open(s).is_ok_and(|d| allowed(d.as_fd(), ".", false, false));
 			p.rows.push(Item {
 				name: s.into(),
 				file: false,
@@ -26,7 +26,8 @@ pub(super) fn list(q: Query, roots: &str) -> Result<Page, ()> {
 		return Ok(p);
 	}
 	let mut d = open(&q.path).map_err(|_| ())?;
-	let fd = d.as_raw_fd();
+	let dir = d.as_fd().try_clone_to_owned().map_err(|_| ())?;
+	let fd = dir.as_fd();
 	p.writable = allowed(fd, ".", false, true);
 	let filter = q.filter.to_lowercase();
 	let mut page = BTreeSet::new();

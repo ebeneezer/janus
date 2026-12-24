@@ -6,7 +6,7 @@
  import {bar,refreshTasks} from './taskbar.svelte'
  import {visible,editing} from './editing.svelte'
  import './records.css'
- import Record from './Record.svelte'
+ import TaskRecord from './Record.svelte'
  onMount(()=>{void refreshTasks();return observe()})
 </script>
 <footer class="zone tasklist">
@@ -21,7 +21,7 @@
     <button onclick={refreshTasks}>{bar.error} Retry</button>
    {:else}
     {#each bar.items.filter(visible) as row (row.server+':'+row.id+':'+row.revision)}
-     <Record {row}/>
+     <TaskRecord {row}/>
     {:else}
      <small>{editing.current?'Editing task…':'No tasks defined'}</small>
     {/each}
