@@ -15,6 +15,7 @@ pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::J
 		};
 		let local = db.clone();
 		workers.spawn(async move {
+			let mut after = 0;
 			loop {
 				if super::members::sync(&peer).await.is_err() {
 					tracing::warn!("member sync deferred")
@@ -22,7 +23,13 @@ pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::J
 				if pull(&peer, &local).await.is_err() {
 					tracing::warn!("profile synchronization deferred")
 				}
-				tokio::time::sleep(Duration::from_secs(15)).await;
+				match super::notice::next(&peer, after).await {
+					Ok(v) => after = v,
+					Err(_) => {
+						after = 0;
+						tokio::time::sleep(Duration::from_secs(15)).await;
+					}
+				}
 			}
 		});
 	}

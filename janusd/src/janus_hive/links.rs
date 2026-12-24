@@ -1,15 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Arc, BTreeMap, Remote};
-use std::sync::{OnceLock, RwLock};
-#[derive(Clone, Default)]
+use super::{Arc, BTreeMap, Remote, notice};
+use std::{
+	collections::btree_map::Entry,
+	sync::{OnceLock, RwLock},
+};
+use tokio::sync::watch;
+
+#[derive(Clone)]
 pub(crate) struct Hub {
 	links: Arc<RwLock<BTreeMap<String, Remote>>>,
 	first: Arc<OnceLock<String>>,
+	revision: watch::Sender<u64>,
+}
+impl Default for Hub {
+	fn default() -> Self {
+		Self {
+			links: Arc::default(),
+			first: Arc::default(),
+			revision: watch::channel(1).0,
+		}
+	}
 }
 impl Hub {
 	pub fn add(&self, name: String, p: Remote) {
+		let mut links = self.links.write().unwrap();
+		let Entry::Vacant(slot) = links.entry(name.clone()) else {
+			return;
+		};
 		self.first.get_or_init(|| name.clone());
-		self.links.write().unwrap().entry(name).or_insert(p);
+		slot.insert(p.clone());
+		drop(links);
+		self.revision.send_modify(|v| *v += 1);
+		tokio::spawn(super::subscription::listen(self.clone(), name, p));
 	}
 	pub fn peer(&self, name: &str) -> Option<Remote> {
 		self.links.read().unwrap().get(name).cloned()
@@ -19,5 +41,11 @@ impl Hub {
 	}
 	pub fn primary(&self) -> String {
 		self.first.get().cloned().unwrap_or_default()
+	}
+	pub(super) async fn changes(
+		axum::extract::State(h): axum::extract::State<Self>,
+		axum::extract::Query(c): axum::extract::Query<notice::Cursor>,
+	) -> super::Json<u64> {
+		notice::wait(&h.revision, c.after).await
 	}
 }

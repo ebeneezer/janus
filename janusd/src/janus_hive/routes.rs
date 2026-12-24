@@ -26,8 +26,8 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 			);
 		}
 	}
-	tokio::spawn(super::directory::poll(hub.clone()));
 	let app = super::admit::attach(Router::new())
+		.route("/api/client/peers/changes", get(Hub::changes))
 		.route(
 			"/api/health",
 			get(|| async { Json(serde_json::json!({"status":"ok"})) }),

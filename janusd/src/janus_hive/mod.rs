@@ -12,12 +12,14 @@ pub(crate) mod invite;
 mod join;
 mod members;
 mod mutate;
+pub(crate) mod notice;
 mod options;
 mod preferences;
 mod replication;
 mod routes;
 mod run;
 mod server;
+mod subscription;
 mod toggle;
 mod wire;
 

@@ -40,8 +40,11 @@ client, paste it into **Servers** and choose **Join Hive** within ten
 minutes. The client stores its own
 identity and verified server addresses in the same TOML. It retrieves
 personal settings and tasks directly from the servers. No SQL, standalone
-peer list, web root or client database is required. Manual client bootstrap
-edits take effect at restart.
+peer list, web root or client database is required. After admission, each
+server notifies subscribed Hive clients. They fetch the directory, verify
+new servers via mutual TLS and add them to the running client and open
+server lists. Existing selections and editors stay in place. Older servers
+use periodic discovery. Manual bootstrap edits still apply at startup.
 
 ## Server
 
