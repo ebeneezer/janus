@@ -8,6 +8,7 @@ mod changes;
 mod definitions;
 mod directory;
 mod discovery;
+pub(crate) mod expiry;
 mod forms;
 pub(crate) mod invite;
 mod join;

@@ -8,6 +8,7 @@ use axum::{extract::ConnectInfo, routing::post};
 pub(crate) fn attach(app: Router, cfg: &Server, workers: &mut tokio::task::JoinSet<()>) -> Result<Router> {
 	let app = super::members::share(cfg, super::feed::attach(app));
 	let db = Arc::new(Backend::new(cfg)?);
+	workers.spawn(super::expiry::watch(db.clone()));
 	replication::start(cfg, db.clone(), workers)?;
 	let app = super::directory::share(cfg, app).route("/api/hive/invite", post(super::invite::issue));
 	Ok(app.merge(Router::new().route("/api/hive/state", post(handle)).with_state(db)))
@@ -26,7 +27,7 @@ async fn handle(
 	let (h, id) = (store.name.as_str(), peer.1.as_str());
 	let result = match op {
 		Call::Preferences | Call::Update { .. } | Call::Replicate { .. } => preferences::handle(&db, h, id, op).await,
-		Call::Draft | Call::StoreDraft { .. } => forms::handle(&db, h, id, op).await,
+		Call::Draft | Call::StoreDraft { .. } => forms::handle(&db, &store, id, op).await,
 		_ => definitions::handle(&db, h, id, op).await,
 	};
 	drop(permit);

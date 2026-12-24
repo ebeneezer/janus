@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.40 · Draft consistency
+
+- Silently discard stale drafts on catalog generation changes. Keep saved tasks and archives.
+
 ### 0.1.38 · Native Linux updates
 
 - Download signed GNU and musl builds from the same GitHub release.

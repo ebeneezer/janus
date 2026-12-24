@@ -26,6 +26,7 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 					}
 					info["elapsed_ms"] = json!(t.elapsed().as_millis());
 					if changed {
+						crate::janus_hive::expiry::PUBLISHED.notify_one();
 						tracing::info!(repo=%name,change=%info,"catalog published")
 					} else {
 						tracing::debug!(repo=%name,elapsed_ms=%info["elapsed_ms"],"catalog unchanged")

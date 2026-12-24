@@ -6,6 +6,7 @@ use tokio_postgres::{Client, Config, NoTls};
 pub(super) struct Backend {
 	pub name: String,
 	config: Config,
+	pub reader: Config,
 	pub permits: tokio::sync::Semaphore,
 }
 
@@ -17,6 +18,7 @@ impl Backend {
 			.connect_timeout(Duration::from_secs(3));
 		Ok(Self {
 			name: cfg.name.clone(),
+			reader: crate::janus_catalog::generation::reader(cfg)?,
 			config,
 			permits: tokio::sync::Semaphore::new(5),
 		})

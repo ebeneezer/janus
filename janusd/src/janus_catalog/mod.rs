@@ -8,6 +8,7 @@ mod database;
 pub(crate) mod devices;
 mod dial;
 mod export;
+pub(crate) mod generation;
 mod identities;
 mod inventory;
 pub(crate) mod listener;

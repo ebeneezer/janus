@@ -4,6 +4,7 @@ import {request,type Client} from './api'
 import {ui,select} from './state.svelte'
 import {tree,open,type Server} from './servers.svelte'
 import {inventory} from './peers'
+import {expireDraft} from './expireDraft'
 import {loadDraft} from './draftSync'
 export async function refresh(){
 	if(ui.busy||ui.loading&&ui.client)return
@@ -15,6 +16,7 @@ export async function refresh(){
 			try{
 				const info=await inventory(name)
 				await loadDraft(name)
+				expireDraft(name,info.repos)
 				return {name,...info}
 			}catch{return {name,repos:[],series:undefined,canCreate:false}}
 		}))

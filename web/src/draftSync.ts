@@ -12,6 +12,12 @@ export async function loadDraft(name:string){
 	restore(name,record)
 	writers.set(name,{saved:JSON.stringify(snapshot(name)),pending:Promise.resolve()})
 }
+export function discard(name:string){
+	const w=writers.get(name)
+	if(!w)return
+	clearTimeout(w.timer)
+	w.saved='null'
+}
 export function sync(name:string){
 	const w=writers.get(name)
 	if(!w)return

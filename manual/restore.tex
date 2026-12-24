@@ -7,12 +7,17 @@ across the indexed archives and shows their latest occurrences.}
 \ui{Filters} for field-specific criteria. Clear the filter to return to the
 tree. Use \ui{Load more} when a result continues beyond one page.}
 \step{3}{Open a file with a version count to compare occurrences.
-Select the required version by archive time and metadata. A new backup
-does not change the occurrence you picked.}
+Choose the version by archive time and metadata. Check the archive
+time again if you need to repeat your selection.}
 \step{4}{Tick files or whole folders. Review the selection count, sizes and
 repositories. Selections can span repositories on the same server.
-Switching the active server can expose a different draft.}
+Each client keeps a separate restore draft for each server.}
 \step{5}{Choose \ui{Details} to review paths and enter the destination.
 Use \ui{Edit selection} to return without starting anything.}
-\hint{If Janus reports a stale selection, refresh the catalog and select
-again. A saved reference cannot restore an archive already removed from Borg.}
+\hint{\textbf{Why did my selection disappear?} Until you save the draft as a
+task, Janus checks the catalog generation recorded for each selected item.
+If even one item refers to an outdated generation, Janus automatically
+discards the entire draft for that client and server without showing a
+message. Drafts on other servers or clients, saved tasks and archives
+remain unchanged. Select the items again from the current catalog.}
+A saved task cannot restore an archive already removed from Borg.
