@@ -2,8 +2,10 @@
 <script lang="ts">
 	import {X} from '@lucide/svelte'
 	import type {Picker} from './picker.svelte'
+import BackupSize from "./BackupSize.svelte"
 	let {p}:{p:Picker}=$props()
 </script>
+<BackupSize paths={p.selected.join("\n")}/>
 <details>
 	<summary>{p.selected.length} selected</summary>
 	<div class="localrows">

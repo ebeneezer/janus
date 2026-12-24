@@ -6,7 +6,7 @@
 	import {ui,refresh} from './state.svelte'
 	import {layout} from './layout.svelte'
 	import Pane from './Pane.svelte'
- import {folded} from './panes.svelte'
+ import {folded,reserve} from './panes.svelte'
  import Toolbar from './Toolbar.svelte'
 	import Forest from './Forest.svelte'
 	import Workspace from './Workspace.svelte'
@@ -27,8 +27,8 @@
 	{#if ui.settings}<Settings/>{/if}
 	{#if ui.error}<div role="alert">{ui.error}</div>{/if}
 	<div class="desk"
-  style:--l={folded('left')?'54px':'min('+layout.left+'px,25%)'}
-  style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%)'}
+  style:--l={folded("left")?"54px":folded("mid")&&folded("right")?"minmax(0,1fr)":"min("+layout.left+"px,calc(100% - "+reserve()+"px))"}
+  style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%,calc(100% - var(--l) - 290px))'}
   style:--r={folded('right')?'54px':'minmax(0,1fr)'}>
   <Pane name={serversTitle} field="left"><Forest title={serversTitle}/></Pane>
   <Split field="left"/>

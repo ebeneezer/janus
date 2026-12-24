@@ -10,12 +10,16 @@ fn restores() {
 	l.borg(&["create", "-C", "none", "./repo::trial", "probe"]);
 	let list = decode(&l.borg(&["list", "--json", "./repo"]));
 	let archive = list["archives"][0]["id"].as_str().unwrap();
-	output(l.psql().args([
-		"-v",
-		&format!("hash={archive}"),
-		"-f",
-		&format!("{ROOT}/tests/linux/fixture.sql"),
-	]));
+	output(
+		l.psql().args([
+			"-v",
+			&format!("hash={archive}"),
+			"-f",
+			l.script(Path::new(&format!("{ROOT}/tests/linux/fixture.sql")))
+				.to_str()
+				.unwrap(),
+		]),
+	);
 	l.write(server::CONFIG, l.local());
 	let pair = l.pair();
 	let a = &pair.1;

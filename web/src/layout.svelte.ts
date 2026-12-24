@@ -12,7 +12,7 @@ export async function loadLayout() {
 		const saved = await request<typeof defaults|null>('client/workspace')
 		if (!saved) return
 		if (['auto','dark','light'].includes(saved.theme)) layout.theme = saved.theme
-		if (saved.left>=205 && saved.left<=405) layout.left = saved.left
+		if (saved.left>=205 && saved.left<=65535) layout.left = saved.left
 		if (saved.mid>=300 && saved.mid<=540) layout.mid = saved.mid
 	} catch(e) { ui.error=String(e) }
 }

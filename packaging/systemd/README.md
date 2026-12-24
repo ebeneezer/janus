@@ -60,7 +60,7 @@ peer list, web root or client database is required. After admission, each
 server notifies subscribed Hive clients. They fetch the directory, verify
 new servers via mutual TLS and add them to the running client and open
 server lists. Existing selections and editors stay in place. Older servers
-use periodic discovery. Manual bootstrap edits still apply at startup.
+without an event endpoint appear unavailable. Manual bootstrap edits still apply at startup.
 
 ## Server
 

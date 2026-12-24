@@ -3,7 +3,6 @@ use super::*;
 impl Lab {
 	pub(super) fn catalog() -> Self {
 		let l = Self::database();
-		l.sql("CREATE ROLE janusd_indexer LOGIN;CREATE ROLE janusd_reader");
 		let mut cmd = l.psql();
 		for dir in ["catalog", "browse"] {
 			let mut files = fs::read_dir(format!("{ROOT}/sql/{dir}"))
@@ -13,12 +12,13 @@ impl Lab {
 			files.sort();
 			for f in files {
 				if f.extension().is_some_and(|v| v == "sql") {
-					cmd.arg("-f").arg(f);
+					cmd.arg("-f").arg(l.script(&f));
 				}
 			}
 		}
 		for name in ["lookup", "projection", "clocks", "grants"] {
-			cmd.arg("-f").arg(format!("{ROOT}/sql/indexer/{name}.sql"));
+			cmd.arg("-f")
+				.arg(l.script(Path::new(&format!("{ROOT}/sql/indexer/{name}.sql"))));
 		}
 		output(&mut cmd);
 		l.borg(&["init", "--encryption=none", "./repo"]);
@@ -31,10 +31,7 @@ impl Lab {
 		);
 		let cfg = self.local().replace(
 			"[database]",
-			&format!(
-				"[database]\nindexer=\"host={} dbname=one user=janusd_indexer\"",
-				self.base()
-			),
+			&format!("[database]\nindexer=\"{}\"", self.dsn("one", "indexer")),
 		);
 		self.write(
 			server::CONFIG,
@@ -43,12 +40,13 @@ impl Lab {
 	}
 	pub(super) fn indexer(&self) -> Node {
 		let root = self.base();
+		let dsn = self.dsn("one", "indexer");
 		self.write(
 			"server.toml",
 			format!(
 				r#"name="lab"
 [database]
-indexer="host={root} dbname=one user=janusd_indexer"
+indexer="{dsn}"
 [repositories]
 sample="{root}/repo"
 [indexer]

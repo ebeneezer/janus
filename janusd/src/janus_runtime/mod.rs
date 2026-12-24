@@ -10,7 +10,7 @@ type Result<T> = std::result::Result<T, crate::BoxError>;
 pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Result<()> {
 	let mut stamp = file::stamp();
 	crate::configuration::borg::detect(Some(&stats)).await;
-	tokio::spawn(crate::janus_host::hourly());
+	tokio::spawn(crate::janus_host::maintenance());
 	tokio::spawn(crate::janus_host::worker());
 	let mut cfg = Server::load()?;
 	file::check(&cfg)?;

@@ -6,7 +6,7 @@ main{max-width:1680px;margin:auto;min-height:100dvh;display:flex;flex-direction:
 .status{margin-right:12px}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--danger)}
 .status .up{background:#39b189;box-shadow:0 0 0 4px var(--pale)}
-.desk{display:grid;flex:1;grid-template-columns:min(var(--left),25%) 6px min(var(--mid),32%) 6px minmax(0,1fr)}
+.desk{display:grid;flex:1;grid-template-columns:var(--left) 6px min(var(--mid),32%) 6px minmax(0,1fr)}
 .zone{min-width:0;padding:18px 14px}
 section{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
 h2{padding:0 17px;min-height:51px;font-size:14px;border-bottom:1px solid var(--line)}

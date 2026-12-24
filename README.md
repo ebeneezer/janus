@@ -7,6 +7,8 @@ Janus is a web interface for exploring [Borg Backup](https://www.borgbackup.org/
 archives. Its file tree shows the latest occurrence of each path. A restore job
 keeps the exact version the user picked, even when a new backup arrives.
 
+[User manual and LaTeX build instructions](manual/README.md)
+
 ## Development status
 
 Pre-alpha. One Rust executable runs the server by default. With

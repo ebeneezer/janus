@@ -27,4 +27,15 @@ REVOKE ALL ON SCHEMA hive FROM PUBLIC;
 GRANT USAGE ON SCHEMA hive TO janusd_state;
 GRANT SELECT, INSERT, UPDATE ON hive.preference TO janusd_state;
 GRANT SELECT, INSERT, UPDATE, DELETE ON hive.definition,hive.draft TO janusd_state;
+-- Existing state databases can apply just the following table and grant.
+CREATE TABLE IF NOT EXISTS hive.maintenance (
+ server text NOT NULL,
+ job text NOT NULL CHECK (job IN ('compact','prune')),
+ span bigint NOT NULL,
+ due bigint NOT NULL,
+ claimed boolean NOT NULL DEFAULT false,
+ report jsonb,
+ PRIMARY KEY (server,job)
+);
+GRANT SELECT, INSERT, UPDATE ON hive.maintenance TO janusd_state;
 COMMIT;

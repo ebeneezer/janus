@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Each enrolled server has an independent poll loop. Leases are stored on the server.
 mod api;
-mod backup;
+pub(crate) mod backup;
 mod claims;
 mod cron;
 mod link;

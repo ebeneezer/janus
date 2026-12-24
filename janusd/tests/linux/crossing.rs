@@ -11,7 +11,7 @@ pub(super) fn check(l: &Lab, a: &Node) {
 	assert_eq!(row.trim(), "locked");
 	a.arm();
 	until(15, || {
-		l.sql("SELECT count(*) FROM pg_stat_activity WHERE application_name='janusd-reader' AND wait_event_type='Lock'")
+		l.sql("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND application_name='janusd-reader' AND wait_event_type='Lock'")
 			== "2"
 	});
 	l.replace(server::CONFIG, format!("{}extra=\"{}/repo\"\n", l.config(), l.base()));

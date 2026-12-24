@@ -10,6 +10,7 @@ use serde_json::Value;
 use std::time::Duration;
 
 pub(crate) fn client(app: Router, hub: Hub) -> Router {
+	let app = super::create::compact::client(app, hub.clone());
 	let handler = get(read).put(write).layer(axum::extract::DefaultBodyLimit::max(65536));
 	super::create::client(super::check::client(app, hub.clone()), hub.clone())
 		.merge(Router::new().route("/api/client/hosts/{name}", handler).with_state(hub))

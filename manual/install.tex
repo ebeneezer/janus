@@ -1,0 +1,35 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{install}{01 \quad / \quad INSTALLATION}{Build and install the server}
+The server owns the repositories, the Borg process and the SQL connections.
+The client runs tasks and serves the browser. Both use the same executable.
+Install one profile per machine.
+\sub{Build once on Linux}
+Install a stable Rust toolchain with edition 2024 support, a C build toolchain,
+CMake, curl, Node.js and npm. From the repository root run
+{\small\begin{verbatim}
+(cd web && npm ci && npm run build)
+(cd janusd && cargo build --release --locked)
+janusd/target/release/janusd --help
+\end{verbatim}}
+Each build checks the live registries. Resolve outdated pins or network
+errors before continuing. Copy the binary and matching service template
+to the intended host. Use a build matching the target architecture and
+C library. Alpine requires a compatible build and OpenRC service.
+\sub{Prepare a fresh Debian host}
+Install Borg 1.4 for the full workflow. Verify \texttt{borg --version} as
+the service user. Run the following as root on a fresh system from a
+matching checkout. Keep any existing configuration and keys.
+{\small\begin{verbatim}
+useradd --system --create-home --home-dir /var/lib/janusd janusd
+install -D -m755 janusd/target/release/janusd /opt/janusd/janusd
+install -d -m770 -o root -g janusd /etc/janusd.d
+install -d -m700 /etc/janusd
+install -m644 packaging/systemd/janusd.service \
+  /etc/systemd/system/janusd.service
+\end{verbatim}}
+\sub{Before first start}
+Provide the exact mounts, cache, relay directory and credentials referenced
+by the unit. Check that the service account can traverse every parent.
+Give only the Janus service and trusted administrators direct repository access.
+\hint{Complete page 3 before starting. Borg 2 is experimental. Web backups,
+indexing and the complete restore workflow currently require Borg 1.4.}

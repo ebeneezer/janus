@@ -15,7 +15,7 @@ impl Layout {
 	pub fn valid(&self) -> bool {
 		self.schema_version == 1
 			&& matches!(self.theme.as_str(), "auto" | "dark" | "light")
-			&& (205..=405).contains(&self.left)
+			&& self.left >= 205
 			&& (300..=540).contains(&self.mid)
 	}
 }

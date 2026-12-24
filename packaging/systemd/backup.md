@@ -59,13 +59,35 @@ Only pinned repository IDs may be moved. Managed repositories use their
 own .trash and key receipts. The default expiry is 30 days. Zero suspends
 automatic removal. Key exports and catalog history remain.
 
-## Archive pruning
+## Server maintenance
 
-The server checks archive retention hourly. The repository_ids table maps
-each repository name to its Borg ID. New repositories are pinned at creation.
-Run janusd --check-prune under the service account to check filesystem
-access and Borg IDs without removing archives.
+Open the server gear and expand Repository maintenance. All three values
+use whole days from 0 through 3650. The existing backup.prune_days is the
+retention window. Set backup.prune_interval_days to schedule pruning.
+Both values must be positive for automatic deletion. Older settings only
+supply the retention window. Explicitly set the interval after upgrading.
+Use backup.compact_days for independent space reclamation. Zero disables
+that schedule. An interval starts on activation or change and survives
+restart. At most one missed run per schedule is claimed on recovery.
+A failed run remains visible until the next attempt.
 
-Auto-Prune is disabled at zero. A positive day count applies to every
-repository. Borg retains archives within the window and at least the last archive
-per repository. This is independent of Trash. Pruning does not run compact.
+On an existing state database apply just the idempotent hive.maintenance
+table and grant at the end of janusd/sql/state.sql as owner. Adjust the
+grant for site-specific role names. Never reinitialize a populated database.
+A missing schema prevents scheduling. No cron service is required.
+
+Verify all repository_ids and filesystem rights with janusd --check-prune.
+Keep an independent recovery key. Manual janusd --prune still requires a
+positive retention period. Borg 1.4 keeps at least one archive per repository.
+Borg 2.0.0b25 retains a fallback per archive name and host. Check grouping
+before enabling pruning on a repository with several sources.
+
+Compact now uses threshold zero on the saved server. Scheduled compaction
+uses Borg defaults. Neither operation triggers pruning. Reclaimed bytes are
+measured as the change in allocated regular-file blocks. Other writes and
+storage snapshots can affect the result. Do not infer Ceph pool usage from it.
+New repositories have no append-only flag enabled. A legacy append-only
+repository is reported as skipped. Borg 2 compaction ends undelete recovery.
+
+During source selection the client previews regular-file bytes before
+compression. Descendants of selected directories are counted once.

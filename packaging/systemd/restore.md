@@ -53,6 +53,6 @@ See [Backup](backup.md) for archive creation on registered repositories.
 
 From `janusd/`, follow the [Linux integration instructions](../../janusd/tests/linux/README.md)
 and run `cargo test --release --locked --test linux -- --ignored runner:: backup::`.
-This uses a private SQL cluster, TLS identities and isolated Borg archives.
+This uses dedicated test databases on the central SQL host, TLS identities and isolated Borg archives.
 It checks parallel restores, replacement, duplicate starts, cancellation,
 recurrence and exact symbolic link targets and timestamps.

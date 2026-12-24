@@ -6,7 +6,7 @@ mod policy;
 pub(crate) use access::access;
 pub(crate) use policy::Policy;
 mod create;
-pub(crate) use create::{Retired, can_create, hourly, managed, process, prune, verify, worker};
+pub(crate) use create::{Retired, can_create, maintenance, managed, process, prune, verify, worker};
 mod disk;
 mod member;
 pub(crate) use member::register;
@@ -29,7 +29,7 @@ pub(crate) fn activated(c: &Server) {
 	crate::janus_hive::notice::activated(c, old.as_ref());
 }
 pub(crate) fn server(app: Router) -> Router {
-	create::server(check::server(app)).route(
+	create::server(create::compact::server(check::server(app))).route(
 		"/api/host",
 		get(read).put(write).layer(axum::extract::DefaultBodyLimit::max(65536)),
 	)

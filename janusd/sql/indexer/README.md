@@ -35,7 +35,7 @@ File pins require the selected occurrence. Disable indexing by setting
 
 From `janusd/`, run `cargo test --release --locked --test linux -- --ignored indexer:: scale:: shrink::`.
 The [Linux integration instructions](../../tests/linux/README.md) describe
-the required tools. These tests create private PostgreSQL clusters and
+the required tools. These tests use the central PostgreSQL server with dedicated test databases and
 disposable Borg repositories.
 
 ## Folder metrics

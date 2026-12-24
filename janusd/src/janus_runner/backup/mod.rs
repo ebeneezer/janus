@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Write framed file data to a bounded pipe. A clean end marker precedes commit.
+pub(crate) mod estimate;
 mod pack;
 mod scan;
 mod walk;

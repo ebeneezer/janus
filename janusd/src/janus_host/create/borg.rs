@@ -25,7 +25,7 @@ pub(super) async fn init(repo: &Path, cfg: &crate::configuration::Server) -> Res
 		return Err("Borg 1.4 is required.");
 	}
 	let mut init = command(cfg)?;
-	init.args(["init", "--append-only", "--encryption=repokey-blake2"]);
+	init.args(["init", "--encryption=repokey-blake2"]);
 	let quota = cfg.backup.quota_gb;
 	if quota > 0 {
 		init.arg(format!("--storage-quota={quota}G"));

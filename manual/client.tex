@@ -1,0 +1,39 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{client}{03 \quad / \quad INSTALLATION}{Install the client}
+Use the same Janus build as the server. On a separate Debian machine
+repeat the account, binary and settings-directory steps on page 2.
+Install \texttt{packaging/systemd/client.service} as
+\texttt{/etc/systemd/system/janusd.service} instead of the server unit.
+The supplied client unit requires Tailscale, a mounted \texttt{/data} and
+a writable \texttt{/srv/janus}. Review its filesystem permissions first.
+\sub{Choose the permitted folders}
+Create \texttt{/etc/janusd.d/client.toml} with these example settings.
+Use your own Tailscale IPv4 address. The service checks the address when
+\texttt{tailscale} is enabled. Separate multiple roots with a colon.
+{\small\begin{verbatim}
+bind = "100.100.10.20:8420"
+tailscale = true
+backup_roots = "/data/Projects:/data/Documents"
+restore_roots = "/srv/janus"
+[servers]
+\end{verbatim}}
+\sub{Activate a new client}
+{\small\begin{verbatim}
+cd /etc/janusd.d
+chown janusd:janusd client.toml
+chmod 600 client.toml
+ln -s /etc/janusd.d/client.toml /etc/janusd.toml
+systemctl daemon-reload
+systemctl enable --now janusd
+systemctl status janusd
+\end{verbatim}}
+Open \texttt{http://100.100.10.20:8420/} using your actual address.
+Restrict access to trusted devices. For a local test use loopback and
+disable the Tailscale address check. Never publish this UI to the Internet.
+\hint{The browser controls the machine running the client. Source paths
+and restore paths are on that machine. The client needs neither the
+database login nor the Borg passphrase.}
+\sub{First member}
+A new Hive needs an administrator-provisioned client certificate and matching
+server trust before it can issue invitations. An empty client can join an
+existing Hive as described on the next page.

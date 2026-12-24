@@ -1,0 +1,20 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{workspace}{05 \quad / \quad ORIENTATION}{Choose your workspace}
+\pic{overview}{\linewidth}{\pin{.04}{.655}{1}\pin{.212}{.725}{2}\pin{.57}{.647}{3}\pin{.946}{.905}{4}\pin{.40}{.13}{5}}
+\step{1}{Filter \ui{Servers} by name. Select a server to see its repositories.
+The gear on its row opens that server's settings. Janus detects Borg locally.
+A grey row is unavailable.}
+\step{2}{Drag the divider beside the server pane or focus it and use
+the arrow keys. Collapse both neighbouring panes to give Servers all
+remaining space. Restore a pane to return to the saved split.}
+\step{3}{Choose a repository. Check the last backup, file count and logical
+size. Use the indexer refresh control to request a check on a Borg 1.4
+server with indexing enabled.}
+\step{4}{Use the top-right gear for \ui{Client settings}. Refresh in the
+toolbar reloads the inventory. The plus in Repositories creates an encrypted
+repository when managed storage is available.}
+\step{5}{The bottom panel holds saved tasks. Select a task to inspect its
+sources or destination before running it.}
+\hint{The host editor also contains log level, network members and storage
+settings. Renaming a server or changing its address can interrupt access.
+Check certificates and existing task references first.}

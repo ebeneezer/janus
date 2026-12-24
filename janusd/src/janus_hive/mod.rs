@@ -10,6 +10,7 @@ mod directory;
 mod forms;
 pub(crate) mod invite;
 mod join;
+pub(crate) mod maintenance;
 mod members;
 mod mutate;
 pub(crate) mod notice;

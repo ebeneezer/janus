@@ -14,3 +14,8 @@ export function folded(field:Field){
 	if(field==="left"&&tree.configure)return !!panes.left
  return empty(field)||(panes[field]??!!(editing.current||ui.active))
 }
+
+// Leave room only for visible neighbours, their rails and both dividers.
+export function reserve(){
+ return 12+(folded('mid')?54:300)+(folded('right')?54:300)
+}

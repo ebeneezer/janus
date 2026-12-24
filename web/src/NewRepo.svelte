@@ -30,7 +30,7 @@
  {#if error||taken}
   <small role="alert">{error||'Name already in use.'}</small>
  {:else}
-  <small>{ui.busy?'Creating…':name&&!valid?'Start with A–Z or 0–9. Use letters, digits, dots, hyphens or underscores.':'Encrypted · Append only'}</small>
+  <small>{ui.busy?'Creating…':name&&!valid?'Start with A–Z or 0–9. Use letters, digits, dots, hyphens or underscores.':'Encrypted · Managed by Janus'}</small>
  {/if}
 </form>
 <style>

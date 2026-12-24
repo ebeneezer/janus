@@ -33,6 +33,7 @@ sample="{pin}"
 	encrypted::check(&l, &a, name);
 	assert_eq!(l.text("repo/config"), original);
 	retention::prune(&l, &a, name);
+	maintenance::check(&l, &a, name);
 	policy::remove(&l, &a, name);
 	drop(a);
 	drop(s);

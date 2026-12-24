@@ -1,0 +1,19 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{backup}{06 \quad / \quad BACKUP}{Back up a folder}
+\pic{backup}{\linewidth}{\pin{.51}{.813}{1}\pin{.82}{.598}{2}\pin{.50}{.51}{3}\pin{.604}{.36}{4}\pin{.86}{.256}{5}}
+\step{1}{Select a Borg 1.4 repository and choose \ui{Backup}. Give the task
+a name that identifies its source and purpose.}
+\step{2}{Choose \ui{Browse}, select files or folders, review the selection
+and choose \ui{Use selection}. Alternatively enter one absolute path per line.
+The client must be able to read the complete tree.}
+\step{3}{Wait for \ui{Backup size}. This is the logical size of regular
+files. Selecting a folder and a child counts that child once. Links are
+stored as links. Physical storage depends on compression and deduplication.
+Check the destination before continuing.}
+\step{4}{Leave \ui{Now} selected or set \ui{Date \& time}. Use \ui{Repeat}
+for recurring work.}
+\step{5}{\ui{Start now} saves and starts the task. \ui{Schedule backup}
+queues it for later. Check the task result and the indexed files.}
+\hint{Keep an independent recovery key. Pause writers or use a consistent
+snapshot for changing data. Hard links are read independently. ACLs,
+extended attributes and special files are outside the current backup format.}

@@ -1,66 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Hourly server-side retention.
-use super::{Result, Server, borg};
-use std::path::Path;
-
-pub(crate) async fn hourly() {
-	loop {
-		let delay = 3600 - chrono::Utc::now().timestamp().rem_euclid(3600);
-		tokio::time::sleep(std::time::Duration::from_secs(delay as u64)).await;
-		if let Ok(file) = super::super::disk::File::load()
-			&& file.cfg.backup.prune_days > 0
-			&& let Err(e) = run(false).await
-		{
-			tracing::warn!(%e,"prune deferred")
-		}
-	}
-}
-
+//! Dedicated CLI entry point. The scheduler uses the same validated jobs.
+use super::{Result, Server, jobs, scope};
 pub(crate) async fn run(check: bool) -> Result<()> {
-	let c = Server::load().map_err(|_| "Cannot load server settings.")?;
-	if janusd::janus_borg::probe_version("borg", janusd::janus_borg::BorgSeries::V1_4)
-		.await
-		.is_err()
-	{
-		return Err("Pruning requires Borg 1.4.");
-	}
-	let days = c.backup.prune_days;
-	if !check && days == 0 {
+	let c = Server::load().map_err(|_| "Cannot load settings.")?;
+	if !check && c.backup.prune_days == 0 {
 		return Ok(());
 	}
-	super::scope::verify(&c, true)?;
-	let mut failed = false;
-	for (name, path) in &c.repositories {
-		if check {
-			tracing::info!(repo=%name,"verified pruning access");
-			continue;
-		}
-		if Server::load().ok().as_ref() != Some(&c) {
-			return Err("Configuration changed. Retry on next pass.");
-		}
-		if prune(path, &c).await {
-			tracing::info!(repo=%name,days,"archive retention checked")
-		} else {
-			failed = true;
-			tracing::warn!(repo=%name,"archive retention failed")
-		}
+	scope::verify(&c, true)?;
+	if check {
+		return Ok(());
 	}
-	if failed {
-		return Err("One or more repositories failed.");
+	if jobs::run(&c, false, true).await?["failed"] == true {
+		return Err("Prune failed.");
 	}
 	Ok(())
 }
 
-async fn prune(path: &Path, c: &Server) -> bool {
-	let p = &c.backup;
-	let Ok(mut cmd) = borg::command(c) else { return false };
-	cmd.arg("prune")
-		.arg("--umask=0007")
-		.arg(format!("--keep-within={}d", p.prune_days))
-		.arg("--keep-last=1")
-		.arg(format!("--lock-wait={}", p.lock_seconds))
-		.arg(path)
-		.output()
-		.await
-		.is_ok_and(|r| r.status.success())
+pub(super) fn rules(two: bool, days: u32) -> Result<[String; 2]> {
+	if days == 0 {
+		return Err("Retention disabled.");
+	}
+	Ok(if two {
+		[format!("--keep={days}d"), "--keep-secondly=1".into()]
+	} else {
+		[format!("--keep-within={days}d"), "--keep-last=1".into()]
+	})
+}
+#[cfg(test)]
+mod tests {
+	use super::*;
+	#[test]
+	fn retention_is_not_the_interval() {
+		for two in [true, false] {
+			assert!(rules(two, 0).is_err())
+		}
+		assert_eq!(rules(true, 90).unwrap(), ["--keep=90d", "--keep-secondly=1"]);
+		assert_eq!(rules(false, 90).unwrap(), ["--keep-within=90d", "--keep-last=1"]);
+	}
 }

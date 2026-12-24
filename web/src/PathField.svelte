@@ -3,6 +3,7 @@
 	import {tick} from 'svelte'
 	import {FolderOpen} from '@lucide/svelte'
 	import LocalPicker from './LocalPicker.svelte'
+import BackupSize from "./BackupSize.svelte"
 	let {host,backup,path=$bindable(),picking=$bindable()}:
 		{host:string,backup:boolean,path:string,picking:boolean}=$props()
 	let browse=$state<HTMLButtonElement>()
@@ -29,6 +30,7 @@
 				<FolderOpen size={16}/>Browse
 			</button>
 		</div>
+        {#if backup}<BackupSize paths={path}/>{/if}
 		{#if !backup}<small>Keep folder structure. Stop on conflicts.</small>{/if}
 	{/if}
 </div>

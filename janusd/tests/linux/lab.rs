@@ -2,13 +2,13 @@
 use super::*;
 pub(super) struct Lab {
 	pub(super) root: tempfile::TempDir,
-	pub(super) db: bool,
+	pub(super) db: Vec<String>,
 }
 impl Lab {
 	pub(super) fn new() -> Self {
 		Self {
 			root: tempfile::tempdir().unwrap(),
-			db: false,
+			db: Vec::new(),
 		}
 	}
 	pub(super) fn p(&self, name: &str) -> PathBuf {
@@ -40,8 +40,6 @@ impl Lab {
 		}
 		c.env("HOME", self.base())
 			.env("LC_ALL", "C.UTF-8")
-			.env("PGHOST", self.base())
-			.env("PGUSER", "lab")
 			.env("PGOPTIONS", "-c jit=off")
 			.env("TOKIO_WORKER_THREADS", "2")
 			.env("BORG_BASE_DIR", self.p("borg"))

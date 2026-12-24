@@ -1,0 +1,32 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,tikz,fancyhdr}
+\usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage[bookmarksopen,colorlinks,linkcolor=teal,pdftitle={Janus User Manual}]{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{183636}
+\definecolor{jade}{HTML}{007766}
+\definecolor{rust}{HTML}{B74424}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\bfseries JANUS \quad / \quad USER MANUAL}
+\fancyhead[R]{\small 0.1.37 \quad PRE-ALPHA}
+\fancyfoot[L]{\small\color{jade}\hyperlink{start}{Return to guide}}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\raggedright
+\input{style}
+\begin{document}\color{ink}
+\input{start}
+\input{install}
+\input{storage}
+\input{client}
+\input{join}
+\input{workspace}
+\input{backup}
+\input{restore}
+\input{tasks}
+\input{maintenance}
+\input{trouble}
+\end{document}

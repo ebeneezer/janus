@@ -6,6 +6,7 @@
  import {tree} from './servers.svelte'
  import HostFields from './HostFields.svelte'
  import PeerFields from './PeerFields.svelte'
+ import Maintenance from "./Maintenance.svelte"
  let {current,busy=$bindable()}:{current:Config,busy:boolean}=$props()
  let host=$state(untrack(()=>structuredClone($state.snapshot(current.host))))
  let change=$derived(network(host)!==network(current.host))
@@ -26,9 +27,7 @@
 <form onsubmit={save}>
  <fieldset class="pad" disabled={busy}>
   <HostFields {host}/>
-  {#if host.backup?.prune_days&&host.backup.prune_days!==current.host.backup?.prune_days}
-   <small>Saving enables scheduled archive deletion on every repository.</small>
-  {/if}
+  {#if host.backup}<Maintenance p={host.backup} {current}/>{/if}
   <PeerFields {host}/>
   {#if change}
    <label><input type="checkbox" required bind:checked={acknowledged}/> Apply network changes

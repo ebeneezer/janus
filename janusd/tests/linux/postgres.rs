@@ -2,62 +2,51 @@
 use super::*;
 impl Lab {
 	pub(super) fn database() -> Self {
-		let mut l = Lab::new();
-		output(l.cmd("initdb").args(["-D", "db", "-A", "trust", "-U", "lab"]));
-		output(l.cmd("pg_ctl").args([
-			"-D",
-			"db",
-			"-l",
-			"lab.log",
-			"-o",
-			&format!("-k {} -h ''", l.base()),
-			"-w",
-			"start",
-		]));
-		l.db = true;
-		output(l.cmd("psql").args([
-			"-X",
-			"-v",
-			"ON_ERROR_STOP=1",
-			"-d",
-			"postgres",
-			"-c",
-			"CREATE ROLE janusd_state LOGIN",
-		]));
-		for name in ["one", "two"] {
-			output(l.cmd("createdb").arg(name));
-			output(l.cmd("psql").args([
-				"-Xq",
-				"-v",
-				"ON_ERROR_STOP=1",
-				"-d",
-				name,
-				"-f",
-				concat!(env!("CARGO_MANIFEST_DIR"), "/sql/state.sql"),
-			]));
-		}
+		let mut l = Self::new();
 		l.identities();
+		for node in ["one", "two"] {
+			let name = l.dbname(node);
+			output(
+				l.db_admin("postgres")
+					.args(["-c", &format!("CREATE DATABASE {name} TEMPLATE template0")]),
+			);
+			l.db.push(name.clone());
+			let path = l.script(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/sql/state.sql")));
+			output(l.db_admin(&name).arg("-c").arg(format!("REVOKE CONNECT ON DATABASE {name} FROM PUBLIC; GRANT CONNECT ON DATABASE {name} TO janus_test_state,janus_test_indexer")).arg("-f").arg(path));
+			for key in ["state", "postgres"] {
+				l.write(&format!("{node}/{key}"), std::env::var("JANUS_TEST_STATE").unwrap());
+			}
+		}
+		let pass = std::env::var("JANUS_TEST_INDEXER").unwrap();
+		for key in ["indexer", "one/indexer"] {
+			l.write(key, &pass);
+		}
 		l
 	}
 	pub(super) fn psql(&self) -> Command {
-		let mut c = self.cmd("psql");
-		c.args(["-XAtq", "-v", "ON_ERROR_STOP=1", "-d", "one"]);
-		c
+		self.db_admin(&self.dbname("one"))
 	}
 	pub(super) fn sql(&self, stmt: &str) -> String {
-		String::from_utf8(output(self.psql().args(["-c", stmt])))
-			.unwrap()
-			.trim()
-			.to_owned()
+		String::from_utf8(output(
+			self.psql().args(["-c", &stmt.replace("janusd_", "janus_test_")]),
+		))
+		.unwrap()
+		.trim()
+		.to_owned()
 	}
 }
 impl Drop for Lab {
 	fn drop(&mut self) {
-		if self.db {
-			let _ = self
-				.cmd("pg_ctl")
-				.args(["-D", "db", "-m", "fast", "-w", "stop"])
-				.output();
+		for db in &self.db {
+			if self
+				.db_admin("postgres")
+				.args(["-c", &format!("DROP DATABASE {db} WITH (FORCE)")])
+				.status()
+				.is_ok_and(|s| s.success())
+				== false
+			{
+				eprintln!("Clean up test database {db}");
+			}
 		}
 	}
 }

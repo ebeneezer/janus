@@ -30,6 +30,10 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 		.route("/api/client/peers/changes", get(Hub::changes))
 		.route("/api/client/peers/series", get(super::availability::read))
 		.route("/api/client/peers/events", get(super::availability::events))
+		.route(
+			"/api/client/backup-size",
+			axum::routing::post(crate::janus_runner::backup::estimate::read),
+		)
 		.route("/api/client/metrics/{name}", get(super::metrics::events))
 		.route(
 			"/api/health",

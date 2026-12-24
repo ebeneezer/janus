@@ -28,6 +28,9 @@ separate from the Alpine Borg 2 test system.
 
 ## Verification
 
+Use the production PostgreSQL server for database tests. Create disposable Janus test databases there with restricted test accounts. Never run fixtures against live application databases or start a separate SQL instance.
+
+
 - Run the Cargo language contract test and check tracked files and launchers.
 - Run the [Linux integration suite](janusd/tests/linux/README.md) with
   isolated repositories, TLS identities and databases. Verify concurrent

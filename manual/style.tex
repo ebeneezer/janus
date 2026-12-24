@@ -1,0 +1,17 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\newcommand{\topic}[3]{\clearpage\phantomsection\hypertarget{#1}{}\pdfbookmark[1]{#3}{page#1}
+{\color{jade}\small\bfseries #2}\par
+{\fontsize{25}{28}\selectfont\bfseries #3\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{2mm}{\large\bfseries\color{jade}#1}\par}
+\newcommand{\step}[2]{\par\noindent\hangindent=8mm\hangafter=1
+\makebox[8mm][l]{\textbf{\color{rust}#1}}\ignorespaces#2\par}
+\newcommand{\hint}[1]{\par\medskip\begingroup\setlength{\fboxsep}{3mm}
+\colorbox{jade!8}{\parbox{\dimexpr\linewidth-6mm}{\small\color{ink}#1}}\endgroup\par}
+\newcommand{\pic}[3]{\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (pic) at (0,0){\includegraphics[width=#2]{shots/#1.png}};
+\begin{scope}[x={(pic.south east)},y={(pic.north west)}]
+#3
+\end{scope}\end{tikzpicture}}
+\newcommand{\pin}[3]{\node[circle,fill=rust,draw=white,line width=.6pt,inner sep=0pt,minimum size=5.7mm,text=white,font=\small\bfseries] at (#1,#2) {#3};}
+\newcommand{\entry}[3]{\par\hyperlink{#1}{\makebox[10mm][l]{\bfseries #2}#3}\par}
+\newcommand{\ui}[1]{\textbf{#1}}

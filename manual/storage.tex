@@ -1,0 +1,33 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and PostgreSQL}
+Use two databases per server on the central PostgreSQL host. Each catalog
+has its own repository names. State contains device preferences, drafts,
+tasks and maintenance deadlines. Clients need no SQL accounts.
+\sub{Prepare the databases}
+Use UTF-8 and separate owner, reader, indexer and state roles. As owner
+apply the numbered files in \texttt{janusd/sql/catalog/} then
+\texttt{browse/} in order in one session on a new catalog.
+Follow \texttt{sql/indexer/README.md} for grants and indexer upgrades.
+Apply \texttt{sql/state.sql} to the empty state database.
+For an existing state database use only the maintenance table and grant.
+\sub{Write the server settings}
+Save this example as \texttt{/etc/janusd.d/server.toml}. Replace all example
+values, including the full 64-character Borg repository ID.
+{\small\begin{verbatim}
+name = "alpha"
+bind = "192.0.2.10:8421"
+[clients]
+studio = "192.0.2.20"
+[database]
+catalog = "host=192.0.2.30 dbname=alpha_index user=janusd_reader"
+state = "host=192.0.2.30 dbname=alpha_state user=janusd_state"
+indexer = "host=192.0.2.30 dbname=alpha_index user=janusd_indexer"
+[repositories]
+projects = "/data/borg/repos/projects"
+[repository_ids]
+projects = "REPLACE_WITH_REAL_BORG_ID"
+[indexer]
+enabled = true
+interval_seconds = 60
+\end{verbatim}}
+\input{secrets}

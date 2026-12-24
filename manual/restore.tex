@@ -1,0 +1,18 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{restore}{07 \quad / \quad RECOVERY}{Find the right version}
+\pic{restore}{\linewidth}{\pin{.51}{.815}{1}\pin{.84}{.74}{2}\pin{.55}{.555}{3}\pin{.35}{.66}{4}\pin{.87}{.816}{5}}
+\step{1}{Choose the repository, then \ui{Restore}. The tree merges paths
+across the indexed archives and shows their latest occurrences.}
+\step{2}{Search metadata with the magnifier or press Enter. Open
+\ui{Filters} for field-specific criteria. Clear the filter to return to the
+tree. Use \ui{Load more} when a result continues beyond one page.}
+\step{3}{Open a file with a version count to compare occurrences.
+Select the required version by archive time and metadata. A new backup
+does not change the occurrence you picked.}
+\step{4}{Tick files or whole folders. Review the selection count, sizes and
+repositories. Selections can span repositories on the same server.
+Switching the active server can expose a different draft.}
+\step{5}{Choose \ui{Details} to review paths and enter the destination.
+Use \ui{Edit selection} to return without starting anything.}
+\hint{If Janus reports a stale selection, refresh the catalog and select
+again. A saved reference cannot restore an archive already removed from Borg.}

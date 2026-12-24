@@ -5,7 +5,7 @@ pub(super) fn check(c: &Server, id: &str) -> Result<()> {
 	if !(1..=86400).contains(&c.indexer.interval_seconds) {
 		return Err("Interval must be 1–86400 seconds.");
 	}
-	if c.backup.prune_days > 0 {
+	if c.backup.compact_days > 0 || (c.backup.prune_interval_days > 0 && c.backup.prune_days > 0) {
 		super::verify(c, false)?;
 	}
 	crate::janus_runtime::check(c).map_err(|_| "Indexer credential unavailable.")?;

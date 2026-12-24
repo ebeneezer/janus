@@ -20,11 +20,7 @@
  </div>
  <label>New repository quota (GB)
   <input type="number" required min="0" max="1000000" bind:value={p.quota_gb}/>
-  <small>0 means unlimited. Encrypted and append only.</small>
- </label>
- <label>Auto-Prune (days)
-  <input type="number" required min="0" max="3650" bind:value={p.prune_days}/>
-  <small>0 disables pruning. Hourly on every repository. Keeps one older archive per repository. Pruned archives bypass Trash.</small>
+  <small>0 means unlimited. Encrypted and managed by Janus.</small>
  </label>
  <label>Trash retention (days)
   <input type="number" required min="0" max="3650" bind:value={p.purge_days}/>

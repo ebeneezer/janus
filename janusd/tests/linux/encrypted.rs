@@ -15,7 +15,7 @@ pub(super) fn check(l: &Lab, a: &Node, name: &str) {
 	);
 	let config = l.text(&format!("{repo}/config"));
 	assert!(config.contains("storage_quota = 2000000000"));
-	assert!(config.contains("append_only = 1"));
+	assert!(config.contains("append_only = 0"));
 	let result = decode(&l.borg(&["info", "--json", l.p(&repo).to_str().unwrap()]));
 	assert_eq!(result["encryption"]["mode"], "repokey-blake2");
 	l.write("src", "test backup");

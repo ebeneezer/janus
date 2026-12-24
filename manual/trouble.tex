@@ -1,0 +1,33 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{trouble}{10 \quad / \quad SUPPORT}{Check the result}
+\sub{Server grey or missing}
+A server reports an unsupported or missing Borg immediately. A silent
+connection expires 60 seconds after the last valid message. The row becomes
+available again automatically. Check the service account's Borg executable,
+certificate, network and Janus versions. Upgrade servers before clients.
+Older servers without event streams cannot report availability.
+\sub{Missing backup or empty tree}
+Check the Tasks result before retrying. Verify the intended destination and
+the last published index. Look for warnings on the repository icon. Check
+database access, the pinned repository ID, disk space and Borg locks.
+Avoid concurrent maintenance. Never break a lock to speed up a check.
+\sub{Restore does not match the original}
+Check the chosen archive and destination. Regular files, folders and
+symbolic links are supported. Links may point outside the restored tree.
+Ownership, original modes, ACLs and extended attributes are not restored.
+Compare file contents before replacing a working tree.
+\sub{Manage storage deliberately}
+In \ui{Backup settings} review compression, parallelism, timeouts, new
+repository quotas and Trash retention. Removing a repository differs from
+deleting a task. Check references and confirm the name. Zero Trash days
+pauses automatic expiry. Keep exported keys separately.
+\sub{Reset the workspace}
+\begin{minipage}{.42\linewidth}
+\pic{settings}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}{.53\linewidth}
+Open the toolbar gear. Choose \ui{System}, \ui{Light} or \ui{Dark}.
+\ui{Reset layout and theme} restores the defaults for this device.
+\end{minipage}
+\hint{For support include the client and server versions, task time and
+redacted error. Never share credentials, invitation keys or full settings.}

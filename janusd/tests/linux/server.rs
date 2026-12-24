@@ -3,7 +3,7 @@ use super::*;
 pub(super) const CONFIG: &str = "one/server.toml";
 impl Lab {
 	pub(super) fn settings(&self, who: &str) -> String {
-		let dsn = format!("host={} dbname={who} user=janusd_state", self.base());
+		let dsn = self.dsn(who, "state");
 		format!(
 			r#"name="{who}"
 [clients]

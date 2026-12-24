@@ -13,6 +13,8 @@ pub(crate) struct Policy {
 	pub quota_gb: u32,
 	pub purge_days: u32,
 	pub prune_days: u32,
+	pub prune_interval_days: u32,
+	pub compact_days: u32,
 }
 impl Default for Policy {
 	fn default() -> Self {
@@ -26,6 +28,8 @@ impl Default for Policy {
 			quota_gb: 0,
 			purge_days: 30,
 			prune_days: 0,
+			prune_interval_days: 0,
+			compact_days: 0,
 		}
 	}
 }
@@ -45,6 +49,8 @@ impl Policy {
 			&& self.quota_gb <= 1_000_000
 			&& self.purge_days <= 3650
 			&& self.prune_days <= 3650
+			&& self.prune_interval_days <= 3650
+			&& self.compact_days <= 3650
 	}
 	pub fn spec(&self) -> String {
 		let mut spec = self.compression.clone();
