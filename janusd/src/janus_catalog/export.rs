@@ -13,7 +13,7 @@ use std::sync::Arc;
 type Config = (Server, Arc<Postgres>);
 
 pub(super) fn attach(app: Router, c: &Server) -> super::Result<Router> {
-	if c.borg_version.as_deref() != Some("1") {
+	if c.borg_version.as_deref() != Some("1") && c.borg_version.as_deref() != Some("2") {
 		return Ok(app);
 	}
 	let db = Arc::new(Postgres::new(c)?);
@@ -52,10 +52,8 @@ async fn send(
 		.map(|((repo, archive), rows)| (host.repositories[&repo].clone(), archive, rows))
 		.collect();
 	super::pipe::run(
-		(
-			serde_json::to_vec(&groups).map_err(|_| Code::INTERNAL_SERVER_ERROR)?,
-			leases,
-		),
+		(groups, leases),
+		host.borg_version.as_deref(),
 		plan.count,
 		plan.bytes,
 		stats,

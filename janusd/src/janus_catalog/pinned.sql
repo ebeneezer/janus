@@ -13,7 +13,7 @@ WITH RECURSIVE pinned AS MATERIALIZED (
  ) k WHERE $5 AND $4<>'' AND t.folder
 )
 SELECT DISTINCT ON(n.file_id) encode(a.borg_id,'hex'),(ab.first_entry+m.item_no)::bigint,
- n.path,coalesce(c.size,0)::bigint
+ decode(n.path,'escape'),coalesce(c.size,0)::bigint,c.mtime_ns
 FROM tree n JOIN file_version v USING(file_id)
  JOIN member m USING(version_id) JOIN archive_block ab USING(block_id)
  JOIN pinned a USING(archive_id) JOIN criteria c USING(version_id)

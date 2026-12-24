@@ -7,6 +7,14 @@ its TOML. There is no separate destination list or per-repository switch.
 The writer verifies the Borg ID before committing. Only the server receives
 the passphrase through the borg-pass credential.
 
+Rust validates the framed upload and streams a PAX tar to the selected
+Borg CLI. The janus-v1: archive comment carries the source device name.
+Borg 1.4 rounds PAX timestamps. Janus also preserves nanoseconds in the
+JANUS.ns. user field and restores them through the catalog. Numeric uid and
+gid remain authoritative. Native Borg output shows the import host and
+the marker. The Borg 2 CLI adapter is experimental. The Janus indexer and
+web backup workflow still require Borg 1.4.
+
 On Linux the service needs writable mounts for the repository directories
 and a persistent Borg cache. Preserve access for existing Borg writers.
 Use the cache directory set by [storage] in the server TOML.

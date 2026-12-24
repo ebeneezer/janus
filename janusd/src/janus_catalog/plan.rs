@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, HashSet};
 
 #[derive(Default)]
 pub(crate) struct Plan {
-	pub groups: BTreeMap<(String, String), Vec<(i64, String)>>,
+	pub groups: BTreeMap<(String, String), Vec<(i64, Vec<u8>, Option<i64>)>>,
 	pub bytes: u64,
 	pub count: usize,
 }
@@ -46,7 +46,7 @@ impl super::database::Postgres {
 				return Err("snapshot unavailable or selection too large".into());
 			}
 			for r in rows {
-				let path: String = r.get(2);
+				let path: Vec<u8> = r.get(2);
 				if !paths.insert(path.clone()) {
 					return Err("overlapping paths".into());
 				}
@@ -59,7 +59,7 @@ impl super::database::Postgres {
 					.groups
 					.entry((i.repo.clone(), r.get(0)))
 					.or_default()
-					.push((r.get(1), path));
+					.push((r.get(1), path, r.get(4)));
 			}
 		}
 		Ok(result)

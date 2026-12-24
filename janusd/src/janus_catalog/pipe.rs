@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, devices::Counter};
+use super::{Result, archive, devices::Counter};
+mod contents;
 mod lease;
+mod select;
+mod source;
 use axum::{
 	body::{Body, Bytes},
 	response::Response,
@@ -8,37 +11,29 @@ use axum::{
 use futures_util::StreamExt;
 use janusd::janus_telemetry::{Flow, Stage, Telemetry};
 pub(super) use lease::leases;
-use std::{io, process::Stdio, time::Instant};
-use tokio::{io::AsyncWriteExt, process::Command};
-use tokio_util::io::ReaderStream;
+use std::{io, path::PathBuf, time::Instant};
+use tokio_util::io::{ReaderStream, SyncIoBridge};
+type Rows = Vec<(i64, Vec<u8>, Option<i64>)>;
+type Group = (PathBuf, String, Rows);
 
 pub(super) async fn run(
-	data: (Vec<u8>, Vec<tokio::sync::OwnedRwLockReadGuard<()>>),
+	data: (Vec<Group>, Vec<tokio::sync::OwnedRwLockReadGuard<()>>),
+	pin: Option<&str>,
 	count: usize,
 	size: u64,
 	stats: Telemetry,
 	peer: Counter,
 ) -> Result<Response> {
 	let start = Instant::now();
-	let leases = data.1;
-	let data = data.0;
-	let mut cmd = Command::new("python3");
-	cmd.args(["-I", "-c", include_str!("../janus_runner/reader.py")])
-		.env("BORG_BASE_DIR", std::env::temp_dir());
-	let pass = super::credential("borg-pass")?;
-	if pass.is_file() {
-		cmd.env("BORG_PASSCOMMAND", format!("cat {}", pass.display()));
-	}
-	let mut child = cmd
-		.kill_on_drop(true)
-		.stdin(Stdio::piped())
-		.stdout(Stdio::piped())
-		.spawn()?;
-	child.stdin.take().unwrap().write_all(&data).await?;
-	let stream = ReaderStream::with_capacity(child.stdout.take().unwrap(), 131072);
+	let v2 = archive::series(pin).await? == janusd::janus_borg::BorgSeries::V2_0B;
+	let (reader, writer) = tokio::io::duplex(524288);
+	let worker = tokio::task::spawn_blocking(move || {
+		let _leases = data.1;
+		contents::export(data.0, v2, SyncIoBridge::new(writer))
+	});
+	let stream = ReaderStream::with_capacity(reader, 131072);
 	let check = futures_util::stream::once(async move {
-		let _hold = leases;
-		let failed = !child.wait().await?.success();
+		let failed = !matches!(worker.await, Ok(Ok(())));
 		stats.record(Stage::BorgRead, start.elapsed(), count as u64, size, failed);
 		if failed {
 			return Err(io::Error::other("Borg read failed"));

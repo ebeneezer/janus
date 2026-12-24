@@ -1,54 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::super::{Result, credential};
+use super::super::{Result, archive};
+use crate::configuration::Server;
 use axum::body::Body;
 use futures_util::StreamExt;
-use std::{path::Path, process::Stdio, time::Duration};
-use tokio::{io::AsyncWriteExt, process::Command, time::timeout};
+use std::{io, path::Path, sync::Arc, time::Duration};
+use tokio_util::io::{StreamReader, SyncIoBridge};
+mod frames;
+mod header;
+mod upload;
 
-pub(super) async fn send(
-	path: &Path,
-	id: String,
-	device: String,
-	body: Body,
-	server: std::sync::Arc<crate::configuration::Server>,
-) -> Result<(u64, u64)> {
-	let mut cmd = Command::new("python3");
-	let policy = &server.backup;
-	if let Some(dir) = &server.storage.cache {
-		cmd.env("BORG_BASE_DIR", dir);
-	}
-	let name = format!("janus-{device}-{}", chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.9fZ"));
-	cmd.args([
-		"-I",
-		"-c",
-		concat!(include_str!("frames.py"), "\n", include_str!("writer.py")),
-	])
-	.arg(path)
-	.args([id, device, name, policy.spec(), policy.lock_seconds.to_string()]);
-	let pass = credential("borg-pass")?;
-	if pass.is_file() {
-		cmd.env("BORG_PASSCOMMAND", format!("cat {}", pass.display()));
-	}
-	let mut proc = cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
-	let mut input = proc.stdin.take().unwrap();
-	let mut src = body.into_data_stream();
-	let sent = async {
-		while let Some(chunk) = timeout(Duration::from_secs(policy.idle_seconds.into()), src.next()).await? {
-			input.write_all(&chunk?).await?;
+pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c: Arc<Server>) -> Result<(u64, u64)> {
+	let series = archive::series(c.borg_version.as_deref()).await?;
+	let v2 = series == janusd::janus_borg::BorgSeries::V2_0B;
+	let idle = Duration::from_secs(c.backup.idle_seconds.into());
+	let chunks = futures_util::stream::unfold(body.into_data_stream(), move |mut stream| async move {
+		let result = match tokio::time::timeout(idle, stream.next()).await {
+			Ok(chunk) => chunk?.map_err(io::Error::other),
+			Err(_) => Err(io::ErrorKind::TimedOut.into()),
+		};
+		Some((result, stream))
+	});
+	let input = SyncIoBridge::new(StreamReader::new(Box::pin(chunks)));
+	let path = path.to_owned();
+	tokio::task::spawn_blocking(move || {
+		if archive::id(&path, v2).as_ref() != Some(&id) {
+			return Err("wrong repository".into());
 		}
-		input.write_all(b"OK").await?;
-		Result::Ok(())
-	}
-	.await;
-	drop(input);
-	let out = proc.wait_with_output().await?;
-	sent?;
-	if !out.status.success() {
-		return Err("archive not confirmed".into());
-	}
-	let (n, b) = std::str::from_utf8(&out.stdout)?
-		.trim()
-		.split_once(' ')
-		.ok_or("missing receipt")?;
-	Ok((n.parse()?, b.parse()?))
+		let cmd = upload::prepare(&path, &device, &c, v2)?;
+		upload::commit(cmd, io::BufReader::with_capacity(131072, input))
+	})
+	.await?
 }
+
+#[cfg(test)]
+mod tests;

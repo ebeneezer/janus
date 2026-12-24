@@ -19,7 +19,7 @@ type Config = (
 );
 
 fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
-	if c.borg_version.as_deref() != Some("1") {
+	if !matches!(c.borg_version.as_deref(), Some("1" | "2")) {
 		return BTreeMap::new();
 	}
 	c.repositories
@@ -29,12 +29,7 @@ fn targets(c: &Server) -> BTreeMap<String, (PathBuf, String)> {
 				.repository_ids
 				.get(name)
 				.cloned()
-				.or_else(|| {
-					std::fs::read_to_string(path.join("config"))
-						.ok()?
-						.lines()
-						.find_map(|line| line.strip_prefix("id = ").map(str::to_owned))
-				})
+				.or_else(|| super::archive::id(path, c.borg_version.as_deref() == Some("2")))
 				.unwrap_or_default();
 			(name.clone(), (path.clone(), id))
 		})
