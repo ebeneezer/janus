@@ -17,29 +17,23 @@ Apply these goals to every change.
 
 ## Language contract
 
-Rust and Svelte are the only approved implementation languages.
-Remove Python from the repository, including embedded scripts, tests,
-packaging and updates. Add no new Python. Existing code below is migration
-work. Keep working paths and test coverage until replacements pass.
+Rust and Svelte are the only approved implementation languages. Keep all
+Janus runtime code, test harnesses, build and update tools free of Python.
+Do not add scripts or embed interpreter calls. The existing Svelte UI uses
+TypeScript for its component logic. Borg remains a separately installed
+executable. Select the subprocess by the server's configured series and
+refuse mismatches. Keep the original Borg 1.4 server and its archives
+separate from the Alpine Borg 2 test system.
 
-## Proposed migration (pending maintainer review)
+## Verification
 
-Baseline: 45 Python files. The following sequence is a proposal.
-
-1. Port the 31 Linux test files to Rust integration tests. Build a shared
-   test harness and compare results on disposable archives and databases.
-2. Replace six packaging and updater files. Sign packages with a build-only
-   Rust tool. Run updates as a separate janusd command under the existing
-   isolated service. Test old and new packages, bad signatures, interrupted
-   installs and rollback before retiring the updater script (one fewer
-   installed file per host).
-3. Replace eight embedded Python sources. Prototype a Rust Borg adapter
-   against the existing external Borg installation. Compare restores (one
-   file), backup streaming (two) and incremental indexing (five) separately.
-   Require exact path bytes, archive IDs and ordinals, dangling symlinks,
-   atomic publication, bounded memory and measured throughput. Benchmark
-   binary PostgreSQL COPY and block reuse. Never write trial data to live
-   repositories.
-4. Check tracked sources, embedded commands, units and packages for Python
-   and run the full suite. Distinguish external Borg internals from Janus
-   code. Verify the scope of existing Svelte TypeScript before porting it.
+- Run the Cargo language contract test and check tracked files and launchers.
+- Run the [Linux integration suite](janusd/tests/linux/README.md) with
+  isolated repositories, TLS identities and databases. Verify concurrent
+  restores, interrupted uploads, binary paths, exact link timestamps, block
+  reuse and atomic publication. Never use production archives for tests.
+- Follow the [update instructions](packaging/update/README.md) and verify
+  signatures and rollback with disposable keys. The isolated updater uses
+  the same janusd binary, removing one standalone file on migrated hosts.
+- Keep the Hive test with two running clients. New servers must appear on
+  both clients without restarting a service or changing the active server.
