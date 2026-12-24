@@ -6,12 +6,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 0.1.39 · PostgreSQL transport
-
-- Require verified TLS on every database connection. Reuse the verifier across roles.
-- Use the supplied database trust anchor or the host CA bundle when none is supplied.
-- Keep database credentials off Janus clients.
-
 ### 0.1.38 · Native Linux updates
 
 - Download signed GNU and musl builds from the same GitHub release.

@@ -14,7 +14,6 @@ pub(crate) mod listener;
 mod page;
 mod pipe;
 mod plan;
-pub(crate) mod postgres;
 mod query;
 pub(crate) mod secret;
 mod server;

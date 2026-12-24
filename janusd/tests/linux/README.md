@@ -4,10 +4,7 @@
 Use the central production PostgreSQL server with disposable test databases.
 The harness never starts a PostgreSQL instance. Install psql, OpenSSL, curl
 and Borg 1.4 on the Linux build host. Run as a regular user. Set
-JANUS_TEST_PGHOST to the IP in the central server certificate and
-JANUS_TEST_PGSSLROOTCERT to the path of its trusted CA in PEM format.
-The lab copies this CA into its temporary directory for psql and both
-server identities. Supply short-lived credentials
+JANUS_TEST_PGHOST to the central server IP. Supply short-lived credentials
 through JANUS_TEST_OWNER, JANUS_TEST_STATE and JANUS_TEST_INDEXER.
 These are test-only inputs, never the installed service credentials.
 

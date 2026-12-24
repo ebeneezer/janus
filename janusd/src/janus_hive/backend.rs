@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Row};
 use std::time::Duration;
-use tokio_postgres::{Client, Config};
+use tokio_postgres::{Client, Config, NoTls};
 
 pub(super) struct Backend {
 	pub name: String,
@@ -22,7 +22,11 @@ impl Backend {
 		})
 	}
 	pub async fn open(&self) -> Result<Client> {
-		crate::janus_catalog::postgres::open(&self.config).await
+		let (db, conn) = self.config.connect(NoTls).await?;
+		tokio::spawn(async move {
+			let _ = conn.await;
+		});
+		Ok(db)
 	}
 }
 

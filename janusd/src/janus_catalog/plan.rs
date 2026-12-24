@@ -12,7 +12,10 @@ pub(crate) struct Plan {
 
 impl super::database::Postgres {
 	pub(crate) async fn plan(&self, items: &[Item]) -> Result<Plan> {
-		let db = super::postgres::open(&self.cfg).await?;
+		let (db, conn) = self.cfg.connect(tokio_postgres::NoTls).await?;
+		tokio::spawn(async move {
+			let _ = conn.await;
+		});
 		let mut result = Plan::default();
 		let mut paths = HashSet::new();
 		for i in items {

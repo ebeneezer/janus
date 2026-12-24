@@ -5,7 +5,7 @@ use super::{
 };
 use std::time::Duration;
 use tokio::sync::Semaphore;
-use tokio_postgres::Config;
+use tokio_postgres::{Config, NoTls};
 
 pub(super) struct Postgres {
 	pub(super) cfg: Config,
@@ -34,7 +34,10 @@ impl Catalog for Postgres {
 			&self.reads
 		};
 		let permit = tokio::time::timeout(Duration::from_secs(5), limit.acquire()).await??;
-		let mut db = super::postgres::open(&self.cfg).await?;
+		let (mut db, conn) = self.cfg.connect(NoTls).await?;
+		tokio::spawn(async move {
+			let _ = conn.await;
+		});
 		let tx = db
 			.build_transaction()
 			.isolation_level(tokio_postgres::IsolationLevel::RepeatableRead)
