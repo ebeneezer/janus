@@ -8,10 +8,10 @@ this table at the end, once the database and credentials are ready.
 ```toml
 [indexer]
 enabled = true
-interval_seconds = 60
+interval_seconds = 900
 ```
 
-The default is off. The interval defaults to 60 seconds and accepts 1 to
+The default is off. The interval defaults to 900 seconds and accepts 1 to
 86400 seconds. The server [reloads TOML automatically](configuration.md). The first pass starts
 immediately. One background worker checks repositories in sequence. Passes
 never overlap. Long passes delay the next check. A changed manifest gets one

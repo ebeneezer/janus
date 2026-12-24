@@ -91,6 +91,8 @@ and enable crond. Do not add a separate updater executable.
 
 ## Delivery and recovery
 
+On versions through 0.1.40, GitHub redirects may prevent downloads. If the installed version stays behind, place the matching signed package in the update inbox and run the updater once. Check the running version after activation. From 0.1.41, a failed online check returns an error unless a newer verified package was installed from another source.
+
 Place a signed package in `/var/lib/janus-update/inbox/` on a client.
 The client keeps one `latest.janus` in the parent directory. On servers
 set `storage.release_dir` to `/var/lib/janus-update/relay` and grant

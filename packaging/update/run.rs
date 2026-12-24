@@ -52,7 +52,7 @@ pub(crate) async fn run() -> Result<()> {
 		sources.push(local.clone())
 	}
 	let mut best = select::Choice::find(&key, active, skip, &sources, &targets).await;
-	best.online(&key, skip).await;
+	let online = best.online(&key, skip).await;
 	if best.number > active {
 		install::activate(home, &failed, best.number, &best.data).await?;
 		if !server {
@@ -68,5 +68,5 @@ pub(crate) async fn run() -> Result<()> {
 		}
 	}
 	peers::distribute(&targets, best.number, &local, &key).await;
-	Ok(())
+	if best.number > active { Ok(()) } else { online }
 }

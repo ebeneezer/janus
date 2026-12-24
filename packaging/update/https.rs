@@ -30,6 +30,7 @@ pub(super) async fn get(host: &'static str, path: &str, head: bool) -> Result<Re
 		.method(if head { "HEAD" } else { "GET" })
 		.header("Host", host)
 		.header("Connection", "close")
+		.header("Cache-Control", "no-cache")
 		.header("User-Agent", "janusd-updater")
 		.body(Body::empty())?;
 	Ok(sender.send_request(req).await?)

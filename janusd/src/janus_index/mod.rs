@@ -32,7 +32,7 @@ impl Default for Settings {
 	fn default() -> Self {
 		Self {
 			enabled: false,
-			interval_seconds: 60,
+			interval_seconds: 900,
 		}
 	}
 }
@@ -43,4 +43,12 @@ trait CatalogStore {
 struct Postgres<'a>(&'a crate::configuration::Database);
 fn clock() -> std::time::Instant {
 	std::time::Instant::now()
+}
+
+#[test]
+fn index_period_default_and_override() {
+	for (source, expected) in [("", 900), ("enabled = true", 900), ("interval_seconds = 60", 60)] {
+		let cfg: Settings = toml::from_str(source).unwrap();
+		assert_eq!(cfg.interval_seconds, expected);
+	}
 }

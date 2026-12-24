@@ -14,9 +14,10 @@ pub(crate) struct Control {
 }
 impl Control {
 	pub(crate) fn new() -> Self {
+		let secs = super::Settings::default().interval_seconds;
 		Self {
-			state: watch::channel(Status::new(false, 60)).0,
-			period: watch::channel(60).0,
+			state: watch::channel(Status::new(false, secs)).0,
+			period: watch::channel(secs).0,
 			worker: None,
 		}
 	}

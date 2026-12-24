@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.41 · Native updates and indexing
+
+- Accept both GitHub release asset paths and report failed online checks when no newer signed package is available.
+- Default to 900 seconds between index checks. Preserve explicit intervals.
+
 ### 0.1.40 · Draft consistency
 
 - Silently discard stale drafts on catalog generation changes. Keep saved tasks and archives.
