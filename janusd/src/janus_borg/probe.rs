@@ -14,7 +14,21 @@ use super::version::{BorgSeries, check_version};
 ///
 /// Output is tiny (one line); it is collected via bounded line reads.
 pub async fn probe_version(bin: &str, demand: BorgSeries) -> Result<String, Error> {
-	let mut cmd = Command::new(bin);
+	probe(Command::new(bin), demand).await
+}
+
+/// Check Borg 2 startup with CPython's built-in allocator before consuming input.
+pub async fn probe_mimalloc() -> bool {
+	let mut cmd = Command::new("borg");
+	cmd.env("PYTHONMALLOC", "mimalloc").kill_on_drop(true);
+	let limit = std::time::Duration::from_secs(5);
+	matches!(
+		tokio::time::timeout(limit, probe(cmd, BorgSeries::V2_0B)).await,
+		Ok(Ok(_))
+	)
+}
+
+async fn probe(mut cmd: Command, demand: BorgSeries) -> Result<String, Error> {
 	cmd.arg("--version")
 		.stdin(Stdio::null())
 		.stdout(Stdio::piped())

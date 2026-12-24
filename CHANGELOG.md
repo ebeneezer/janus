@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.45 · Alpine backup imports
+
+- Probe the built-in mimalloc allocator for Borg 2 imports on musl. Fall back before reading the stream and preserve explicit allocator settings.
+
 ### 0.1.44 · Whole file rates
 
 - Display whole files per second in task summaries, details and transfer statistics. Show positive rates below one as <1.
