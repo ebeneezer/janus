@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "build": "npm run check && vite build"
+    "build": "cargo run --quiet --locked --manifest-path ../janusd/frameworks/Cargo.toml -- --web"
   },
   "devDependencies": {
     "@lucide/svelte": "1.96.0",

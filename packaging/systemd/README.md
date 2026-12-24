@@ -12,6 +12,23 @@ Build `web` with `npm ci && npm run build` before building
 page and icon. The installed binary is `/opt/janusd/janusd`.
 [Signed updates](../update/README.md) replace it atomically.
 
+## Dependency verification
+
+Install Cargo and curl on the build host. The web build checks the
+direct npm pins against installed packages, the lockfile and the live
+stable npm tag. The release build checks both lockfiles against the live
+registries, excludes withdrawn Rust releases and previews, and verifies
+the dependency list embedded by the web build. A mismatch or an
+unreachable registry stops the build. Update and review the manifests
+and lockfiles explicitly before rebuilding. Builds never rewrite pins.
+
+From `janusd/`, run `cargo run --locked -p janus-frameworks` for a fresh
+check even when Cargo has no changes to compile. Changing the value of
+`JANUS_RECHECK` also forces a new check on the next release build.
+With dependencies cached, use `cargo test --locked --offline` for local
+debug tests or add `-p janus-frameworks` for the verifier's offline fixtures.
+These development checks do not certify a release.
+
 ## Find settings and faults
 
 - Inspect the active configuration path with `readlink -f /etc/janusd.toml`.

@@ -39,3 +39,10 @@ rmpv = "1"
 http = "1"
 http-body-util = "0.1"
 tower = { version = "0.5", features = ["util"] }
+
+[workspace]
+members = ["frameworks"]
+default-members = ["."]
+
+[build-dependencies]
+janus-frameworks = { path = "frameworks" }
