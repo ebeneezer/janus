@@ -14,20 +14,19 @@ page and icon. The installed binary is `/opt/janusd/janusd`.
 
 ## Dependency verification
 
-Install Cargo and curl on the build host. The web build checks the
-direct npm pins against installed packages, the lockfile and the live
-stable npm tag. The release build checks both lockfiles against the live
-registries, excludes withdrawn Rust releases and previews, and verifies
-the dependency list embedded by the web build. A mismatch or an
-unreachable registry stops the build. Update and review the manifests
-and lockfiles explicitly before rebuilding. Builds never rewrite pins.
+Install Cargo and curl on the build host. Every Janus build checks the
+locked direct dependencies of the Rust workspace and web interface
+against the live registries. This includes debug, test and release builds
+and repeated builds with no source changes. Withdrawn Rust releases and
+previews do not qualify. The web build also checks installed npm packages.
+Cargo verifies the dependency versions embedded in the generated UI.
+An outdated pin or an unreachable registry stops the build. Update and
+review the manifests and lockfiles before rebuilding. Builds never rewrite
+pins.
 
-From `janusd/`, run `cargo run --locked -p janus-frameworks` for a fresh
-check even when Cargo has no changes to compile. Changing the value of
-`JANUS_RECHECK` also forces a new check on the next release build.
-With dependencies cached, use `cargo test --locked --offline` for local
-debug tests or add `-p janus-frameworks` for the verifier's offline fixtures.
-These development checks do not certify a release.
+From `janusd/`, run `cargo run --locked -p janus-frameworks` for an
+independent check. Only the verifier’s own fixtures can be tested offline
+with cached dependencies via `cargo test --locked --offline -p janus-frameworks`.
 
 ## Find settings and faults
 

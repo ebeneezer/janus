@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Standalone verification for Vite and explicit release rechecks.
+//! Standalone verification for Vite and explicit dependency checks.
 use std::path::Path;
 fn main() {
 	let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Release gates shared by Cargo and the web build.
+//! Build checks shared by Cargo and the web build.
 mod cargo;
 mod registry;
 mod stamp;
@@ -33,13 +33,11 @@ fn compare(name: &str, locked: &Version, latest: &Version) -> Result<()> {
 	Ok(())
 }
 
-/// Validate installed web packages before Vite, or both lockfiles before embedding.
+/// Verify both registries for every build and check installed UI packages before Vite.
 pub fn check(repo: &Path, embedding: bool) -> Result<()> {
 	let mut jobs = web::direct(&repo.join("web"), !embedding)?;
 	let web_count = jobs.len();
-	if embedding {
-		jobs.extend(cargo::direct(&repo.join("janusd/Cargo.lock"))?)
-	}
+	jobs.extend(cargo::direct(&repo.join("janusd/Cargo.lock"))?);
 	for chunk in jobs.chunks(8) {
 		thread::scope(|scope| -> Result<()> {
 			let batch = chunk
