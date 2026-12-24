@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type {Header} from './tasks'
 import type {Run} from './runs.svelte'
-import {files,amount} from './amounts'
+import {files,amount,fileRate} from './amounts'
 
 const fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2})
 export function percent(r?:Run){
@@ -22,7 +22,7 @@ export function caption(row:Header,r?:Run){
  const fps=r&&perSecond(r)
  if(r?.files!=null)tags.push(files(r.files))
  if(rate!=null)tags.push('Ø '+fmt.format(rate/1e6)+' MB/s')
- if(fps!=null)tags.push(fmt.format(fps)+' files/s')
+ if(fps!=null)tags.push(fileRate(fps)+' files/s')
  return tags.filter(Boolean).join('  ·  ')
 }
 

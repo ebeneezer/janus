@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.44 · Whole file rates
+
+- Display whole files per second in task summaries, details and transfer statistics. Show positive rates below one as <1.
+
 ### 0.1.43 · Decimal units and task ETA
 
 - Use whole bytes, decimal sizes and MB/s across the web interface. Size filters use decimal units too.

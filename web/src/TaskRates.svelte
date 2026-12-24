@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import {fileRate} from './amounts'
  import type {Run} from './runs.svelte'
  import {perSecond,speed} from './taskStats'
  let {r}:{r:Run}=$props()
@@ -9,7 +10,7 @@
 </script>
 <div class="task-rates">
  <span>Average</span>
- <span><b>{fps==null?'—':fmt.format(fps)}</b> files/s</span>
+ <span><b>{fps==null?'—':fileRate(fps)}</b> files/s</span>
  <span><b>{average==null?'—':fmt.format(average/1e6)}</b> MB/s</span>
 </div>
 <style>
