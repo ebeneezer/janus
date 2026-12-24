@@ -15,6 +15,8 @@ mod purge;
 mod receipt;
 mod retired;
 pub(crate) use retired::{Retired, process};
+mod erase;
+pub(crate) use erase::confirmation;
 mod remove;
 mod trash;
 pub(crate) use purge::worker;

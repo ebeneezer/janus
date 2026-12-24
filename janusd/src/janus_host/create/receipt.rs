@@ -15,5 +15,10 @@ pub(super) fn expired(marker: &Path, id: &str, cutoff: i64) -> bool {
 	}
 	let Some(root) = marker.parent() else { return false };
 	let key = root.join(format!("{name}.key"));
-	!key.is_symlink() && fs::read_to_string(key).is_ok_and(|s| s.starts_with(&format!("BORG_KEY {id}\n")))
+	matches(&key, id)
+}
+
+pub(super) fn matches(key: &Path, id: &str) -> bool {
+	key.symlink_metadata().is_ok_and(|m| m.is_file())
+		&& fs::read_to_string(key).is_ok_and(|s| s.starts_with(&format!("BORG_KEY {id}\n")))
 }

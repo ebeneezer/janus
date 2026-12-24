@@ -9,7 +9,7 @@ use tokio::time::{Duration, timeout};
 
 pub(super) async fn initialize(path: &Path, key: &Path, cfg: &crate::configuration::Server) -> Result<String> {
 	if key.symlink_metadata().is_ok() {
-		return Err("Repository key already exists.");
+		return Err("A retained key blocks this name. Check the removed repository on the server.");
 	}
 	fs::create_dir(path).map_err(|_| "Name unavailable or repository storage inaccessible.")?;
 	let result = async {

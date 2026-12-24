@@ -55,3 +55,18 @@ removals anywhere in the archive inventory. Only committed data is visible.
 Repository size is the sum of logical root sizes across origins. The backup
 date is the latest published archive end, falling back to its start time.
 The index check time is separate. Validate with the `shrink::deleting_archives` integration test.
+
+## Managed deletion
+
+For new and existing Borg 1.4 catalogs with managed storage, use the trusted
+schema owner to apply `erase_versions.sql`, `erase_projection.sql`,
+`erase_contents.sql` and `erase_managed.sql` in that order after the indexer
+grants. Use the deployed indexer role in the final grant. The owner needs
+read and delete access to the catalog and browse tables and temporary table
+access. Only trusted owners should have CREATE rights in either schema.
+These four files install functions without deleting any records.
+
+The indexer may call only the entry point, which checks the name and full
+Borg ID under the indexer lock. The deletion transaction keeps attributes
+used by another repository. Without the migration or an indexer connection,
+Janus refuses permanent deletion before moving any data.

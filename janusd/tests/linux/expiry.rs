@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-pub(super) fn check(l: &Lab) {
+#[test]
+#[ignore = "private PostgreSQL and pre-upgrade trash"]
+fn legacy_trash() {
+	let l = managed::setup();
+	let id = "a".repeat(64);
+	l.mkdir(&format!("new/.trash/{id}"));
+	l.write(&format!("new/.trash/{id}/config"), format!("id = {id}"));
+	l.write("exports/old.key", format!("BORG_KEY {id}\n"));
+	l.write(
+		&format!("exports/trash-{id}"),
+		format!("{} old\n", chrono::Utc::now().timestamp()),
+	);
 	let markers = fs::read_dir(l.p("exports"))
 		.unwrap()
 		.map(|e| e.unwrap().path())

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 export type Repo = {
+ erase?:string
  trashDays?:number
  metrics?:import('./peers').Metrics
 	name:string

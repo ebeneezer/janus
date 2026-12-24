@@ -2,6 +2,7 @@
 //! Server-only reconciliation. All SQL stays on the server.
 mod bulk;
 mod encode;
+pub(crate) mod erase;
 mod ingest;
 mod publish;
 mod reason;
@@ -9,6 +10,7 @@ mod source;
 mod status;
 mod store;
 mod watch;
+static WRITER: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 pub(crate) static RECHECK: tokio::sync::Notify = tokio::sync::Notify::const_new();
 use janusd::janus_telemetry::{Stage, Telemetry};
 use serde_json::{Value, json};

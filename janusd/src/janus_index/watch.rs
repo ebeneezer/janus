@@ -9,6 +9,10 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 		for attempt in 0..2 {
 			let t = clock();
 			let store = Postgres(&c.database);
+			let Ok(_lease) = crate::janus_host::access(name).try_read_owned() else {
+				state.record(name, "retry", None);
+				break;
+			};
 			let work = store.reconcile(name, path, stats);
 			match tokio::time::timeout(Duration::from_secs(7200), work)
 				.await

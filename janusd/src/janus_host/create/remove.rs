@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
 	super::{disk::File, save, validate},
-	Result, managed, trash,
+	Result, erase, jobs, managed,
 };
-use serde_json::{Value, json};
-pub(super) async fn apply(name: String, client: String) -> Result<Value> {
+use serde_json::Value;
+pub(super) async fn apply(name: String, client: String, confirm: String) -> Result<Value> {
 	let _writer = save::WRITER.try_lock().map_err(|_| "Settings busy.")?;
 	let file = File::load()?;
 	let cfg = &file.cfg;
-	let target = managed(cfg).find(|(n, _)| n == &name);
 	validate::check(cfg, &client)?;
+	let target = managed(cfg).find(|(n, _)| n == &name);
+	let expected = target.as_ref().map(|(_, (_, id))| erase::confirmation(&name, id));
+	if confirm != expected.as_deref().unwrap_or(&name) {
+		return Err("Repository changed. Refresh before confirming deletion.");
+	}
+	let _jobs = jobs::LOCK.try_lock().map_err(|_| "Maintenance running.")?;
 	let _lease = crate::janus_host::access(&name)
 		.try_write_owned()
 		.map_err(|_| "Repository busy.")?;
@@ -30,21 +35,14 @@ pub(super) async fn apply(name: String, client: String) -> Result<Value> {
 	let Some((_, (path, id))) = target else {
 		return super::retired::request(file, name, doc).await;
 	};
+	if cfg.repositories.iter().any(|(n, p)| {
+		n != &name && (p.starts_with(&path) || path.starts_with(p) || cfg.repository_ids.get(n) == Some(&id))
+	}) {
+		return Err("Repository storage is shared.");
+	}
 	doc["repository_ids"]
 		.as_table_like_mut()
 		.ok_or("Invalid registry.")?
 		.remove(&name);
-	let text = doc.to_string();
-	let next = crate::configuration::Server::parse(&text).map_err(|_| "Invalid server file.")?;
-	let dest = trash::destination(cfg, &path, &id)?;
-	std::fs::rename(&path, &dest).map_err(|_| "Cannot move repository.")?;
-	if let Err(e) = save::install(&file, &text, next).await {
-		if !path.exists() {
-			let _ = std::fs::rename(&dest, &path);
-		}
-		return Err(e);
-	}
-	tracing::info!(repo=%name,"repository moved to trash");
-	trash::record(cfg, &name, &id)?;
-	Ok(json!({"removed":name}))
+	erase::run(&file, &doc.to_string(), &name, &path, &id).await
 }

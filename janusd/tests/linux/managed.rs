@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-#[test]
-#[ignore = "private PostgreSQL and encrypted Borg 1.4"]
-fn provision() {
+pub(super) fn setup() -> Lab {
 	let l = Lab::catalog();
 	let root = l.base();
 	let pin = l.pin("repo");
@@ -18,24 +16,48 @@ key_exports="{root}/exports"
 sample="{pin}"
 "#
 	));
-	let (s, a) = l.pair();
+	l
+}
+#[test]
+#[ignore = "private PostgreSQL and empty managed repositories"]
+fn reuse() {
+	let l = setup();
+	let (_server, a) = l.pair();
 	let name = "Demo-1.2";
-	let original = l.text("repo/config");
-	assert_eq!(a.catalog("repositories")["can_create"], true);
-	symlink(l.p("repo"), l.p("new/exists")).unwrap();
-	let create = |v: &str| a.post(REPOS, &json!({"name":v}));
-	for bad in ["..", "test/sub", "sample", "SAMPLE", "exists", "bad?"] {
-		assert!(create(bad).get("error").is_some());
-	}
-	policy::configure(&a);
-	assert_eq!(create(name), json!({"name":name}));
-	assert!(create(name).get("error").is_some());
-	encrypted::check(&l, &a, name);
-	assert_eq!(l.text("repo/config"), original);
-	retention::prune(&l, &a, name);
-	maintenance::check(&l, &a, name);
-	policy::remove(&l, &a, name);
-	drop(a);
-	drop(s);
-	expiry::check(&l);
+	let create = || {
+		assert_eq!(a.post(REPOS, &json!({"name":name})), json!({"name":name}));
+		until(30, || {
+			a.catalog("repositories")["metrics"][name]["generation"].is_string()
+		});
+		a.catalog("repositories")["erase"][name].clone()
+	};
+	let delete = |token: &V| a.expect("DELETE", REPOS, &json!({"name":name,"confirm":token}), 200);
+	let first = create();
+	let pin = l.pin("new/Demo-1.2");
+	assert!(first.is_string() && delete(&json!(name))["error"].is_string());
+	let key = "exports/Demo-1.2.key";
+	let data = l.text(key);
+	l.mkdir("new/Demo-1.2/lock.exclusive");
+	assert!(delete(&first)["error"].is_string());
+	fs::remove_dir(l.p("new/Demo-1.2/lock.exclusive")).unwrap();
+	l.write(key, "bad key");
+	assert!(delete(&first)["error"].is_string());
+	l.write(key, data);
+	assert_eq!(l.pin("new/Demo-1.2"), pin);
+	assert_eq!(delete(&first), json!({"removed":name}));
+	assert!(!l.p(key).exists() && !l.p("new/Demo-1.2").exists());
+	assert!(!l.p(&format!("new/.trash/{pin}")).exists());
+	assert_eq!(
+		l.sql("SELECT count(*) FROM catalog.repository WHERE name='Demo-1.2'"),
+		"0"
+	);
+	let second = create();
+	assert_ne!(first, second);
+	assert_ne!(pin, l.pin("new/Demo-1.2"));
+	assert!(delete(&first)["error"].is_string());
+	assert_eq!(delete(&second), json!({"removed":name}));
+	assert_eq!(
+		l.sql("SELECT count(*) FROM catalog.repository WHERE name='sample'"),
+		"1"
+	);
 }

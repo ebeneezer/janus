@@ -49,14 +49,18 @@ The plus control in Repositories accepts a name only. The server maintains
 repositories and repository_ids in its TOML. Server backup settings apply to
 new chunks and streams. Quotas apply at repository initialization.
 
-All repositories offer deletion on hover or focus. Remove task references
-first. Confirm the inline action to move a managed repository into .trash.
+Remove task references first. For repositories created by Janus, apply the
+[managed deletion migration](../../janusd/sql/indexer/README.md#managed-deletion).
+Confirming permanent deletion removes every archive, the exported key and the
+matching catalog entries. The server validates the repository ID and requires
+exclusive access. Reuse the name after deletion succeeds. Refresh an older
+client before confirming. A stale confirmation cannot delete a replacement.
+
 For existing repositories set storage.existing_root and provide a writable
-parent with a private .janus-trash directory. The running server moves
-retired directories after reload and checks expiry on startup and hourly.
-Only pinned repository IDs may be moved. Managed repositories use their
-own .trash and key receipts. The default expiry is 30 days. Zero suspends
-automatic removal. Key exports and catalog history remain.
+parent with a private .janus-trash directory. These repositories and items
+already in Trash retain the previous expiry policy. The server checks expiry
+on startup and hourly. The default is 30 days. Zero suspends automatic expiry.
+Previously retained exports and catalog names require separate verification.
 
 ## Server maintenance
 

@@ -12,5 +12,11 @@ pub(super) async fn list(c: &Server, db: &dyn Catalog, q: &Request) -> Value {
 	if let Some(map) = metrics.as_object_mut() {
 		map.retain(|name, _| c.repositories.contains_key(name));
 	}
-	json!({"trash_days":c.backup.purge_days,"managed":crate::janus_host::managed(c).map(|(n,_)|n).collect::<Vec<_>>(),"can_create":crate::janus_host::can_create(c),"borg_version":c.borg_version,"repositories":names,"metrics":metrics})
+	let erase: std::collections::BTreeMap<_, _> = crate::janus_host::managed(c)
+		.map(|(n, (_, id))| {
+			let token = crate::janus_host::confirmation(&n, &id);
+			(n, token)
+		})
+		.collect();
+	json!({"trash_days":c.backup.purge_days,"managed":erase.keys().collect::<Vec<_>>(),"erase":erase,"can_create":crate::janus_host::can_create(c),"borg_version":c.borg_version,"repositories":names,"metrics":metrics})
 }

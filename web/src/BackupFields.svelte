@@ -24,7 +24,7 @@
  </label>
  <label>Trash retention (days)
   <input type="number" required min="0" max="3650" bind:value={p.purge_days}/>
-  <small>0 pauses automatic deletion. Changes also affect items already in Trash.</small>
+  <small>0 pauses expiry in Trash. Deleting a Janus-managed repository is always permanent.</small>
  </label>
 </details>
 <style>

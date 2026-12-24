@@ -29,8 +29,10 @@ async fn add(ConnectInfo(device): ConnectInfo<Counter>, method: axum::http::Meth
 		return Err(Code::FORBIDDEN);
 	}
 	let task = async move {
-		if method == "DELETE" && data.confirm.as_ref() == Some(&data.name) {
-			super::remove::apply(data.name, device.1).await
+		if method == "DELETE"
+			&& let Some(confirm) = data.confirm
+		{
+			super::remove::apply(data.name, device.1, confirm).await
 		} else if method == "POST" && data.confirm.is_none() {
 			super::provision::apply(data.name, device.1).await
 		} else {

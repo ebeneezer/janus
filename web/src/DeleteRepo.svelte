@@ -5,12 +5,13 @@
  import type {Repo} from './api'
  import {removeRepo} from './createRepo'
  let {repo,focus,active,disabled}:{repo:Repo,focus:string,active:boolean,disabled:boolean}=$props()
- let confirm=$state(false),error=$state('')
- let warning=$derived(repo.trashDays?'Trash · '+repo.trashDays+' d?':'Move to Trash?')
+ let confirm=$state(''),error=$state('')
+ let target=$derived(repo.erase||repo.name)
+ let warning=$derived(repo.erase?'Permanently delete repository and all archives?':repo.trashDays?'Trash · '+repo.trashDays+' d?':'Move to Trash?')
  async function remove(){
-  if(ui.busy||disabled||!confirm)return
+  if(ui.busy||disabled||target!==confirm)return
   ui.busy=true
-  try{await removeRepo(focus,repo.name,repo.name,active)}
+  try{await removeRepo(focus,repo.name,confirm,active)}
   catch(e){error=(e as Error).message}
   finally{ui.busy=false}
  }
@@ -20,14 +21,14 @@
   <I size={16}/>
  </button>
 {/snippet}
-{#if confirm}
+{#if confirm===target}
  <small>{warning}</small>
- {@render icon(X,'Keep repository',()=>{confirm=false;error=''})}
+ {@render icon(X,'Keep repository',()=>{confirm='';error=''})}
  {@render icon(Check,'Confirm deletion',remove)}
  {#if error}<small role="alert">{error}</small>{/if}
 {:else}
  <span class="remove-action">
-  {@render icon(Trash2,'Delete repository '+repo.name,()=>confirm=true)}
+  {@render icon(Trash2,'Delete repository '+repo.name,()=>confirm=target)}
  </span>
 {/if}
 <style>

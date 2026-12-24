@@ -16,7 +16,16 @@ impl Lab {
 				}
 			}
 		}
-		for name in ["lookup", "projection", "clocks", "grants"] {
+		for name in [
+			"lookup",
+			"projection",
+			"clocks",
+			"grants",
+			"erase_versions",
+			"erase_projection",
+			"erase_contents",
+			"erase_managed",
+		] {
 			cmd.arg("-f")
 				.arg(l.script(Path::new(&format!("{ROOT}/sql/indexer/{name}.sql"))));
 		}

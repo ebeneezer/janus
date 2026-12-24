@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-pub(super) fn check(l: &Lab, a: &Node, name: &str) {
+fn check(l: &Lab, a: &Node, name: &str) {
 	let inventory = || a.catalog("repositories");
 	let repos = inventory();
 	let names = repos["repositories"].as_array().unwrap();
@@ -24,4 +24,27 @@ pub(super) fn check(l: &Lab, a: &Node, name: &str) {
 	a.run(&a.get(DEF)[0]);
 	a.completed("b");
 	until(25, || inventory()["metrics"][name]["files"] == 1);
+}
+
+#[test]
+#[ignore = "private PostgreSQL and encrypted Borg 1.4"]
+fn provision() {
+	let l = managed::setup();
+	let (_server, a) = l.pair();
+	let name = "Demo-1.2";
+	let original = l.text("repo/config");
+	assert_eq!(a.catalog("repositories")["can_create"], true);
+	symlink(l.p("repo"), l.p("new/exists")).unwrap();
+	let create = |v: &str| a.post(REPOS, &json!({"name":v}));
+	for bad in ["..", "test/sub", "sample", "SAMPLE", "exists", "bad?"] {
+		assert!(create(bad).get("error").is_some());
+	}
+	policy::configure(&a);
+	assert_eq!(create(name), json!({"name":name}));
+	assert!(create(name).get("error").is_some());
+	check(&l, &a, name);
+	assert_eq!(l.text("repo/config"), original);
+	retention::prune(&l, &a, name);
+	maintenance::check(&l, &a, name);
+	policy::remove(&l, &a, name);
 }

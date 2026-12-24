@@ -13,6 +13,16 @@ pub(super) async fn save(
 	activate: bool,
 ) -> Result<Value> {
 	let mut header = task.header(id);
+	let leases = header["repos"]
+		.as_array()
+		.ok_or("missing repositories")?
+		.iter()
+		.map(|repo| {
+			crate::janus_host::access(repo.as_str().ok_or("invalid repository")?)
+				.try_read_owned()
+				.map_err(|_| "repository busy")
+		})
+		.collect::<std::result::Result<Vec<_>, _>>()?;
 	header["revision"] = json!(1);
 	if activate {
 		if task.disabled || rev.is_some() || header["kind"] != "backup" {
@@ -41,5 +51,6 @@ pub(super) async fn save(
 		)
 		.await?
 	};
+	drop(leases);
 	Ok(json!(changed == 1))
 }

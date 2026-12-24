@@ -3,7 +3,6 @@ import {request} from './api'
 import {ui,select} from './state.svelte'
 import {inventory,updateRepos} from './peers'
 import {tree} from './servers.svelte'
-import {editing} from './editing.svelte'
 
 export async function createRepo(server:string,name:string){
  const path='client/hosts/'+encodeURIComponent(server)+'/repositories'
@@ -16,7 +15,6 @@ export async function createRepo(server:string,name:string){
  }
  updateRepos(server,current)
  tree.saved++
- if(!editing.current&&(ui.active||tree.opened)===server)select(name,server,true)
 }
 
 export async function removeRepo(server:string,name:string,confirm:string,active:boolean){
