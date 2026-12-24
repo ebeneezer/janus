@@ -13,9 +13,10 @@ Check the destination before continuing.}
 for recurring work.}
 \step{5}{\ui{Start now} saves and starts the task. \ui{Schedule backup}
 queues it for later. Check the task result and the indexed files.}
-On Linux, Janus requests a 4,194,304-byte input pipe for each Borg import.
-If Linux refuses, Janus tries 1,048,576 bytes, then keeps the existing
-capacity. Janus never shrinks a larger pipe or changes system limits.
+On Linux, Janus requests a 4,194,304-byte pipe to Borg, then tries 1,048,576
+bytes if needed. With a smaller pipe, a separate writer feeds Borg from up to
+4,194,304 bytes of memory per import. If setup fails, Janus writes directly.
+It never changes system limits or retries a partially sent stream.
 \hint{Keep an independent recovery key. Pause writers or use a consistent
 snapshot for changing data. Hard links are read independently. ACLs,
 extended attributes and special files are outside the current backup format.}

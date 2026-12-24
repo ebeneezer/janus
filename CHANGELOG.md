@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.48 · Bounded buffering for Borg imports
+
+- Feed smaller Borg pipes from a fixed pool of reusable blocks. Use direct writes if the worker or pool cannot be prepared. Never replay data after an import starts.
+
 ### 0.1.47 · Task summaries and Borg input
 
 - Scroll a running task summary only when the text exceeds the available width. Stop as soon as it fits.

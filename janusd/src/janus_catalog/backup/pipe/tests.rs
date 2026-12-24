@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::frames::transfer;
 use std::io::Read;
-fn frame(path: &[u8]) -> Vec<u8> {
+pub(super) fn frame(path: &[u8]) -> Vec<u8> {
 	let mut data = b"JNB1".to_vec();
 	data.extend(1u64.to_be_bytes());
 	data.extend(3u64.to_be_bytes());

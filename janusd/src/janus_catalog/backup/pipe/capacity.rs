@@ -9,10 +9,16 @@ use std::os::fd::AsFd;
 const TARGET: i32 = 4_194_304;
 const FALLBACK: i32 = 1_048_576;
 
-pub(super) fn grow(pipe: &impl AsFd) {
+pub(super) fn grow(pipe: &impl AsFd) -> bool {
 	match resize(pipe, TARGET).or_else(|_| resize(pipe, FALLBACK)) {
-		Ok(bytes) => tracing::info!(bytes, "Borg input pipe capacity"),
-		Err(error) => tracing::debug!(%error, "keeping existing Borg input pipe capacity"),
+		Ok(bytes) => {
+			tracing::info!(bytes, "Borg input pipe capacity");
+			bytes >= TARGET
+		}
+		Err(error) => {
+			tracing::debug!(%error, "keeping existing Borg input pipe capacity");
+			false
+		}
 	}
 }
 
@@ -37,9 +43,10 @@ mod tests {
 			.or_else(|_| fcntl(&reference, F_SETPIPE_SZ(FALLBACK)))
 			.unwrap_or(before);
 		drop(reference);
-		grow(&writer);
+		let large = grow(&writer);
 		let actual = fcntl(&reader, F_GETPIPE_SZ)?;
 		assert_eq!(actual, before.max(expected));
+		assert_eq!(large, actual >= TARGET);
 		assert_eq!(resize(&writer, 1)?, actual);
 		assert_eq!(fcntl(&reader, F_GETPIPE_SZ)?, actual);
 		Ok(())

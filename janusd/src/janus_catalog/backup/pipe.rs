@@ -5,6 +5,7 @@ use axum::body::Body;
 use futures_util::StreamExt;
 use std::{io, path::Path, sync::Arc, time::Duration};
 use tokio_util::io::{StreamReader, SyncIoBridge};
+mod buffer;
 #[cfg(target_os = "linux")]
 mod capacity;
 mod frames;

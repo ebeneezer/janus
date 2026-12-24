@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, Server, archive, frames};
+use super::{Result, Server, archive, buffer};
 use std::{
-	io::{Read, Write},
+	io::Read,
 	path::Path,
 	process::{Command, Stdio},
 };
@@ -29,13 +29,12 @@ pub(super) fn commit(mut cmd: Command, mut input: impl Read) -> Result<(u64, u64
 	let mut child = cmd.spawn()?;
 	let mut pipe = child.stdin.take().ok_or("no input")?;
 	#[cfg(target_os = "linux")]
-	super::capacity::grow(&pipe);
-	let mut buffer = std::io::BufWriter::with_capacity(131072, &mut pipe);
-	let result = frames::transfer(&mut input, &mut buffer).and_then(|counts| {
-		buffer.flush()?;
-		Ok(counts)
+	let large = super::capacity::grow(&pipe);
+	#[cfg(not(target_os = "linux"))]
+	let large = false;
+	let result = buffer::send(&mut input, &mut pipe, large, || {
+		let _ = child.kill();
 	});
-	let _ = buffer.into_parts();
 	if result.is_err() {
 		let _ = child.kill();
 		let _ = child.wait();
