@@ -13,6 +13,9 @@ Check the destination before continuing.}
 for recurring work.}
 \step{5}{\ui{Start now} saves and starts the task. \ui{Schedule backup}
 queues it for later. Check the task result and the indexed files.}
+On Linux, Janus requests a 1,048,576-byte input pipe for each Borg import.
+If the system denies the request, the backup continues with the existing
+pipe capacity. No system setting changes.
 \hint{Keep an independent recovery key. Pause writers or use a consistent
 snapshot for changing data. Hard links are read independently. ACLs,
 extended attributes and special files are outside the current backup format.}

@@ -28,6 +28,8 @@ pub(super) fn prepare(path: &Path, device: &str, c: &Server, v2: bool) -> Result
 pub(super) fn commit(mut cmd: Command, mut input: impl Read) -> Result<(u64, u64)> {
 	let mut child = cmd.spawn()?;
 	let mut pipe = child.stdin.take().ok_or("no input")?;
+	#[cfg(target_os = "linux")]
+	super::capacity::grow(&pipe);
 	let mut buffer = std::io::BufWriter::with_capacity(131072, &mut pipe);
 	let result = frames::transfer(&mut input, &mut buffer).and_then(|counts| {
 		buffer.flush()?;
