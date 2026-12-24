@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{tasks}{08 \quad / \quad TASKS}{Restore and monitor a task}
-\pic{destination}{\linewidth}{\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.41}{.13}{4}}
+\pic{destination}{\linewidth}{\activitypanels{.245}\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.382}{.124}{4}}
 \step{1}{Enter an absolute folder or choose \ui{Browse}. For a first test
 use an empty, writable folder inside the allowed restore roots. Provide
 enough free space for staging and the existing files.}
@@ -8,11 +8,15 @@ enough free space for staging and the existing files.}
 the day and time choices or the cron expression before saving.}
 \step{3}{Choose \ui{Save definition}. A restore is saved first. Use the
 play icon in \ui{Tasks} to start it or arm its scheduled run.}
-\step{4}{Select a server to see its tasks. The list updates automatically. A running task’s summary scrolls only when it is too wide for the card. It stops when the text fits.
-Expand for source, destination and progress. The graph shows short-term changes. Rates average the whole run. File rates are rounded to whole numbers. \texttt{<1} means less than one file per second. ETA estimates transfer time left (hours:minutes:seconds) from remaining bytes and average speed. It updates between samples and excludes final saving.
-Start, stop, edit, copy, disable, enable or delete a task here. Saving a copy does not start a backup.}
+\step{4}{Select a server to see its tasks. The Janus logo at the top left
+animates during active backups and restores on this server. Reduced motion
+keeps it still. Expand a task to see progress. Long summaries scroll only
+when they do not fit. You can stop, edit, copy, disable or delete a task.}
+\ui{Repo Busy} means another backup holds the repository. Transfer rates
+exclude this wait. ETA uses remaining bytes and average speed during
+transfer. A dash means no estimate is available. Final saving time is excluded.
 \hint{\textbf{Existing files can be replaced.} A stop request cannot
 interrupt final publication. A failed restore may leave a partial tree.
 Compare a restored sample before relying on it.}
-The client service must stay running. The browser can close. Overlapping
+Keep the client service running. The browser can close. Overlapping
 restore targets wait for each other. Check interrupted jobs after a restart.

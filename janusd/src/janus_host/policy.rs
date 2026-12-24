@@ -12,6 +12,7 @@ pub(crate) struct Policy {
 	pub idle_seconds: u32,
 	pub quota_gb: u32,
 	pub purge_days: u32,
+	pub completed_task_days: u32,
 	pub prune_days: u32,
 	pub prune_interval_days: u32,
 	pub compact_days: u32,
@@ -27,6 +28,7 @@ impl Default for Policy {
 			idle_seconds: 120,
 			quota_gb: 0,
 			purge_days: 30,
+			completed_task_days: 0,
 			prune_days: 0,
 			prune_interval_days: 0,
 			compact_days: 0,
@@ -48,6 +50,7 @@ impl Policy {
 			&& (10..=3600).contains(&self.idle_seconds)
 			&& self.quota_gb <= 1_000_000
 			&& self.purge_days <= 3650
+			&& self.completed_task_days <= 3650
 			&& self.prune_days <= 3650
 			&& self.prune_interval_days <= 3650
 			&& self.compact_days <= 3650

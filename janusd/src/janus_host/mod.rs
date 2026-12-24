@@ -2,6 +2,7 @@
 //! Only authenticated client devices can edit the server they reached.
 mod access;
 mod check;
+mod cleanup;
 mod policy;
 pub(crate) use access::access;
 pub(crate) use policy::Policy;

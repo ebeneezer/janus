@@ -27,17 +27,19 @@ export function caption(row:Header,r?:Run){
 }
 
 export function countdown(r:Run|undefined,show:(s:string)=>void){
- const rate=r&&speed(r)
- if(r?.state!=='running'||r.stopping||!rate||rate<=0||!r.total||!r.bytes||r.total<=r.bytes){
-  show('')
+ if(r?.state!=='running'||r.stopping||r.waiting_for_repo||!r.total||!r.bytes||r.bytes>=r.total||!r.rate){
+  show('—')
   return
  }
+ const rate=speed(r)
+ if(!rate||rate<=0){show('—');return}
  const start=performance.now(),left=(r.total-r.bytes)/rate
  function tick(){
   const age=(performance.now()-start)/1000
+  if(age>=5){show('—');return}
   const s=Math.max(1,Math.ceil(left-age))
   const time=[Math.floor(s/3600),Math.floor(s/60)%60,s%60]
-  show(age<5?'ETA '+time.map(n=>String(n).padStart(2,'0')).join(':'):'')
+  show(time.map(n=>String(n).padStart(2,'0')).join(':'))
  }
  tick()
  const timer=setInterval(tick,1000)

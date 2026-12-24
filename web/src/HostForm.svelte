@@ -7,6 +7,7 @@
  import HostFields from './HostFields.svelte'
  import PeerFields from './PeerFields.svelte'
  import Maintenance from "./Maintenance.svelte"
+ import TaskCleanup from "./TaskCleanup.svelte"
  let {current,busy=$bindable()}:{current:Config,busy:boolean}=$props()
  let host=$state(untrack(()=>structuredClone($state.snapshot(current.host))))
  let change=$derived(network(host)!==network(current.host))
@@ -28,6 +29,9 @@
  <fieldset class="pad" disabled={busy}>
   <HostFields {host}/>
   {#if host.backup}<Maintenance p={host.backup} {current}/>{/if}
+  {#if host.backup&&current.host.backup?.completed_task_days!==undefined}
+   <TaskCleanup p={host.backup} old={current.host.backup.completed_task_days}/>
+  {/if}
   <PeerFields {host}/>
   {#if change}
    <label><input type="checkbox" required bind:checked={acknowledged}/> Apply network changes

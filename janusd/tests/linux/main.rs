@@ -33,6 +33,7 @@ mod actions;
 mod admission;
 mod backup;
 mod catalog;
+mod completed;
 mod control;
 mod crossing;
 mod detection;

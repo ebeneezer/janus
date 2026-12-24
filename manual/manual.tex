@@ -1,5 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \documentclass[11pt,a4paper]{article}
+\def\DoNotLoadEpstopdf{}% Screenshots use PNG only. No external EPS converter.
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,graphicx,tikz,fancyhdr}
 \usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
@@ -10,7 +11,7 @@
 \definecolor{rust}{HTML}{B74424}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\color{jade}\bfseries JANUS \quad / \quad USER MANUAL}
-\fancyhead[R]{\small 0.1.48 \quad PRE-ALPHA}
+\fancyhead[R]{\small 0.1.49 \quad PRE-ALPHA}
 \fancyfoot[L]{\small\color{jade}\hyperlink{start}{Return to guide}}
 \fancyfoot[R]{\thepage}
 \setlength{\parindent}{0pt}

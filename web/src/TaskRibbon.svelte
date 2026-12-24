@@ -6,7 +6,7 @@
  import {glide} from './glide'
  let {row,r}:{row:Header,r?:Run}=$props()
  let text=$derived(caption(row,r))
- let active=$derived(r?.state==='running'&&!row.disabled)
+ let active=$derived(r?.state==='running'&&!r.waiting_for_repo&&!row.disabled)
  let space=$state<DOMRectReadOnly>()
  let line=$state<DOMRectReadOnly>()
  // Measure one copy without the loop gap or the ribbon padding.

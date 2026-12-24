@@ -14,10 +14,9 @@ pub(super) async fn restore(
 ) -> Result<()> {
 	let count: usize = res.headers().get("x-entries").ok_or("No count")?.to_str()?.parse()?;
 	let bytes: u64 = res.headers().get("x-size").ok_or("No size")?.to_str()?.parse()?;
-	m.total.store(bytes, Relaxed);
+	let clock = m.begin(bytes);
 	let stream = StreamReader::new(res.into_body().into_data_stream().map_err(io::Error::other));
 	let input = SyncIoBridge::new(stream);
-	let clock = m.start;
 	let run = m.clone();
 	let record = stats.clone();
 	let result = tokio::task::spawn_blocking(move || -> Result<()> {

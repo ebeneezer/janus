@@ -1,13 +1,23 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
 	import {RefreshCw,Settings} from '@lucide/svelte'
-
- import ClientCard from './ClientCard.svelte'
+	import ClientCard from './ClientCard.svelte'
+	import JanusActivity from './assets/JanusActivity.svelte'
 	import {ui,refresh,select} from './state.svelte'
+	import {bar,focus} from './taskbar.svelte'
+	import {activity} from './runs.svelte'
+
+	let busy=$derived(!activity.offline&&!bar.error&&bar.items.some(row=>{
+		if(row.server!==focus()||row.disabled||row.run?.state!=='running')return false
+		const live=activity.rows[row.server+':'+row.id]
+		return live&&!live.stopping&&!live.waiting_for_repo
+	}))
 </script>
 <header class="toolbar">
 	<button class="plain brand" onclick={()=>select('')} disabled={ui.busy}>
-		<img src="/assets/janus-app-icon-256.png" alt="" width="32" height="32"/>janus
+		<span class="signet">
+			{#if busy}<JanusActivity/>{:else}<img src="/assets/janus-app-icon-256.png" alt=""/>{/if}
+		</span>janus
 	</button>
 	<span class="release" title="Client version">{ui.client?.version??'—'}</span>
 	<span class="spacer"></span>
@@ -19,3 +29,8 @@
 		<Settings size={17}/>
 	</button>
 </header>
+<style>
+	.signet{display:block;width:56px;height:56px;margin:-9px -5px -9px -6px;flex:none}
+	.signet img{display:block;width:100%;height:100%}
+	@media(max-width:400px){.signet{width:48px;height:48px;margin-block:-6px}}
+</style>

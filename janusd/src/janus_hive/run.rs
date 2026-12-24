@@ -21,13 +21,19 @@ pub(super) async fn change(db: &Client, host: &str, device: &str, op: Call) -> R
 	{
 		return Err("invalid state".into());
 	}
+	// Keep the server timestamp outside the client-owned run used for compare-and-swap.
+	let stamp = if after["state"] == "complete" {
+		json!({"completed_ms":chrono::Utc::now().timestamp_millis()})
+	} else {
+		json!({})
+	};
 	let n = db
 		.execute(
-			"UPDATE hive.definition SET header=jsonb_set(header,'{run}',$6::jsonb)
+			"UPDATE hive.definition SET header=jsonb_set(header - 'completed_ms','{run}',$6::jsonb) || $7::jsonb
  WHERE server=$1 AND device=$2 AND id=$3 AND COALESCE((header->>'revision')::bigint,0)=$4
  AND COALESCE(header->'run','null'::jsonb)=$5
  AND NOT COALESCE((body->>'disabled')::bool,false) AND body->'action'->>'kind' IN ('restore','backup')",
-			&[&host, &device, &id, &revision, &before, &after],
+			&[&host, &device, &id, &revision, &before, &after, &stamp],
 		)
 		.await?;
 	Ok(json!(n == 1))

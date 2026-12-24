@@ -5,7 +5,7 @@ import {bar,refreshTasks} from './taskbar.svelte'
 
 export type Run={
  state:'waiting'|'running'|'complete'|'failed'|'stopped'
- stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
+ waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
  chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
 }
 export const activity=$state({rows:{} as Record<string,Run>,offline:false})
@@ -44,6 +44,7 @@ export function observe(){
 export function status(r?:Run,backup=false){
  if(!r)return 'Defined'
  if(r.stopping)return 'Stopping…'
+ if(r.state==='running'&&r.waiting_for_repo)return 'Repo Busy'
  if(backup&&r.state==='running'&&r.total)return r.bytes===r.total?'Saving archive…':'Sending backup…'
  if(r.state==='running'&&!r.bytes)return r.total?'Reading archive…':'Preparing…'
  if(r.state==='waiting'&&r.due)return 'Waiting · '+new Date(r.due).toLocaleString()

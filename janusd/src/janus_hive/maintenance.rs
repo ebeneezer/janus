@@ -46,3 +46,10 @@ pub(crate) async fn read(c: &Server) -> Result<Value> {
 	}
 	Ok(v)
 }
+
+pub(crate) async fn completed(c: &Server, now: i64, cutoff: i64) -> Result<u64> {
+	let db = Backend::new(c)?.open().await?;
+	Ok(db
+		.execute(include_str!("completed.sql"), &[&c.name, &now, &cutoff])
+		.await?)
+}

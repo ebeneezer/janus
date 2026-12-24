@@ -4,21 +4,16 @@ use axum::{
 	Extension,
 	body::Body,
 	extract::{ConnectInfo, Path, State},
+	http::HeaderMap,
 };
 use janusd::janus_telemetry::{Flow, Stage, Telemetry};
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{Arc, LazyLock, Mutex},
-	time::Instant,
-};
-type Lock = Arc<tokio::sync::Mutex<()>>;
-static LOCKS: LazyLock<Mutex<HashMap<PathBuf, Lock>>> = LazyLock::new(Default::default);
+use std::time::Instant;
 pub(super) async fn receive(
 	State((devices, targets, policy, slots)): State<Config>,
 	ConnectInfo(p): ConnectInfo<Counter>,
 	Path(name): Path<String>,
 	Extension(stats): Extension<Telemetry>,
+	headers: HeaderMap,
 	body: Body,
 ) -> Result<Code, Code> {
 	let device = devices
@@ -31,11 +26,9 @@ pub(super) async fn receive(
 	let access = crate::janus_host::access(&name)
 		.try_read_owned()
 		.map_err(|_| Code::CONFLICT)?;
-	let lock = LOCKS.lock().unwrap().entry(path.clone()).or_default().clone();
+	let guard = super::admission::reserve(&path, &headers).await?;
+	let slot = slots.acquire_owned().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	tokio::spawn(async move {
-		let _access = access;
-		let _guard = lock.lock().await;
-		let _slot = slots.acquire().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 		let start = Instant::now();
 		let result = pipe::send(&path, id, device, body, policy).await;
 		let (files, bytes) = result.as_ref().copied().unwrap_or_default();
@@ -48,6 +41,7 @@ pub(super) async fn receive(
 		stats.transfer(Flow::Backup, files, bytes);
 		tracing::info!(repo=%name,files,bytes,"backup committed");
 		crate::janus_index::RECHECK.notify_one();
+		drop((access, guard, slot));
 		Ok(Code::CREATED)
 	})
 	.await

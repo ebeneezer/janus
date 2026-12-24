@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Every registered repository is a destination. Only the server resolves paths.
+mod admission;
 mod ingest;
 mod pipe;
 use super::devices::{Counter, Devices};

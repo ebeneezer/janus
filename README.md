@@ -56,6 +56,12 @@ authenticated peers and loads settings over the same connection. No local
 client database is opened. Both profiles expose health and telemetry.
 See the [installation and troubleshooting guide](packaging/systemd/README.md).
 
+## Task activity
+
+The [Neurons icon](assets/janus%20neurons.webp) in the upper left animates while a backup or restore runs on the focused server. The web client generates the pulses locally. Reduced motion keeps the logo still. **Repo Busy** indicates that another Janus backup holds the repository. Transfer rates and ETA exclude the wait.
+
+In the server settings, **Task cleanup** controls retention of completed one-time tasks. Zero days disables cleanup. The server checks at midnight UTC. Archives, restored files and recurring tasks are unaffected.
+
 ## Deployment model
 
 One Rust program, **janusd**, runs with a host-specific service profile.

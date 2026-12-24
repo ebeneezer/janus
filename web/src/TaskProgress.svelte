@@ -14,7 +14,7 @@
   [i*140/Math.max(1,samples.length),31-28*x/peak].join(',')).join(' '))
 </script>
 {#if r.error}<small class="run-error" role="alert">{r.error}</small>{/if}
-{#if active||r.elapsed&&(r.total||r.files||r.bytes||r.state==='complete')}
+{#if !r.waiting_for_repo&&(active||r.elapsed&&(r.total||r.files||r.bytes||r.state==='complete'))}
  <div class="performance">
   <div>
    <div class="volume"><strong>{pct===null?(active?'Preparing…':'—'):pct+'%'}</strong>

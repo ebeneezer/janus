@@ -2,27 +2,26 @@
 use super::{Mutex, Value, json, throughput::History};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::Instant;
+
+#[cfg(test)]
+mod tests;
+
+#[derive(Default)]
 pub(super) struct Meter {
 	pub bytes: AtomicU64,
 	pub files: AtomicU64,
-	pub total: AtomicU64,
 	pub stop: AtomicBool,
-	pub start: Instant,
-	history: Mutex<History>,
+	pub waiting_for_repo: AtomicBool,
+	transfer: Mutex<Option<(Instant, u64, History)>>,
 }
-impl Default for Meter {
-	fn default() -> Self {
-		Self {
-			bytes: 0.into(),
-			files: 0.into(),
-			total: 0.into(),
-			stop: false.into(),
-			start: Instant::now(),
-			history: Mutex::default(),
-		}
-	}
-}
+
 impl Meter {
+	/// Start the transfer clock only after admission. Earlier samples have no rate.
+	pub fn begin(&self, total: u64) -> Instant {
+		let now = Instant::now();
+		*self.transfer.lock().unwrap() = Some((now, total, History::default()));
+		now
+	}
 	pub fn check(&self) -> std::io::Result<()> {
 		if self.stop.load(Relaxed) {
 			return Err(std::io::Error::other("Stopped"));
@@ -36,10 +35,15 @@ impl Meter {
 		self.snapshot(true)
 	}
 	fn snapshot(&self, finish: bool) -> Value {
-		let mut h = self.history.lock().unwrap();
+		let mut transfer = self.transfer.lock().unwrap();
+		let stopping = !finish && self.stop.load(Relaxed);
+		let Some((start, total, h)) = transfer.as_mut() else {
+			return json!({"bytes":0,"files":0,"elapsed":0,"stopping":stopping,
+				"waiting_for_repo":!finish && self.waiting_for_repo.load(Relaxed)});
+		};
 		let files = self.files.load(Relaxed);
 		let bytes = self.bytes.load(Relaxed);
-		let ms = self.start.elapsed().as_millis().max(1) as u64;
+		let ms = start.elapsed().as_millis().max(1) as u64;
 		let fps = h.update(ms, bytes, files, finish);
 		let avg = bytes.saturating_mul(1000) / ms;
 		let rate = if finish {
@@ -47,7 +51,7 @@ impl Meter {
 		} else {
 			h.chart.last().copied().unwrap_or(avg)
 		};
-		json!({"bytes":bytes,"total":self.total.load(Relaxed),"files":files,"rate":rate,
- "files_per_second":fps,"average":avg,"chart":h.chart,"elapsed":ms,"stopping":!finish&&self.stop.load(Relaxed)})
+		json!({"bytes":bytes,"total":*total,"files":files,"rate":rate,
+ "files_per_second":fps,"average":avg,"chart":h.chart,"elapsed":ms,"stopping":stopping})
 	}
 }

@@ -1,9 +1,9 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{maintenance}{09 \quad / \quad MAINTENANCE}{Manage repository space}
-\begin{minipage}[t]{.265\linewidth}\vspace{0pt}
-\pic{maintenance}{\linewidth}{\pin{.79}{.41}{1}\pin{.79}{.298}{2}\pin{.79}{.235}{3}\pin{.788}{.148}{4}}
+\begin{minipage}[t]{.25\linewidth}\vspace{0pt}
+\pic{maintenance}{\linewidth}{\pin{.79}{.421}{1}\pin{.79}{.315}{2}\pin{.79}{.252}{3}\pin{.788}{.172}{4}\pin{.79}{.099}{5}}
 \end{minipage}\hfill
-\begin{minipage}[t]{.68\linewidth}\vspace{0pt}
+\begin{minipage}[t]{.71\linewidth}\vspace{0pt}
 Open the gear beside the server, then \ui{Repository maintenance}.
 The settings apply to all registered repositories on that server.
 \step{1}{\ui{Compact every} sets the interval for reclaiming unused storage.
@@ -16,10 +16,8 @@ repository on Borg 1.4 and per name and host on the tested Borg 2 release.}
 \step{4}{\ui{Compact now} requests a single thorough run on the saved
 server. Confirm the name and choose \ui{Refresh results}. Check each
 repository and the bytes freed. This does not run pruning.}
-\sub{Example}
-The example checks retention daily, keeps 90 days and compacts every 30
-days. These are examples, not defaults. Enter whole days, confirm scheduled
-changes and choose \ui{Save host}. The first run follows one full interval.
+\step{5}{Open \ui{Task cleanup}. Set \ui{Keep completed tasks (days)} to 1--3650, confirm the change and choose \ui{Save host}. The default, zero, disables cleanup.}
+At midnight UTC the server removes only successful one-time backup and restore tasks after the specified number of full days. Older tasks without an end time are dated on the first enabled check. Archives and files are kept.
 \hint{Borg 2 cannot undo previous archive deletions after compaction.
 Pruning bypasses the repository Trash. Legacy append-only repositories
 cannot release space. New Janus repositories are encrypted and writable.}

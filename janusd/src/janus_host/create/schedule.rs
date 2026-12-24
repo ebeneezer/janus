@@ -6,6 +6,7 @@ use serde_json::json;
 use tokio::time::{Duration, sleep};
 
 pub(crate) async fn maintenance() {
+	tokio::spawn(super::super::cleanup::daily());
 	let mut rx = super::super::ACTIVE.subscribe();
 	loop {
 		let cfg = rx.borrow_and_update().clone();

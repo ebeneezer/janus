@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.49 · Task activity and cleanup
+
+- Show Repo Busy until the destination accepts a backup. Start transfer timing after admission and show a dash when ETA is unavailable.
+- Animate the Janus logo for active tasks on the focused server, including restores. Respect reduced motion.
+- Add optional daily cleanup for completed one-time tasks. Zero days keeps them indefinitely.
+
 ### 0.1.48 · Bounded buffering for Borg imports
 
 - Feed smaller Borg pipes from a fixed pool of reusable blocks. Use direct writes if the worker or pool cannot be prepared. Never replay data after an import starts.

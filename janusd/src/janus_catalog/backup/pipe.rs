@@ -37,7 +37,12 @@ pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c:
 		if mimalloc {
 			cmd.env("PYTHONMALLOC", "mimalloc");
 		}
-		upload::commit(cmd, io::BufReader::with_capacity(131072, input))
+		// A queued client can disconnect before admission. Never start an empty import.
+		let mut input = io::BufReader::with_capacity(131072, input);
+		if io::BufRead::fill_buf(&mut input)?.is_empty() {
+			return Err("No backup data.".into());
+		}
+		upload::commit(cmd, input)
 	})
 	.await?
 }

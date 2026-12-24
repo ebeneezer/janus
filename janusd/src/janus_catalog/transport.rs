@@ -32,6 +32,13 @@ impl Remote {
 		request: hyper::http::request::Builder,
 		body: Body,
 	) -> Result<hyper::Response<hyper::body::Incoming>> {
+		self.dispatch(request.body(body)?).await
+	}
+	/// Send a prepared request, preserving informational response handlers.
+	pub(crate) async fn dispatch(
+		&self,
+		mut req: hyper::Request<Body>,
+	) -> Result<hyper::Response<hyper::body::Incoming>> {
 		let (stream, t) = super::dial::connect(self.address).await?;
 		let host = ServerName::from(self.address.ip());
 		let stream = self.tls.connect(host, stream).await?;
@@ -39,10 +46,8 @@ impl Remote {
 		tokio::spawn(async move {
 			let _ = connection.await;
 		});
-		let req = request
-			.header("Host", self.address.to_string())
-			.header("Connection", "close")
-			.body(body)?;
+		req.headers_mut().insert("Host", self.address.to_string().parse()?);
+		req.headers_mut().insert("Connection", "close".parse()?);
 		let ping = matches!(req.uri().path(), "/api/server" | "/api/hive/metrics");
 		let mut response = sender.send_request(req).await?;
 		if ping {
