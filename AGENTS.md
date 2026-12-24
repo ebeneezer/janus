@@ -37,6 +37,8 @@ Read [the project goals](GOALS.md) first and apply them to every change.
 
 ## Working language and communication
 
+- Follow the [language contract](GOALS.md#language-contract). Use Rust and Svelte. Do not add Python.
+
 - Code, comments, commits: English.
 - User-facing UI text, documentation, contract documents: English.
 - Agent responses to the maintainer: German; address the maintainer formally as "Sie" or "Dr. Raus". Distanced, polite style is preferred.
