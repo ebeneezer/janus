@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Agent Instructions
 
+Read [the project goals](GOALS.md) first and apply them to every change.
+
 ## Before any implementation work
 
 1. Read ALL contract documents under `docs/contracts/` first.
