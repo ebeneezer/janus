@@ -3,7 +3,7 @@ export type Failure={reason?:string,sqlstate?:string,rescan?:boolean}
 const causes:Record<string,string>={
  borg_busy:'Borg locked the repository during the check.',
  writer_busy:'Another indexer is updating the catalog.',
- version:'This indexer requires Borg 1.4 on the server.',
+ version:'The indexer supports Borg 1.4 and Borg 2.0.0b25.',
  identity:'The Borg repository ID differs from the ID in the catalog. Check the server path.',
  borg_read:'Borg could not read the archive metadata. Check access and the repository key.',
  incomplete:'The archive inventory was incomplete.',

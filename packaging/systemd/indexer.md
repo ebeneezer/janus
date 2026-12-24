@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Background catalog reconciliation
 
-Only a Borg 1.4 **server** can opt in. In the server's `/etc/janusd.toml`,
+Borg 1.4 and Borg 2.0.0b25 servers support indexing. In the server's `/etc/janusd.toml`,
 keep the existing local repository paths. Janus detects Borg automatically. Append
 this table at the end, once the database and credentials are ready.
 
@@ -29,21 +29,23 @@ retry state and last change, including decoded entries and publication time.
 
 ## Host setup
 
-Install the Borg 1.4 CLI. Janus runs the version probe and lists the
+Install the matching Borg CLI. Janus runs the version probe and lists the
 repository. For each new archive it checks the ID in the archive header
 and decodes the raw MessagePack item blocks in Rust. The reader retains
 byte paths, record ordinals and metadata spanning block boundaries. For
 Janus tar imports, the archive comment identifies the source device and
 the entry marker preserves the original nanosecond modification time.
 
-Keep repository mounts read-only. The reader checks for an exclusive
+For Borg 2.0.0b25, apply the [catalog upgrade](../../janusd/sql/indexer/borg2.sql) before enabling an existing catalog. The indexer selects active archives by ID, skips deleted entries and checks the inventory again before publishing. Borg 2 does not report compressed chunk sizes. These fields remain null. Allow the Borg service account to acquire its repository lock.
+
+For Borg 1.4, keep repository mounts read-only for the indexer. The reader checks for an exclusive
 writer and changes to the Borg transaction before publishing. Each CLI
 read uses a private temporary directory with links to the repository
 data, config and index files. Borg writes its lock there. Independent
 backups may still race the final check. The next pass reconciles changes.
 Avoid overlapping maintenance such as compaction.
 
-The generation key is a SHA-256 fingerprint of the Borg transaction,
+The generation key is a SHA-256 fingerprint of the Borg 1.4 transaction (if applicable),
 repository ID and ordered archive IDs. Existing catalogs publish a new
 generation on the first upgraded pass. Archive IDs and previous rows
 remain intact. The final inventory must match before publication.

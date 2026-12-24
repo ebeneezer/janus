@@ -13,6 +13,7 @@ fn raw_path_split_over_three_chunks() -> Result<()> {
 		host: Vec::new(),
 		chunks: hashes.clone(),
 		imported: true,
+		dump: None,
 	};
 	let ids = Ids {
 		repo: 1,

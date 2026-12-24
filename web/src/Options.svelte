@@ -22,7 +22,7 @@
 		catch(e){error=(e as Error).message}
 	}
 </script>
-{#if backup&&!supportsBackup(server)}<p class="pad">Backups require a Borg 1.4 server.</p>{:else}
+{#if backup&&!supportsBackup(server)}<p class="pad">Backups require an available Borg server.</p>{:else}
 <form onsubmit={save}>
 	<fieldset class="pad stack" disabled={ui.busy||!available(server)}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}

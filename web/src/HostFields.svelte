@@ -18,8 +18,8 @@
  </select>
 </label>
 <div>
- <label class="enable"><input type="checkbox" disabled={host.borg_version!=='1'} bind:checked={host.indexer.enabled}/>Indexer</label>
- {#if host.borg_version!=='1'}<small>Indexing requires Borg 1.4.</small>{/if}
+ <label class="enable"><input type="checkbox" disabled={!host.borg_version} bind:checked={host.indexer.enabled}/>Indexer</label>
+ {#if !host.borg_version}<small>Indexing requires a supported Borg server.</small>{/if}
  <label>Check interval (s)
   <input type="number" min="1" max="86400" required step="1" bind:value={host.indexer.interval_seconds}/>
  </label>

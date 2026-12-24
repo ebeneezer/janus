@@ -71,7 +71,7 @@ in the host settings. No manual TOML edit or service restart is needed.
 
 The supported command families are 1.4.x and 2.0.0b (experimental).
 An unavailable or unsupported executable disables Borg operations.
-The indexer, automatic pruning and managed creation require Borg 1.4.
+Indexing supports Borg 1.4 and 2.0.0b25. Managed creation requires Borg 1.4.
 Detection never converts a repository or moves data between servers.
 
 ### Hive availability

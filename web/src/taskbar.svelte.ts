@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {request} from './api'
 import type {Header,Task} from './tasks'
+import {ui} from './state.svelte'
+import {tree} from './servers.svelte'
+import {editing} from './editing.svelte'
+export const focus=()=>editing.current?.server||ui.active||tree.opened
 export const url='client/definitions'
 export const bar=$state({items:[] as Header[],error:''})
 let seq=0
@@ -15,14 +19,14 @@ async function headers(server:string){
 	}
 }
 export async function refreshTasks(){
-	const current=++seq
+	const current=++seq, server=focus()
+	if(!server){bar.items=[];bar.error='';return}
 	try{
-		const servers=await request<string[]>('client/peers')
-		const rows=await Promise.all(servers.map(headers))
-		if(current!==seq)return
-		bar.items=rows.flat().sort((a,b)=>b.id.localeCompare(a.id))
+		const rows=await headers(server)
+		if(current!==seq||focus()!==server)return
+		bar.items=rows.filter(r=>r.server===server).sort((a,b)=>b.id.localeCompare(a.id))
 		bar.error=''
-	}catch{if(seq===current)bar.error='Could not load definitions.'}
+	}catch{if(seq===current&&focus()===server)bar.error='Could not load definitions.'}
 }
 export async function store(task:Task,activate=false){
 	const random=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('')

@@ -9,7 +9,7 @@ pub(in crate::janus_index) async fn encode(
 	prior: Value,
 ) -> Result<(i64, u64, u64)> {
 	let prior: Prior = serde_json::from_value(prior)?;
-	let work = if prior.identical(&a.chunks) {
+	let work = if a.dump.is_some() || prior.identical(&a.chunks) {
 		None
 	} else {
 		Some(src.dump(&a.name).await?)

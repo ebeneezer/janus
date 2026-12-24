@@ -17,7 +17,7 @@ struct Row {
 	barchive: String,
 }
 impl Source {
-	pub(super) async fn inventory(&mut self) -> Result<Inventory> {
+	pub(super) async fn inventory(&mut self, tx: u64) -> Result<Inventory> {
 		let work = self.dir.path();
 		let root = view::location(&self.repo, work, "")?;
 		let mut child = command::borg(work)?
@@ -33,7 +33,7 @@ impl Source {
 			.stdout(Stdio::piped())
 			.stderr(Stdio::piped())
 			.spawn()?;
-		let buf = match command::read(&mut child).await {
+		let buf = match command::read(&mut child, false).await {
 			Ok(data) => data,
 			Err(e) => {
 				self.check()?;
@@ -42,7 +42,7 @@ impl Source {
 		};
 		let list: List = serde_json::from_slice(&buf)?;
 		let mut hash = Context::new(&SHA256);
-		hash.update(&self.tx.to_be_bytes());
+		hash.update(&tx.to_be_bytes());
 		let repo = list.repository.id;
 		hash.update(&raw(&repo)?);
 		let mut ids = Vec::new();

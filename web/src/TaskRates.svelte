@@ -1,15 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import type {Run} from './runs.svelte'
- let {r,active}:{r:Run,active:boolean}=$props()
+ import {perSecond,speed} from './taskStats'
+ let {r}:{r:Run}=$props()
  const fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2,minimumFractionDigits:2})
- let fps=$derived(r.files_per_second??(r.elapsed?(r.files??0)*1000/r.elapsed:undefined))
- let speed=$derived(active?r.rate:r.average??r.rate)
+ let fps=$derived(perSecond(r))
+ let average=$derived(speed(r))
 </script>
 <div class="task-rates">
- <span>{active?'Now':'Average'}</span>
+ <span>Average</span>
  <span><b>{fps==null?'—':fmt.format(fps)}</b> files/s</span>
- <span><b>{speed==null?'—':fmt.format(speed/1048576)}</b> MiB/s</span>
+ <span><b>{average==null?'—':fmt.format(average/1048576)}</b> MiB/s</span>
 </div>
 <style>
  .task-rates{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;

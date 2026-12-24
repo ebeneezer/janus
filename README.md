@@ -17,7 +17,7 @@ from its configured server. The file tree, version history, metadata
 filters, multi-repository selections, drafts and task definitions use
 server-side storage. The client can schedule and run concurrent restores from
 a Borg 1.4 server. A new run replaces regular files at the selected target.
-Borg 1.4 servers can [index in the background](packaging/systemd/indexer.md)
+Borg 1.4 and 2.0.0b25 servers can [index in the background](packaging/systemd/indexer.md)
 with PostgreSQL. [Server settings and logging](packaging/systemd/configuration.md)
 can be adjusted while the daemon runs. See [backup support and limits](packaging/systemd/backup.md).
 See [restore setup and current limits](packaging/systemd/restore.md). See the [device settings decision](docs/decisions/0003-client-state.md)

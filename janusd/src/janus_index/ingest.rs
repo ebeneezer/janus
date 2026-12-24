@@ -28,6 +28,7 @@ pub async fn archive(
 	if !ok {
 		return Err("incomplete archive".into());
 	}
+	src.check()?;
 	tx.commit().await?;
 	stats.record(Stage::SqlImport, t.elapsed(), n, bytes, false);
 	Ok((n, blocks))

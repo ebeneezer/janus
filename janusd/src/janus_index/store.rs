@@ -41,7 +41,7 @@ impl CatalogStore for Postgres<'_> {
 			return Ok(json!({"rescan":true}));
 		}
 		let start = super::clock();
-		let removed = publish::apply(&mut db, rid, &old, &head).await?;
+		let removed = publish::apply(&mut db, rid, &old, &head, &check).await?;
 		let rescan = check.check().is_err();
 		Ok(
 			json!({"changed":true,"rescan":rescan,"added":added,"removed":removed,"decoded":entries,"chunks":blocks,"publish_ms":start.elapsed().as_millis()}),

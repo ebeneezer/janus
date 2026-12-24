@@ -16,7 +16,8 @@ pub(super) fn code(e: &crate::BoxError) -> &'static str {
 		"incompatible Borg" => "version",
 		"repository identity changed" => "identity",
 		"Borg reader stopped" | "Borg failed" => "borg_read",
-		"inventory mismatch" | "incomplete archive" => "incomplete",
+		"inventory mismatch" | "incomplete archive" | "invalid timestamp" | "missing mtime" | "truncated item"
+		| "bad extent" => "incomplete",
 		_ => "unknown",
 	}
 }

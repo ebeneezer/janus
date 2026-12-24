@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.42 · Borg 2 indexing and task visibility
+
+- Index Borg 2.0.0b25 by archive ID. Apply janusd/sql/indexer/borg2.sql before enabling it on an existing catalog.
+- Enable Borg 2 backup tasks, scope the task list to the focused server and show averages since task start.
+
 ### 0.1.41 · Native updates and indexing
 
 - Accept both GitHub release asset paths and report failed online checks when no newer signed package is available.

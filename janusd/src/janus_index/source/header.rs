@@ -13,9 +13,10 @@ pub(in crate::janus_index) struct Archive {
 	pub host: Vec<u8>,
 	pub chunks: Vec<String>,
 	pub imported: bool,
+	pub dump: Option<tempfile::TempDir>,
 }
 impl Source {
-	pub(in crate::janus_index) async fn header(&self, hash: &str) -> Result<Archive> {
+	pub(super) async fn legacy_header(&self, hash: &str) -> Result<Archive> {
 		let name = self.names.get(hash).ok_or("archive missing")?.clone();
 		let work = tempfile::tempdir_in(&self.dir)?;
 		let target = view::location(&self.repo, work.path(), &name)?;
@@ -68,6 +69,7 @@ impl Source {
 			host,
 			chunks,
 			imported,
+			dump: None,
 		})
 	}
 }

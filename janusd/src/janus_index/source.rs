@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Read the manifest and archive headers with the configured Borg 1.4 CLI.
+//! Select a reader only from the probed local executable.
 use super::{Inventory, Path, Result, Value};
 use std::{collections::HashMap, path::PathBuf};
 
@@ -8,49 +8,48 @@ mod checkpoint;
 mod command;
 mod header;
 mod inventory;
+mod modern;
+mod revision;
 mod view;
 pub(super) use bytes::{bytes, hex, raw};
 pub(super) use header::Archive;
+use revision::Revision;
 
 pub struct Source {
 	pub dir: tempfile::TempDir,
 	repo: PathBuf,
 	names: HashMap<String, String>,
-	tx: u64,
+	details: HashMap<String, Value>,
+	tx: Revision,
 }
 impl Source {
+	/// Capture and validate a single repository inventory.
 	pub async fn open(path: &Path) -> Result<(Self, Inventory)> {
-		if crate::configuration::borg::series().as_deref() != Some("1") {
-			return Err("incompatible Borg".into());
-		}
+		let tx = match crate::configuration::borg::series().as_deref() {
+			Some("1") => Revision::Legacy(view::revision(path)?),
+			Some("2") => Revision::modern(path)?,
+			_ => return Err("incompatible Borg".into()),
+		};
 		let mut src = Self {
 			dir: tempfile::tempdir()?,
 			repo: path.to_owned(),
 			names: HashMap::new(),
-			tx: view::revision(path)?,
+			details: HashMap::new(),
+			tx,
 		};
-		let inv = src.inventory().await?;
+		let inv = match src.tx {
+			Revision::Legacy(n) => src.inventory(n).await?,
+			Revision::Modern(_) => src.modern_inventory().await?,
+		};
 		src.check()?;
 		Ok((src, inv))
 	}
-	pub(super) fn check(&self) -> Result<()> {
-		if view::revision(&self.repo)? != self.tx {
-			return Err("repository busy".into());
+
+	/// Read metadata by the exact ID selected in this inventory.
+	pub(super) async fn header(&mut self, hash: &str) -> Result<Archive> {
+		match self.tx {
+			Revision::Legacy(_) => self.legacy_header(hash).await,
+			Revision::Modern(_) => self.modern_header(hash).await,
 		}
-		Ok(())
-	}
-	pub async fn dump(&self, name: &str) -> Result<tempfile::TempDir> {
-		let work = tempfile::tempdir_in(&self.dir)?;
-		let target = view::location(&self.repo, work.path(), name)?;
-		let ok = command::borg(work.path())?
-			.args(["debug", "dump-archive-items"])
-			.arg(target)
-			.status()
-			.await?;
-		self.check()?;
-		if !ok.success() {
-			return Err("Borg failed".into());
-		}
-		Ok(work)
 	}
 }

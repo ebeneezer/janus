@@ -26,6 +26,8 @@ owner, with the previous importer stopped.
    service identity. The current SQL
    transport uses a private LAN without TLS. Clients only use the daemon.
 
+For an existing Borg 2 catalog, apply [borg2.sql](borg2.sql) as the catalog owner. This lets compressed sizes remain unknown on Borg 2. Preserve all existing values.
+
 Enable the [server configuration](../../../packaging/systemd/indexer.md).
 Whole archives commit as durable staging. Publication atomically switches
 membership, tree, search and totals. Old metadata is retained. A saved

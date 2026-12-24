@@ -2,6 +2,7 @@
 use super::{Path, Result};
 use std::{fs::File, process::Stdio};
 use tokio::process::Command;
+mod version;
 pub(super) fn borg(work: &Path) -> Result<Command> {
 	let mut cmd = Command::new("borg");
 	cmd.env("BORG_BASE_DIR", work)
@@ -20,37 +21,33 @@ pub(super) fn borg(work: &Path) -> Result<Command> {
 	Ok(cmd)
 }
 
-/// Validate the version emitted by the same process that produced the inventory.
-pub(super) async fn read(child: &mut tokio::process::Child) -> Result<Vec<u8>> {
+async fn bounded(pipe: impl tokio::io::AsyncRead + Unpin, limit: u64) -> Result<Vec<u8>> {
 	use tokio::io::AsyncReadExt;
-	let mut out = child.stdout.take().ok_or("Borg failed")?.take(128 << 20);
-	let mut err = child.stderr.take().ok_or("Borg failed")?.take(65536);
-	let (mut list, mut info) = (Vec::new(), Vec::new());
-	tokio::try_join!(out.read_to_end(&mut list), err.read_to_end(&mut info))?;
-	if out.limit() == 0 || err.limit() == 0 || !child.wait().await?.success() {
+	let mut reader = pipe.take(limit);
+	let mut bytes = Vec::new();
+	reader.read_to_end(&mut bytes).await?;
+	if reader.limit() == 0 {
 		return Err("Borg failed".into());
 	}
-	if !supported(&info) {
+	Ok(bytes)
+}
+
+/// Drain both pipes concurrently. A full pipe must not stall the other one.
+pub(super) async fn read(child: &mut tokio::process::Child, modern: bool) -> Result<Vec<u8>> {
+	let out = child.stdout.take().ok_or("Borg failed")?;
+	let err = child.stderr.take().ok_or("Borg failed")?;
+	let (list, info) = match tokio::try_join!(bounded(out, 128 << 20), bounded(err, 65536)) {
+		Ok(data) => data,
+		Err(e) => {
+			let _ = child.kill().await;
+			return Err(e);
+		}
+	};
+	if !child.wait().await?.success() {
+		return Err("Borg failed".into());
+	}
+	if !version::supported(&info, modern) {
 		return Err("incompatible Borg".into());
 	}
 	Ok(list)
-}
-
-fn supported(info: &[u8]) -> bool {
-	let Some(version) = std::str::from_utf8(info)
-		.ok()
-		.and_then(|s| s.lines().find_map(|line| line.strip_prefix("borgbackup version ")))
-	else {
-		return false;
-	};
-	use janusd::janus_borg::{BorgSeries, series_from_version_string};
-	series_from_version_string(&format!("borg {version}")) == Some(BorgSeries::V1_4)
-}
-
-#[test]
-fn version_from_inventory() {
-	assert!(supported(b"borgbackup version 1.4.0\n"));
-	assert!(!supported(b"borgbackup version 2.0.0b25\n"));
-	assert!(!supported(b"borgbackup version 1.4."));
-	assert!(!supported(b""));
 }

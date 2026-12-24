@@ -7,7 +7,8 @@ tasks and maintenance deadlines. Clients need no SQL accounts.
 Use UTF-8 and separate owner, reader, indexer and state roles. As owner
 apply the numbered files in \texttt{janusd/sql/catalog/} then
 \texttt{browse/} in order in one session on a new catalog.
-Follow \texttt{sql/indexer/README.md} for grants and indexer upgrades.
+Follow \texttt{sql/indexer/README.md} for grants. Before enabling Borg 2
+on an existing catalog, apply \texttt{sql/indexer/borg2.sql} as its owner.
 Apply \texttt{sql/state.sql} to the empty state database.
 For an existing state database use only the maintenance table and grant.
 \sub{Write the server settings}

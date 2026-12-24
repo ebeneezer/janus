@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Backups
 
-Every registered Borg 1.4 repository accepts backups from every enrolled
+Every registered Borg 1.4 or Borg 2.0.0b25 repository accepts backups from every enrolled
 client. The server resolves a name using the current repositories table in
 its TOML. There is no separate destination list or per-repository switch.
 The writer verifies the Borg ID before committing. Only the server receives
@@ -12,8 +12,7 @@ Borg CLI. The janus-v1: archive comment carries the source device name.
 Borg 1.4 rounds PAX timestamps. Janus also preserves nanoseconds in the
 JANUS.ns. user field and restores them through the catalog. Numeric uid and
 gid remain authoritative. Native Borg output shows the import host and
-the marker. The Borg 2 CLI adapter is experimental. The Janus indexer and
-web backup workflow still require Borg 1.4.
+the marker. The Borg 2 CLI adapter is experimental. The Janus indexer and web backups support Borg 2.0.0b25.
 
 On Linux the service needs writable mounts for the repository directories
 and a persistent Borg cache. Preserve access for existing Borg writers.

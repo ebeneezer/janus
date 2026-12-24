@@ -28,7 +28,7 @@ pub async fn lock(db: &Client, name: &str, identity: &str) -> Result<(i32, Strin
 }
 
 /// Switch the visible generation and its projections in one commit.
-pub async fn apply(db: &mut Client, rid: i32, prior: &str, inv: &Inventory) -> Result<i64> {
+pub async fn apply(db: &mut Client, rid: i32, prior: &str, inv: &Inventory, source: &super::Source) -> Result<i64> {
 	let tx = db.transaction().await?;
 	tx.batch_execute(include_str!("stage.sql")).await?;
 	let row = tx
@@ -62,6 +62,7 @@ pub async fn apply(db: &mut Client, rid: i32, prior: &str, inv: &Inventory) -> R
 		include_str!("criteria.sql")
 	))
 	.await?;
+	source.check()?;
 	tx.commit().await?;
 	Ok(removed)
 }

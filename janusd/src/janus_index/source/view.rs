@@ -40,3 +40,21 @@ pub(super) fn location(root: &Path, work: &Path, name: &str) -> Result<PathBuf> 
 	target.push(name);
 	Ok(target.into())
 }
+
+impl super::Source {
+	/// Dump legacy item blocks into a private working directory.
+	pub(in crate::janus_index) async fn dump(&self, name: &str) -> Result<tempfile::TempDir> {
+		let work = tempfile::tempdir_in(&self.dir)?;
+		let target = location(&self.repo, work.path(), name)?;
+		let ok = super::command::borg(work.path())?
+			.args(["debug", "dump-archive-items"])
+			.arg(target)
+			.status()
+			.await?;
+		self.check()?;
+		if !ok.success() {
+			return Err("Borg failed".into());
+		}
+		Ok(work)
+	}
+}

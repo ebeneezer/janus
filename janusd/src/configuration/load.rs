@@ -21,7 +21,7 @@ impl Server {
 		{
 			return Err("loglevel must be 1 to 4".into());
 		}
-		if cfg.borg_version.as_deref() != Some("1") {
+		if !matches!(cfg.borg_version.as_deref(), Some("1" | "2")) {
 			cfg.indexer.enabled = false;
 		}
 		if cfg.indexer.enabled && !(1..=86400).contains(&cfg.indexer.interval_seconds) {

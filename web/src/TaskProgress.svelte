@@ -26,6 +26,6 @@
    <polygon points={'0,33 '+points+' 140,33'}/>
    <polyline {points} vector-effect="non-scaling-stroke"/>
   </svg>
-  <TaskRates {r} {active}/>
+  <TaskRates {r}/>
  </div>
 {/if}

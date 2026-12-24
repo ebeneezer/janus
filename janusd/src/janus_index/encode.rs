@@ -29,6 +29,7 @@ mod delta;
 mod item;
 mod payload;
 mod previous;
+mod timestamp;
 pub(super) use previous::Prior;
 #[derive(serde::Deserialize)]
 pub(super) struct Ids {
@@ -42,7 +43,7 @@ pub(super) struct Ids {
 	payload: i32,
 	chunk: i32,
 }
-type Chunk = ([u8; 32], i32, i32);
+type Chunk = ([u8; 32], i32, Option<i32>);
 struct Writer {
 	id: Ids,
 	out: copy::Files,
@@ -50,6 +51,7 @@ struct Writer {
 	chunks: HashMap<Chunk, i32>,
 	pos: i32,
 	imported: bool,
+	modern: bool,
 }
 fn advance(v: &mut i32) -> Result<i32> {
 	*v = v.checked_add(1).ok_or("catalog overflow")?;
@@ -71,8 +73,9 @@ pub(super) fn run(
 		chunks: HashMap::new(),
 		pos: 0,
 		imported: a.imported,
+		modern: a.dump.is_some(),
 	};
-	let reads = if let Some(work) = dir {
+	let reads = if let Some(work) = dir.as_ref().or(a.dump.as_ref()).filter(|_| !prior.identical(&a.chunks)) {
 		w.decode(work.path(), &a.chunks, prior)?;
 		a.chunks.len() as u64
 	} else {
@@ -81,6 +84,9 @@ pub(super) fn run(
 		}
 		0
 	};
+	if w.modern && w.pos == 0 {
+		return Err("incomplete archive".into());
+	}
 	w.archive(&hash, a)?;
 	w.out.finish()?;
 	Ok((i64::from(w.pos), (w.id.version - first) as u64, reads))

@@ -15,7 +15,7 @@ export async function inventory(name:string,signal?:AbortSignal){
 import {ui,select} from './state.svelte'
 import {tree} from './servers.svelte'
 export function supportsBackup(server:string){
- return tree.live[server]==='1'
+ return tree.live[server]==='1'||tree.live[server]==='2'
 }
 
 export function updateRepos(server:string,info:Awaited<ReturnType<typeof inventory>>){

@@ -8,12 +8,13 @@ A grey row is unavailable.}
 the arrow keys. Collapse both neighbouring panes to give Servers all
 remaining space. Restore a pane to return to the saved split.}
 \step{3}{Choose a repository. Check the last backup, file count and logical
-size. Use the indexer refresh control to request a check on a Borg 1.4
-server with indexing enabled. The default interval is 900 seconds (15 minutes). Change it in the server settings.}
+size. Open the server gear, enable \ui{Indexer} and save. Checks start immediately,
+then every 900 seconds by default. Use \ui{Check repositories now} for an
+extra check. Borg 2 identifies archives by ID even when names repeat.}
 \step{4}{Use the top-right gear for \ui{Client settings}. Refresh in the
 toolbar reloads the inventory. The plus in Repositories creates an encrypted
 repository when managed storage is available.}
-\step{5}{The bottom panel holds saved tasks. Select a task to inspect its
+\step{5}{The bottom panel shows the selected server’s tasks. Select a task to inspect its
 sources or destination before running it.}
 \hint{The host editor also contains log level, network members and storage
 settings. Renaming a server or changing its address can interrupt access.
