@@ -4,6 +4,10 @@ impl Lab {
 	pub(super) fn database() -> Self {
 		let mut l = Self::new();
 		l.identities();
+		let ca = fs::read(std::env::var_os("JANUS_TEST_PGSSLROOTCERT").expect("PostgreSQL CA path required")).unwrap();
+		for path in ["postgres-ca.pem", "one/postgres-ca.pem", "two/postgres-ca.pem"] {
+			l.write(path, &ca);
+		}
 		for node in ["one", "two"] {
 			let name = l.dbname(node);
 			output(

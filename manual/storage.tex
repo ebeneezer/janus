@@ -1,8 +1,16 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and PostgreSQL}
-Use two databases per server on the central PostgreSQL host. Each catalog
-has its own repository names. State contains device preferences, drafts,
-tasks and maintenance deadlines. Clients need no SQL accounts.
+Use a separate catalog and state database per server. State holds preferences,
+drafts, tasks and maintenance deadlines. Clients need no database credentials.
+\sub{Prepare TLS before installation or upgrade}
+Janus 0.1.39 requires TLS for all SQL connections, including state, catalog,
+restores and indexing. Enable SSL on PostgreSQL and use \texttt{hostssl}
+rules with \texttt{scram-sha-256} in \texttt{pg\_hba.conf}.
+Janus uses the operating system CA bundle by default. For a private CA,
+include its public certificate as \texttt{postgres-ca.pem} with the database
+credentials in each server's identity bundle. This replaces the system roots
+for SQL. The PostgreSQL certificate must cover the configured DNS or IP
+address in its subject alternative names.
 \sub{Prepare the databases}
 Use UTF-8 and separate owner, reader, indexer and state roles. As owner
 apply the numbered files in \texttt{janusd/sql/catalog/} then

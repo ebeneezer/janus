@@ -1,18 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{CatalogStore, Client, Path, Postgres, Result, Source, Telemetry, Value, ingest, json, publish};
 use std::collections::HashSet;
-use tokio_postgres::NoTls;
 async fn connect(d: &crate::configuration::Database) -> Result<Client> {
 	let mut cfg = d.connection("indexer")?;
-	let (db, conn) = cfg
-		.application_name("janusd-indexer")
-		.connect_timeout(std::time::Duration::from_secs(5))
-		.connect(NoTls)
-		.await?;
-	tokio::spawn(async move {
-		let _ = conn.await;
-	});
-	Ok(db)
+	cfg.application_name("janusd-indexer")
+		.connect_timeout(std::time::Duration::from_secs(5));
+	crate::janus_catalog::postgres::open(&cfg).await
 }
 #[async_trait::async_trait]
 impl CatalogStore for Postgres<'_> {

@@ -42,6 +42,9 @@ impl Lab {
 		let mut c = self.cmd("psql");
 		c.env("PGPASSWORD", std::env::var("JANUS_TEST_OWNER").unwrap())
 			.env("PGCONNECT_TIMEOUT", "5")
+			.env("PGSSLMODE", "verify-full")
+			.env("PGGSSENCMODE", "disable")
+			.env("PGSSLROOTCERT", self.p("postgres-ca.pem"))
 			.args([
 				"-XAtq",
 				"-v",

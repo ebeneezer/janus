@@ -1,15 +1,17 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{trouble}{10 \quad / \quad SUPPORT}{Check the result}
 \sub{Server grey or missing}
-A server reports an unsupported or missing Borg immediately. A silent
-connection expires 60 seconds after the last valid message. The row becomes
-available again automatically. Check the service account's Borg executable,
-certificate, network and Janus versions. Upgrade servers before clients.
+Servers report missing or unsupported Borg immediately. A silent connection
+expires after 60 seconds and recovers automatically. Check Borg as the service
+user, the certificate, network and Janus versions. Upgrade servers first.
 Older servers without event streams cannot report availability.
+\sub{PostgreSQL connection fails}
+Check SSL, the CA in the server bundle and certificate expiry. An IP address
+needs an IP SAN. For authentication failures check the matching \texttt{hostssl}
+rule and SCRAM credentials. See \hyperlink{storage}{page 3}.
 \sub{Missing backup or empty tree}
-Check the Tasks result before retrying. Verify the intended destination and
-the last published index. Look for warnings on the repository icon. Check
-database access, the pinned repository ID, disk space and Borg locks.
+Check Tasks, the destination, published index and repository warnings.
+Verify database access, the pinned repository ID, disk space and Borg locks.
 Avoid concurrent maintenance. Never break a lock to speed up a check.
 \sub{Restore does not match the original}
 Check the chosen archive and destination. Regular files, folders and

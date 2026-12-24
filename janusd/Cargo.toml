@@ -1,6 +1,6 @@
 [package]
 name = "janusd"
-version = "0.1.38"
+version = "0.1.39"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
@@ -17,6 +17,7 @@ nix = { version = "0.32.0", features = ["signal", "dir", "fs"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tokio-postgres = { version = "0.7", features = ["with-serde_json-1"] }
+tokio-postgres-rustls = { version = "0.14", features = ["aws-lc-rs"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 hyper = { version = "1", features = ["http1", "client"] }
