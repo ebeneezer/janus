@@ -6,12 +6,19 @@
  import {glide} from './glide'
  let {row,r}:{row:Header,r?:Run}=$props()
  let text=$derived(caption(row,r))
- let moving=$derived(r?.state==='running'&&!row.disabled)
+ let active=$derived(r?.state==='running'&&!row.disabled)
+ let space=$state<DOMRectReadOnly>()
+ let line=$state<DOMRectReadOnly>()
+ // Measure one copy without the loop gap or the ribbon padding.
+ let moving=$derived(active&&!!space?.width&&(line?.width??0)>space.width)
 </script>
 <div class={['ribbon',{moving}]} title={text}>
- {#if moving}
-  <div class="belt" {@attach glide}>
-   <span>{text}</span><span aria-hidden="true">{text}</span>
+ {#if active}
+  <div bind:contentRect={space}>
+   <div class="belt" {@attach moving ? glide : undefined}>
+    <span bind:contentRect={line}>{text}</span>
+    {#if moving}<span aria-hidden="true">{text}</span>{/if}
+   </div>
   </div>
  {:else}
   <span>{text}</span>
@@ -22,9 +29,10 @@
   font-variant-numeric:tabular-nums;white-space:pre-wrap}
  [aria-hidden]{display:none}
  @media(prefers-reduced-motion:no-preference){
-  .moving{padding-inline:0;mask-image:linear-gradient(90deg,transparent,#000 13px,#000 calc(100% - 13px),transparent)}
-  .belt{display:flex;min-width:200%;width:max-content}
-  .belt span{display:block;white-space:pre;flex:1;padding:0 24px 0 13px}
+  .moving{mask-image:linear-gradient(90deg,transparent,#000 13px,#000 calc(100% - 13px),transparent)}
+  .belt{display:flex;width:max-content}
+  .belt span{display:block;white-space:pre;flex:none}
+  .moving span{margin-inline-end:37px}
   .ribbon>span{display:block;animation:reveal var(--transition-time) ease}
  }
  @keyframes reveal{from{opacity:.25}to{opacity:1}}

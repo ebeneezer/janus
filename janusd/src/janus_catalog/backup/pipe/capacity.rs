@@ -6,10 +6,11 @@ use nix::fcntl::{
 };
 use std::os::fd::AsFd;
 
-const TARGET: i32 = 1_048_576;
+const TARGET: i32 = 4_194_304;
+const FALLBACK: i32 = 1_048_576;
 
 pub(super) fn grow(pipe: &impl AsFd) {
-	match resize(pipe, TARGET) {
+	match resize(pipe, TARGET).or_else(|_| resize(pipe, FALLBACK)) {
 		Ok(bytes) => tracing::info!(bytes, "Borg input pipe capacity"),
 		Err(error) => tracing::debug!(%error, "keeping existing Borg input pipe capacity"),
 	}
@@ -32,7 +33,9 @@ mod tests {
 		let (reader, writer) = nix::unistd::pipe()?;
 		let before = fcntl(&reader, F_GETPIPE_SZ)?;
 		let (reference, _) = nix::unistd::pipe()?;
-		let expected = fcntl(&reference, F_SETPIPE_SZ(TARGET)).unwrap_or(before);
+		let expected = fcntl(&reference, F_SETPIPE_SZ(TARGET))
+			.or_else(|_| fcntl(&reference, F_SETPIPE_SZ(FALLBACK)))
+			.unwrap_or(before);
 		drop(reference);
 		grow(&writer);
 		let actual = fcntl(&reader, F_GETPIPE_SZ)?;

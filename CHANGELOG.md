@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.47 · Task summaries and Borg input
+
+- Scroll a running task summary only when the text exceeds the available width. Stop as soon as it fits.
+- Request a 4,194,304-byte Borg input pipe on Linux. Retry with 1,048,576 bytes if necessary and keep the original pipe if both attempts fail.
+
 ### 0.1.46 · Linux backup imports
 
 - Request a 1,048,576-byte pipe for Borg input on Linux. Keep larger pipes and continue with the original capacity if resizing fails.
