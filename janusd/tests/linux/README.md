@@ -26,6 +26,8 @@ expiry only on local synthetic archives.
 
 | Modules | Scope |
 |---|---|
+| detection | Local Borg discovery, ignored legacy version, live executable replacement and removal |
+| push | Streamed metrics, fixed 60-second timeout and live recovery after a lost server |
 | profiles, reload, host | Profile boundaries, picker, settings validation and live reload |
 | admission, discovery, hive | Enrollment, notification, replication, schedules and versioned edits |
 | runner, backup | Concurrent jobs during reload, restore, cancellation, upload and raw links |

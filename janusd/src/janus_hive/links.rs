@@ -10,13 +10,15 @@ use tokio::sync::watch;
 pub(crate) struct Hub {
 	links: Arc<RwLock<BTreeMap<String, Remote>>>,
 	first: Arc<OnceLock<String>>,
-	revision: watch::Sender<u64>,
+	pub(super) availability: super::availability::Map,
+	pub(super) revision: watch::Sender<u64>,
 }
 impl Default for Hub {
 	fn default() -> Self {
 		Self {
 			links: Arc::default(),
 			first: Arc::default(),
+			availability: Arc::default(),
 			revision: watch::channel(1).0,
 		}
 	}
@@ -30,7 +32,7 @@ impl Hub {
 		self.first.get_or_init(|| name.clone());
 		slot.insert(p.clone());
 		drop(links);
-		self.revision.send_modify(|v| *v += 1);
+		self.changed();
 		tokio::spawn(super::subscription::listen(self.clone(), name, p));
 	}
 	pub fn peer(&self, name: &str) -> Option<Remote> {
@@ -38,6 +40,9 @@ impl Hub {
 	}
 	pub fn names(&self) -> Vec<String> {
 		self.links.read().unwrap().keys().cloned().collect()
+	}
+	pub(super) fn changed(&self) {
+		self.revision.send_modify(|v| *v += 1);
 	}
 	pub fn primary(&self) -> String {
 		self.first.get().cloned().unwrap_or_default()

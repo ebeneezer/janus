@@ -60,3 +60,31 @@ release_dir to absolute paths. Map registered Borg names to IDs under
 and indexer hold libpq connection parameters without passwords. The
 corresponding secret names in the encrypted system credential are
 postgres, state and indexer. Keep credentials out of responses and logs.
+
+## Local Borg executable
+
+Each server runs `borg --version` using its own service PATH. Janus
+rechecks the executable when it is replaced, installed or removed.
+The client reports the detected series. There is no version switch.
+A legacy `borg_version` value is ignored and removed on the next save
+in the host settings. No manual TOML edit or service restart is needed.
+
+The supported command families are 1.4.x and 2.0.0b (experimental).
+An unavailable or unsupported executable disables Borg operations.
+The indexer, automatic pruning and managed creation require Borg 1.4.
+Detection never converts a repository or moves data between servers.
+
+### Hive availability
+
+Each client keeps one authenticated event stream per server. Servers push
+the initial Borg series, changes and a heartbeat after 20 seconds of silence.
+A missing or unsupported Borg executable disables the server immediately.
+After a disconnect the client retains the last report for up to **60 seconds
+from the last valid message**. This deadline is fixed. The client reconnects
+automatically and accepts a new report only for the expected server.
+The web UI receives the full current snapshot on connection and changes
+afterwards. The selected server streams its metrics while the panel is open.
+Ping reports the connection setup time for that stream.
+
+Upgrade servers before clients. An older server without the event endpoint
+appears unavailable. There is no fallback to periodic status requests.

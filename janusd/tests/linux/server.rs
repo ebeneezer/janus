@@ -6,7 +6,6 @@ impl Lab {
 		let dsn = format!("host={} dbname={who} user=janusd_state", self.base());
 		format!(
 			r#"name="{who}"
-borg_version="1"
 [clients]
 alice="127.0.0.1"
 bob="127.0.0.1"

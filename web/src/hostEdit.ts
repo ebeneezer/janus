@@ -4,7 +4,7 @@ export type Addresses=Record<string,string>
 export type Policy={compression:string,level:number,auto:boolean,parallel:number,lock_seconds:number,idle_seconds:number,quota_gb:number,purge_days:number,prune_days:number}
 export type Host={
  backup?:Policy
- name:string,bind:string|null,borg_version:'1'|'2'|null,loglevel:number|null,
+ name:string,bind:string|null,readonly borg_version:'1'|'2'|null,loglevel:number|null,
  indexer:{enabled:boolean,interval_seconds:number},clients:Addresses,replicas:Addresses
 }
 export type Config={host:Host,revision:string}

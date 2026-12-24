@@ -33,7 +33,11 @@ type Result<T> = std::result::Result<T, crate::BoxError>;
 pub(crate) use routes::client;
 pub(crate) use server::attach;
 
+mod availability;
+mod feed;
 mod links;
+mod metrics;
+mod wire_stream;
 pub(crate) use links::Hub;
 pub(crate) async fn referenced(cfg: &crate::configuration::Server, name: &str) -> Result<bool> {
 	let db = backend::Backend::new(cfg)?.open().await?;

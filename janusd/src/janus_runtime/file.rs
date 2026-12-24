@@ -6,8 +6,21 @@ use std::{
 	path::PathBuf,
 	time::{Duration, SystemTime},
 };
-pub(super) type Stamp = Option<(SystemTime, u64)>;
+pub(super) type Stamp = (Option<(SystemTime, u64)>, Option<(u64, u64, SystemTime)>);
+fn executable() -> Option<(u64, u64, SystemTime)> {
+	use std::os::unix::fs::MetadataExt;
+	std::env::split_paths(&std::env::var_os("PATH")?).find_map(|dir| {
+		let m = fs::metadata(dir.join("borg")).ok()?;
+		if !m.is_file() || m.mode() & 0o111 == 0 {
+			return None;
+		}
+		Some((m.dev(), m.ino(), m.modified().ok()?))
+	})
+}
 pub(super) fn stamp() -> Stamp {
+	(settings(), executable())
+}
+fn settings() -> Option<(SystemTime, u64)> {
 	let path = std::env::var_os("JANUSD_CONFIG")
 		.map(PathBuf::from)
 		.unwrap_or_else(|| "/etc/janusd.toml".into());
@@ -16,15 +29,24 @@ pub(super) fn stamp() -> Stamp {
 }
 
 pub(super) async fn next(last: &mut Stamp) -> Result<Server> {
+	let mut probed = tokio::time::Instant::now();
 	loop {
 		tokio::time::sleep(Duration::from_secs(1)).await;
 		let seen = stamp();
-		if *last == seen {
+		if *last == seen && probed.elapsed() < Duration::from_secs(15) {
 			continue;
 		}
 		tokio::time::sleep(Duration::from_millis(200)).await;
 		if stamp() != seen {
 			continue;
+		}
+		if seen.1 != last.1 || probed.elapsed() >= Duration::from_secs(15) {
+			let before = crate::configuration::borg::series();
+			crate::configuration::borg::detect(None).await;
+			probed = tokio::time::Instant::now();
+			if *last == seen && before == crate::configuration::borg::series() {
+				continue;
+			}
 		}
 		let cfg = Server::load();
 		if stamp() != seen {

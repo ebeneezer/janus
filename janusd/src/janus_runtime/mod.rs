@@ -8,9 +8,10 @@ use crate::{Telemetry, configuration::Server, janus_index::Control, janus_log::L
 type Result<T> = std::result::Result<T, crate::BoxError>;
 
 pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Result<()> {
+	let mut stamp = file::stamp();
+	crate::configuration::borg::detect(Some(&stats)).await;
 	tokio::spawn(crate::janus_host::hourly());
 	tokio::spawn(crate::janus_host::worker());
-	let mut stamp = file::stamp();
 	let mut cfg = Server::load()?;
 	file::check(&cfg)?;
 	log.set(cfg.loglevel)?;
@@ -20,7 +21,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 			.unwrap_or_else(|| crate::args::DEFAULT_BIND.into())
 	};
 	let mut index = Control::new();
-	let profile = Profile::new(stats, index.report()).await;
+	let profile = Profile::new(stats, index.report());
 	let mut epoch = epoch::start(&cfg, bind(&cfg), &profile, None).await?;
 	index.apply(None, &cfg, &profile.stats).await;
 	crate::janus_host::activated(&cfg);

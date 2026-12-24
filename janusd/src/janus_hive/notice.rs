@@ -29,9 +29,15 @@ pub(super) async fn next(p: &Remote, after: u64) -> Result<u64> {
 	)?)
 }
 pub(crate) fn activated(c: &crate::configuration::Server, old: Option<&crate::configuration::Server>) {
-	if old
-		.is_none_or(|o| o.clients != c.clients || o.members != c.members || o.replicas != c.replicas || o.name != c.name)
-	{
+	let renew = old.is_none_or(|o| {
+		o.clients != c.clients
+			|| o.members != c.members
+			|| o.replicas != c.replicas
+			|| o.name != c.name
+			|| o.bind != c.bind
+	});
+	super::feed::publish(c, renew);
+	if renew {
 		SERVERS.send_modify(|v| *v += 1);
 	}
 }

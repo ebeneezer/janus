@@ -16,9 +16,9 @@
 <div class="zone workspace">
 	<section>
 		<h2><Layers size={17}/>Repositories
-   {#if tree.remote&&focus}<AddRepo server={focus} bind:adding/>{/if}
+   {#if tree.remote&&focus&&tree.live[focus]}<AddRepo server={focus} bind:adding/>{/if}
   </h2>
-		<div class="pad stack">
+		<div class="pad stack" inert={tree.remote&&!!focus&&!tree.live[focus]}>
 			{#if focus}
 				{#if tree.remote}<ServerStatus count={repos.length}/>
 				{:else}<div class="label">{focus}<span>{repos.length}</span></div>{/if}
@@ -38,3 +38,4 @@
 		</div>
 	</section>
 </div>
+<style>[inert]{opacity:.55;filter:grayscale(1)}</style>

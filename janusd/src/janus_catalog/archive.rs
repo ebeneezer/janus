@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Run only the installed Borg series selected on this server.
+//! Recheck the detected local series before each transfer.
 use super::{Result, credential};
 use janusd::janus_borg::{BorgSeries, probe_version};
 use std::{

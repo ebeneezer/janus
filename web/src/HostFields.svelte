@@ -9,13 +9,6 @@
  <input value={host.bind??''} oninput={e=>host.bind=e.currentTarget.value.trim()||null}
   placeholder="IP:port" required={!!host.bind}/>
 </label>
-<label>Borg version
- <select bind:value={host.borg_version} onchange={e=>{if(e.currentTarget.value!=='1')host.indexer.enabled=false}}>
-  {#if !host.borg_version}<option value={null}>Unset</option>{/if}
-  <option value="1">Borg 1.4</option>
-  <option value="2">Borg 2.x</option>
- </select>
-</label>
 <label>Log level
  <select value={host.loglevel??3} onchange={e=>host.loglevel=Number(e.currentTarget.value)}>
   <option value={1}>1 · Errors</option>

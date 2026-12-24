@@ -47,7 +47,6 @@ impl Lab {
 			"server.toml",
 			format!(
 				r#"name="lab"
-borg_version="1"
 [database]
 indexer="host={root} dbname=one user=janusd_indexer"
 [repositories]

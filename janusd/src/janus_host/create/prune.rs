@@ -18,6 +18,12 @@ pub(crate) async fn hourly() {
 
 pub(crate) async fn run(check: bool) -> Result<()> {
 	let c = Server::load().map_err(|_| "Cannot load server settings.")?;
+	if janusd::janus_borg::probe_version("borg", janusd::janus_borg::BorgSeries::V1_4)
+		.await
+		.is_err()
+	{
+		return Err("Pruning requires Borg 1.4.");
+	}
 	let days = c.backup.prune_days;
 	if !check && days == 0 {
 		return Ok(());

@@ -7,11 +7,12 @@ No database connection or Borg credential is required on the client.
 
 ## Server
 
-Configure the existing mutually authenticated listener, Borg series 1,
+Configure the existing mutually authenticated listener,
 absolute repository paths and the catalog read role. Install the matching
 Borg CLI on the server. Use the encrypted
 systemd credential borg-pass for the repository passphrase. Use private
-temporary storage. The server shares its storage with the backup writer.
+temporary storage. Catalog indexing requires detected Borg 1.4.
+The server shares its storage with the backup writer.
 
 The reader checks for an exclusive Borg lock before and after the export.
 It cannot take a repository lock on a read-only mount. Avoid concurrent

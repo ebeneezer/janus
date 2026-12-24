@@ -13,8 +13,8 @@ pub(super) async fn apply(data: Update, id: String) -> Result<Value> {
 		return Err("Settings changed. Reload before saving.");
 	}
 	let text = data.host.render(&file.raw, &file.cfg)?;
-	let next = Server::parse(&text).map_err(|_| "Check the name, Borg version, interval and log level.")?;
-	if next == file.cfg {
+	let next = Server::parse(&text).map_err(|_| "Check the name, interval and log level.")?;
+	if next == file.cfg && text == file.raw {
 		return Ok(file.response());
 	}
 	if next.bind != file.cfg.bind {

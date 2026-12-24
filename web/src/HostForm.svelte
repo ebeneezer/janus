@@ -16,9 +16,7 @@
   error=''
   busy=true
   try{
-   const result=await settings(tree.configure,{host,revision:current.revision})
-   const row=tree.all.find(x=>x.name===tree.configure)
-   if(row&&result.host.borg_version)row.borg_version=result.host.borg_version
+   await settings(tree.configure,{host,revision:current.revision})
    tree.saved++
    tree.configure=''
   }catch(e){error=(e as Error).message}

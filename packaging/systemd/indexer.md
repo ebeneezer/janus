@@ -2,7 +2,7 @@
 # Background catalog reconciliation
 
 Only a Borg 1.4 **server** can opt in. In the server's `/etc/janusd.toml`,
-keep `borg_version = "1"` and the existing local repository paths. Append
+keep the existing local repository paths. Janus detects Borg automatically. Append
 this table at the end, once the database and credentials are ready.
 
 ```toml

@@ -2,8 +2,8 @@
 import {request,host,type Repo} from './api'
 import {ui,select} from './state.svelte'
 
-export type Server = {canCreate?:boolean,schema_version:1,name:string,host:string,port:number,borg_version:'1'|'2'}
-export const tree=$state({remote:true,saved:0,configure:'',pending:'',all:[] as Server[], opened:'', editing:''})
+export type Server = {canCreate?:boolean,schema_version:1,name:string,host:string,port:number,borg_version?:'1'|'2'|null}
+export const tree=$state({remote:true,live:{} as Record<string,'1'|'2'|null>,saved:0,configure:'',pending:'',all:[] as Server[], opened:'', editing:''})
 export function root(r:Repo) {return r.server || host(r.location)}
 export async function loadServers() {
 	const list:Server[]=[]

@@ -1,33 +1,63 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Subscribe separately so an unreachable host cannot delay another host.
-use super::{Hub, Remote, directory, notice};
-use tokio::time::{Duration, sleep};
+//! A server owns its state. Reconnect without withdrawing status during the grace period.
+use super::{Hub, Remote, Result, directory, feed::Frame, wire_stream};
+use tokio::{
+	sync::Notify,
+	time::{Duration, sleep},
+};
 
 pub(super) async fn listen(h: Hub, name: String, p: Remote) {
-	let mut after = 0;
-	let mut delay = 1;
-	loop {
-		let update = notice::next(&p, after).await;
-		if update.as_ref().ok() == Some(&after) {
-			continue;
-		}
-		let refreshed = directory::discover(&h, &name).await.unwrap_or(false);
-		match update {
-			Ok(revision) if refreshed => {
-				after = revision;
-				delay = 1;
+	let refresh = Notify::new();
+	let beat = Notify::new();
+	let expiry = async {
+		loop {
+			if tokio::time::timeout(wire_stream::SILENCE, beat.notified())
+				.await
+				.is_err()
+			{
+				h.report(&name, None)
 			}
-			Ok(_) => {
-				// The new server may still be receiving the device certificate.
-				after = 0;
-				sleep(Duration::from_secs(delay)).await;
+		}
+	};
+	let receive = async {
+		let mut delay = 1;
+		loop {
+			let _ = follow(&h, &name, &p, &refresh, &beat, &mut delay).await;
+			sleep(Duration::from_secs(delay)).await;
+			delay = (delay * 2).min(15);
+		}
+	};
+	let discovery = async {
+		loop {
+			refresh.notified().await;
+			let mut delay = 1;
+			while !directory::discover(&h, &name).await.unwrap_or(false) {
+				tokio::select! {_=sleep(Duration::from_secs(delay))=>{},_=refresh.notified()=>{}}
 				delay = (delay * 2).min(15);
 			}
-			Err(_) => {
-				// Older servers only provide the directory.
-				after = 0;
-				sleep(Duration::from_secs(15)).await;
-			}
+		}
+	};
+	tokio::join!(receive, discovery, expiry);
+}
+async fn follow(h: &Hub, name: &str, p: &Remote, refresh: &Notify, beat: &Notify, delay: &mut u64) -> Result<()> {
+	let (mut input, _) = wire_stream::open(p, "/api/hive/events").await?;
+	let mut first = true;
+	loop {
+		let line = wire_stream::line(&mut input, 2048).await?;
+		if line.len() == 1 && !first {
+			beat.notify_one();
+			continue;
+		}
+		let frame: Frame = serde_json::from_slice(&line)?;
+		if frame.name != name || !matches!(frame.series.as_deref(), None | Some("1" | "2")) {
+			return Err("server identity or series mismatch".into());
+		}
+		beat.notify_one();
+		h.report(name, frame.series);
+		if first {
+			refresh.notify_one();
+			first = false;
+			*delay = 1;
 		}
 	}
 }

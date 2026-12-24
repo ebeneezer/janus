@@ -4,7 +4,7 @@
 	import {ui} from './state.svelte'
 	import {draftFor} from './drafts.svelte'
 	import {define} from './define'
-	import {supportsBackup} from './peers'
+	import {supportsBackup,available} from './peers'
 	import {itemFor} from './tasks'
 	import PathField from './PathField.svelte'
 	import Schedule from './Schedule.svelte'
@@ -24,7 +24,7 @@
 </script>
 {#if backup&&!supportsBackup(server)}<p class="pad">Backups require a Borg 1.4 server.</p>{:else}
 <form onsubmit={save}>
-	<fieldset class="pad stack" disabled={ui.busy}>
+	<fieldset class="pad stack" disabled={ui.busy||!available(server)}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}
 		{#if !picking}<label>Task name<input maxlength="100" placeholder="Optional" bind:value={draft.name}/></label>{/if}
 		<PathField {host} {backup} bind:path={draft.path} bind:picking/>

@@ -1,48 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {request} from './api'
 import {tree,type Server} from './servers.svelte'
 import {ui} from './state.svelte'
-import {inventory} from './peers'
+import {inventory,updateRepos} from './peers'
 import {loadDraft} from './draftSync'
 
-const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
-
-// Merge only new hosts. A full workspace refresh can reset an active editor.
-async function merge(names:string[]){
- const known=(name:string)=>tree.all.some(h=>h.name===name)
- await Promise.all(names.map(async name=>{
-  if(known(name))return
-  const host={name} as Server
-  tree.all.push(host)
-  try{
-   const info=await inventory(name)
-   await loadDraft(name)
-   if(!tree.all.some(h=>h.name===name&&!h.borg_version))return
-   Object.assign(host,{borg_version:info.series,canCreate:info.canCreate})
-   tree.all=tree.all.map(h=>h.name===name?host:h)
-   ui.repos=[...ui.repos.filter(r=>r.server!==name),...info.repos]
-  }catch{ /* Keep the server visible when its inventory is unavailable. */ }
- }))
-}
-
+type Snapshot={names:string[],series:typeof tree.live}
 export function observe(){
- let active=true
- async function listen(){
-  let after=0
-  while(active){
-   try{
-    const next=await request<number>('client/peers/changes?after='+after,'GET',undefined,22000)
-    if(!Number.isSafeInteger(next)||next<1)throw Error()
-    if(next===after)continue
-    while(active&&ui.loading)await delay(100)
-    if(active)await merge(await request<string[]>('client/peers'))
-    after=next
-   }catch{
-    after=0
-    await delay(1500)
+ const feed=new EventSource('/api/client/peers/events')
+ let serial=0,timer=0
+ async function apply({names,series}:Snapshot,id:number){
+  while(ui.loading&&id===serial)await new Promise(r=>setTimeout(r,80))
+  if(id!==serial)return
+  tree.live=series
+  if(tree.pending&&!series[tree.pending])tree.pending=''
+  await Promise.all(names.map(async name=>{
+   let host=tree.all.find(h=>h.name===name)
+   if(!host){
+    tree.all.push({name} as Server)
+    host=tree.all.at(-1)!
    }
-  }
+   const version=series[name]
+   if(!version){host.borg_version=null;return}
+   if(host.borg_version===version)return
+   try{
+    const info=await inventory(name)
+    await loadDraft(name)
+    if(id===serial&&info.series===version)updateRepos(name,info)
+   }catch{ /* The next snapshot or manual refresh retries the inventory. */ }
+  }))
  }
- void listen()
- return ()=>{active=false}
+ feed.onmessage=e=>{
+  clearTimeout(timer)
+  timer=0
+  void apply(JSON.parse(e.data),++serial)
+ }
+ feed.onerror=()=>{
+  if(!timer)timer=window.setTimeout(()=>{serial++;tree.live={}},60000)
+ }
+ return ()=>{serial++;clearTimeout(timer);feed.close()}
 }

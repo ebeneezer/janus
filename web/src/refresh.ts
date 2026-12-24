@@ -20,12 +20,10 @@ export async function refresh(){
 		}))
 		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series,canCreate:h.canCreate} as Server))
 		ui.repos=hosts.flatMap(h=>h.repos)
-		if(!ui.client||!tree.opened&&peers.length&&!ui.active)open(tree.all[0]?.name??'')
+		if(!ui.client||!tree.opened&&peers.length&&!ui.active)open(tree.all.find(h=>h.borg_version)?.name??'')
 		ui.client=client
 		ui.online=true
 		if(ui.selected&&!ui.repos.some(r=>r.name===ui.selected&&r.server===ui.active))select('')
-		const down=hosts.filter(h=>!h.series)
-		if(down.length)ui.error='Unavailable: '+down.map(h=>h.name).join(', ')
 	}catch(e){ui.online=false;ui.error=String(e)}
 	finally{ui.loading=false}
 }

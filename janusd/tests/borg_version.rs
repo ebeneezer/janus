@@ -38,5 +38,7 @@ fn series_mapping_is_exclusive() {
 	assert_eq!(series_from_version_string("borg 1.4.0"), Some(BorgSeries::V1_4));
 	assert_eq!(series_from_version_string("borg 2.0.0b25"), Some(BorgSeries::V2_0B));
 	assert_eq!(series_from_version_string("borg 3.0.0b1"), None);
+	assert_eq!(series_from_version_string("borg 1.4."), None);
+	assert_eq!(series_from_version_string("borg 2.0.0broken"), None);
 	assert_eq!(series_from_version_string("müll"), None);
 }

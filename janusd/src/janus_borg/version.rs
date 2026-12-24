@@ -30,13 +30,10 @@ impl BorgSeries {
 /// treat that as unsupported and refuse to run against it.
 pub fn series_from_version_string(output: &str) -> Option<BorgSeries> {
 	let ver = output.trim().lines().next()?.strip_prefix("borg ")?;
-	if ver.starts_with(BorgSeries::V1_4.pin()) {
-		Some(BorgSeries::V1_4)
-	} else if ver.starts_with(BorgSeries::V2_0B.pin()) {
-		Some(BorgSeries::V2_0B)
-	} else {
-		None
-	}
+	[BorgSeries::V1_4, BorgSeries::V2_0B].into_iter().find(|s| {
+		ver.strip_prefix(s.pin())
+			.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+	})
 }
 
 /// Validates the version output of one probed binary against a demanded pin.

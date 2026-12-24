@@ -59,7 +59,8 @@ See the [installation and troubleshooting guide](packaging/systemd/README.md).
 One Rust program, **janusd**, runs with a host-specific service profile.
 Each Borg host runs the server profile with local access to its repositories.
 A Janus installation can manage multiple servers, including several on the
-same host. Each server selects Borg 1.4 or 2.x for its repositories.
+same host. Each server detects the version of its local Borg executable. The version
+is read-only. See [server configuration](packaging/systemd/configuration.md).
 The planned client filesystem service will enforce local access and carry
 out restores on each participating machine. See the [architecture](docs/contracts/ARCHITECTURE.md)
 and [restore rules](docs/contracts/TASKFRAMEWORK.md).

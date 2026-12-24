@@ -23,16 +23,18 @@ pub(super) async fn run(
 	stop: CancellationToken,
 ) -> std::io::Result<()> {
 	let signal = stop.clone().cancelled_owned();
-	let app = app.layer(middleware::from_fn(move |req: Request, next: Next| {
-		let retired = stop.is_cancelled();
-		async move {
-			if retired {
-				Err(StatusCode::SERVICE_UNAVAILABLE)
-			} else {
-				Ok(next.run(req).await)
+	let app = app
+		.layer(axum::Extension(stop.clone()))
+		.layer(middleware::from_fn(move |req: Request, next: Next| {
+			let retired = stop.is_cancelled();
+			async move {
+				if retired {
+					Err(StatusCode::SERVICE_UNAVAILABLE)
+				} else {
+					Ok(next.run(req).await)
+				}
 			}
-		}
-	}));
+		}));
 	if let Some(acceptor) = tls {
 		let listener = Private {
 			socket,

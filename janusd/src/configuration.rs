@@ -31,6 +31,7 @@ pub(crate) struct Server {
 	pub repository_ids: BTreeMap<String, String>,
 }
 
+pub(crate) mod borg;
 mod database;
 mod load;
 pub(crate) use database::Database;

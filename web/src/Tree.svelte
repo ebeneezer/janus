@@ -8,11 +8,11 @@
  import {ui} from './state.svelte'
  let {name}:{name:string}=$props()
  let selected=$derived((editing.current?.server||ui.active||tree.opened)===name)
- let series=$derived(tree.all.find(s=>s.name===name)?.borg_version)
+ let series=$derived(tree.remote?tree.live[name]:tree.all.find(s=>s.name===name)?.borg_version)
 </script>
 <div>
- <div class={['host',{selected}]}>
-  <button class="row" title={name} aria-label={name} aria-pressed={selected} disabled={ui.busy}
+ <div class={["host",{selected,offline:tree.remote&&!series}]}>
+  <button class="row" title={name} aria-label={name} aria-pressed={selected} disabled={ui.busy||tree.remote&&!series}
    onclick={()=>hostClick(name,selected&&!ui.active)}>
    <span class="tile"><Server size={18}/></span>
    <span class="crop">{name}<small>{series?'Borg '+(series==='1'?'1.4':'2.x'):'Unavailable'}</small></span>
@@ -26,6 +26,7 @@
 </div>
 <style>
  .host{display:flex;align-items:center;gap:3px;border-radius:8px}
+ .host.offline{filter:grayscale(1);opacity:.55}
  .host.selected,.host:hover{background:var(--pale)}
  .host.selected button,.host:hover button{color:var(--accent)}
  .row{min-width:0}

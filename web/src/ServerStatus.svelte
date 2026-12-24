@@ -3,7 +3,7 @@
  import CheckNow from './CheckNow.svelte'
  import {editing} from './editing.svelte'
  import {progress} from './indexing.svelte'
- import {poll,type Status} from './poll'
+ import {subscribe,type Status} from './samples'
  import {ui} from './state.svelte'
  import {tree} from './servers.svelte'
  let {count}:{count:number}=$props()
@@ -16,8 +16,8 @@
   data=null
   progress.server=server
   progress.info=undefined
-  if(!server||!tree.remote)return
-  const stop=poll(server,d=>{now=performance.now();data=d})
+  if(!server||!tree.remote||!tree.live[server])return
+  const stop=subscribe(server,d=>{now=performance.now();data=d})
   const tick=setInterval(()=>{now=performance.now()},200)
   return ()=>{stop();clearInterval(tick)}
  })

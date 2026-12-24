@@ -8,7 +8,7 @@
 <label>Borg host
 	<select bind:value={draft.server}>
 		<option value={undefined}>From repository URL</option>
-		{#each tree.all as h}<option value={h.name}>{h.name}</option>{/each}
+		{#each tree.all as h}<option disabled={tree.remote&&!tree.live[h.name]} value={h.name}>{h.name}</option>{/each}
 	</select>
 </label>
 <label>Repository name

@@ -2,7 +2,7 @@
 import {read} from './catalog'
 import type {Repo} from './api'
 export type Metrics={files:number,bytes:string,written:string|null,latest_ns:string|null}
-type Inventory={managed?:string[],trash_days?:number,can_create?:boolean,repositories:string[],borg_version:'1'|'2',metrics?:Record<string,Metrics>|null}
+type Inventory={managed?:string[],trash_days?:number,can_create?:boolean,repositories:string[],borg_version:'1'|'2'|null,metrics?:Record<string,Metrics>|null}
 export async function inventory(name:string,signal?:AbortSignal){
  const data=await read<Inventory>({server:name,view:'repositories'},signal)
  const repos:Repo[]=data.repositories.map(r=>({
@@ -14,12 +14,13 @@ export async function inventory(name:string,signal?:AbortSignal){
 import {ui,select} from './state.svelte'
 import {tree} from './servers.svelte'
 export function supportsBackup(server:string){
- return tree.all.some(s=>s.name===server&&s.borg_version==='1')
+ return tree.live[server]==='1'
 }
 
 export function updateRepos(server:string,info:Awaited<ReturnType<typeof inventory>>){
  const host=tree.all.find(s=>s.name===server)
- if(host)host.canCreate=info.canCreate
+ if(host){host.canCreate=info.canCreate;host.borg_version=info.series}
  ui.repos=[...ui.repos.filter(r=>r.server!==server),...info.repos]
  if(ui.active===server&&ui.selected&&!info.repos.some(r=>r.name===ui.selected))select('')
 }
+export function available(name:string){return !tree.remote||!!tree.live[name]}

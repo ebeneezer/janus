@@ -47,6 +47,8 @@ impl Host {
 		let encode = |h: &Host| toml_edit::ser::to_document(h).map_err(|_| "Invalid settings.");
 		let before = encode(&Self::from(old))?;
 		let mut after = encode(self)?;
+		after.remove("borg_version");
+		doc.remove("borg_version");
 		if self.backup.is_none() {
 			after["backup"] = before["backup"].clone();
 		}

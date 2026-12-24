@@ -43,7 +43,7 @@ impl Remote {
 			.header("Host", self.address.to_string())
 			.header("Connection", "close")
 			.body(body)?;
-		let ping = req.uri().path() == "/api/server";
+		let ping = matches!(req.uri().path(), "/api/server" | "/api/hive/metrics");
 		let mut response = sender.send_request(req).await?;
 		if ping {
 			response.extensions_mut().insert(t);

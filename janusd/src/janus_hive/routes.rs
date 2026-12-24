@@ -28,6 +28,9 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 	}
 	let app = super::admit::attach(Router::new())
 		.route("/api/client/peers/changes", get(Hub::changes))
+		.route("/api/client/peers/series", get(super::availability::read))
+		.route("/api/client/peers/events", get(super::availability::events))
+		.route("/api/client/metrics/{name}", get(super::metrics::events))
 		.route(
 			"/api/health",
 			get(|| async { Json(serde_json::json!({"status":"ok"})) }),

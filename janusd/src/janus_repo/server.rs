@@ -19,8 +19,9 @@ pub struct Server {
 	pub host: String,
 	/// Borg SSH port.
 	pub port: u16,
-	/// Selected Borg series, 1 for 1.4 or 2 for 2.x.
-	pub borg_version: String,
+	/// Discard the obsolete version field when reading older records.
+	#[serde(default, rename = "borg_version", skip_serializing)]
+	pub legacy_series: Option<serde::de::IgnoredAny>,
 }
 
 impl RepoStore {
@@ -36,13 +37,12 @@ impl RepoStore {
 			.transpose()?)
 	}
 
-	/// Store the version selection once for all children of the server.
+	/// Store the server address shared by its repositories.
 	pub async fn put_server(&self, name: &str, server: &Server) -> Result<(), Error> {
 		validate_name(name).map_err(Error::InvalidName)?;
 		if name != server.name
 			|| server.schema_version != 1
 			|| server.port == 0
-			|| !matches!(server.borg_version.as_str(), "1" | "2")
 			|| server.host.is_empty()
 			|| server.host.len() > 253
 			|| !server
