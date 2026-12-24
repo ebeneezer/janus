@@ -1,11 +1,11 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{alpine}{11 \quad / \quad ALPINE LINUX}{Run either profile on Alpine}
-On x86-64 Alpine Linux, install the \ui{musl} build on each host. You can
+Install the \ui{musl} build on x86-64 Alpine. You can
 use an Alpine client with a Debian server or the reverse. Only the server
 needs Borg and the PostgreSQL connection details.
 \sub{Prepare a fresh host}
 Follow \hyperlink{packages}{page 13} to verify and extract the executable.
-As root, prepare the service user and install the binary.
+As root, create the user and install Janus.
 {\small\begin{verbatim}
 addgroup -S janusd
 adduser -S -D -h /var/lib/janusd -G janusd janusd
@@ -16,16 +16,16 @@ chmod 770 /etc/janusd.d
 \end{verbatim}}
 \step{1}{\ui{Server.} Follow page 3 for the databases and server settings.
 Borg 2.0.0b25 supports indexing. Apply the SQL upgrade on page 3 first.
-Make the Borg executable accessible to the service user. Mount the
+Allow the service user to run Borg. Mount the
 repository volume before startup. Provide the identity bundle and Borg
-passphrase in the protected credentials directory. For Borg 2 backups, Janus checks whether Borg starts with built-in mimalloc. If unavailable, it uses the standard allocator. No extra package is needed.}
+passphrase in the protected credentials directory. For backups, Janus tries Borg 2’s built-in mimalloc, then the standard allocator. No extra package is needed.}
 \step{2}{\ui{Client.} Use the client settings on page 4. For a local test,
 set \texttt{bind = "127.0.0.1:8420"} and \texttt{tailscale = false}.
 Grant read access to backup sources and write access to restore targets.
 Install OpenSSL for enrollment.}
 \sub{Start the selected service with OpenRC}
 For either profile, link its protected settings file to
-\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v0.1.49/packaging/update/README.md}{OpenRC template}
+\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v0.1.50/packaging/update/README.md}{OpenRC template}
 for \texttt{/etc/init.d/janusd}. Set the client argument only on a client.
 {\small\begin{verbatim}
 chmod 755 /etc/init.d/janusd

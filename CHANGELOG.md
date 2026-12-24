@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.50 · Managed repository removal
+
+- Keep the current selection and task definition when creating a repository.
+- Permanently delete a Janus-managed repository, its archives, key export and catalog entries on confirmation. Reuse the name after deletion. An old confirmation cannot delete a replacement.
+- Apply the [catalog functions](janusd/sql/indexer/README.md#managed-deletion) before deleting managed repositories. Previously trashed and externally registered repositories retain their existing policy.
+
 ### 0.1.49 · Task activity and cleanup
 
 - Show Repo Busy until the destination accepts a backup. Start transfer timing after admission and show a dash when ETA is unavailable.
