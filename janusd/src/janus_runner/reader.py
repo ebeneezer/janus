@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Borg 1.4 only. Consume a server-resolved plan and stream verified members."""
 from borg.logger import setup_logging
 setup_logging(level="warning")
 from borg.repository import Repository
@@ -21,14 +20,19 @@ def export(repo, archive, rows, tar):
         entry = tarfile.TarInfo(item.path)
         entry.mtime = item.mtime // 1000000000
         entry.mode = item.mode & 0o777
-        if stat.S_ISDIR(item.mode):
+        if stat.S_ISLNK(item.mode):
+            entry.type = tarfile.SYMTYPE
+            entry.linkname = item.source
+            entry.pax_headers = {'JANUS.mtime_ns':str(item.mtime)}
+            tar.addfile(entry)
+        elif stat.S_ISDIR(item.mode):
             entry.type = tarfile.DIRTYPE
             tar.addfile(entry)
         elif stat.S_ISREG(item.mode) and 'chunks' in item:
             entry.size = item.get_size()
             tar.addfile(entry,open_item(src,item))
         else:
-            raise ValueError('unsupported type or link')
+            raise ValueError('unsupported type')
         if not todo:
             return
     raise ValueError('missing items')

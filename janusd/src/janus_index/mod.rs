@@ -3,6 +3,7 @@
 mod bulk;
 mod ingest;
 mod publish;
+mod reason;
 mod source;
 mod status;
 mod store;

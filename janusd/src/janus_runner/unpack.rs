@@ -19,11 +19,19 @@ pub fn entry<R: Read>(o: &mut Output, mut f: tar::Entry<R>, m: &Meter) -> Result
 		}
 		return Ok(());
 	}
+	let tmp = o.dir.path().join(o.files.len().to_string());
+	if o.files.insert(p, tmp.clone()).is_some() {
+		return Err("Duplicate file".into());
+	}
+	if kind.is_symlink() {
+		super::link::stage(&mut f, &tmp)?;
+		m.files.fetch_add(1, Relaxed);
+		return Ok(());
+	}
 	if !kind.is_file() {
 		return Err("Unsupported entry type".into());
 	}
-	let tmp = o.dir.path().join(&p);
-	fs::create_dir_all(tmp.parent().ok_or("Invalid path")?)?;
+
 	let mut file = fs::File::options().write(true).create_new(true).mode(0o600).open(tmp)?;
 	let mut buf = [0u8; 131072];
 	let mut copied = 0;
@@ -45,7 +53,7 @@ pub fn entry<R: Read>(o: &mut Output, mut f: tar::Entry<R>, m: &Meter) -> Result
 		.ok_or("Invalid time")?;
 	file.set_modified(stamp)?;
 	file.sync_all()?;
-	o.files.insert(p);
+
 	m.files.fetch_add(1, Relaxed);
 	Ok(())
 }

@@ -29,12 +29,14 @@ def verify(url,root):
     data=os.urandom(5_000_000)
     Path("src/ä").write_bytes(data)
     Path("src/empty").touch()
+    from links import create
+    create()
     name="Source Sicherung täglich"
     paths=[root+"/src",root+"/src/ä"]
     task=dict(schema_version=1,name=name,server="one",action=dict(kind="backup",repo="sample",paths=paths))
-    api("client/definitions/"+"a"*32,task,"PUT")
+    api("client/definitions/"+"a"*32+"?activate=true",task,"PUT")
     row=api("client/definitions")[0]
     assert row["name"]==name
-    api("client/runs",row)
+    assert row.get("run")
     from backup_result import result
     result(api,root,data)

@@ -17,7 +17,7 @@ def shared(root,addr,published):
 def fail(root,addr):
     sql('REVOKE INSERT ON janus_browse.published FROM janusd_indexer')
     run('borg','rename',root+'/repo::a','renamed')
-    wait(addr,lambda row:row.get('result',{}).get('sqlstate')=='42501')
+    wait(addr,lambda row:row.get('result',{}).get('sqlstate')=='42501' and row['result']['reason']=='database')
     assert sql("SELECT count(*) FROM catalog.archive")=='4'
     assert sql("SELECT convert_from(archive_name,'UTF8') FROM janus_browse.published")=='a'
 

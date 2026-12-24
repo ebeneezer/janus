@@ -23,8 +23,16 @@ pub(super) fn walk(paths: &[String], m: &Meter, mut visit: impl FnMut(&Path, &mu
 fn open(dir: &File, n: &OsStr) -> Result<File> {
 	let s = fs::statat(dir, n, AtFlags::SYMLINK_NOFOLLOW)?;
 	let ty = FileType::from_raw_mode(s.st_mode);
+	#[cfg(target_os = "linux")]
+	if ty == FileType::Symlink {
+		let f = File::from(fs::openat(dir, n, F::PATH | F::CLOEXEC | F::NOFOLLOW, Mode::empty())?);
+		if !f.metadata()?.is_symlink() {
+			return Err("Source changed".into());
+		}
+		return Ok(f);
+	}
 	if !matches!(ty, FileType::Directory | FileType::RegularFile) {
-		return Err("Backup requires regular files and directories. Link or special file found.".into());
+		return Err("Unsupported special file.".into());
 	}
 	let file = File::from(fs::openat(dir, n, FLAGS, Mode::empty())?);
 	if !file.metadata()?.is_dir() && !file.metadata()?.is_file() {

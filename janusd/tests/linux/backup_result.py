@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import time, json
+from links import links
 from subprocess import check_output
 
 
@@ -9,7 +10,7 @@ def result(api,root,data):
         if run["state"] not in ["waiting","running"]:
             break
         time.sleep(.15)
-    assert run["state"]=="complete" and run["files"]==2 and run["bytes"]==len(data),run
+    assert run["state"]=="complete" and run["files"]==2+len(links) and run["bytes"]==len(data),run
     archives=json.loads(check_output(["borg","list","--json",root+"/repo"]))["archives"]
     assert len(archives)==1
     path=root+"/repo::"+archives[0]["name"]

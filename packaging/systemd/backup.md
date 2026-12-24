@@ -15,11 +15,15 @@ Keep an independent copy of the encrypted key for each repository.
 On the client set backup_roots in the client TOML to a colon-separated list of absolute
 source roots. Keep service file permissions consistent with that scope.
 
-Choose Backup, select sources, optionally name and schedule the task, save
-and press Play. The client scans the tree and streams regular files and
-directories over the authenticated connection. Archives store numeric
-ownership, mode and modification time. Links to the same regular file
-are read independently. Symbolic links and special files fail the task.
+Choose Backup, select sources and optionally name the task. **Start now**
+saves and activates it in a single transaction. **Schedule backup** queues
+it for the chosen first run. A plain save, edit or copy never starts a job.
+The client streams regular files, directories and symbolic links over the
+authenticated connection. Numeric ownership, mode and modification time
+are archived. Hard-linked files are read independently. On Linux each
+symlink is stored as a Borg link with the original target bytes. Never
+open, resolve or test the target. This includes dangling links, cycles
+and absolute links. Other special files are unsupported.
 ACLs and extended attributes are outside this format. Quiesce writers or
 use a snapshot for consistent backups of mutable data.
 

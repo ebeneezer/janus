@@ -9,6 +9,8 @@ type Reply = Result<Code, Code>;
 pub(super) struct Scope {
 	server: Option<String>,
 	revision: Option<i64>,
+	#[serde(default)]
+	activate: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -42,7 +44,18 @@ pub(super) async fn save(
 	}
 	s.server = Some(task.server.clone());
 	let revision = s.revision;
-	send(h, s, Call::Save { id, task, revision }).await
+	let activate = s.activate;
+	send(
+		h,
+		s,
+		Call::Save {
+			id,
+			task,
+			revision,
+			activate,
+		},
+	)
+	.await
 }
 pub(super) async fn toggle(
 	State(h): State<Hub>,

@@ -16,7 +16,7 @@ export async function define(server:string,repo:string,backup:boolean,draft:Draf
 	ui.busy=true
 	try{
 		if(action.kind==='restore')await checkPins(server,action.items)
-		await store({...time,action,schema_version:1})
+		await store({...time,action,schema_version:1},backup)
 		if(!backup)keys.forEach(k=>marks.delete(k))
 		forget(server,backup?repo:undefined)
 		const cleared=await flush(server).then(()=>true,()=>false)

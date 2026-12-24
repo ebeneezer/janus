@@ -25,9 +25,9 @@ shown in the picker need not be writable. Reserve free space for the new
 files alongside the current ones. The service stages files in a private
 directory on the destination filesystem and uses rename for each file.
 A failed publication can leave a partial tree. New regular files are
-private to the service account. Existing regular files are replaced,
-including on repeat runs. Other names are left intact. Parent directories
-and the final entry may not be symlinks.
+private to the service account. A final file or symbolic link can be
+atomically replaced. The writer never follows a link in any parent,
+including the selected root. Staging uses flat private names.
 
 Save a definition and use the play icon to start it or arm its start time.
 The browser may be closed. Up to eight jobs run concurrently. Overlapping
@@ -38,9 +38,11 @@ any interrupted run before manually restarting it.
 
 ## Current limits
 
-Only regular files and directories are supported, up to 250,000 resolved
-entries per request. Links and special files are rejected. File contents
-and modification times at second resolution are restored. Original modes,
+Restore regular files, directories and symbolic links, up to 250,000
+resolved entries per request. Link targets retain the exact original byte
+sequence and link modification time. Restored links can point outside the
+tree. Special files and hard-link references remain unsupported. Regular
+file modification times have second resolution. Original modes,
 ownership, ACLs and extended attributes are not restored. The export can
 spend considerable time reading archive metadata before emitting bytes.
 The UI reports rates over the elapsed run, including preparation.

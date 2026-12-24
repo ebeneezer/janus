@@ -23,7 +23,7 @@ fn local_tree() {
 	let first = list(query(), root).unwrap();
 	assert_eq!(first.rows.len(), 96);
 	assert_eq!(first.rows[0].name, "sub");
-	assert_eq!(first.skipped, 1);
+	assert_eq!(first.skipped, 0);
 	let last = list(
 		Query {
 			after: first.next,
@@ -32,7 +32,7 @@ fn local_tree() {
 		root,
 	)
 	.unwrap();
-	assert_eq!(last.rows.len(), 5);
+	assert_eq!(last.rows.len(), 6);
 	assert_eq!(last.rows[0].name, "file-095");
 	assert!(last.next.is_none());
 	let folders = list(

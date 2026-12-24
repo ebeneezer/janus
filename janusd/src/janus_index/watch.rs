@@ -39,9 +39,10 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 						.downcast_ref::<tokio_postgres::Error>()
 						.and_then(|e| e.code())
 						.map(|c| c.code());
-					tracing::warn!(repo=%name,sqlstate=pg,"index not published");
+					let cause = super::reason::code(&e);
+					tracing::warn!(repo=%name,sqlstate=pg,cause,"index not published");
 					stats.record(Stage::SqlImport, t.elapsed(), 0, 0, true);
-					state.record(name, "retry", Some(json!({"sqlstate":pg})));
+					state.record(name, "retry", Some(json!({"sqlstate":pg,"reason":cause})));
 					break;
 				}
 			}

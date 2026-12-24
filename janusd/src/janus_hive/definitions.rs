@@ -9,13 +9,16 @@ pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> R
 			let rows = db.query(include_str!("headers.sql"), &[&host, &device, &after]).await?;
 			Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
 		}
-		Call::Save { id, task, revision }
-			if valid_id(&id) && task.server == host && task.valid(std::time::UNIX_EPOCH.elapsed()?.as_millis() as u64) =>
-		{
-			super::changes::save(db, host, device, &id, task, revision).await
+		Call::Save {
+			id,
+			task,
+			revision,
+			activate,
+		} if valid_id(&id) && task.server == host && task.valid(std::time::UNIX_EPOCH.elapsed()?.as_millis() as u64) => {
+			super::changes::save(db, host, device, &id, task, revision, activate).await
 		}
 		Call::Toggle { id, revision, disabled } if valid_id(&id) => {
-			super::changes::toggle(db, host, device, &id, revision, disabled).await
+			super::toggle::toggle(db, host, device, &id, revision, disabled).await
 		}
 		Call::Open { id } if valid_id(&id) => {
 			let row = db

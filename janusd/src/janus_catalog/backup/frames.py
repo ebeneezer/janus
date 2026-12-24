@@ -42,7 +42,11 @@ def receive(archive, cp, cache, chunker):
         raw = exact(n)
         require(b"\0" not in raw and not set(raw.split(b"/")).intersection((b"", b".", b"..")))
         item = Item(path=os.fsdecode(raw), mode=mode, uid=uid, gid=gid, mtime=ns)
-        if stat.S_ISREG(mode):
+        if stat.S_ISLNK(mode):
+            length, = struct.unpack(">I", exact(4))
+            require(not size and 0 < length <= 8192)
+            item.source = os.fsdecode(exact(length))
+        elif stat.S_ISREG(mode):
             fd = Payload(size)
             cp.process_file_chunks(item, cache, archive.stats, False, chunker.chunkify(fd))
             require(not fd.left and item.get_size(memorize=True) == size)

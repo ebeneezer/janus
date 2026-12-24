@@ -4,6 +4,7 @@ mod api;
 mod backup;
 mod claims;
 mod cron;
+mod link;
 mod live;
 mod meter;
 mod output;

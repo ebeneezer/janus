@@ -27,7 +27,7 @@ pub(super) struct Count {
 impl Count {
 	pub fn add(&mut self, stat: &Metadata) -> Result<u64> {
 		self.items += 1;
-		let n = if stat.is_dir() { 0 } else { stat.size() };
+		let n = if stat.is_file() { stat.size() } else { 0 };
 		self.bytes = self.bytes.checked_add(n).ok_or("Backup too large.")?;
 		Ok(n)
 	}

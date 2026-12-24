@@ -24,9 +24,9 @@ export async function refreshTasks(){
 		bar.error=''
 	}catch{if(seq===current)bar.error='Could not load definitions.'}
 }
-export async function store(task:Task){
+export async function store(task:Task,activate=false){
 	const random=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('')
 	const id=Date.now().toString(16).padStart(12,'0')+random
-	await request(url+'/'+id,'PUT',task)
+	await request(url+'/'+id+(activate?'?activate=true':''),'PUT',task)
 	await refreshTasks()
 }

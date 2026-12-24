@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.repo-warning{display:inline-flex;cursor:help}
+.repo-tip:popover-open{
+ position:fixed;inset:auto;margin:0;width:min(300px,calc(100vw - 16px));box-sizing:border-box;
+ padding:14px 16px;background:var(--paper);color:var(--ink);border:1px solid var(--line);
+ border-radius:12px;box-shadow:0 12px 38px #0003;white-space:normal;text-align:left;
+ font-size:13px;font-weight:400;line-height:1.45;display:grid;gap:7px;pointer-events:none;overflow-wrap:anywhere
+}
+.repo-tip b{font-weight:600}
+.repo-tip small{color:var(--muted);font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .repo-tip:popover-open{transition:opacity var(--transition-time)}
+ @starting-style{.repo-tip:popover-open{opacity:0}}
+}

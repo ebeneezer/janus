@@ -2,7 +2,7 @@
 use super::{Meter, Result, target};
 use rustix::fs::{CWD, renameat};
 use std::{
-	collections::BTreeSet,
+	collections::{BTreeMap, BTreeSet},
 	os::fd::{AsRawFd, OwnedFd},
 	path::{Path, PathBuf},
 };
@@ -10,7 +10,7 @@ use std::{
 pub(super) struct Output {
 	pub dir: tempfile::TempDir,
 	root: OwnedFd,
-	pub files: BTreeSet<PathBuf>,
+	pub files: BTreeMap<PathBuf, PathBuf>,
 	pub folders: BTreeSet<PathBuf>,
 }
 impl Output {
@@ -24,25 +24,31 @@ impl Output {
 		Ok(Self {
 			dir,
 			root,
-			files: BTreeSet::new(),
+			files: BTreeMap::new(),
 			folders: BTreeSet::new(),
 		})
 	}
 	pub fn publish(&self, m: &Meter) -> Result<()> {
+		for p in self.files.keys().chain(&self.folders) {
+			if p.ancestors().skip(1).any(|a| self.files.contains_key(a))
+				|| self.folders.contains(p) && self.files.contains_key(p)
+			{
+				return Err("Conflicting archive paths".into());
+			}
+		}
 		for d in &self.folders {
 			target::directory(&self.root, d)?;
 		}
-		for f in &self.files {
+		for f in self.files.keys() {
 			let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
 			target::replaceable(&d, Path::new(f.file_name().ok_or("no file name")?))?;
 		}
 		m.check()?;
-		for f in &self.files {
+		for (f, staged) in &self.files {
 			let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
 			let name = f.file_name().ok_or("Invalid name")?;
 			target::replaceable(&d, Path::new(name))?;
-			renameat(CWD, self.dir.path().join(f), &d, name)
-				.map_err(|_| "Publication stopped. Some files may have been replaced.")?;
+			renameat(CWD, staged, &d, name).map_err(|_| "Publication stopped. Some files may have been replaced.")?;
 		}
 		Ok(())
 	}

@@ -18,6 +18,7 @@ mod replication;
 mod routes;
 mod run;
 mod server;
+mod toggle;
 mod wire;
 
 use crate::janus_catalog::transport::Remote;

@@ -21,7 +21,9 @@ Repositories shows seconds until the next check, or Off. The countdown uses
 the server's monotonic deadline. The client resynchronizes after each reset.
 A long check may leave the countdown at zero until the next pass starts.
 Change the interval from the gear beside the server in Servers.
-A green pulse on the repository icon indicates work. Hover over the icon for details.
+A green pulse on the repository icon indicates work. Hover over the icon for details. A warning explains the last failed
+catalog update, its timestamp and the automatic retry. Use the refresh
+control to recheck immediately.
 The existing server status response includes each repository's latest check,
 retry state and last change, including decoded entries and publication time.
 

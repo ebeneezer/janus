@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import {Database,TriangleAlert} from '@lucide/svelte'
+ import RepoWarning from './RepoWarning.svelte'
  import {progress,details} from './indexing.svelte'
  let {server,repo,size=17}:{server:string,repo:string,size?:number}=$props()
  let row=$derived(progress.server===server?progress.info?.repositories[repo]:undefined)
@@ -21,9 +22,11 @@
  })
  let busy=$derived(row?.stage==='checking'||ready&&recent)
 </script>
-<span class={{busy}} title={details(row)} role="img" aria-label={details(row)||'Repository'}>
+<span class={{busy}} title={row?.stage==="retry"?"":details(row)} role="img" aria-label={details(row)||'Repository'}>
  {#if row?.stage==='retry'}
-  <TriangleAlert {size} color="var(--danger)"/>
+  <RepoWarning {repo} reason={details(row)} checked={row.checked_ms}>
+   <TriangleAlert {size} color="var(--danger)"/>
+  </RepoWarning>
  {:else}
   <Database {size}/>
  {/if}

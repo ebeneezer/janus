@@ -18,7 +18,9 @@ A definition belongs to one client and one Borg server. A restore can
 combine many repositories on that server into a single target directory.
 Backups select local sources and a single destination repository.
 Persist definitions and schedules on the selected server for this client. Show **Defined** in
-the bottom taskbar. Start or schedule restores explicitly. A saved
+the bottom taskbar. Start or schedule restores explicitly. Creating a
+backup via **Start now** or **Schedule backup** explicitly activates it
+within the same insert. Duplicate submissions cannot arm the same ID twice. A saved
 definition alone must never initiate filesystem or archive access.
 
 The optional first start is an instant in UTC milliseconds. A missing

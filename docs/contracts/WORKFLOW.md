@@ -105,6 +105,9 @@ under a new ID. Preserve the unsaved workspace selection in both cases.
 Disable and enable keep the stored schedule. Use the revision to reject
 stale changes. Do not edit or delete an active run.
 
+For new backups **Start now** and **Schedule backup** save and arm in one
+transaction. Restore, edit and duplicate keep their separate actions.
+
 After saving, **Start task** or **Schedule task** arms a restore. A saved
 definition is inert until armed. Render progress, bytes, file count and a
 throughput chart on that task. **Stop task** requests cancellation. Show

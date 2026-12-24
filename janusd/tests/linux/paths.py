@@ -14,6 +14,9 @@ def exercise(client, temp):
         (folder/'link').symlink_to('/')
     cmd=[sys.argv[1],'--bind',addr]+(['--client'] if client else [])
     env=dict(os.environ,JANUSD_WEB_ROOT=sys.argv[2],JANUSD_BACKUP_ROOTS=temp,JANUSD_RESTORE_ROOTS=temp)
+    cfg=base/'lab.toml'
+    cfg.write_text('' if client else 'name="test"')
+    env['JANUSD_CONFIG']=str(cfg)
     proc=subprocess.Popen(cmd,env=env)
     def ask(path,backup,status=200):
         c=http.client.HTTPConnection(addr,timeout=4)
@@ -36,7 +39,7 @@ def exercise(client, temp):
         if client:
             assert ask(base,False)['writable']
             assert ask(folder,False)['rows']==[]
-            assert ask(folder,True)['rows']==[dict(name='hello',available=True,file=True)]
+            assert ask(folder,True)['rows']==[dict(name=n,available=True,file=True) for n in ('hello','link')]
             for path in [base.parent,folder/'link',folder/'hello']:
                 ask(path,True,403)
     finally:

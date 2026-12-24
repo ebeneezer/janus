@@ -3,8 +3,10 @@ def emit(obj):
     print(json.dumps(obj,separators=(',',':')),flush=True)
 
 path=sys.argv[1]
-if not __version__.startswith("1.4.") or Path(path,'lock.exclusive').exists():
-    raise RuntimeError('unsupported version or busy')
+if not __version__.startswith("1.4."):
+    sys.exit(76)
+if Path(path,'lock.exclusive').exists():
+    sys.exit(75)
 files={}
 with Repository(path,lock=False) as repo:
     manifest,key=Manifest.load(repo,(Manifest.Operation.READ,))
@@ -32,5 +34,5 @@ with Repository(path,lock=False) as repo:
             big(d.get('nfiles')),big(d.get('size')),big(d.get('csize')),num(pos),flag(False))
         finish()
         if Path(path,'lock.exclusive').exists():
-            raise RuntimeError('busy')
+            sys.exit(75)
         emit([pos,ids['version']-first,fetch.cache_info().misses])

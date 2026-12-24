@@ -45,7 +45,16 @@ impl Source {
 		Ok((src, state))
 	}
 	pub async fn read<T: serde::de::DeserializeOwned>(&mut self) -> Result<T> {
-		let line = self.data.next_line().await?.ok_or("Borg reader stopped")?;
+		let Some(line) = self.data.next_line().await? else {
+			return Err(
+				match self.child.wait().await?.code() {
+					Some(75) => "repository busy",
+					Some(76) => "incompatible Borg",
+					_ => "Borg reader stopped",
+				}
+				.into(),
+			);
+		};
 		Ok(serde_json::from_str(&line)?)
 	}
 	pub async fn send(&mut self, mut s: String) -> Result<()> {

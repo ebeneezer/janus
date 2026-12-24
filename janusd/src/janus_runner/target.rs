@@ -33,8 +33,14 @@ pub fn base(path: &Path) -> Result<OwnedFd> {
 pub fn replaceable(d: &OwnedFd, p: &Path) -> Result<()> {
 	match fs::statat(d, p, AtFlags::SYMLINK_NOFOLLOW) {
 		Err(Errno::NOENT) => Ok(()),
-		Ok(st) if FileType::from_raw_mode(st.st_mode) == FileType::RegularFile => Ok(()),
-		Ok(st) if FileType::from_raw_mode(st.st_mode) == FileType::Symlink => Err("Target is a symbolic link".into()),
-		_ => Err("Only regular files can be replaced.".into()),
+		Ok(st)
+			if matches!(
+				FileType::from_raw_mode(st.st_mode),
+				FileType::RegularFile | FileType::Symlink
+			) =>
+		{
+			Ok(())
+		}
+		_ => Err("Only files and links can be replaced.".into()),
 	}
 }

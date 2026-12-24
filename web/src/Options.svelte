@@ -33,9 +33,9 @@
 			<Schedule {draft}/>
 			{#if error}<small role="alert">{error}</small>{/if}
 			<div class="line">
-				<small>{backup?"Start from Tasks. Creates a new archive.":"Start from Tasks. Existing files will be replaced."}</small>
+				<small>{backup?"Creates a new archive.":"Start from Tasks. Existing files will be replaced."}</small>
 				<span class="spacer"></span>
-				<button class="primary" disabled={!backup&&!keys.length}>{ui.busy?'Saving…':'Save definition'}</button>
+				<button class="primary" disabled={!backup&&!keys.length}>{ui.busy?'Saving…':backup?(draft.delay?'Schedule backup':'Start now'):'Save definition'}</button>
 			</div>
 		{/if}
 	</fieldset>

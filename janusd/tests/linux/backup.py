@@ -30,4 +30,6 @@ with tempfile.TemporaryDirectory() as root, ExitStack() as stack:
         time.sleep(.2)
     else:
         raise RuntimeError("backup not indexed")
-    print("Backup catalog publication OK")
+    print("Backup catalog publication OK",flush=True)
+    from links import check
+    check(url,root,sql)

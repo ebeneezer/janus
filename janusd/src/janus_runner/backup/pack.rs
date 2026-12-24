@@ -27,7 +27,13 @@ pub(super) fn write(paths: Vec<String>, plan: Count, m: &Meter, stream: impl Wri
 		out.write_all(&ns.to_be_bytes())?;
 		out.write_all(&size.to_be_bytes())?;
 		out.write_all(raw)?;
-		if s.is_file() {
+		if s.is_symlink() {
+			let link = rustix::fs::readlinkat(&*fd, "", Vec::new())?;
+			let bytes = link.to_bytes();
+			out.write_all(&u32::try_from(bytes.len())?.to_be_bytes())?;
+			out.write_all(bytes)?;
+			m.files.fetch_add(1, Relaxed);
+		} else if s.is_file() {
 			let mut left = size;
 			while left > 0 {
 				m.check()?;

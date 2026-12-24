@@ -58,6 +58,8 @@ pub(crate) enum Call {
 	Save {
 		id: String,
 		task: Definition,
+		#[serde(default, skip_serializing_if = "std::ops::Not::not")]
+		activate: bool,
 		revision: Option<i64>,
 	},
 	Toggle {
