@@ -1,0 +1,40 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{macos}{14 \quad / \quad macOS PREVIEW}{Run Janus at startup on macOS}
+A LaunchDaemon starts at boot without a login. Choose one role per Mac.
+Extract the Apple Silicon or Intel
+\href{https://github.com/ebeneezer/janus/actions/workflows/macos.yml}{GitHub Actions build}.
+Use an existing local non-root service account for \texttt{USER} and
+a server name for \texttt{NAME}. Repeating setup preserves settings.
+\hint{Preview builds lack Developer ID signing, notarization and automatic
+updates. Respect Gatekeeper and Full Disk Access restrictions.}
+\sub{Client}
+\begin{verbatim}
+sudo ./janusd --bootstrap client USER --local
+\end{verbatim}
+Open \texttt{http://127.0.0.1:8420/} and follow \hyperlink{join}{page 5}.
+Keep \verb|--local| for \verb|web_interfaces = ["lo0"]|. Omitting it
+exposes plain HTTP on all interfaces. Anyone with access can control
+the client. Use trusted networks only.
+\sub{Server}
+\begin{verbatim}
+sudo ./janusd --bootstrap server USER NAME
+\end{verbatim}
+Check initial status at \texttt{http://127.0.0.1:8421/api/server}.
+For Hive access, configure Borg, PostgreSQL, a service identity and
+TLS trust (see \hyperlink{storage}{page 3} and \hyperlink{pairing}{page 14}). Enroll a trusted peer before
+binding outside loopback.
+
+The server uses \verb|CREDENTIALS_DIRECTORY=/etc/janusd|.
+Only the service account should read plaintext credentials. Linux
+\texttt{.cred} files are unsupported. Keep passwords out of TOML and the plist.
+\sub{Check, stop and start}
+The service runs \texttt{/opt/janusd/janusd}.
+\texttt{/etc/janusd.toml} links to \texttt{/etc/janusd.d/janusd.toml}.
+Check status. Wait for jobs to finish before a temporary stop.
+Stopping the service preserves settings.
+{\small\begin{verbatim}
+sudo launchctl print system/io.github.ebeneezer.janusd
+plist=/Library/LaunchDaemons/io.github.ebeneezer.janusd.plist
+sudo launchctl bootout system "$plist"
+sudo launchctl bootstrap system "$plist"
+\end{verbatim}}

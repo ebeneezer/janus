@@ -39,10 +39,11 @@ rmpv = "1"
 zip.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
-nix = { version = "0.32.0", features = ["net"] }
+nix = { version = "0.32.0", features = ["net", "user"] }
 socket2 = { version = "0.6", features = ["all"] }
 
 [dev-dependencies]
+tokio = { version = "1", features = ["signal"] }
 zip.workspace = true
 http = "1"
 http-body-util = "0.1"

@@ -43,15 +43,13 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets --locked -- -D warnings
           cargo test --workspace --locked
+          JOB_BINARY=target/debug/janusd cargo test --locked --test macos -- --ignored --nocapture
           cargo build --release --bin janusd --locked
+      - working-directory: janusd
+        run: |
+          JOB_BINARY=target/release/janusd cargo test --locked --test macos -- --ignored --nocapture
           cd target/release
           file janusd
-          export JANUSD_CONFIG="$RUNNER_TEMP/client.toml"
-          echo 'web_interfaces = ["lo0"]' > "$JANUSD_CONFIG"
-          ./janusd --client &
-          pid=$!
-          trap 'kill "$pid"' EXIT
-          curl -fsS --retry 4 --retry-connrefused 127.0.0.1:8420/api/client/interfaces | jq -e '.selected==["lo0"]'
           tar -czf janusd.tar.gz janusd
           shasum -a 256 janusd
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

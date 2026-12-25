@@ -9,6 +9,8 @@ mod janus_definition;
 mod janus_hive;
 mod janus_host;
 mod janus_index;
+#[cfg(target_os = "macos")]
+mod janus_launchd;
 mod janus_log;
 mod janus_paths;
 mod janus_release;
@@ -34,6 +36,10 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
+	#[cfg(target_os = "macos")]
+	if std::env::args().nth(1).as_deref() == Some("--bootstrap") {
+		return janus_launchd::install(&std::env::args().skip(2).collect::<Vec<_>>());
+	}
 	if let Some(result) = janus_host::pairing::command().await {
 		return result;
 	}

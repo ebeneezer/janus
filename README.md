@@ -70,6 +70,23 @@ Each job runs Clippy, the workspace tests and a local HTTP check on
 a local trial. The binaries have no Developer ID signature or notarization.
 Automatic package updates remain Linux-only.
 
+To run at boot without a login, choose one LaunchDaemon role per Mac.
+From the extracted directory, run one of the following commands as an
+administrator. Replace `USER` with an existing local, non-root service
+account and `NAME` with the server name.
+
+- **Client** — `sudo ./janusd --bootstrap client USER --local`. Open
+  <http://127.0.0.1:8420/>. Keep `--local` unless all networks are trusted.
+  Omitting it exposes the client over plain HTTP on all interfaces.
+- **Server** — `sudo ./janusd --bootstrap server USER NAME`. Check
+  local status at <http://127.0.0.1:8421/api/server>. Configure Borg, PostgreSQL, a
+  service identity and TLS trust before connecting to a Hive. Enroll a trusted
+  peer before binding to an address outside loopback.
+
+Check the service with `sudo launchctl print system/io.github.ebeneezer.janusd`. See
+[page 15 of the manual](manual/manual.pdf#page=15) for paths, credentials
+and service control.
+
 ## Task activity
 
 The [Neurons icon](assets/janus%20neurons.webp) in the upper left animates while a backup or restore runs on the focused server. The web client generates the pulses locally. Reduced motion keeps the logo still. **Repo Busy** indicates that another Janus backup holds the repository. Transfer rates and ETA exclude the wait.

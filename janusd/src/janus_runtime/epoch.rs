@@ -28,6 +28,10 @@ impl Drop for Epoch {
 pub(super) async fn start(c: &Server, addr: String, p: &Profile, old: Option<&Epoch>) -> Result<Epoch> {
 	let devices = devices::load(c, old.map(|e| e.devices.as_ref()))?;
 	let secure = !devices.is_empty() || old.is_some_and(|e| e.secure);
+	#[cfg(target_os = "macos")]
+	if !secure && !addr.parse::<std::net::SocketAddr>()?.ip().is_loopback() {
+		return Err("Enroll a trusted peer before exposing the server.".into());
+	}
 	let tls = secure
 		.then(|| janus_catalog::tls::server(&c.members, false))
 		.transpose()?;

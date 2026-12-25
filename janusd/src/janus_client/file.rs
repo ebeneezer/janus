@@ -21,11 +21,15 @@ fn path() -> PathBuf {
 		.into()
 }
 pub(crate) fn load() -> Result<Client, BoxError> {
+	let strict = cfg!(target_os = "macos") && env::var_os("JANUSD_CONFIG").is_some();
 	match fs::read_to_string(path()) {
+		Ok(s) if strict && s.lines().all(|l| l.trim().is_empty() || l.trim().starts_with('#')) => {
+			Err("empty client settings".into())
+		}
 		Ok(s) => toml::from_str(&s)
 			.map(Client::normalize)
 			.map_err(|_| "invalid client TOML".into()),
-		Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Client::default().normalize()),
+		Err(e) if !strict && e.kind() == std::io::ErrorKind::NotFound => Ok(Client::default().normalize()),
 		Err(e) => Err(e.into()),
 	}
 }
