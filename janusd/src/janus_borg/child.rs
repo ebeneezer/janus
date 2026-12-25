@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Child process handle: spawn and lifecycle state.
+//! Borg process state.
 
 use std::process::ExitStatus;
 use std::time::Duration;
@@ -15,7 +15,7 @@ pub const DEFAULT_GRACE: Duration = Duration::from_secs(5);
 
 /// A running Borg child with bounded line streaming and cancel support.
 pub struct BorgChild {
-	/// The underlying tokio child process (pipes already taken).
+	/// The child process.
 	pub(crate) child: Child,
 	/// Buffered stdout reader (persistent across line reads).
 	pub(crate) stdout: Option<BufReader<ChildStdout>>,
@@ -41,9 +41,13 @@ pub(crate) async fn read_line<R: tokio::io::AsyncBufRead + Unpin>(reader: &mut R
 }
 
 impl BorgChild {
-	/// Spawns a built command; pipes are taken into buffered readers.
+	/// Spawn in a dedicated process group.
 	pub fn spawn(mut cmd: Command) -> Result<Self, Error> {
-		let mut child = cmd.spawn().map_err(|e| Error::Spawn(e.to_string()))?;
+		let mut child = cmd
+			.process_group(0)
+			.kill_on_drop(true)
+			.spawn()
+			.map_err(|e| Error::Spawn(e.to_string()))?;
 		let stdout = child.stdout.take().map(BufReader::new);
 		let stderr = child.stderr.take().map(BufReader::new);
 		Ok(BorgChild {

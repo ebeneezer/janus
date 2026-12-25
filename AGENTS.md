@@ -12,8 +12,10 @@ Give each subagent a fresh context with the relevant maintainer decisions
 and a clearly bounded scope. Keep dependent changes and final integration
 under the lead agent's control. Review results before reporting completion.
 Do not carry instructions from one workstream into another without checking
-their scope. When asking the maintainer for a decision, recommend an option
-and explain its consequences.
+their scope. Resolve questions from the project goals, approved contracts
+and existing maintainer decisions before asking. Apply settled decisions
+autonomously. Ask only about a genuinely unresolved decision that requires
+the maintainer, with a recommendation and its consequences.
 
 ## Before any implementation work
 

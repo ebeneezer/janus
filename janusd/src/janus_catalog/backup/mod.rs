@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Every registered repository is a destination. Only the server resolves paths.
 mod admission;
+pub(crate) use admission::writing;
 mod ingest;
 mod pipe;
 mod sizes;
@@ -56,4 +57,11 @@ async fn check(State(cfg): State<Config>, Path(name): Path<String>) -> Result<Js
 	} else {
 		Ok(Json(true))
 	}
+}
+
+/// Validate the registered repository before opening it in place.
+pub(crate) fn pinned(c: &Server, name: &str, path: &std::path::Path) -> bool {
+	c.repository_ids
+		.get(name)
+		.is_some_and(|pin| super::archive::id(path, c.borg_version.as_deref() == Some("2")).as_ref() == Some(pin))
 }

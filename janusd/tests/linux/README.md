@@ -25,6 +25,14 @@ cargo test --release --locked --test linux -- --ignored --test-threads=3
 ```
 
 Append module filters to select scenarios. Use `--nocapture` for timings.
+For `managed::interrupted`, set `JANUS_TEST_BACKUP_PATHS` to a JSON array
+of absolute paths to readable real files totalling at least 100 GB. Use a
+read-only source. The test starts a backup through the isolated client, stops
+it after transfer begins, removes its definition and checks the inventory.
+With Borg 1.4 it also replays the recorded lock in the disposable repository
+with a live owner and a terminated owner across restarts. Use
+`JANUS_TEST_BINARY` to select an absolute release binary path.
+
 
 | Modules | Scope |
 |---|---|

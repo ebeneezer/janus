@@ -1,38 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-//! Cancel-ladder operations for a running Borg child (TASKFRAMEWORK §2).
-
+//! Keep the grace period in force through process exit, even without output pipes.
+use super::{child::BorgChild, error::Error};
+use nix::{
+	sys::signal::{Signal, killpg},
+	unistd::Pid,
+};
 use std::process::ExitStatus;
-
-use nix::sys::signal::{Signal, kill};
-use nix::unistd::Pid;
 use tokio::time::timeout;
 
-use super::child::BorgChild;
-use super::error::Error;
-
 impl BorgChild {
-	/// Cancel ladder: SIGTERM, grace-drain, SIGKILL, reap (§2). Returns
-	/// only after the child truly ended; safe after a prior finish.
+	/// Ask Borg to roll back and release its locks before escalating and reaping.
 	pub async fn cancel(&mut self) -> Result<ExitStatus, Error> {
-		if self.done.is_none() {
-			if let Ok(Some(status)) = self.child.try_wait() {
-				self.done = Some(status);
-			} else {
-				self.signal(Signal::SIGTERM);
-				if timeout(self.grace, self.drain()).await.is_err() {
-					self.signal(Signal::SIGKILL);
-				}
-				self.done = Some(self.child.wait().await?);
-			}
+		if let Some(status) = self.done {
+			return Ok(status);
 		}
-		Ok(self.done.unwrap())
+		let status = if let Some(status) = self.child.try_wait()? {
+			status
+		} else {
+			self.signal(Signal::SIGTERM);
+			let grace = self.grace;
+			let exit = async {
+				if let Err(e) = self.drain().await {
+					tracing::warn!(%e,"Borg output interrupted during cancellation");
+				}
+				self.child.wait().await
+			};
+			match timeout(grace, exit).await {
+				Ok(status) => status?,
+				Err(_) => {
+					tracing::warn!("Borg did not exit within grace period, forcing termination");
+					self.signal(Signal::SIGKILL);
+					self.child.wait().await?
+				}
+			}
+		};
+		self.done = Some(status);
+		Ok(status)
 	}
 
-	/// Sends a signal if the child still has a live pid.
 	fn signal(&self, sig: Signal) {
-		if let Some(pid) = self.child.id() {
-			let _ = kill(Pid::from_raw(pid as i32), sig);
+		if let Some(pid) = self.child.id()
+			&& let Err(e) = killpg(Pid::from_raw(pid as i32), sig)
+		{
+			tracing::warn!(%e,pid,"Borg process group signal failed");
 		}
 	}
 }

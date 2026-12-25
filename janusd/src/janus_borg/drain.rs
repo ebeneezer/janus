@@ -1,41 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-//! Pipe draining for a running Borg child (stdout discarded, stderr tail kept).
-
-use super::child::{BorgChild, read_line};
-use super::error::Error;
-
+//! Drain both outputs independently so neither can block the child.
+use super::{
+	child::{BorgChild, read_line},
+	error::Error,
+};
 impl BorgChild {
-	/// Drains stdout (discarded) and stderr (only last line kept).
 	pub(crate) async fn drain(&mut self) -> Result<(), Error> {
-		loop {
-			let out_open = self.drain_stdout().await?;
-			let err_open = self.drain_stderr().await?;
-			if !out_open && !err_open {
-				return Ok(());
+		let out = async {
+			if let Some(reader) = self.stdout.as_mut() {
+				tokio::io::copy(reader, &mut tokio::io::sink()).await?;
 			}
-		}
-	}
-
-	/// Drains one stdout line; returns whether the pipe is still open.
-	async fn drain_stdout(&mut self) -> Result<bool, Error> {
-		let Some(reader) = self.stdout.as_mut() else {
-			return Ok(false);
+			Ok::<_, Error>(())
 		};
-		Ok(read_line(reader).await?.is_some())
-	}
-
-	/// Drains one stderr line; returns whether the pipe is still open.
-	async fn drain_stderr(&mut self) -> Result<bool, Error> {
-		let Some(reader) = self.stderr.as_mut() else {
-			return Ok(false);
+		let err = async {
+			if let Some(reader) = self.stderr.as_mut() {
+				while let Some(line) = read_line(reader).await? {
+					if !line.is_empty() {
+						self.last_stderr = line;
+					}
+				}
+			}
+			Ok::<_, Error>(())
 		};
-		let Some(line) = read_line(reader).await? else {
-			return Ok(false);
-		};
-		if !line.trim().is_empty() {
-			self.last_stderr = line.trim().to_string();
-		}
-		Ok(true)
+		tokio::try_join!(out, err)?;
+		Ok(())
 	}
 }

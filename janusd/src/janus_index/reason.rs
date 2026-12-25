@@ -21,3 +21,15 @@ pub(super) fn code(e: &crate::BoxError) -> &'static str {
 		_ => "unknown",
 	}
 }
+
+pub(super) fn failed(state: &super::status::Status, name: &str, e: &crate::BoxError) {
+	use super::json;
+	let pg = e
+		.downcast_ref::<tokio_postgres::Error>()
+		.and_then(|e| e.code())
+		.map(|c| c.code());
+	let cause = code(e);
+	tracing::warn!(repo=%name,sqlstate=pg,cause,"index not published");
+
+	state.record(name, "retry", Some(json!({"sqlstate":pg,"reason":cause})));
+}

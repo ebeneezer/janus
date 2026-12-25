@@ -8,6 +8,11 @@ use super::child::{BorgChild, read_line};
 use super::error::Error;
 
 impl BorgChild {
+	/// Take ownership of stdin so cancellation can precede EOF.
+	pub fn take_stdin(&mut self) -> Option<tokio::process::ChildStdin> {
+		self.child.stdin.take()
+	}
+
 	/// Reads the next stdout line; `None` at EOF (bounded line reads).
 	pub async fn next_stdout_line(&mut self) -> Result<Option<String>, Error> {
 		match self.stdout.as_mut() {

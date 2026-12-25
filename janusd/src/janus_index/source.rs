@@ -14,6 +14,7 @@ mod view;
 pub(super) use bytes::{bytes, hex, raw};
 pub(super) use header::Archive;
 use revision::Revision;
+pub(super) use revision::prepare;
 
 pub struct Source {
 	pub dir: tempfile::TempDir,

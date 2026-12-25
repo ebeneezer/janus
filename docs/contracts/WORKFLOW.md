@@ -117,9 +117,9 @@ the task in one transaction. **Save definition** for a new restore and
 **Save copy** for either task type leave the new task inactive. Use
 **Start task** or **Schedule task** to activate it once enabled.
 
-When editing an enabled backup or restore, **Save and start** runs the
-task immediately for **Now**. **Save and schedule** queues it for the chosen
-**Date & time**. Apply the new **Repeat** settings in both cases. Warn
+When editing an enabled backup or restore, **Save changes** applies the
+selected start setting. **Now** runs the task immediately. **Date & time**
+queues it for the selected instant. Apply the new **Repeat** settings in both cases. Warn
 that restoring can replace existing files before the user saves the edit.
 **Save changes** on a disabled task keeps it disabled.
 

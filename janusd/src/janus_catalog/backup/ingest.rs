@@ -31,6 +31,8 @@ pub(super) async fn receive(
 	tokio::spawn(async move {
 		let start = Instant::now();
 		let result = pipe::send(&path, id, device, body, policy).await;
+		drop((access, guard, slot));
+		crate::janus_index::RECHECK.notify_one();
 		let (files, bytes) = result.as_ref().copied().unwrap_or_default();
 		stats.record(Stage::BackupWrite, start.elapsed(), files, bytes, result.is_err());
 		result.map_err(|_| {
@@ -40,8 +42,6 @@ pub(super) async fn receive(
 		p.0.add(start.elapsed(), files, bytes, false);
 		stats.transfer(Flow::Backup, files, bytes);
 		tracing::info!(repo=%name,files,bytes,"backup committed");
-		crate::janus_index::RECHECK.notify_one();
-		drop((access, guard, slot));
 		Ok(Code::CREATED)
 	})
 	.await

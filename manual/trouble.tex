@@ -6,9 +6,11 @@ expire after 60 seconds and reconnect automatically. Check Borg, certificates,
 network and versions. Upgrade servers before clients. Older servers without
 event streams cannot report availability.
 \sub{Missing backup or empty tree}
-Check the task result, destination and last published index before retrying.
-Check repository warnings, database access, pinned ID, free space and Borg
-locks. Avoid concurrent maintenance. Never break a lock to speed up a check.
+On stop, Janus asks Borg to roll back the unfinished import. The enabled
+indexer rechecks the repository when the import ends. At startup or on the
+next check, Borg can reclaim locks left by dead local processes. Never force
+a lock open. If a warning persists, check the owner, repository ID, access
+rights, database and free space.
 \sub{Restore does not match the original}
 Verify the archive and destination. Regular files, folders and symbolic links
 are supported. Links can point outside the restored tree. Ownership, modes,

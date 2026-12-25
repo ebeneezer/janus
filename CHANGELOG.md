@@ -6,7 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### 0.1.56 · Recover scheduled backup edits
+### 0.1.56 · Recover scheduled backup edits and interrupted imports
+
+- Let Borg roll back cancelled uploads before closing its input. Bound stalled pipe writes and the wait for process exit. Recheck the index after both successful and interrupted imports.
+- Defer inventory during active uploads. Let Borg verify and reclaim abandoned local locks on registered repositories during normal inventory. Preserve active locks.
 
 - Restore the Save changes label for backup and restore edits. Save scheduled repository maintenance with Save host. Manual compaction still requires confirmation.
 - Apply the saved start and repeat settings to enabled backup edits even when the browser omits the activation flag. Reject attempts to overwrite an existing definition without its current revision.

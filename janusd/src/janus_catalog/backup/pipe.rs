@@ -11,6 +11,7 @@ mod capacity;
 mod frames;
 mod header;
 mod upload;
+mod writer;
 
 pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c: Arc<Server>) -> Result<(u64, u64)> {
 	let pin = c.borg_version.as_deref();
@@ -42,7 +43,7 @@ pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c:
 		if io::BufRead::fill_buf(&mut input)?.is_empty() {
 			return Err("No backup data.".into());
 		}
-		upload::commit(cmd, input)
+		upload::commit(cmd, input, idle)
 	})
 	.await?
 }
