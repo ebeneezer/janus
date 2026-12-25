@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 0.1.56 · Recover scheduled backup edits
 
+- Restore the Save changes label for backup and restore edits. Save scheduled repository maintenance with Save host. Manual compaction still requires confirmation.
 - Apply the saved start and repeat settings to enabled backup edits even when the browser omits the activation flag. Reject attempts to overwrite an existing definition without its current revision.
 - On server startup, recover enabled backup edits saved without a run. A saved start time in the past or Now makes the backup due immediately. A future start time remains scheduled. Untouched copies, toggles, disabled tasks, restores and tasks with a recorded run are excluded.
 - Reload open browser tabs before editing a restore. The server requires explicit activation for a restore edit that could overwrite files.

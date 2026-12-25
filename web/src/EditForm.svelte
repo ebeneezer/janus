@@ -44,7 +44,7 @@
 					<small>Restoring may replace existing files.</small>
 				{/if}
 				<span class="spacer"></span>
-				<button class="primary" disabled={!edit.backup&&!edit.items.size}>{ui.busy?'Saving…':edit.saveLabel}</button>
+				<button class="primary" disabled={!edit.backup&&!edit.items.size}>{ui.busy?'Saving…':edit.copy?'Save copy':'Save changes'}</button>
 			</div>
 		{/if}
 	</fieldset>
