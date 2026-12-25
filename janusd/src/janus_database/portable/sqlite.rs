@@ -41,7 +41,7 @@ pub(super) async fn open(d: &Database, create: bool) -> Result<Db> {
 pub(super) async fn prepare(d: &Database) -> Result<()> {
 	let mut c = open(d, true).await?;
 	let mut tx = c.begin_with("BEGIN IMMEDIATE").await?;
-	schema::install(&mut tx, "local").await?;
+	schema::install(&mut tx, "local", Backend::Sqlite).await?;
 	tx.commit().await?;
 	Ok(())
 }

@@ -12,6 +12,7 @@
   <option disabled value={null}>Select a backend</option>
   <option value="postgresql">PostgreSQL</option>
   <option value="mariadb">MariaDB</option>
+  <option value="mysql">MySQL 8.4</option>
   <option value="sqlite">SQLite</option>
  </select>
 </label>
@@ -21,10 +22,10 @@
  <label>Local database file<input required placeholder="/path/to/janus.sqlite3" bind:value={db.catalog}/></label>
  <small>Use a private server directory. Approve the path with the sqlite: prefix.</small>
  {:else}
- <label>{db.backend==="mariadb"?"Host or socket file":"Host or socket directory"}<input required pattern=".*\S.*" bind:value={db.host}/></label>
+ <label>{db.backend!=="postgresql"?"Host or socket file":"Host or socket directory"}<input required pattern=".*\S.*" bind:value={db.host}/></label>
  <label>Port<input type="number" min="1" max="65535" required bind:value={db.port}/></label>
  <label>Database user<input required pattern=".*\S.*" bind:value={db.user}/></label>
- <small>The server uses this account for the catalog, state and indexing.</small>
+ <small>One account serves all connections.</small>
  <label>Catalog database<input required pattern=".*\S.*" bind:value={db.catalog}/></label>
  <label>State database<input required pattern=".*\S.*" bind:value={db.state}/></label>
  {/if}

@@ -27,7 +27,7 @@ pub(in crate::janus_hive) async fn read(c: &Server) -> Result<Value> {
 	let rows: Vec<(String, i64, i64, Option<String>)> =
 		query_as("SELECT job,span,due,report FROM js_maintenance WHERE server=?")
 			.bind(&c.name)
-			.fetch_all(&mut db)
+			.fetch_all(&mut *db)
 			.await?;
 	let mut v = json!({});
 	for (job, span, due, report) in rows {

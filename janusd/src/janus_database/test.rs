@@ -15,7 +15,11 @@ pub(crate) async fn settings() -> Vec<(TempDir, Server)> {
 		..Database::default()
 	};
 	let mut labs = vec![(tmp, d)];
-	if let Ok(host) = std::env::var("JANUS_TEST_MARIA_SOCKET") {
+	for (key, backend) in [
+		("JANUS_TEST_MARIA_SOCKET", Backend::Mariadb),
+		("JANUS_TEST_MYSQL_SOCKET", Backend::Mysql),
+	] {
+		let Ok(host) = std::env::var(key) else { continue };
 		assert!(host.starts_with('/'));
 		let tmp = tempfile::Builder::new()
 			.permissions(<std::fs::Permissions as std::os::unix::fs::PermissionsExt>::from_mode(
@@ -31,7 +35,7 @@ pub(crate) async fn settings() -> Vec<(TempDir, Server)> {
 			.replace('.', "")
 			.to_ascii_lowercase();
 		let d = Database {
-			backend: Some(Backend::Mariadb),
+			backend: Some(backend),
 			host,
 			port: 3306,
 			user: "janus_lab".into(),
@@ -54,4 +58,11 @@ pub(crate) async fn settings() -> Vec<(TempDir, Server)> {
 		));
 	}
 	out
+}
+
+// Wait for SQL disconnects before the test runtime shuts down.
+pub(super) static CLOSING: std::sync::LazyLock<tokio::sync::watch::Sender<()>> =
+	std::sync::LazyLock::new(|| tokio::sync::watch::channel(()).0);
+pub(crate) async fn drain() {
+	CLOSING.closed().await;
 }

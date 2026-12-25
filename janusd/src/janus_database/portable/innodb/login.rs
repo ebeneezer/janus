@@ -8,9 +8,14 @@ fn options_with(d: &Database, name: &str, password: Option<Vec<u8>>) -> Result<A
 	let u = &mut o.database_url;
 	let socket = d.host.starts_with('/');
 	if socket {
-		u.query_pairs_mut()
-			.append_pair("socket", &d.host)
-			.append_pair("ssl-mode", "disabled");
+		u.query_pairs_mut().append_pair("socket", &d.host).append_pair(
+			"ssl-mode",
+			if d.backend == Some(Backend::Mysql) {
+				"required"
+			} else {
+				"disabled"
+			},
+		);
 	} else {
 		let host = if d.host.contains(':') {
 			format!("[{}]", d.host)

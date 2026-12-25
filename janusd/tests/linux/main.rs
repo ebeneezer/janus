@@ -49,6 +49,7 @@ mod expiry;
 mod hive;
 mod host;
 mod indexer;
+mod innodb;
 mod interval;
 mod links;
 mod maintenance;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Shared read adapter for SQLite and MariaDB.
+//! Shared read adapter for SQLite, MariaDB and MySQL.
 use super::{Request, Result, View};
 use crate::{
 	configuration::Database,

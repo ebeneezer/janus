@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Db, Result, query, query_as, query_scalar, writer};
+use super::{Db, Result, query, query_as, query_scalar, write};
 
 pub(super) struct Repo {
 	pub name: String,
@@ -33,12 +33,12 @@ impl Repo {
 		if borg.len() != 64 || !borg.bytes().all(|b| b.is_ascii_hexdigit()) {
 			return Err("invalid repository identity".into());
 		}
-		let mut tx = writer(db).await?;
-		let repo = if let Some(repo) = Self::find(&mut tx, name, borg).await? {
-			repo
-		} else {
+		write(db, async |db| {
+			if let Some(repo) = Self::find(db, name, borg).await? {
+				return Ok(repo);
+			}
 			let rid = query_scalar::<_, Option<i64>>("SELECT max(rid) FROM j_repo")
-				.fetch_one(&mut *tx)
+				.fetch_one(&mut *db)
 				.await?
 				.unwrap_or_default()
 				.checked_add(1)
@@ -47,17 +47,16 @@ impl Repo {
 				.bind(rid)
 				.bind(name)
 				.bind(borg)
-				.execute(&mut *tx)
+				.execute(&mut *db)
 				.await?;
-			Self {
+			Ok(Self {
 				rid,
 				name: name.into(),
 				borg: borg.into(),
 				manifest: String::new(),
 				generation: 0,
-			}
-		};
-		tx.commit().await?;
-		Ok(repo)
+			})
+		})
+		.await
 	}
 }

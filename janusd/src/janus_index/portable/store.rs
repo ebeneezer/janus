@@ -13,7 +13,7 @@ impl CatalogStore for Portable<'_> {
 		}
 		let known: HashSet<String> = query_scalar("SELECT aid FROM j_archive WHERE rid=?")
 			.bind(repo.rid)
-			.fetch_all(&mut db)
+			.fetch_all(&mut *db)
 			.await?
 			.into_iter()
 			.collect();

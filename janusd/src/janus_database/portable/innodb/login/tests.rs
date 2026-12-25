@@ -2,7 +2,7 @@
 use super::*;
 use sqlx::mysql::{MySqlConnectOptions, MySqlSslMode};
 #[test]
-fn maria_endpoints() -> Result<()> {
+fn innodb_endpoints() -> Result<()> {
 	let mut d = Database {
 		backend: Some(crate::configuration::Backend::Mariadb),
 		host: "db.example.org".into(),
@@ -27,5 +27,10 @@ fn maria_endpoints() -> Result<()> {
 	let opts = MySqlConnectOptions::from_url(&local.database_url)?;
 	assert_eq!(opts.get_socket().unwrap().to_str(), Some(d.host.as_str()));
 	assert_eq!(opts.get_database(), Some("state1"));
+	assert!(matches!(opts.get_ssl_mode(), MySqlSslMode::Disabled));
+	d.backend = Some(Backend::Mysql);
+	let local = options_with(&d, &d.state, None)?;
+	let opts = MySqlConnectOptions::from_url(&local.database_url)?;
+	assert!(matches!(opts.get_ssl_mode(), MySqlSslMode::Required));
 	Ok(())
 }

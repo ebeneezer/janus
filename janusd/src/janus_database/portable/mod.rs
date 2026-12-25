@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Shared, parameterized catalog and state access for the two additional adapters.
+//! Shared, parameterized catalog and state access for SQLite, MariaDB and MySQL.
 use super::{Database, Result};
+use crate::configuration::Backend;
 use sqlx::{AnyConnection as Db, ConnectOptions, Connection, any::AnyConnectOptions, query, query_scalar};
 mod catalog;
-mod mariadb;
+mod innodb;
+mod lease;
+pub(crate) use lease::Lease;
 mod project;
 mod schema;
 mod sqlite;
@@ -18,20 +21,20 @@ pub(super) async fn prepare(d: &Database) -> Result<()> {
 	if d.sqlite() {
 		sqlite::prepare(d).await
 	} else {
-		mariadb::prepare(d).await
+		innodb::prepare(d).await
 	}
 }
 
-pub(crate) async fn open(d: &Database, area: Area) -> Result<Db> {
+pub(crate) async fn open(d: &Database, area: Area) -> Result<Lease> {
 	sqlx::any::install_default_drivers();
 	if d.sqlite() {
-		return sqlite::open(d, false).await;
+		return sqlite::open(d, false).await.map(Lease::new);
 	}
 	let name = match area {
 		Area::Catalog => &d.catalog,
 		Area::State => &d.state,
 	};
-	mariadb::connect(d, name).await
+	innodb::connect(d, name).await
 }
 
 /// Keep byte strings distinct, including backslashes and invalid UTF-8.

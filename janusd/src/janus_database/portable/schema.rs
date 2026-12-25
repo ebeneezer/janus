@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Refuse foreign schemas or missing tables after publication.
 use super::*;
+mod indexes;
 mod inspect;
-pub(super) async fn install(c: &mut Db, scope: &str) -> Result<()> {
-	let sqlite = scope == "local";
+pub(super) async fn install(c: &mut Db, scope: &str, backend: Backend) -> Result<()> {
+	let sqlite = backend == Backend::Sqlite;
 	let mut defs = vec!["CREATE TABLE IF NOT EXISTS j_lock (id BIGINT PRIMARY KEY,n BIGINT NOT NULL)".to_string()];
 	if scope != "state" {
 		defs.extend(
@@ -25,22 +26,20 @@ pub(super) async fn install(c: &mut Db, scope: &str) -> Result<()> {
 				.replace("LONGBLOB", "BLOB")
 				.replace("BINARY(32)", "BLOB");
 		} else {
-			ddl.push_str(" ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_nopad_bin");
+			ddl.push_str(" ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=");
+			ddl.push_str(innodb::collation(backend));
 		}
 		query(sqlx::AssertSqlSafe(ddl)).execute(&mut *c).await?;
 	}
 	if scope != "state" {
-		for index in catalog::INDEXES {
-			let mut sql = format!("CREATE INDEX IF NOT EXISTS {index}");
-			if sqlite {
-				sql = sql.replace("parent(160)", "parent");
-			}
-			query(sqlx::AssertSqlSafe(sql)).execute(&mut *c).await?;
-		}
+		indexes::create(c, backend).await?;
 	}
-	query("INSERT INTO j_lock(id,n) SELECT 1,0 WHERE NOT EXISTS(SELECT 1 FROM j_lock WHERE id=1)")
-		.execute(&mut *c)
+	let n: i64 = query_scalar("SELECT COUNT(*) FROM j_lock WHERE id=1")
+		.fetch_one(&mut *c)
 		.await?;
+	if n == 0 {
+		query("INSERT INTO j_lock(id,n) VALUES(1,0)").execute(&mut *c).await?;
+	}
 	query("UPDATE j_meta SET rev=1 WHERE id=1").execute(c).await?;
 	Ok(())
 }

@@ -11,13 +11,13 @@ pub(super) async fn check(s: &Backend, c: &Server) -> Result<()> {
 	let mut catalog = open(&c.database, Area::Catalog).await?;
 	query("INSERT INTO j_repo(rid,name,borg,manifest,generation) VALUES(1,'home',?,'',1)")
 		.bind("a".repeat(64))
-		.execute(&mut catalog)
+		.execute(&mut *catalog)
 		.await?;
 	call(s, save(s, None, false)).await?;
 	store(draft("1")).await?;
 	assert_eq!(call(s, Call::Draft).await?, draft("1"));
 	query("UPDATE j_repo SET generation=2 WHERE rid=1")
-		.execute(&mut catalog)
+		.execute(&mut *catalog)
 		.await?;
 	assert!(call(s, Call::Draft).await?.is_null());
 	store(draft("2")).await?;
@@ -25,7 +25,7 @@ pub(super) async fn check(s: &Backend, c: &Server) -> Result<()> {
 	s.open().await?.discard(&s.name, DEVICE, &draft("1")).await?;
 	assert_eq!(call(s, Call::Draft).await?, draft("2"));
 	query("UPDATE j_repo SET generation=3 WHERE rid=1")
-		.execute(&mut catalog)
+		.execute(&mut *catalog)
 		.await?;
 	let mut db = state(&c.database).await?;
 	super::super::sweep::sweep(s, &mut db).await?;

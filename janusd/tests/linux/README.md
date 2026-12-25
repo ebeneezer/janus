@@ -44,9 +44,14 @@ index and restore tests. Add `cargo test --locked --test linux -- --ignored
 adapters::dialog_and_restart` for the client/server configuration path.
 The tests only use temporary files and disposable identities.
 
-For the same database tests with MariaDB, point `JANUS_TEST_MARIA_SOCKET`
-at an approved disposable local test socket and `CREDENTIALS_DIRECTORY`
-at the private test credential directory with a `database` password.
-The local login `janus_lab` needs ALL on the `jtest%` database pattern
-in that isolated instance only. Each test uses unique database names.
-Discard the disposable instance after the test.
+For MariaDB and MySQL 8.4, set `JANUS_TEST_MARIA_SOCKET` and
+`JANUS_TEST_MYSQL_SOCKET` to their respective local sockets in isolated
+test instances with networking disabled. Set `CREDENTIALS_DIRECTORY` to a
+private directory containing the `database` password. Give `janus_lab` ALL
+on the `jtest%` database pattern on both test servers. Use the same test
+password on both. Enable TLS on MySQL. Unit tests exercise all configured sockets.
+
+With both sockets configured, run `cargo test --locked --test linux -- --ignored
+innodb::switch_and_reconnect` to change adapters through a real client and
+server. Check restart and rejection of a mismatched server. Discard both
+disposable instances after the tests.

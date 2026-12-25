@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{database}{14 \quad / \quad ADMINISTRATION}{Configure the database backend}
 \sub{PostgreSQL}
-For MariaDB or SQLite, see \hyperlink{adapters}{page 16}. For PostgreSQL, create just one login per Janus server in \texttt{psql}.
+For MariaDB, MySQL or SQLite, see \hyperlink{adapters}{page 16}. For PostgreSQL, create just one login per Janus server in \texttt{psql}.
 Run these commands for the example on \hyperlink{storage}{page 3}. Enter the password at the prompt.
 {\small\begin{verbatim}
 CREATE ROLE janus_alpha LOGIN CREATEDB NOSUPERUSER NOCREATEROLE;

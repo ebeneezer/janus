@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Db, Repo, Result, Source, Stage, Telemetry, clock, source::Archive, writer};
+use super::{Db, Repo, Result, Source, Stage, Telemetry, clock, source::Archive, write};
 mod header;
 mod load;
 
@@ -43,22 +43,23 @@ impl Repo {
 		mut input: Input,
 		check: impl FnOnce() -> Result<()>,
 	) -> Result<(u64, u64)> {
-		let mut tx = writer(db).await?;
-		sqlx::query_scalar::<_, i64>(
-			"SELECT rid FROM j_repo WHERE rid=? AND name=? AND borg=? AND generation=? AND coalesce(manifest,'')=?",
-		)
-		.bind(self.rid)
-		.bind(&self.name)
-		.bind(&self.borg)
-		.bind(self.generation)
-		.bind(&self.manifest)
-		.fetch_one(&mut *tx)
-		.await?;
-		let oid = header::origin(&mut tx, self.rid, &input.archive.host).await?;
-		let (n, bytes) = load::items(&mut tx, self.rid, oid, aid, &mut input).await?;
-		header::save(&mut tx, self.rid, oid, aid, &input.archive, (&self.name, &self.borg), n).await?;
-		check()?;
-		tx.commit().await?;
-		Ok((n, bytes))
+		write(db, async |db| {
+			sqlx::query_scalar::<_, i64>(
+				"SELECT rid FROM j_repo WHERE rid=? AND name=? AND borg=? AND generation=? AND coalesce(manifest,'')=?",
+			)
+			.bind(self.rid)
+			.bind(&self.name)
+			.bind(&self.borg)
+			.bind(self.generation)
+			.bind(&self.manifest)
+			.fetch_one(&mut *db)
+			.await?;
+			let oid = header::origin(db, self.rid, &input.archive.host).await?;
+			let (n, bytes) = load::items(db, self.rid, oid, aid, &mut input).await?;
+			header::save(db, self.rid, oid, aid, &input.archive, (&self.name, &self.borg), n).await?;
+			check()?;
+			Ok((n, bytes))
+		})
+		.await
 	}
 }

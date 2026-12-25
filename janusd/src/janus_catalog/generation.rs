@@ -29,7 +29,7 @@ pub(crate) async fn current(c: &Config) -> Result<Versions> {
 pub(crate) async fn portable(d: &crate::configuration::Database) -> Result<Versions> {
 	let mut db = open(d, Area::Catalog).await?;
 	let rows: Vec<(String, i64)> = sqlx::query_as("SELECT name,generation FROM j_repo WHERE generation>0")
-		.fetch_all(&mut db)
+		.fetch_all(&mut *db)
 		.await?;
 	Ok(rows.into_iter().map(|(name, id)| (name, id.to_string())).collect())
 }

@@ -6,7 +6,9 @@ pub(crate) async fn project(c: &mut Db, rid: i64) -> Result<()> {
 		.bind(rid)
 		.execute(&mut *c)
 		.await?;
+	// MySQL 8.4 can reuse a stale recursive CTE on the second execution.
 	query(include_str!("project.sql"))
+		.persistent(false)
 		.bind(rid)
 		.bind(rid)
 		.execute(&mut *c)
@@ -25,7 +27,7 @@ pub(crate) async fn project(c: &mut Db, rid: i64) -> Result<()> {
 	.fetch_one(c)
 	.await?;
 	if versions != expected || balance != 0 {
-		return Err("incomplete catalog projection".into());
+		return Err(format!("incomplete projection: expected {expected}, got {versions}, balance {balance}").into());
 	}
 	Ok(())
 }

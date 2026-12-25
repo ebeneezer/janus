@@ -10,6 +10,7 @@ type Result<T> = std::result::Result<T, crate::BoxError>;
 pub(crate) enum Backend {
 	Postgresql,
 	Mariadb,
+	Mysql,
 	Sqlite,
 }
 

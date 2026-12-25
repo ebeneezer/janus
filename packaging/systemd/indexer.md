@@ -53,7 +53,7 @@ remain intact. The final inventory must match before publication.
 Use the existing `borg-pass` service credential for encrypted repositories.
 Reserve private temporary space for the raw metadata blocks of one archive.
 PostgreSQL also uses binary COPY batches, staging tables, indexes and WAL.
-MariaDB and SQLite bind batches directly to the catalog. Both retain archive
+MariaDB, MySQL and SQLite bind batches directly to the catalog. They retain archive
 metadata across generations so a pinned restore can detect missing archives.
 Publication rebuilds the current browse tree within one transaction. SQLite
 serializes these writes with updates to task state. File contents stay in Borg.

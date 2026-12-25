@@ -11,11 +11,22 @@ async fn bootstrap_contract() -> Result<()> {
 		setup(d).await?;
 		assert!(idle(&c).await?);
 		let mut db = open(d, Area::Catalog).await?;
-		query("CREATE TABLE foreign_data (id BIGINT)").execute(&mut db).await?;
-		assert!(setup(d).await.is_err());
-		query("DROP TABLE foreign_data").execute(&mut db).await?;
+		// Recover a bootstrap interrupted between index creation and schema publication.
+		query("UPDATE j_meta SET rev=0 WHERE id=1").execute(&mut *db).await?;
+		if d.backend == Some(Backend::Mysql) {
+			query("DROP INDEX children ON j_file").execute(&mut *db).await?;
+		}
 		setup(d).await?;
-		query("DROP TABLE j_file").execute(&mut db).await?;
+		if d.backend == Some(Backend::Mysql) {
+			query("SELECT fid FROM j_file FORCE INDEX (children) LIMIT 1")
+				.fetch_optional(&mut *db)
+				.await?;
+		}
+		query("CREATE TABLE foreign_data (id BIGINT)").execute(&mut *db).await?;
+		assert!(setup(d).await.is_err());
+		query("DROP TABLE foreign_data").execute(&mut *db).await?;
+		setup(d).await?;
+		query("DROP TABLE j_file").execute(&mut *db).await?;
 		assert!(setup(d).await.is_err());
 		if d.sqlite() {
 			assert_eq!(std::fs::read_dir(temp.path())?.count(), 1);
@@ -27,6 +38,7 @@ async fn bootstrap_contract() -> Result<()> {
 			assert!(setup(&other).await.is_err());
 		}
 	}
+	crate::janus_database::test::drain().await;
 	Ok(())
 }
 #[test]

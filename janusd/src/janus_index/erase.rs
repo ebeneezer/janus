@@ -9,7 +9,7 @@ use tokio::sync::MutexGuard;
 
 enum Backend {
 	Postgres(Client),
-	Portable(sqlx::AnyConnection),
+	Portable(crate::janus_database::portable::Lease),
 }
 pub(crate) enum Removal<'a> {
 	Postgres(tokio_postgres::Transaction<'a>),

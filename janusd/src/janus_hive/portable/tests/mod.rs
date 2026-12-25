@@ -48,5 +48,6 @@ async fn state_contract() -> Result<()> {
 		drafts::check(&store, &cfg).await?;
 		drop(guard);
 	}
+	crate::janus_database::test::drain().await;
 	Ok(())
 }

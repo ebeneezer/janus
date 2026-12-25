@@ -4,7 +4,7 @@ use super::{Call, Result, Value, backend::Backend, definitions, forms, portable,
 /// One authenticated state request uses exactly one backend.
 pub(super) enum Session {
 	Postgres(tokio_postgres::Client),
-	Portable(sqlx::AnyConnection),
+	Portable(crate::janus_database::portable::Lease),
 }
 impl Session {
 	/// Dispatch a request on the authenticated device's session.

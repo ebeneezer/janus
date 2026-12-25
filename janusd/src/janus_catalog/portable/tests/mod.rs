@@ -41,5 +41,6 @@ async fn browse_and_restore() -> Result<()> {
 		drop(conn);
 		drop(dir);
 	}
+	crate::janus_database::test::drain().await;
 	Ok(())
 }

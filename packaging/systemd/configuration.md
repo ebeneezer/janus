@@ -154,15 +154,17 @@ the identity and TOML together before starting the new binary. Verify catalog
 access, task history and indexing. Retire the former Janus roles only after
 checking their remaining dependencies. There is no multi-login fallback.
 
-### MariaDB adapter
+### MariaDB and MySQL 8.4 adapters
 
-Set `backend = "mariadb"`, `port = 3306`, `host`, `user`, `catalog` and
+Set `backend = "mariadb"` or `backend = "mysql"`. Set `port = 3306`, `host`, `user`, `catalog` and
 `state`. Grant the server login ALL on its two distinct databases only.
 Use lowercase ASCII letters and digits in names. If you use underscores,
 escape them in GRANT patterns. Janus creates the databases and InnoDB tables.
 Use an absolute Unix socket filename or a hostname with a certificate trusted
 by the local operating system. TCP requires certificate and hostname verification
 and the password in the existing `database` credential.
+MySQL 8.4 also needs TLS enabled on the server for local socket connections.
+Janus checks the selected engine before creating databases.
 
 ### SQLite adapter
 
