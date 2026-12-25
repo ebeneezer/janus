@@ -22,6 +22,9 @@ async fn handle(
 	if peer.2 != matches!(op, Call::Replicate { .. }) {
 		return Err(Code::FORBIDDEN);
 	}
+	let gate = crate::janus_database::CHANGE
+		.try_read()
+		.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	let permit = store.permits.try_acquire().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	let db = store.open().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	let (h, id) = (store.name.as_str(), peer.1.as_str());
@@ -31,6 +34,7 @@ async fn handle(
 		_ => definitions::handle(&db, h, id, op).await,
 	};
 	drop(permit);
+	drop(gate);
 	result.map(Json).map_err(|e| {
 		if let Some(db) = e.downcast_ref::<tokio_postgres::Error>() {
 			tracing::warn!(sqlstate=?db.code(),"state persistence failed");

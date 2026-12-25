@@ -2,7 +2,7 @@
 //! One server job at a time. Stop on configuration drift.
 use super::{Result, Server, operation, scope};
 use serde_json::{Value, json};
-pub(super) static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+pub(in crate::janus_host) static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 pub(super) async fn run(c: &Server, compact: bool, manual: bool) -> Result<Value> {
 	scope::verify(c, true)?;
 	let two = c.borg_version.as_deref() == Some("2");

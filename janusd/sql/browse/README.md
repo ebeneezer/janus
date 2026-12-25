@@ -17,12 +17,8 @@ cat janusd/sql/browse/0*.sql | psql -X -v ON_ERROR_STOP=1
 ```
 
 The final transaction checks subtree counts. Verify the snapshot against
-the manifest and generation before granting the server reader access.
-Grant schema usage and only the SELECT and function execution privileges
-needed by `janusd/src/janus_catalog`. Keep the reader separate from the
-owner and importer. Restrict the database connection to the server host.
-The development SQL adapter currently uses a private LAN without database
-transport encryption. Client-to-server catalog traffic uses mutual TLS.
+the manifest and generation. The server login owns its own objects. Catalog
+browsing still uses read-only transactions. See [backend setup](../../../packaging/systemd/configuration.md#database-backend).
 
 The projection stores directory edges, latest archive references, search
 fields, file counts, folder counts and logical bytes. The counts include

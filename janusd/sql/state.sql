@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Run once as the owner of a dedicated database. The catalog reader has no role here.
+-- The server login owns its dedicated state database.
 BEGIN;
 CREATE SCHEMA hive;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
@@ -24,10 +24,7 @@ CREATE TABLE hive.draft (
  PRIMARY KEY (server,device)
 );
 REVOKE ALL ON SCHEMA hive FROM PUBLIC;
-GRANT USAGE ON SCHEMA hive TO janusd_state;
-GRANT SELECT, INSERT, UPDATE ON hive.preference TO janusd_state;
-GRANT SELECT, INSERT, UPDATE, DELETE ON hive.definition,hive.draft TO janusd_state;
--- Existing state databases can apply just the following table and grant.
+-- Existing state databases can apply just the following table.
 CREATE TABLE IF NOT EXISTS hive.maintenance (
  server text NOT NULL,
  job text NOT NULL CHECK (job IN ('compact','prune')),
@@ -37,5 +34,4 @@ CREATE TABLE IF NOT EXISTS hive.maintenance (
  report jsonb,
  PRIMARY KEY (server,job)
 );
-GRANT SELECT, INSERT, UPDATE ON hive.maintenance TO janusd_state;
 COMMIT;

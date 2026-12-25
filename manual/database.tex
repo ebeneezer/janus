@@ -1,0 +1,15 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{database}{14 \quad / \quad ADMINISTRATION}{Configure the database backend}
+\sub{Currently available adapter --- PostgreSQL}
+As administrator, create just one login per Janus server in \texttt{psql}.
+Run these commands for the example on \hyperlink{storage}{page 3}. Enter the password at the prompt.
+{\small\begin{verbatim}
+CREATE ROLE janus_alpha LOGIN CREATEDB NOSUPERUSER NOCREATEROLE;
+\password janus_alpha
+\end{verbatim}}
+\texttt{CREATEDB} applies across the PostgreSQL instance. It grants no superuser access or rights
+to other owners' data. Allow this login to connect from the Janus server to
+\texttt{postgres} for setup and to its catalog and state databases.
+Store only the password under \texttt{database} in the server's existing
+\texttt{identity} credential. Never put it in TOML or the browser.
+\input{switch}

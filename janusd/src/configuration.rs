@@ -37,7 +37,7 @@ pub(crate) struct Server {
 pub(crate) mod borg;
 mod database;
 mod load;
-pub(crate) use database::Database;
+pub(crate) use database::{Backend, Database};
 
 #[derive(Deserialize, Default, Clone, PartialEq)]
 #[serde(default, deny_unknown_fields)]

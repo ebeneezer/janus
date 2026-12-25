@@ -3,7 +3,6 @@
 SET lock_timeout='3s';
 SELECT pg_advisory_lock(656908733);
 ALTER TABLE janus_browse.totals ADD COLUMN IF NOT EXISTS latest_ns bigint;
-GRANT UPDATE (latest_ns) ON janus_browse.totals TO janusd_indexer;
 BEGIN;
 SET LOCAL search_path=pg_catalog,janus_browse,catalog,pg_temp;
 SET LOCAL jit=off;

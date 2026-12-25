@@ -2,17 +2,27 @@
 use super::*;
 pub(super) const CONFIG: &str = "one/server.toml";
 impl Lab {
+	pub(super) fn database_settings(&self, who: &str) -> String {
+		let host = central::host();
+		let name = self.dbname(who);
+		format!(
+			r#"[database]
+backend="postgresql"
+host="{host}"
+user="janus_test_server"
+catalog="{name}"
+state="{name}"
+"#
+		)
+	}
 	pub(super) fn settings(&self, who: &str) -> String {
-		let dsn = self.dsn(who, "state");
 		format!(
 			r#"name="{who}"
 [clients]
 alice="127.0.0.1"
 bob="127.0.0.1"
-[database]
-catalog="{dsn}"
-state="{dsn}"
-"#
+{}"#,
+			self.database_settings(who)
 		)
 	}
 	pub(super) fn local(&self) -> String {

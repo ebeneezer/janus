@@ -6,7 +6,7 @@ pub(super) fn available() -> bool {
 }
 
 pub(super) fn reuse() {
-	let l = Lab::schema();
+	let l = Lab::database();
 	let root = l.base();
 	l.mkdir("new");
 	l.mkdir("keys");

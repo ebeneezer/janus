@@ -1,19 +1,18 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and PostgreSQL}
-Use two UTF-8 PostgreSQL databases per server with separate owner, reader,
-indexer and state roles. Clients need no SQL accounts.
-\sub{Prepare the databases}
-As owner, initialize an empty catalog with the numbered files in
-\texttt{janusd/sql/catalog/} then \texttt{janusd/sql/browse/} in one session. Follow the
-\href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/janusd/sql/indexer/README.md#managed-deletion}{indexer guide}
-for grants. For managed storage on either Borg version, install all four
-deletion functions on new and existing catalogs. Grant execution of the
-entry point to that server's indexer role. Before enabling Borg 2 on an
-older catalog, apply \texttt{janusd/sql/indexer/borg2.sql} as owner.
-
-Apply \texttt{janusd/sql/state.sql} to an empty state database. On an existing
-one, apply only the maintenance table and grant.
-\sub{Write the server settings}
+\topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and a database}
+\ui{We recommend a dedicated database backend for Janus.} Give each Janus server
+one login. Clients need none. The \texttt{janusd} process controls
+all databases, schemas and tables for its Janus server. The current adapter requires
+server-wide permission to create additional databases.
+\sub{Choose the backend}
+Select one backend for all connections on a server. Follow the adapter guide on
+\hyperlink{database}{page~15} to create the
+login and set its password. On first start,
+\texttt{janusd} creates missing catalog and state databases and sets up
+their schemas and tables. Give each server unique names.
+\hint{The current adapter uses an unencrypted connection. Use a protected private network
+or a local socket.}
+\sub{Example configuration for the current adapter}
 Adapt \texttt{/etc/janusd.d/server.toml}. Keep existing paths and full
 64-character Borg IDs. Omit both \texttt{projects} lines on an empty server.
 {\small\begin{verbatim}
@@ -22,9 +21,12 @@ bind = "192.0.2.10:8421"
 [clients]
 studio = "192.0.2.20"
 [database]
-catalog = "host=192.0.2.30 dbname=alpha_index user=janusd_reader"
-state = "host=192.0.2.30 dbname=alpha_state user=janusd_state"
-indexer = "host=192.0.2.30 dbname=alpha_index user=janusd_indexer"
+backend = "postgresql"
+host = "192.0.2.30"
+port = 5432
+user = "janus_alpha"
+catalog = "alpha_index"
+state = "alpha_state"
 [repositories]
 projects = "/data/borg/repos/projects"
 [repository_ids]

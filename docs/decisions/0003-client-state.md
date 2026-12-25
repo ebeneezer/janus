@@ -48,12 +48,10 @@ Automatic replacement and runner recovery remain future work.
 
 ## Provisioning
 
-Create an isolated administrative database for each server. Run
-[`state.sql`](../../janusd/sql/state.sql) as its owner with an existing
-restricted login `janusd_state`. Permit that role to connect only to this
-database from the server host. Supply connection parameters in the server TOML
-and keep passwords in the encrypted system credential. The lab SQL links currently use
-SCRAM over the private LAN without TLS.
+Use a [dedicated database backend](../../packaging/systemd/configuration.md#database-backend).
+One login per server owns the catalog and state databases. Janus initializes
+both. Clients never receive the password. The current PostgreSQL adapter
+uses the private network without transport encryption.
 
 Configure client identities under `[clients]` in the server TOML. For
 replication, configure each authorized server in `[replicas]` with

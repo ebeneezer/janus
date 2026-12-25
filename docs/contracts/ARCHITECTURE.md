@@ -285,8 +285,9 @@ and protection against misdirected jobs still apply automatically.
 
 Only client instances serve browser assets. The local indexer
 initiates its SQL connection. No import endpoint is exposed. Use a dedicated
-administrative store per server, a separate schema owner and restricted runtime SQL
-credentials. Clients need no database credentials. Verify the SQL server's
+administrative store per server. Use one database login per server for all connections.
+The login owns the server's databases and objects. Keep backend administration
+credentials separate. Clients need no database credentials. Verify the SQL server's
 identity and use encrypted transport. Keep secrets, file content and raw paths
 out of logs. Use typed jobs and bounded input. Never expose arbitrary shell,
 SQL or filesystem passthrough.

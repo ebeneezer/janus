@@ -31,6 +31,7 @@ pub(super) async fn next(p: &Remote, after: u64) -> Result<u64> {
 pub(crate) fn activated(c: &crate::configuration::Server, old: Option<&crate::configuration::Server>) {
 	let renew = old.is_none_or(|o| {
 		o.clients != c.clients
+			|| o.database != c.database
 			|| o.members != c.members
 			|| o.replicas != c.replicas
 			|| o.replica_ca != c.replica_ca

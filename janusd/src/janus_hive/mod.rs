@@ -38,6 +38,7 @@ pub(crate) use server::attach;
 
 mod availability;
 mod feed;
+pub(crate) use feed::attach as events;
 mod links;
 mod metrics;
 mod wire_stream;

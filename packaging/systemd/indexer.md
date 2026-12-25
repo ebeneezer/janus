@@ -53,7 +53,7 @@ remain intact. The final inventory must match before publication.
 Use the existing `borg-pass` service credential for encrypted repositories.
 Reserve private temporary space for one archive's raw metadata blocks
 and its newly decoded binary COPY rows. PostgreSQL needs staging,
-permanent rows, indexes and WAL. The service user needs no database
-owner credential. File contents stay in Borg.
+permanent rows, indexes and WAL. The server uses its own database
+credential for catalog reads, indexing and state. File contents stay in Borg.
 
 [PostgreSQL setup and tests](../../janusd/sql/indexer/README.md)

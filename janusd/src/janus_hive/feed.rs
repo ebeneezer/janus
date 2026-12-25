@@ -29,7 +29,7 @@ pub(super) fn publish(c: &Server, renew: bool) {
 		true
 	});
 }
-pub(super) fn attach(app: Router) -> Router {
+pub(crate) fn attach(app: Router) -> Router {
 	app.route("/api/hive/events", get(stream))
 }
 async fn stream() -> Body {

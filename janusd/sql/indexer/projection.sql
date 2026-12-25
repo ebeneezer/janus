@@ -29,5 +29,4 @@ CREATE VIEW retained AS
  SELECT r.name,g.generation_id,a.archive_id,a.origin_id
  FROM repository r JOIN catalog_generation g USING(repo_id)
  JOIN generation_archive USING(generation_id) JOIN archive a USING(archive_id);
-GRANT SELECT ON node, latest, retained TO janusd_reader;
 COMMIT;

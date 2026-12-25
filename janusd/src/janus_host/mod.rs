@@ -31,7 +31,10 @@ pub(crate) fn activated(c: &Server) {
 	crate::janus_hive::notice::activated(c, old.as_ref());
 }
 pub(crate) fn server(app: Router) -> Router {
-	create::server(create::compact::server(check::server(app))).route(
+	settings(create::server(create::compact::server(check::server(app))))
+}
+pub(crate) fn settings(app: Router) -> Router {
+	app.route(
 		"/api/host",
 		get(read).put(write).layer(axum::extract::DefaultBodyLimit::max(65536)),
 	)

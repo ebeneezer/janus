@@ -12,7 +12,7 @@ pub(super) struct Backend {
 
 impl Backend {
 	pub fn new(cfg: &crate::configuration::Server) -> Result<Self> {
-		let mut config = cfg.database.connection("state")?;
+		let mut config = cfg.database.connection(&cfg.database.state)?;
 		config
 			.application_name("janusd-state")
 			.connect_timeout(Duration::from_secs(3));

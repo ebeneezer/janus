@@ -78,9 +78,6 @@ directory is under the template's writable `/etc/janusd.d`.
 
 Map existing names to full Borg IDs under `[repository_ids]`. Retired IDs
 remain pinned for expiry checks. See [backup and maintenance](backup.md).
-The `[database]` keys `catalog`, `state` and `indexer` hold libpq parameters
-without passwords. Their encrypted credential names are `postgres`, `state`
-and `indexer`. Keep credentials out of responses and logs.
 
 ## Local Borg executable
 
@@ -109,3 +106,50 @@ Ping reports the connection setup time for that stream.
 
 Upgrade servers before clients. An older server without the event endpoint
 appears unavailable. There is no fallback to periodic status requests.
+
+## Database backend
+
+Dedicate a database backend to Janus. Each server uses a single login for
+catalog reads, indexing and state. Keep separate database names and a
+different account for every server. Clients have no SQL credentials.
+
+### PostgreSQL adapter
+
+PostgreSQL is the first available adapter. Create a login with LOGIN and
+CREATEDB, for example `CREATE ROLE janus_alpha LOGIN CREATEDB`. Set the
+password interactively with `\password janus_alpha` in psql and supply it
+in the server identity as `database`. Keep superuser, replication, role
+management and row security bypass disabled. CREATEDB applies to the entire
+PostgreSQL instance. Permit this login to connect only from its Janus host
+to `postgres` for setup and to the two configured databases. Use a protected
+network or Unix socket. The current SQL adapter does not provide TLS.
+
+```toml
+[database]
+backend = "postgresql"
+host = "192.0.2.30"
+port = 5432
+user = "janus_alpha"
+catalog = "alpha_index"
+state = "alpha_state"
+```
+
+At startup janusd checks the account and database owners. It creates missing
+databases and initializes each empty database in a transaction. Successful
+work in one database survives a failure in the other. Correct the cause and
+retry. The server never drops a database or imports data from a former target.
+
+The gear in **Servers** opens **Database backend**. Before switching address,
+add the new host and port to `trusted_endpoints` in the same server-side
+`[database]` section, for example `trusted_endpoints = ["192.0.2.31:5432"]`.
+Use `[address]:port` for IPv6. Confirm changes after tasks finish.
+
+### Converting a multi-login installation
+
+Back up both databases. Stop writes and have the database administrator
+transfer the two databases and each Janus schema, table, view, sequence and
+function to the selected server login. Check any shared or non-Janus owners
+individually. Never reassign all objects of a cluster administrator. Update
+the identity and TOML together before starting the new binary. Verify catalog
+access, task history and indexing. Retire the former Janus roles only after
+checking their remaining dependencies. There is no multi-login fallback.

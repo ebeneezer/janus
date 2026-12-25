@@ -162,7 +162,9 @@ Other SQL engines
 may choose their own bulk protocol. Test identical occurrence history,
 pagination, rollback, publication, restore pins and byte fidelity on every
 adapter. Store UTC instants and retain raw Borg time precision. Keep schema
-migrations versioned. Runtime connections use the network's catalog and
-remain separate from database ownership and migrations.
+migrations versioned. The selected backend applies to every connection of one
+server. Its single technical login owns the catalog and state databases and
+their objects. The server creates missing databases and initializes empty
+schemas from its embedded definitions. Never replace an unrelated database.
 
 Changes require review and approval before implementation.

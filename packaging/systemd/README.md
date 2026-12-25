@@ -74,9 +74,9 @@ without an event endpoint appear unavailable. Manual bootstrap edits still apply
 See [settings](configuration.md), [indexer](indexer.md), [backups](backup.md)
 and [restores](restore.md). The server uses the encrypted system credential
 `identity.cred` for existing TLS secrets, enrolled certificate pins and
-database passwords. It contains a map of credential names to secret strings.
+a single database password. It contains a map of credential names to secret strings.
 Supply `ca.pem`, `cert.pem`, `key.pem`, existing peer certificates by name,
-and the passwords named `postgres`, `state` and `indexer` as appropriate.
+and the database password under `database`.
 Encrypt with systemd-creds using credential name `identity`. Keep the Borg
 passphrase in its independent encrypted `borg-pass` credential. Preserve
 repository recovery keys separately. None of these are configuration sources.

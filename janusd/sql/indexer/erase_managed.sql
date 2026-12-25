@@ -2,7 +2,7 @@
 -- The only callable entry point. Run after erase_versions, erase_projection and erase_contents.
 BEGIN;
 CREATE OR REPLACE FUNCTION catalog.erase_managed(label text, pin bytea) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, janus_browse, catalog, pg_temp AS $$
+LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog, janus_browse, catalog, pg_temp AS $$
 DECLARE rid integer;
 BEGIN
  IF label IS NULL OR label !~ '^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$'
@@ -25,5 +25,4 @@ BEGIN
  END IF;
 END $$;
 REVOKE ALL ON FUNCTION catalog.erase_managed(text,bytea) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION catalog.erase_managed(text,bytea) TO janusd_indexer;
 COMMIT;

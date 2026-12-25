@@ -5,6 +5,7 @@ mod configuration;
 mod cpu;
 mod janus_catalog;
 mod janus_client;
+mod janus_database;
 mod janus_definition;
 mod janus_hive;
 mod janus_host;

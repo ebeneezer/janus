@@ -7,7 +7,7 @@ pub(crate) use prune::run as prune;
 mod schedule;
 pub(crate) use schedule::maintenance;
 pub(super) mod compact;
-mod jobs;
+pub(super) mod jobs;
 mod operation;
 mod space;
 pub(crate) use scope::verify;

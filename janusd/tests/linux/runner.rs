@@ -3,29 +3,26 @@ use super::*;
 #[test]
 #[ignore = "private PostgreSQL and Borg 1.4"]
 fn restores() {
-	let l = Lab::database();
+	let l = Lab::catalog();
 	let data = random(16 * 1024 * 1024);
 	l.write("probe", &data);
-	l.borg(&["init", "--encryption=none", "./repo"]);
 	l.borg(&["create", "-C", "none", "./repo::trial", "probe"]);
-	let list = decode(&l.borg(&["list", "--json", "./repo"]));
-	let archive = list["archives"][0]["id"].as_str().unwrap();
-	output(
-		l.psql().args([
-			"-v",
-			&format!("hash={archive}"),
-			"-f",
-			l.script(Path::new(&format!("{ROOT}/tests/linux/fixture.sql")))
-				.to_str()
-				.unwrap(),
-		]),
+	let indexer = l.indexer();
+	l.published(&indexer, 1);
+	drop(indexer);
+	let row = l.sql(
+		"SELECT generation_id,origin_id,file_id,ordinal,encode(borg_id,'hex')
+ FROM janus_browse.published JOIN janus_browse.latest USING(archive_id)",
 	);
+	let fields: Vec<_> = row.split('|').collect();
+	assert_eq!(fields.len(), 5);
+	let number = |index: usize| fields[index].parse::<i64>().unwrap();
 	l.write(server::CONFIG, l.local());
 	let pair = l.pair();
 	let a = &pair.1;
 	let save = |name: &str| {
-		let mut item = json!({"repo":"sample","generation":"1","origin":1,"file":1,"path":"probe","folder":false,
- "version":{"ordinal":0,"started":"now","archive":archive}});
+		let mut item = json!({"repo":"sample","generation":fields[0],"origin":number(1),"file":number(2),"path":"probe","folder":false,
+ "version":{"ordinal":number(3),"started":"now","archive":fields[4]}});
 		if name == "b" {
 			item["folder"] = json!(true);
 			item["path"] = json!("");

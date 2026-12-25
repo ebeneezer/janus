@@ -1,0 +1,29 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sub{Set up a new target}
+\begin{minipage}[t]{.332\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
+\pic{database}{\linewidth}{\pin{.75}{.934}{1}\pin{.80}{.77}{2}\pin{.80}{.46}{3}\pin{.78}{.285}{4}\pin{.79}{.061}{5}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.625\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
+Wait for active jobs to finish. Prepare the login on the target with the
+same password. To change host or port, first approve the new address in
+\texttt{[database]} in the server's \texttt{/etc/janusd.toml}.
+{\small\begin{verbatim}
+trusted_endpoints = ["192.0.2.31:5432"]
+\end{verbatim}}
+\step{1}{Open the gear beside the server in \ui{Servers}. Under
+\ui{Database backend}, select \ui{PostgreSQL}.}
+\step{2}{Enter the \ui{Host or socket directory} and \ui{Port}.}
+\step{3}{Set \ui{Database user}, \ui{Catalog database} and
+\ui{State database}. Choose two new names.}
+\step{4}{Check \ui{Use this trusted database endpoint}.
+Janus uses the server's existing credential.}
+\step{5}{Choose \ui{Save host}. Janus sets up the new databases and
+tables. It does not copy data or take over another owner's databases.}
+\sub{Migrate from separate logins}
+This version requires one login for catalog queries, indexing and task state.
+Stop the old Janus server and back up its databases. Transfer
+ownership of both databases and all Janus objects to the server's single
+login. Replace the connection settings and password entries as shown on
+\hyperlink{storage}{page~3} and above. Start Janus and verify the
+catalog, indexing and saved tasks before removing the old login roles.
+\end{minipage}

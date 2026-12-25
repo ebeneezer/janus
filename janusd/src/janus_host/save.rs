@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod change;
 use super::{ACTIVE, Result, Server, Value, disk::File, edit::Update};
 use std::net::SocketAddr;
 use tokio::{
@@ -27,12 +28,7 @@ pub(super) async fn apply(data: Update, id: String) -> Result<Value> {
 		std::net::TcpListener::bind(addr).map_err(|_| "Address unavailable.")?;
 	}
 	super::validate::check(&next, &id)?;
-	if next.backup.compact_days > 0 || next.backup.prune_interval_days > 0 {
-		crate::janus_hive::maintenance::read(&next)
-			.await
-			.map_err(|_| "Check maintenance schema.")?;
-	}
-	let result = install(&file, &text, next).await;
+	let result = change::commit(&file, &text, next).await;
 	drop(guard);
 	result
 }

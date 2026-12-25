@@ -12,6 +12,10 @@ pub(crate) fn api(
 	d: Arc<devices::Devices>,
 	workers: &mut tokio::task::JoinSet<()>,
 ) -> Result<Router> {
+	if config.database.backend.is_none() {
+		let api = crate::janus_host::settings(crate::janus_hive::events(Router::new()));
+		return Ok(app.merge(devices::routes(api, d)));
+	}
 	let app = crate::janus_release::attach(super::export::attach(app, config)?, config.storage.release_dir.clone())?;
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Postgres::new(config)?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);

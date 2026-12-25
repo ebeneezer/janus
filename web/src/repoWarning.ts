@@ -14,7 +14,7 @@ const causes:Record<string,string>={
  '55P03':'A database lock blocked the catalog update.',
  '57014':'The database canceled the update.',
  '53100':'The database ran out of storage space.',
- '28P01':'The database rejected the indexer credentials.'
+ '28P01':'The database rejected the server credential.'
 }
 export function reason(r?:Failure){
  if(r?.rescan)return 'The repository changed while it was being indexed.'

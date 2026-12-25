@@ -30,7 +30,7 @@ async fn forward(hub: Hub, name: String, data: Option<Vec<u8>>) -> Reply {
 	} else {
 		hyper::Request::get("/api/host")
 	};
-	let result = tokio::time::timeout(Duration::from_secs(9), peer.send(req, data.unwrap_or_default())).await;
+	let result = tokio::time::timeout(Duration::from_secs(35), peer.send(req, data.unwrap_or_default())).await;
 	match result {
 		Ok(Ok(data)) => Ok(Json(data)),
 		_ => Err(StatusCode::BAD_GATEWAY),

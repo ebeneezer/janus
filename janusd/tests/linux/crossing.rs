@@ -2,10 +2,16 @@
 use super::*;
 use std::io::{BufRead, BufReader};
 pub(super) fn check(l: &Lab, a: &Node) {
-	let mut lock = l.psql().stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+	let mut lock = l
+		.psql()
+		.args(["-f", "-"])
+		.stdin(Stdio::piped())
+		.stdout(Stdio::piped())
+		.spawn()
+		.unwrap();
 	let mut tx = lock.stdin.take().unwrap();
 	let mut rx = BufReader::new(lock.stdout.take().unwrap());
-	writeln!(tx, "BEGIN;LOCK janus_browse.node;SELECT 'locked';").unwrap();
+	writeln!(tx, "BEGIN;LOCK janus_browse.path_state;SELECT 'locked';").unwrap();
 	let mut row = String::new();
 	rx.read_line(&mut row).unwrap();
 	assert_eq!(row.trim(), "locked");

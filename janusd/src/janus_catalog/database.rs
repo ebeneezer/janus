@@ -14,7 +14,7 @@ pub(super) struct Postgres {
 }
 impl Postgres {
 	pub fn new(server: &crate::configuration::Server) -> Result<Self> {
-		let mut cfg: Config = server.database.connection("postgres")?;
+		let mut cfg: Config = server.database.connection(&server.database.catalog)?;
 		cfg.connect_timeout(Duration::from_secs(4)).application_name("janusd-reader")
    .options("-cdefault_transaction_read_only=on -cstatement_timeout=50000 -cjit=off -csearch_path=pg_catalog,janus_browse,catalog");
 		Ok(Self {

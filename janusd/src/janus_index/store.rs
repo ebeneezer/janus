@@ -3,7 +3,7 @@ use super::{CatalogStore, Client, Path, Postgres, Result, Source, Telemetry, Val
 use std::collections::HashSet;
 use tokio_postgres::NoTls;
 pub(super) async fn connect(d: &crate::configuration::Database) -> Result<Client> {
-	let mut cfg = d.connection("indexer")?;
+	let mut cfg = d.connection(&d.catalog)?;
 	let (db, conn) = cfg
 		.application_name("janusd-indexer")
 		.connect_timeout(std::time::Duration::from_secs(5))
