@@ -1,31 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
-	super::{receipt, trash},
+	super::{receipt, scope},
 	File, Result, save,
 };
-use std::{fs, io::ErrorKind, path::Path};
+use std::{fs, path::Path};
 
-pub(super) fn check(path: &Path, key: &Path, id: &str) -> Result<()> {
+pub(super) fn check(path: &Path, key: &Path, id: &str, two: bool) -> Result<()> {
 	use rustix::fs::{Access, access};
-	let writable = |p: &Path| access(p, Access::WRITE_OK | Access::EXEC_OK).is_ok();
+	let writable = |p: &Path| !p.is_symlink() && access(p, Access::WRITE_OK | Access::EXEC_OK).is_ok();
 	if path.canonicalize().as_deref().ok() != Some(path)
-		|| !trash::matches(path, id)
+		|| scope::protected(path, two, id) != Ok(false)
 		|| !receipt::matches(key, id)
 		|| key.starts_with(path)
 	{
 		return Err("Check repository identity and key export.");
 	}
-	if !path
-		.join("lock.exclusive")
-		.symlink_metadata()
-		.is_err_and(|e| e.kind() == ErrorKind::NotFound)
-	{
+	if !scope::idle(path, two) {
 		return Err("Repository busy.");
 	}
 	if !key.parent().is_some_and(writable)
 		|| !path.parent().is_some_and(writable)
 		|| !writable(path)
-		|| !writable(&path.join("data"))
+		|| !writable(&path.join(if two { "packs" } else { "data" }))
 	{
 		return Err("Check repository and key directory permissions.");
 	}
@@ -41,8 +37,8 @@ pub(super) async fn rollback(file: &File, text: &str) -> Result<()> {
 	Ok(())
 }
 
-pub(super) fn finish(path: &Path, key: &Path, id: &str) -> Result<()> {
-	check(path, key, id)?;
+pub(super) fn finish(path: &Path, key: &Path, id: &str, two: bool) -> Result<()> {
+	check(path, key, id, two)?;
 	fs::remove_dir_all(path).map_err(|e| {
 		tracing::error!(%e,"repository removal failed");
 		"Could not fully delete repository data. Check server storage."

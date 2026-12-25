@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Argument construction per series (stub echoes its argv, real process).
-
-mod borg_common;
+//! Argument construction per series (print arguments in a real process).
 
 use janusd::janus_borg::{BorgChild, BorgCmd, BorgSeries};
 
@@ -17,12 +15,9 @@ async fn echo_argv(cmd: BorgCmd) -> Vec<String> {
 	got
 }
 
-/// Builds a command against an argv-echoing stub with copied args.
+/// Use POSIX printf to echo each argument without temporary executables.
 fn echo_cmd(series: BorgSeries, args: Vec<&str>) -> BorgCmd {
-	let dir = borg_common::temp_dir(&format!("echo-{}", args.len()));
-	let body = "#!/bin/sh\nfor a in \"$@\"; do echo \"$a\"; done\n";
-	let bin = borg_common::stub_bor(&dir, "echo-borg", body);
-	let mut cmd = BorgCmd::new(bin.to_str().unwrap(), series);
+	let mut cmd = BorgCmd::new("printf", series).arg("%s\n");
 	for a in args {
 		cmd = cmd.arg(a);
 	}

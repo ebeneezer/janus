@@ -18,37 +18,32 @@ pub(super) fn command(cfg: &crate::configuration::Server) -> Result<Command> {
 	Ok(cmd)
 }
 
-pub(super) async fn init(repo: &Path, cfg: &crate::configuration::Server) -> Result<(String, Vec<u8>)> {
-	let error = "Unable to initialize an encrypted repository.";
-	let version = command(cfg)?.arg("--version").output().await.map_err(|_| error)?;
-	if !version.status.success() || !version.stdout.starts_with(b"borg 1.4.") {
-		return Err("Borg 1.4 is required.");
+/// Only advertise repository formats the indexer can read.
+pub(super) fn modern(cfg: &super::Server, version: Option<&str>) -> Result<bool> {
+	match (cfg.borg_version.as_deref(), version) {
+		(Some("1"), Some(v)) if v.starts_with("borg 1.4.") => Ok(false),
+		(Some("2"), Some("borg 2.0.0b25")) => Ok(true),
+		_ => Err("Unsupported or changed Borg version."),
 	}
+}
+
+pub(super) async fn init(repo: &Path, cfg: &super::Server) -> Result<(String, Vec<u8>)> {
+	let two = modern(cfg, crate::configuration::borg::probe().await.as_deref())?;
 	let mut init = command(cfg)?;
-	init.args(["init", "--encryption=repokey-blake2"]);
-	let quota = cfg.backup.quota_gb;
-	if quota > 0 {
-		init.arg(format!("--storage-quota={quota}G"));
+	if two {
+		init.args([
+			"repo-create",
+			"-e",
+			"aes256-ocb",
+			"--id-hash=sha256",
+			"--key-location=repokey",
+			"-r",
+		]);
+	} else {
+		init.args(["init", "--encryption=repokey-blake2"]);
 	}
-	let out = init.arg(repo).output().await.map_err(|_| error)?;
-	if !out.status.success() {
-		return Err(error);
+	if !init.arg(repo).output().await.is_ok_and(|o| o.status.success()) {
+		return Err("Unable to initialize an encrypted repository.");
 	}
-	let error = "Unable to export encrypted key.";
-	let key = command(cfg)?
-		.args(["key", "export"])
-		.arg(repo)
-		.arg("-")
-		.output()
-		.await
-		.map_err(|_| error)?;
-	let id = std::str::from_utf8(&key.stdout)
-		.ok()
-		.and_then(|s| s.lines().next())
-		.and_then(|s| s.strip_prefix("BORG_KEY "))
-		.ok_or(error)?;
-	if !key.status.success() || id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
-		return Err(error);
-	}
-	Ok((id.to_owned(), key.stdout))
+	super::receipt::export(command(cfg)?, repo, two).await
 }

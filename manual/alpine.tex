@@ -15,17 +15,17 @@ chown root:janusd /etc/janusd.d
 chmod 770 /etc/janusd.d
 \end{verbatim}}
 \step{1}{\ui{Server.} Follow page 3 for the databases and server settings.
-Borg 2.0.0b25 supports indexing. Apply the SQL upgrade on page 3 first.
-Allow the service user to run Borg. Mount the
-repository volume before startup. Provide the identity bundle and Borg
-passphrase in the protected credentials directory. For backups, Janus tries Borg 2’s built-in mimalloc, then the standard allocator. No extra package is needed.}
+For Borg 2.0.0b25, check the catalog upgrade and managed storage paths.
+Mount the repository volume before startup. Ensure the service can run Borg
+and read the identity and \texttt{borg-pass} credentials. For backups, Janus
+tries Borg 2’s built-in mimalloc, then the standard allocator.}
 \step{2}{\ui{Client.} Use the client settings on page 4. For a local test,
 set \texttt{bind = "127.0.0.1:8420"} and \texttt{tailscale = false}.
 Grant read access to backup sources and write access to restore targets.
 Install OpenSSL for enrollment.}
 \sub{Start the selected service with OpenRC}
 For either profile, link its protected settings file to
-\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v0.1.51/packaging/update/README.md}{OpenRC template}
+\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/update/README.md}{OpenRC template}
 for \texttt{/etc/init.d/janusd}. Set the client argument only on a client.
 {\small\begin{verbatim}
 chmod 755 /etc/init.d/janusd

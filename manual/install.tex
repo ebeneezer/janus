@@ -1,22 +1,20 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{install}{01 \quad / \quad INSTALLATION}{Build and install the server}
-The server owns the repositories, the Borg process and the SQL connections.
-The client runs tasks and serves the browser. Both use the same executable.
-For Alpine see \hyperlink{alpine}{page 12}. For signed downloads see \hyperlink{packages}{page 13}.
+The server runs Borg and connects to PostgreSQL. The client runs tasks and
+serves the browser. Both use one executable. See \hyperlink{alpine}{page 12}
+for Alpine or \hyperlink{packages}{page 13} for signed downloads.
 \sub{Build once on Linux}
-Install a stable Rust toolchain with edition 2024 support, a C build toolchain,
-CMake, curl, Node.js and npm. From the repository root run
+Install stable Rust with edition 2024 support, a C toolchain, CMake, curl,
+Node.js and npm. From the repository root run
 {\small\begin{verbatim}
 (cd web && npm ci && npm run build)
 (cd janusd && cargo build --release --locked)
 janusd/target/release/janusd --help
 \end{verbatim}}
-Each build checks the live registries. Resolve outdated pins or network
-errors before continuing. For a downloaded build, replace the source path below with the verified binary. Copy the service template
-to the intended host. Use the build for the target architecture and C library.
+Builds check live registries. Resolve outdated pins or network
+errors first. For a download, use the verified binary for this host.
 \sub{Prepare a fresh Debian host}
-Install Borg 1.4 for the full workflow. Run the following as root on a fresh system from a
-matching checkout. Keep any existing configuration and keys.
+As root, install Borg and use a matching checkout. Preserve existing settings and keys.
 {\small\begin{verbatim}
 useradd --system --create-home --home-dir /var/lib/janusd janusd
 install -D -m755 janusd/target/release/janusd /opt/janusd/janusd
@@ -26,8 +24,13 @@ install -m644 packaging/systemd/janusd.service \
   /etc/systemd/system/janusd.service
 \end{verbatim}}
 \sub{Before first start}
-Run \verb|borg --version| as the service user to check the installed version.
-Provide the exact mounts, cache, relay directory and credentials referenced
-by the unit. Check that the service account can traverse every parent.
-Give only the Janus service and trusted administrators direct repository access.
-\hint{Complete page 3 before starting. Borg 2 is experimental. Version 2.0.0b25 supports backups and indexing. Use Borg 1.4 for the full restore workflow.}
+Check \verb|borg --version| as the service user. Supply the mounts, cache,
+relay directory and credentials listed in the unit. Allow parent directory
+traversal. Limit repository access to the service and trusted administrators.
+
+The unit uses \texttt{/data/janus-repositories}. For the example on
+\hyperlink{storage}{page 3}, adjust its
+\href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/systemd/configuration.md#storage-and-database-settings}{mount rules}.
+\hint{Complete page 3 first. Borg 1.4 supports the full restore workflow.
+Experimental Borg 2.0.0b25 supports managed repository creation, backups
+and indexing.}

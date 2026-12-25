@@ -2,6 +2,11 @@
 use super::*;
 impl Lab {
 	pub(super) fn catalog() -> Self {
+		let l = Self::schema();
+		l.borg(&["init", "--encryption=none", "./repo"]);
+		l
+	}
+	pub(super) fn schema() -> Self {
 		let l = Self::database();
 		let mut cmd = l.psql();
 		for dir in ["catalog", "browse"] {
@@ -30,15 +35,17 @@ impl Lab {
 				.arg(l.script(Path::new(&format!("{ROOT}/sql/indexer/{name}.sql"))));
 		}
 		output(&mut cmd);
-		l.borg(&["init", "--encryption=none", "./repo"]);
 		l
 	}
 	pub(super) fn indexed(&self, storage: &str) {
+		self.index_settings(&self.local(), storage)
+	}
+	pub(super) fn index_settings(&self, base: &str, storage: &str) {
 		self.sql(
 			"GRANT USAGE ON SCHEMA catalog,janus_browse TO janusd_state;
  GRANT SELECT ON ALL TABLES IN SCHEMA catalog,janus_browse TO janusd_state",
 		);
-		let cfg = self.local().replace(
+		let cfg = base.replace(
 			"[database]",
 			&format!("[database]\nindexer=\"{}\"", self.dsn("one", "indexer")),
 		);

@@ -20,10 +20,11 @@ sample="{pin}"
 		),
 	);
 	let pair = l.pair();
+	until(10, || pair.1.get("client/hosts/one/maintenance")["running"] == false);
 	let result = pair
 		.1
 		.expect("DELETE", REPOS, &json!({"name":"sample","confirm":"sample"}), 200);
-	assert_eq!(result["removed"], "sample");
+	assert_eq!(result["removed"], "sample", "{result}");
 	l.admin("--trash");
 	let dest = l.p(".janus-trash").join(pin);
 	assert!(dest.is_dir() && !l.p("sample").exists());

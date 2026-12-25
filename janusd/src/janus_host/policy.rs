@@ -10,7 +10,9 @@ pub(crate) struct Policy {
 	pub parallel: u8,
 	pub lock_seconds: u32,
 	pub idle_seconds: u32,
-	pub quota_gb: u32,
+	// Consume the retired key in old TOML and client requests without storing its value.
+	#[serde(rename = "quota_gb", skip_serializing)]
+	obsolete: serde::de::IgnoredAny,
 	pub purge_days: u32,
 	pub completed_task_days: u32,
 	pub prune_days: u32,
@@ -26,7 +28,7 @@ impl Default for Policy {
 			parallel: 4,
 			lock_seconds: 30,
 			idle_seconds: 120,
-			quota_gb: 0,
+			obsolete: serde::de::IgnoredAny,
 			purge_days: 30,
 			completed_task_days: 0,
 			prune_days: 0,
@@ -48,7 +50,6 @@ impl Policy {
 			&& (1..=32).contains(&self.parallel)
 			&& self.lock_seconds <= 600
 			&& (10..=3600).contains(&self.idle_seconds)
-			&& self.quota_gb <= 1_000_000
 			&& self.purge_days <= 3650
 			&& self.completed_task_days <= 3650
 			&& self.prune_days <= 3650

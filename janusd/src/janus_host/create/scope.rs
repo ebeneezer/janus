@@ -41,3 +41,15 @@ pub(crate) fn verify(c: &Server, write: bool) -> Result<()> {
 	}
 	Ok(())
 }
+
+pub(super) fn idle(path: &Path, two: bool) -> bool {
+	if two {
+		let locks = path.join("locks");
+		!locks.is_symlink() && fs::read_dir(locks).is_ok_and(|mut rows| rows.next().is_none())
+	} else {
+		path
+			.join("lock.exclusive")
+			.symlink_metadata()
+			.is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+	}
+}

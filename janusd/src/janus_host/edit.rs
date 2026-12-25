@@ -49,6 +49,9 @@ impl Host {
 		let mut after = encode(self)?;
 		after.remove("borg_version");
 		doc.remove("borg_version");
+		if let Some(backup) = doc.get_mut("backup").and_then(toml_edit::Item::as_table_like_mut) {
+			backup.remove("quota_gb");
+		}
 		if self.backup.is_none() {
 			after["backup"] = before["backup"].clone();
 		}

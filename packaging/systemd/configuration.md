@@ -53,13 +53,34 @@ with mode 0600. Manual edits by rename must target the real path.
 
 ## Storage and database settings
 
-In [storage], set repository_root, existing_root, key_exports, cache and
-release_dir to absolute paths. Map registered Borg names to IDs under
-[repository_ids]. Retired IDs remain pinned for expiry checks. See
-[backup and maintenance](backup.md). The [database] keys catalog, state
-and indexer hold libpq connection parameters without passwords. The
-corresponding secret names in the encrypted system credential are
-postgres, state and indexer. Keep credentials out of responses and logs.
+Use absolute paths in `[storage]`. To enable managed repositories on Borg
+1.4 or 2.0.0b25, merge these examples into the server's existing TOML.
+Keep existing paths, pins, `cache` and `release_dir` settings.
+
+```toml
+[storage]
+repository_root = "/data/borg/managed"
+key_exports = "/etc/janusd.d/repository-keys"
+```
+
+Prepare both directories before enabling managed storage. Use a dedicated, initially
+empty repository root separate from `existing_root` and all registered
+repositories. Keep key exports outside repository storage. Both paths must
+resolve without symlinks. Give the service account ownership and mode 0700
+on each directory. Provide a nonempty `borg-pass` service credential.
+Keep all secrets out of the TOML.
+
+Match the systemd mount rules to the actual paths. The template exposes
+`/data/janus-repositories` for managed storage. To use the example above,
+allow `/data/borg/managed` in `RequiresMountsFor`, `BindPaths` and
+`ReadWritePaths`. Preserve access to existing mounts. The example key
+directory is under the template's writable `/etc/janusd.d`.
+
+Map existing names to full Borg IDs under `[repository_ids]`. Retired IDs
+remain pinned for expiry checks. See [backup and maintenance](backup.md).
+The `[database]` keys `catalog`, `state` and `indexer` hold libpq parameters
+without passwords. Their encrypted credential names are `postgres`, `state`
+and `indexer`. Keep credentials out of responses and logs.
 
 ## Local Borg executable
 
@@ -71,7 +92,7 @@ in the host settings. No manual TOML edit or service restart is needed.
 
 The supported command families are 1.4.x and 2.0.0b (experimental).
 An unavailable or unsupported executable disables Borg operations.
-Indexing supports Borg 1.4 and 2.0.0b25. Managed creation requires Borg 1.4.
+Indexing and managed creation support Borg 1.4 and 2.0.0b25.
 Detection never converts a repository or moves data between servers.
 
 ### Hive availability

@@ -41,20 +41,34 @@ before retrying. The button next to the indexer timer requests a new pass.
 
 ## Managed storage
 
-Grant the server a dedicated empty Ceph directory via storage.repository_root
-and a private, separate key directory via storage.key_exports. Set both to
-absolute paths, owned by the service account with mode 0700. Enable the
-corresponding write mounts and keep borg-pass in place.
-The plus control in Repositories accepts a name only. The server maintains
-repositories and repository_ids in its TOML. Server backup settings apply to
-new chunks and streams. Quotas apply at repository initialization.
+For Borg 1.4 and 2.0.0b25, prepare the [storage directories and credentials](configuration.md#storage-and-database-settings).
+On a new server, leave `[repositories]` and `[repository_ids]` empty until
+Janus creates the first repository. On an existing server, keep all paths
+and IDs. Creating a repository leaves existing repositories unchanged.
+Never point `repository_root` at an existing repository collection.
+Install the [managed deletion functions](../../janusd/sql/indexer/README.md#managed-deletion)
+in each catalog using that server's indexer role for the grant.
 
-Remove task references first. For repositories created by Janus, apply the
-[managed deletion migration](../../janusd/sql/indexer/README.md#managed-deletion).
-Confirming permanent deletion removes every archive, the exported key and the
-matching catalog entries. The server validates the repository ID and requires
-exclusive access. Reuse the name after deletion succeeds. Refresh an older
-client before confirming. A stale confirmation cannot delete a replacement.
+Select the server, choose **+** in **Repositories**, enter an unused name
+and confirm with the check mark. Janus uses the server's `borg-pass`
+credential and chooses the command for its installed Borg version.
+
+| Borg | Creation and encryption |
+| --- | --- |
+| 1.4.x | `init` with `repokey-blake2` |
+| 2.0.0b25 | `repo-create` with AES256-OCB, SHA-256 IDs and `repokey` |
+
+Janus checks the exported key against the repository ID, saves the encrypted
+`<name>.key` under `key_exports` with mode 0600 and registers the path
+and full ID in the server TOML. Keep an independent recovery copy. A retained
+key blocks reuse of that name. Check the repository and key before retrying
+an interrupted registration.
+
+Remove task references first. Confirming permanent deletion removes every
+archive, the local key export and the matching catalog entries. The server
+validates the repository ID and requires exclusive access. Reuse the name
+after deletion succeeds. Refresh an older client before confirming.
+A stale confirmation cannot delete a replacement.
 
 For existing repositories set storage.existing_root and provide a writable
 parent with a private .janus-trash directory. These repositories and items

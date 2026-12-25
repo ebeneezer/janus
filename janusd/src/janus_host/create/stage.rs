@@ -3,6 +3,7 @@ use super::{Result, borg};
 use std::{
 	fs::{self, OpenOptions},
 	io::Write,
+	os::unix::fs::{DirBuilderExt, OpenOptionsExt},
 	path::Path,
 };
 use tokio::time::{Duration, timeout};
@@ -11,7 +12,10 @@ pub(super) async fn initialize(path: &Path, key: &Path, cfg: &crate::configurati
 	if key.symlink_metadata().is_ok() {
 		return Err("A retained key blocks this name. Check the removed repository on the server.");
 	}
-	fs::create_dir(path).map_err(|_| "Name unavailable or repository storage inaccessible.")?;
+	fs::DirBuilder::new()
+		.mode(0o700)
+		.create(path)
+		.map_err(|_| "Name unavailable or repository storage inaccessible.")?;
 	let result = async {
 		let (id, bytes) = timeout(Duration::from_secs(35), borg::init(path, cfg))
 			.await
@@ -19,6 +23,7 @@ pub(super) async fn initialize(path: &Path, key: &Path, cfg: &crate::configurati
 		let error = "Could not save the encrypted repository key.";
 		let mut out = OpenOptions::new()
 			.create_new(true)
+			.mode(0o600)
 			.write(true)
 			.open(key)
 			.map_err(|_| error)?;

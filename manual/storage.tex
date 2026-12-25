@@ -1,19 +1,21 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and PostgreSQL}
-Use two databases per server on the central PostgreSQL host. Each catalog
-has its own repository names. State contains device preferences, drafts,
-tasks and maintenance deadlines. Clients need no SQL accounts.
+Use two UTF-8 PostgreSQL databases per server with separate owner, reader,
+indexer and state roles. Clients need no SQL accounts.
 \sub{Prepare the databases}
-Use UTF-8 and separate owner, reader, indexer and state roles. As owner
-apply the numbered files in \texttt{janusd/sql/catalog/} then
-\texttt{browse/} in order in one session on a new catalog.
-Follow \texttt{sql/indexer/README.md} for grants. For Janus-managed Borg 1.4 storage, install the four \href{https://github.com/ebeneezer/janus/blob/v0.1.51/janusd/sql/indexer/README.md#managed-deletion}{managed deletion functions} on new and existing catalogs. Janus refuses permanent deletion without them. Before enabling Borg 2
-on an existing catalog, apply \texttt{sql/indexer/borg2.sql} as its owner.
-Apply \texttt{sql/state.sql} to the empty state database.
-For an existing state database use only the maintenance table and grant.
+As owner, initialize an empty catalog with the numbered files in
+\texttt{janusd/sql/catalog/} then \texttt{janusd/sql/browse/} in one session. Follow the
+\href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/janusd/sql/indexer/README.md#managed-deletion}{indexer guide}
+for grants. For managed storage on either Borg version, install all four
+deletion functions on new and existing catalogs. Grant execution of the
+entry point to that server's indexer role. Before enabling Borg 2 on an
+older catalog, apply \texttt{janusd/sql/indexer/borg2.sql} as owner.
+
+Apply \texttt{janusd/sql/state.sql} to an empty state database. On an existing
+one, apply only the maintenance table and grant.
 \sub{Write the server settings}
-Save this example as \texttt{/etc/janusd.d/server.toml}. Replace all example
-values, including the full 64-character Borg repository ID.
+Adapt \texttt{/etc/janusd.d/server.toml}. Keep existing paths and full
+64-character Borg IDs. Omit both \texttt{projects} lines on an empty server.
 {\small\begin{verbatim}
 name = "alpha"
 bind = "192.0.2.10:8421"
@@ -27,6 +29,9 @@ indexer = "host=192.0.2.30 dbname=alpha_index user=janusd_indexer"
 projects = "/data/borg/repos/projects"
 [repository_ids]
 projects = "REPLACE_WITH_REAL_BORG_ID"
+[storage]
+repository_root = "/data/borg/managed"
+key_exports = "/etc/janusd.d/repository-keys"
 [indexer]
 enabled = true
 interval_seconds = 900

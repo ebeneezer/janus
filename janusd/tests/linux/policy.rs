@@ -10,7 +10,6 @@ pub(super) fn configure(a: &Node) {
 	assert!(save(&settings).get("error").is_some());
 	for (key, value) in [
 		("level", 4),
-		("quota_gb", 2),
 		("parallel", 2),
 		("purge_days", 30),
 		("lock_seconds", 25),

@@ -14,7 +14,7 @@ fn check(l: &Lab, a: &Node, name: &str) {
 			.starts_with(&format!("BORG_KEY {id}"))
 	);
 	let config = l.text(&format!("{repo}/config"));
-	assert!(config.contains("storage_quota = 2000000000"));
+	assert!(config.contains("storage_quota = 0"));
 	assert!(config.contains("append_only = 0"));
 	let result = decode(&l.borg(&["info", "--json", l.p(&repo).to_str().unwrap()]));
 	assert_eq!(result["encryption"]["mode"], "repokey-blake2");

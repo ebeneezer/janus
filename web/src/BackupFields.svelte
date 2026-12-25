@@ -18,10 +18,6 @@
    <input type="number" required min="10" max="3600" bind:value={p.idle_seconds}/>
   </label>
  </div>
- <label>New repository quota (GB)
-  <input type="number" required min="0" max="1000000" bind:value={p.quota_gb}/>
-  <small>0 means unlimited. Encrypted and managed by Janus.</small>
- </label>
  <label>Trash retention (days)
   <input type="number" required min="0" max="3650" bind:value={p.purge_days}/>
   <small>0 pauses expiry in Trash. Deleting a Janus-managed repository is always permanent.</small>

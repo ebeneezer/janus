@@ -16,11 +16,12 @@ pub(crate) fn confirmation(name: &str, id: &str) -> String {
 
 pub(super) async fn run(file: &File, text: &str, name: &str, path: &Path, id: &str) -> Result<Value> {
 	let c = &file.cfg;
+	let two = super::borg::modern(c, crate::configuration::borg::version().as_deref())?;
 	let next = Server::parse(text).map_err(|_| "Invalid server file.")?;
 	let key = directory(&c.storage.key_exports)
 		.ok_or("Missing key directory.")?
 		.join(format!("{name}.key"));
-	storage::check(path, &key, id)?;
+	storage::check(path, &key, id, two)?;
 	let mut db = Writer::open(&c.database)
 		.await
 		.map_err(|_| "Catalog writer unavailable.")?;
@@ -36,11 +37,11 @@ pub(super) async fn run(file: &File, text: &str, name: &str, path: &Path, id: &s
 	db.release();
 	let repo = path.to_owned();
 	let pin = id.to_owned();
-	let result = tokio::task::spawn_blocking(move || storage::finish(&repo, &key, &pin))
+	let result = tokio::task::spawn_blocking(move || storage::finish(&repo, &key, &pin, two))
 		.await
 		.map_err(|_| "Repository cleanup interrupted.")?;
 	if let Err(e) = result {
-		if super::trash::matches(path, id) {
+		if super::scope::protected(path, two, id).is_ok() {
 			storage::rollback(file, text).await?;
 		}
 		return Err(e);

@@ -38,7 +38,7 @@ fn directory(value: &Option<PathBuf>) -> Option<PathBuf> {
 }
 
 pub(crate) fn can_create(c: &Server) -> bool {
-	c.borg_version.as_deref() == Some("1")
+	borg::modern(c, crate::configuration::borg::version().as_deref()).is_ok()
 		&& directory(&c.storage.repository_root).is_some()
 		&& directory(&c.storage.key_exports).is_some()
 		&& crate::janus_catalog::credential("borg-pass").is_ok_and(|p| p.is_file())

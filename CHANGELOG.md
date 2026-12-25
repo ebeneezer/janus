@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.52 · Managed Borg 2 repositories
+
+- Create encrypted repositories on Borg 2.0.0b25 and export the recovery key to private server storage.
+- Remove repository quotas from server settings and creation on both Borg series. Older settings remain readable.
+- Verify the Borg 2 repository identity, locks and encrypted key before deleting managed storage and clearing its catalog. Keep existing registrations separate.
+
 ### 0.1.51 · Repository deletion
 
 - Keep the repository name and statistics visible above the deletion warning. Keep both confirmation controls together, including in narrow panes.

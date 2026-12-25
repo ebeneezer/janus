@@ -36,7 +36,7 @@ pub(crate) async fn detect(stats: Option<&Telemetry>) {
 	}
 	*VERSION.write().unwrap() = version;
 }
-async fn probe() -> Option<String> {
+pub(crate) async fn probe() -> Option<String> {
 	let mut cmd = Command::new("borg");
 	cmd.arg("--version").kill_on_drop(true).stdin(Stdio::null());
 	let out = timeout(Duration::from_secs(5), cmd.output()).await.ok()?.ok()?;

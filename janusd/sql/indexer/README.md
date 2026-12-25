@@ -26,7 +26,9 @@ owner, with the previous importer stopped.
    service identity. The current SQL
    transport uses a private LAN without TLS. Clients only use the daemon.
 
-For an existing Borg 2 catalog, apply [borg2.sql](borg2.sql) as the catalog owner. This lets compressed sizes remain unknown on Borg 2. Preserve all existing values.
+Before enabling Borg 2 on an existing catalog, apply [borg2.sql](borg2.sql) as the
+catalog owner. This preserves existing values and allows unknown compressed
+sizes. New catalogs already support these fields.
 
 Enable the [server configuration](../../../packaging/systemd/indexer.md).
 Whole archives commit as durable staging. Publication atomically switches
@@ -58,13 +60,24 @@ The index check time is separate. Validate with the `shrink::deleting_archives` 
 
 ## Managed deletion
 
-For new and existing Borg 1.4 catalogs with managed storage, use the trusted
-schema owner to apply `erase_versions.sql`, `erase_projection.sql`,
-`erase_contents.sql` and `erase_managed.sql` in that order after the indexer
-grants. Use the deployed indexer role in the final grant. The owner needs
-read and delete access to the catalog and browse tables and temporary table
-access. Only trusted owners should have CREATE rights in either schema.
-These four files install functions without deleting any records.
+Managed repositories on Borg 1.4 and 2.0.0b25 use the same four functions.
+On a new catalog, complete the indexer grants above first. On an existing
+catalog, preserve all data and grants. Check the Borg 2 upgrade above where
+applicable. If the functions are already installed, verify the grant.
+
+As the trusted schema owner, run these scripts in order with `ON_ERROR_STOP=1`.
+
+1. [erase_versions.sql](erase_versions.sql)
+2. [erase_projection.sql](erase_projection.sql)
+3. [erase_contents.sql](erase_contents.sql)
+4. [erase_managed.sql](erase_managed.sql)
+
+Before running the last script, replace `janusd_indexer` in its final
+`GRANT EXECUTE` with the actual indexer role from this server’s
+`database.indexer` connection. The owner needs read and delete access to
+the catalog and browse tables and temporary table access. Only trusted
+owners should have CREATE rights in either schema. These scripts install
+functions without deleting records.
 
 The indexer may call only the entry point, which checks the name and full
 Borg ID under the indexer lock. The deletion transaction keeps attributes
