@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.54 · Database adapters and server setup
+
+- Select PostgreSQL, MariaDB, MySQL 8.4 or SQLite for all catalog, index and task operations on a server. A change of backend leaves existing data in place.
+- Provision missing databases and tables with one service account per server. SQLite stores both areas in one private local file.
+- Roll back failed catalog publications before releasing the writer. Verify each generation and close database sessions cleanly.
+
+**Upgrade from 0.1.53** — Convert the three PostgreSQL connections to one login, transfer ownership and update the server credential before activation. See pages 15–16 of the manual. The client configuration is unchanged.
+
+
 ### 0.1.53 · Client web interfaces
 
 - Select one or more network interfaces in Client settings. New clients without a configured binding listen on all interfaces. Existing address and Tailscale bindings stay in effect until explicitly changed. Only expose the UI on trusted networks.
