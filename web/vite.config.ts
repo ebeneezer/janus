@@ -5,5 +5,5 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 export default defineConfig({
 	plugins: [svelte(), viteSingleFile()],
-	build: { target: 'es2022' }
+	build: { target: 'es2022', rolldownOptions: { experimental: { lazyBarrel: true } } }
 })
