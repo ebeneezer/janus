@@ -29,7 +29,7 @@ async fn cancel_graceful_terminates_before_grace() {
 #[tokio::test]
 async fn cancel_stubborn_escalates_to_sigkill() {
 	let dir = borg_common::temp_dir("stubborn");
-	let body = "#!/bin/sh\necho ready\ntrap '' TERM\nwhile true; do sleep 0.05; done\n";
+	let body = "#!/bin/sh\ntrap '' TERM\necho ready\nwhile true; do sleep 0.05; done\n";
 	let bin = borg_common::stub_bor(&dir, "borg", body);
 	let mut child = BorgChild::spawn(BorgCmd::new(bin.to_str().unwrap(), BorgSeries::V2_0B).build()).unwrap();
 	assert_eq!(child.next_stdout_line().await.unwrap().as_deref(), Some("ready"));
