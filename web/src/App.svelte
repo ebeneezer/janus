@@ -31,10 +31,10 @@
   style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%,calc(100% - var(--l) - 290px))'}
   style:--r={folded('right')?'54px':'minmax(0,1fr)'}>
   <Pane name={serversTitle} field="left"><Forest title={serversTitle}/></Pane>
-  <Split field="left"/>
+  {#if !ui.client?.android||tree.all.length}<Split field="left"/>
   <Pane name="Repositories" field="mid"><Workspace/></Pane>
   <Split field="mid"/>
-  <Pane name={tree.remote?'Task Definition':'Configuration'} field="right"><Details/></Pane>
+  <Pane name={ui.client?.android?"Catalog":tree.remote?'Task Definition':'Configuration'} field="right"><Details/></Pane>{/if}
  </div>
- <Monitor/>
+ {#if !ui.client?.android}<Monitor/>{/if}
 </main>

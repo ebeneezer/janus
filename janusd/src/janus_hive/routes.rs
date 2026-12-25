@@ -49,6 +49,10 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 				.delete(mutate::remove),
 		)
 		.with_state(hub.clone());
-	let app = crate::janus_runner::attach(app, hub.clone(), stats);
+	let app = if cfg!(target_os = "android") {
+		app
+	} else {
+		crate::janus_runner::attach(app, hub.clone(), stats)
+	};
 	Ok(janus_catalog::attach(app, hub))
 }

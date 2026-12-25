@@ -10,8 +10,12 @@ use tokio_rustls::{
 };
 
 pub(super) async fn get(host: &'static str, path: &str, head: bool) -> Result<Response<Incoming>> {
+	#[cfg(not(target_os = "android"))]
 	let bundle = std::fs::read("/etc/ssl/certs/ca-certificates.crt")?;
 	let mut roots = RootCertStore::empty();
+	#[cfg(target_os = "android")]
+	roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+	#[cfg(not(target_os = "android"))]
 	roots.add_parsable_certificates(crate::janus_catalog::tls::decode(&bundle)?);
 	let config = ClientConfig::builder_with_provider(tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().into())
 		.with_safe_default_protocol_versions()?

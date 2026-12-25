@@ -7,3 +7,11 @@
 .bytes select{width:75px;flex:none}
 @media(max-width:1100px){.criteria{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.filterbar{gap:4px;padding:9px}.filterbar button{padding:9px 6px}}
+@media(max-width:1000px){
+ .filterbar button{flex-shrink:0;white-space:nowrap}
+}
+@media(max-width:480px){
+ .filterbar{flex-wrap:wrap;gap:7px}
+ .filterbar input{flex:1 0 calc(100% - 51px)}
+ .filterbar button[aria-expanded]{flex:1 0 60%}
+}

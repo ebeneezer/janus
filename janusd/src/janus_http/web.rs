@@ -32,8 +32,9 @@ pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 	let about = get(|| async {
 		axum::Json(serde_json::json!({
 			"profile": "client",
+			"android": cfg!(target_os = "android"),
 			"version": env!("CARGO_PKG_VERSION"),
-			"host": std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned())
+			"host": if cfg!(target_os = "android") { Some("Android".into()) } else { std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned()) }
 		}))
 	});
 	app.route("/api/client", about)

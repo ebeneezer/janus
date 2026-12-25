@@ -8,7 +8,6 @@
 button.new.step{padding:8px 12px}
 .details .treeview{max-height:calc(100dvh - 380px)}
 @media(max-width:680px){
- .details .treeview{max-height:64dvh}
  .switches{gap:5px;padding:9px 10px}
  .types button,button.new.step{padding:7px 9px}
  .filterbar{padding:10px}

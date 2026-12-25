@@ -1,0 +1,33 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{android}{16 \quad / \quad ANDROID PREVIEW}{Join a Hive from your phone}
+\begin{minipage}[t]{.41\linewidth}\vspace{0pt}
+\pic{android}{\linewidth}{\pin{.89}{.615}{2}\pin{.89}{.535}{3}\pin{.83}{.961}{4}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.55\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{5pt}
+\sub{First start}
+\step{1}{Install the signed \ui{Janus Preview} APK on an ARM64 phone with
+Android 10 or later. Tap \ui{Open}. Janus includes the client and its web
+interface. No extra app, shell or configuration file is needed.}
+
+\step{2}{On an enrolled client, open the gear beside a server and choose
+\ui{Create invitation key}. Transfer it privately. Paste it into
+\ui{Invitation key} on the phone.}
+
+\step{3}{Tap \ui{Join Hive} within ten minutes. The phone must be able
+to reach the server in the invitation. Janus creates a device key locally,
+verifies the server and discovers the other reachable servers.}
+
+Close and reopen Janus. The servers should reappear without another key.
+Switch between portrait and landscape and open a repository to browse
+the catalog and select versions.
+
+\sub{Updates}
+\step{4}{Open the gear in the top bar and choose \ui{Check for updates}.
+A published preview must pass the Janus and Android signature checks.
+Confirm installation if Android asks. A verified APK is saved in Downloads.
+Keep app data to retain your identity.}
+\end{minipage}
+
+\hint{A Hive invitation grants full membership. Use a trusted phone.
+Changing networks may change the address seen by the server.
+The preview does not yet back up or restore phone files.}

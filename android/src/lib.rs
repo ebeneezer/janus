@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! NativeActivity entry point and host-side update tests.
+pub mod ota;
+
+#[cfg(target_os = "android")]
+include!("../../janusd/src/main.rs");
+
+#[cfg(target_os = "android")]
+mod mobile;
+
+#[cfg(target_os = "android")]
+mod window;
+
+#[cfg(any(test, target_os = "android"))]
+mod session;
+
+#[cfg(test)]
+mod tests;
+
+#[cfg(target_os = "android")]
+mod update;

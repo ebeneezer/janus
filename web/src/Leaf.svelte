@@ -37,7 +37,7 @@
 	}
 </script>
 <div class={["entry",{picked:!!chosen}]}>
-	<input type="checkbox" aria-label={'Select '+item.label} disabled={busy} checked={!!chosen} onchange={toggle}/>
+	<label class="mark"><input type="checkbox" aria-label={'Select '+item.label} disabled={busy} checked={!!chosen} onchange={toggle}/></label>
 	<button class="row" title={item.path||item.label} aria-expanded={item.folder?open:item.count>1?history:undefined} onclick={click}>
 		<Name {item} {open} {filter}/>
 		{#if chosen?.version}<small class="stamp">{when(chosen.version)}</small>{/if}

@@ -11,16 +11,8 @@ button.icon.fold:enabled:hover,button.icon.fold:focus-visible{color:var(--accent
 .closed .fold{position:static}
 .rail{writing-mode:vertical-rl;font-weight:560;font-size:13px;color:var(--muted)}
 @media(max-width:1000px){
- .desk{display:flex;flex-direction:column}
- .closed{flex-direction:row-reverse;justify-content:space-between;padding:4px 18px;border-bottom:1px solid var(--line)}
+ .closed{flex-direction:row-reverse;justify-content:space-between;padding:4px 16px;border-bottom:1px solid var(--line)}
  .rail{writing-mode:horizontal-tb}
- .fold{right:18px;top:19px}
-}
-@media(max-width:680px){
- .toolbar .metric{display:grid;grid-template-columns:repeat(4,1fr)}
- .toolbar .rates{grid-column:1/-1;gap:24px}
- .pane h2{padding-left:11px}
- .fold{right:18px;top:16px}
 }
 .details section{max-width:none}
 .toolbar .metric .rates{flex-wrap:wrap}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Shared binary. The start mode selects the TOML schema.
+// Shared binary. The start mode selects the TOML schema.
 mod args;
 mod configuration;
 mod cpu;
@@ -23,7 +23,8 @@ use std::process::ExitCode;
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
 #[tokio::main]
-async fn main() -> ExitCode {
+/// Command-line entry point for the standalone daemon.
+pub async fn main() -> ExitCode {
 	match run().await {
 		Ok(()) => ExitCode::SUCCESS,
 		Err(err) => {

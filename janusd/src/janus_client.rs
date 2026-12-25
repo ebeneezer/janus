@@ -21,14 +21,14 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 	let app = if let Some(dir) = env::var_os("JANUSD_WEB_ROOT") {
 		web::with_web_root(app, std::path::Path::new(&dir))?
 	} else {
-		let page = include_bytes!(concat!(env!("OUT_DIR"), "/index"));
+		let page = include_bytes!(concat!(std::env!("OUT_DIR"), "/index"));
 		if page.is_empty() {
 			return Err("build the web UI first".into());
 		}
 		web::mount(
 			app,
 			Bytes::from_static(page),
-			Bytes::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/icon"))),
+			Bytes::from_static(include_bytes!(concat!(std::env!("OUT_DIR"), "/icon"))),
 		)
 	};
 	network.serve(stats.attach(app)).await

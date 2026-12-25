@@ -31,7 +31,12 @@ pub(super) fn allowed(fd: BorrowedFd<'_>, name: &str, file: bool, write: bool) -
 	if !file {
 		flags |= A::X_OK
 	}
-	faccessat(fd, name, flags, NO_LINK | AtFlags::AT_EACCESS).is_ok()
+	#[cfg(not(target_os = "android"))]
+	let check = NO_LINK | AtFlags::AT_EACCESS;
+	// The Android app has identical real and effective IDs. Keep link protection.
+	#[cfg(target_os = "android")]
+	let check = NO_LINK;
+	faccessat(fd, name, flags, check).is_ok()
 }
 pub(super) fn file(fd: BorrowedFd<'_>, e: &Entry) -> Option<bool> {
 	match e.file_type() {

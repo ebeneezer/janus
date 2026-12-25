@@ -20,3 +20,13 @@
  .client-card .status{padding:6px;gap:5px}
  .toolbar .icon{padding:6px}
 }
+@media(max-width:480px){
+ main .toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 4px;padding:5px 9px}
+ .toolbar .spacer{display:none}
+ .toolbar .release{grid-area:2/1;justify-self:end;margin-top:-8px}
+ .toolbar .client-card,.toolbar>.icon{grid-row:1/3}
+ .toolbar .brand{grid-area:1/1;gap:5px}
+ .client-card button.status{width:100%;padding:6px;gap:6px}
+ #client-telemetry .metric{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #client-telemetry .metric>div{white-space:normal}
+}

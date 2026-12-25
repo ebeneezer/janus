@@ -1,24 +1,47 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 @media(max-width:1000px){
-	.desk,.desk.compact{grid-template-columns:minmax(245px,38%) minmax(0,1fr);align-content:start}
-	.forest{grid-column:1/-1}
-	.forest .stack{flex-direction:row;align-items:center;flex-wrap:wrap}
-	.forest .row{max-width:190px}
-	.forest .wide{display:inline}
-	.forest .pad{padding:12px}
-	.forest .search{max-width:180px}
-	.forest .new{margin-left:auto}
-	.zone{padding:9px}
-	button.split{display:none}
-	.compact .forest .wide{display:inline}
+ main{overflow-wrap:anywhere}
+ .desk{display:flex;flex-direction:column}
+ button.split{display:none}
+ .zone{padding:8px 10px}
+ .forest .pad{padding:12px}
+ .pane>.fold{right:16px;top:12px}
+ .pane h2{padding-inline:12px 56px}
+ .pane h2.definition{padding-block:12px;row-gap:4px}
+ .definition .selection{padding:0}
+ .details section{scroll-margin-top:8px}
+ .toolbar{padding:8px 12px;gap:7px}
+ .toolbar .icon,.selection button,.filterbar button{min-width:44px}
+ button,summary,.repeat,input:not([type=checkbox]),select{min-height:44px}
+ button.icon.fold{min-width:44px}
+ summary{align-content:center}
+ input,select,textarea{max-width:100%}
+ main :is(input,textarea,select):not([type=checkbox]){font-size:16px}
+ .search svg{top:21px}
+ dialog{max-height:94dvh;overscroll-behavior:contain}
+ dialog h2{position:sticky;top:0;background:var(--paper);z-index:1}
+ .host .crop,.repo-line .crop,.definition .crop{white-space:normal}
+ .details .pad{padding:14px}
+ .details .treeview{max-height:64dvh}
 }
 @media(max-width:680px){
-	.toolbar{gap:7px;padding:11px 13px}
-	.release{font-size:12px}
-	.status{max-width:33vw;overflow:hidden;white-space:nowrap;margin-right:3px}
-	.desk,.desk.compact{display:flex;flex-direction:column}
-	.zone{padding:7px 10px}
-	.details .pad{padding:15px}
-	.toolbar .metric svg{display:none}
-	.line .spacer{display:none}
+ .line .spacer{display:none}
+ .release{font-size:12px}
+ .toolbar .metric svg{display:none}
+ .toolbar .status{margin:0}
+ .details .localpath{flex-direction:column;align-items:stretch}
+ .localpath :is(input,textarea){flex:auto}
+ .definition .selection{justify-content:flex-start}
+ .switches .types{flex:1}
+ .switches .types button{flex:1}
+}
+.mark{display:contents}
+.mark>input{margin-top:revert}
+@media(max-width:1000px){
+ .mark{display:grid;place-items:center;flex:none;width:44px;min-height:44px}
+ .mark input[type=checkbox]{margin:0;width:21px;height:21px}
+ .localrow{padding:0;gap:0}
+ .localrow .row{flex-wrap:wrap}
+ .localrow .row span{min-width:45%}
+ .timing .repeat input{width:21px;height:21px}
 }

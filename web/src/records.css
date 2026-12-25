@@ -13,13 +13,19 @@
 .tasklist h2{padding-right:10px}
 .task-grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:12px;max-height:40dvh;overflow:auto}
 .task-grid .record{flex-shrink:1}
-@media(max-width:680px){
- .tasklist h2{padding-left:11px}
- .task-grid{padding:10px;gap:9px;max-height:55dvh}
-}
 
 .record .summary{display:flow-root;min-width:145px;overflow-wrap:anywhere}
 .record .heading{padding:8px 13px 0;color:var(--accent);text-align:left;max-width:100%;justify-content:flex-start}
 .record.inactive .heading{color:var(--muted)}
 .phase{padding:1px 13px 6px}
 .phase strong{color:var(--accent);margin-left:4px}
+@media(max-width:1000px){
+ .tasklist h2{padding-left:11px}
+ .task-grid{padding:10px;gap:9px;max-height:none}
+ .task-grid .record{flex-basis:100%}
+ .record{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .record .summary{grid-area:1/1;min-width:0}
+ .record .toggle{grid-area:1/2}
+ .record>:not(.toggle,.summary){grid-column:1/-1;min-width:0}
+ .record .task-actions{grid-row:2;max-width:none;justify-content:flex-end;margin:0 5px;gap:5px}
+}

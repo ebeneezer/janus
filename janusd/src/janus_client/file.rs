@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use crate::BoxError;
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, env, fs, net::SocketAddr, path::PathBuf};
+use std::{collections::BTreeMap, fs, net::SocketAddr, path::PathBuf};
 pub(crate) type List = BTreeMap<String, SocketAddr>;
 pub(crate) type Identity = BTreeMap<String, String>;
 #[derive(Default, Serialize, Deserialize, PartialEq, Clone)]
@@ -15,11 +15,18 @@ pub(crate) struct Client {
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
 }
+#[cfg(not(target_os = "android"))]
 fn path() -> PathBuf {
-	env::var_os("JANUSD_CONFIG")
+	std::env::var_os("JANUSD_CONFIG")
 		.unwrap_or_else(|| "/etc/janusd.toml".into())
 		.into()
 }
+#[cfg(target_os = "android")]
+fn path() -> PathBuf {
+	CONFIG.get().cloned().expect("private app path initialized")
+}
+#[cfg(target_os = "android")]
+pub(crate) static CONFIG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {
 		Ok(s) => toml::from_str(&s)

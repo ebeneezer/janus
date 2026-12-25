@@ -18,4 +18,13 @@
 .versions time{font-variant-numeric:tabular-nums}
 .note{padding:10px;color:var(--muted)}
 .results .entry small{max-width:100%}
-@media(max-width:680px){.treeview{max-height:72dvh}.subtree{margin-left:10px}.stamp{flex-basis:100%;margin-left:33px}}
+@media(max-width:1000px){
+ .treeview{padding:8px}
+ .subtree{margin-left:clamp(0px,100% - 238px,12px);padding-left:1px}
+ .entry{gap:0;padding:0;flex-wrap:wrap;min-width:0}
+ .entry .row{flex:1 0 min(178px,100% - 44px);align-items:baseline}
+ .entry .row .crop,.versions .crop{white-space:normal;max-width:none;flex:1}
+ .stamp{flex-basis:100%;margin-left:33px}
+ .versions{padding:3px}
+ .versions button.row{gap:8px;padding:8px 5px}
+}

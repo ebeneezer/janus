@@ -6,6 +6,7 @@ use crate::{
 };
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 static JOIN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+#[cfg_attr(target_os = "android", path = "../../../android/src/identity.rs")]
 mod identity;
 pub(super) async fn enter(h: Hub, key: String) -> Result<()> {
 	let _guard = JOIN.try_lock()?;

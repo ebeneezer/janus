@@ -3,6 +3,7 @@
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
+	import AndroidUpdate from './AndroidUpdate.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
 	import {layout,persist,reset} from './layout.svelte'
@@ -27,7 +28,7 @@
 		</div>
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
-		<InterfacePicker p={network}/>
+		{#if ui.client?.android}<AndroidUpdate/>{:else}<InterfacePicker p={network}/>{/if}
 	</div>
 </dialog>
 <style>

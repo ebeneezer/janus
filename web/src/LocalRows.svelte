@@ -13,8 +13,8 @@
 			{#each p.rows as {row,path,checked}}
 				<div class={['localrow',{checked}]}>
 					{#if p.backup}
-						<input type="checkbox" disabled={!row.available&&!checked} {checked}
-							aria-label={'Select '+path} onchange={()=>p.toggle(path)}/>
+						<label class="mark"><input type="checkbox" disabled={!row.available&&!checked} {checked}
+							aria-label={'Select '+path} onchange={()=>p.toggle(path)}/></label>
 					{/if}
 					<button type="button" class="row" title={path} disabled={!row.available}
 						onclick={()=>row.file?p.toggle(path):p.open(path)}>

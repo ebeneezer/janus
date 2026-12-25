@@ -3,6 +3,8 @@
  import {Plus} from '@lucide/svelte'
  import {request} from './api'
  import {refresh} from './refresh'
+ import {ui} from './state.svelte'
+ let android=$derived(ui.client?.android)
  let key=$state(''), busy=$state(false), error=$state('')
  async function join(){
   if(!key.trim()||busy)return
@@ -18,8 +20,9 @@
 </script>
 <form class="stack" onsubmit={e=>{e.preventDefault();void join()}}>
  <h3>Join a Hive</h3>
+ {#if android}<p>Paste a one-time invitation from a connected Janus server. It expires after ten minutes.</p>{/if}
  <label class="stack">Invitation key
-  <input type="password" placeholder="Paste key" autocomplete="off" spellcheck={false} bind:value={key}/>
+  <input type="password" placeholder="Paste key" autocapitalize="none" enterkeyhint="go" autocomplete="off" spellcheck={false} bind:value={key}/>
  </label>
  <button disabled={busy||!key.trim()}><Plus size={16}/> {busy?'Joining…':'Join Hive'}</button>
  {#if error}<small role="alert">{error}</small>{/if}
