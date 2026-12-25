@@ -17,11 +17,18 @@ dass neue Tasks ohne Änderung am Kernsystem hinzugefügt werden können.
 A definition belongs to one client and one Borg server. A restore can
 combine many repositories on that server into a single target directory.
 Backups select local sources and a single destination repository.
-Persist definitions and schedules on the selected server for this client. Show **Defined** in
-the bottom taskbar. Start or schedule restores explicitly. Creating a
-backup via **Start now** or **Schedule backup** explicitly activates it
-within the same insert. Duplicate submissions cannot arm the same ID twice. A saved
-definition alone must never initiate filesystem or archive access.
+Persist definitions and schedules on the selected server for this client.
+A new restore or a copy of either task type needs a separate start or
+schedule action. Show **Defined** for enabled tasks awaiting activation.
+Creating a backup via **Start now** or **Schedule backup** activates it
+within the same insert.
+
+Saving an edit to an enabled backup or restore activates the revised
+definition and replaces the previous schedule. **Save and start** requests
+an immediate run. **Save and schedule** sets the first run to the selected
+date and time. Both apply the revised repeat rule. Saving edits to a
+disabled task leaves it disabled. Reject stale revisions and duplicate
+activation. A stored definition alone never authorizes execution.
 
 The optional first start is an instant in UTC milliseconds. A missing
 start means immediate. Subsequent runs use either an elapsed interval in
@@ -43,6 +50,14 @@ The UI passes the task type, server, sources, destination and schedule
 to the client service API. The client validates this data and passes it
 to the task runner inside the same `janusd` process. Only the client
 service communicates with the server on behalf of the UI.
+
+For a backup size preview, count each selected subtree once. Resolve
+paths against the current published catalog on the selected server,
+scoped to the destination repository and authenticated client origin.
+Use existing metadata and count only unmatched paths on the client.
+Flag the total as an estimate if it includes any catalog sizes. Never
+use this estimate as the run total. The client checks live source sizes
+when the backup starts.
 
 The UI can query the client's task list at any time. The list spans all
 configured servers for this client, independent of the active repository.

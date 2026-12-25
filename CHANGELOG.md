@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.55 · Task scheduling and backup size
+
+- Save and activate edits to enabled backup and restore tasks in one transaction. The runner follows the selected start and repeat schedule. Saving a restore with Now can replace existing files.
+- Keep copies, disabled tasks and new restores inactive. Notify the runner after a committed activation and use the next deadline for scheduled work.
+- Read the published folder and file sizes for the selected repository and client. Count only missing source paths locally during preview. Verify the live tree at backup time.
+- Verify release of the database setup lock before closing MariaDB and MySQL sessions.
+
 ### 0.1.54 · Database adapters and server setup
 
 - Select PostgreSQL, MariaDB, MySQL 8.4 or SQLite for all catalog, index and task operations on a server. A change of backend leaves existing data in place.

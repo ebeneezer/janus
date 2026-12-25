@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Active, Call, Duration, Remote, Result, Task, now};
+use super::{Active, Arc, Call, Duration, Remote, Result, Task, now};
 use janusd::janus_telemetry::Telemetry;
-use tokio::sync::Semaphore;
+use tokio::sync::{Notify, Semaphore};
 static SLOTS: Semaphore = Semaphore::const_new(8);
 
-pub(super) async fn listen(name: String, p: Remote, live: Active, stats: Telemetry) {
+pub(super) async fn listen(name: String, (p, wake): (Remote, Arc<Notify>), live: Active, stats: Telemetry) {
 	let boot = now();
 	loop {
-		let ok = scan(&name, &p, &live, &stats, boot).await.is_ok();
-		tokio::time::sleep(Duration::from_secs(if ok { 2 } else { 10 })).await;
+		let ms = scan(&name, &p, &live, &stats, boot).await.unwrap_or(10000);
+		let _ = tokio::time::timeout(Duration::from_millis(ms), wake.notified()).await;
 	}
 }
 
-async fn scan(name: &str, p: &Remote, live: &Active, stats: &Telemetry, boot: i64) -> Result<()> {
+async fn scan(name: &str, p: &Remote, live: &Active, stats: &Telemetry, boot: i64) -> Result<u64> {
+	let mut next = i64::MAX;
 	let mut after = String::new();
 	loop {
 		let page = p.call(&Call::Definitions { after: after.clone() }).await?;
@@ -35,10 +36,17 @@ async fn scan(name: &str, p: &Remote, live: &Active, stats: &Telemetry, boot: i6
 				.await?;
 				continue;
 			}
-			if row.run["state"] != "waiting" || row.run["due"].as_i64().is_none_or(|ms| ms > now()) {
+			if row.run["state"] != "waiting" {
 				continue;
 			}
-			let Ok(permit) = SLOTS.try_acquire() else { return Ok(()) };
+			let Some(due) = row.run["due"].as_i64() else { continue };
+			if due > now() {
+				next = next.min(due);
+				continue;
+			}
+			let Ok(permit) = SLOTS.try_acquire() else {
+				return Ok(2000);
+			};
 			let p = p.clone();
 			let live = live.clone();
 			let stats = stats.clone();
@@ -50,7 +58,7 @@ async fn scan(name: &str, p: &Remote, live: &Active, stats: &Telemetry, boot: i6
 			});
 		}
 		if !more {
-			return Ok(());
+			return Ok((next - now()).clamp(0, 2000) as u64);
 		}
 	}
 }

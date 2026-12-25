@@ -42,4 +42,5 @@ fn dialog_and_restart() {
 	);
 	assert_eq!(client.get(HOST), current);
 	assert_eq!(client.get(DEF), json!([]));
+	schedules::check(&client);
 }

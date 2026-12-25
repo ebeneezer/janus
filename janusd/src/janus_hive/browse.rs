@@ -10,15 +10,13 @@ impl Remote {
 	}
 }
 impl Hub {
-	pub(super) fn pick(&self, server: &str) -> std::result::Result<Remote, Code> {
-		self.peer(server).ok_or(Code::SERVICE_UNAVAILABLE)
-	}
+	/// Wake the owning queue only after a committed activation.
 	pub(super) async fn query(&self, server: &str, q: Call) -> std::result::Result<Json<Value>, Code> {
-		self
-			.pick(server)?
-			.call(&q)
-			.await
-			.map(Json)
-			.map_err(|_| Code::BAD_GATEWAY)
+		let (p, wake) = self.runner(server).ok_or(Code::SERVICE_UNAVAILABLE)?;
+		let value = p.call(&q).await.map_err(|_| Code::BAD_GATEWAY)?;
+		if value == true && matches!(q, Call::Save { activate: true, .. }) {
+			wake.notify_one();
+		}
+		Ok(Json(value))
 	}
 }

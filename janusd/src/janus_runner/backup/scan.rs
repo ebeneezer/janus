@@ -6,15 +6,16 @@ use std::os::unix::fs::MetadataExt;
 pub(super) fn roots(paths: Vec<String>) -> Result<Vec<String>> {
 	let allowed = crate::janus_client::roots(true);
 	let mut result: Vec<String> = Vec::new();
-	for s in paths.into_iter().collect::<std::collections::BTreeSet<_>>() {
-		let p = Path::new(&s);
+	let ordered: std::collections::BTreeSet<std::path::PathBuf> =
+		paths.iter().map(|s| Path::new(s).components().collect()).collect();
+	for p in ordered {
 		if !p.is_absolute() || !allowed.split(':').any(|r| r.starts_with('/') && p.starts_with(r)) {
 			return Err("Backup source outside configured roots.".into());
 		}
-		if result.iter().any(|dir| p.starts_with(dir)) {
-			continue;
+		// Component ordering keeps all descendants together, including repeated slashes.
+		if result.last().is_none_or(|dir| !p.starts_with(dir)) {
+			result.push(p.into_os_string().into_string().map_err(|_| "Invalid path")?);
 		}
-		result.push(s);
 	}
 	Ok(result)
 }

@@ -1,8 +1,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus – Code-Style-Vertrag
 
-Version: 0.5.2
+Version: 0.5.3
 Status: ENTWURF – Source-Limit auf 1000 Zeilen geändert; erneute Freigabe erforderlich
+
+### Fix defects at their source
+
+This rule is a binding maintainer decision across the project.
+
+- Fix the invariant or state transition in its owning component. Use the same
+  path for equivalent cases. Cover the reported failure and its ordinary
+  variants with regression tests.
+- Do not mask defects with watchdogs, artificial delays, repeated polling,
+  silent retries or a second implementation for a single host, job, time,
+  database record or test. Do not retain obsolete compatibility branches.
+- Keep required validation, authorization, locking, cancellation and recovery.
+  Document the failure they address. Bound retries of transient failures and
+  surface errors. Prefer explicit completion, event delivery and deadlines.
+- Express genuine protocol and platform differences in their adapters.
+  Migrate old state explicitly and verify it before removing the old path.
+  Review added branches for necessity and remove redundant ones.
+
 
 ## 1. Backend (Rust)
 

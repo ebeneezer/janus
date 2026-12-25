@@ -28,4 +28,21 @@ pub(super) fn check(a: &Node) {
 	a.expect("DELETE", &path, &V::Null, 204);
 	assert_eq!(a.get(DEF), json!([]));
 	actions::check(a, &task);
+
+	// No destination is configured. Only an actual run can report that failure.
+	task["action"]["paths"] = json!(["/janus-test-missing"]);
+	a.put(&path, &task);
+	let edit = |r| format!("{path}?server=one&revision={r}&activate=true");
+	let now = || UNIX_EPOCH.elapsed().unwrap().as_millis();
+	for (r, due) in [(1, Some(now() + 1200)), (2, None)] {
+		task["start_ms"] = json!(due);
+		a.put(&edit(r), &task);
+		a.expect("PUT", &edit(r), &task, 409);
+		if due.is_some() {
+			assert_eq!(a.get(DEF)[0]["run"]["due"], task["start_ms"]);
+		}
+		until(3, || a.get(DEF)[0]["run"]["error"] == "Backup destination unavailable.");
+		assert!(now() >= due.unwrap_or_default());
+	}
+	a.expect("DELETE", &path, &V::Null, 204);
 }

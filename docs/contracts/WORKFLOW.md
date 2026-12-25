@@ -72,6 +72,13 @@ several components. Opening the picker again resolves the existing
 parent without creating directories. Check actual access at execution. Apply changes explicitly. Cancel
 leaves the draft intact. Manual input remains available for planned paths.
 
+Update **Backup size** in the editor and picker as the selection changes.
+Count overlapping paths once. Use the selected server's published catalog
+for the destination repository and authenticated client origin. Count only
+unmatched paths locally. Show **Catalog estimate** if any size comes from
+the catalog. The live files may differ. Recheck sizes on the client when
+the backup starts.
+
 ### 3.4 Timing
 
 Start immediately or choose a future local date and time. The first run
@@ -105,13 +112,20 @@ under a new ID. Preserve the unsaved workspace selection in both cases.
 Disable and enable keep the stored schedule. Use the revision to reject
 stale changes. Do not edit or delete an active run.
 
-For new backups **Start now** and **Schedule backup** save and arm in one
-transaction. Restore, edit and duplicate keep their separate actions.
+For a new backup, **Start now** and **Schedule backup** save and activate
+the task in one transaction. **Save definition** for a new restore and
+**Save copy** for either task type leave the new task inactive. Use
+**Start task** or **Schedule task** to activate it once enabled.
 
-After saving, **Start task** or **Schedule task** arms a restore. A saved
-definition is inert until armed. Render progress, bytes, file count and a
-throughput chart on that task. **Stop task** requests cancellation. Show
-the final result and average speed after completion.
+When editing an enabled backup or restore, **Save and start** runs the
+task immediately for **Now**. **Save and schedule** queues it for the chosen
+**Date & time**. Apply the new **Repeat** settings in both cases. Warn
+that restoring can replace existing files before the user saves the edit.
+**Save changes** on a disabled task keeps it disabled.
+
+Show progress, bytes, file count and a throughput chart on the task.
+**Stop task** requests cancellation. Show the final result and average
+speed after completion.
 
 The task runner inside client `janusd` requests pinned files from server
 `janusd` and writes them locally.

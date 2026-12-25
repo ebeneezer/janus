@@ -1,22 +1,23 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{tasks}{08 \quad / \quad TASKS}{Restore and monitor a task}
-\pic{destination}{\linewidth}{\activitypanels{.245}\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.382}{.124}{4}}
-\step{1}{Enter an absolute folder or choose \ui{Browse}. For a first test
-use an empty, writable folder inside the allowed restore roots. Provide
-enough free space for staging and the existing files.}
-\step{2}{Choose the first run and, if needed, a repeat schedule. Review
-the day and time choices or the cron expression before saving.}
-\step{3}{Choose \ui{Save definition}. A restore is saved first. Use the
-play icon in \ui{Tasks} to start it or arm its scheduled run.}
-\step{4}{Select a server to see its tasks. The Janus logo at the top left
-animates during active backups and restores on this server. Reduced motion
-keeps it still. Expand a task to see progress. Long summaries scroll only
-when they do not fit. You can stop, edit, copy, disable or delete a task.}
-\ui{Repo Busy} means another backup holds the repository. Transfer rates
-exclude this wait. ETA uses remaining bytes and average speed during
-transfer. A dash means no estimate is available. Final saving time is excluded.
-\hint{\textbf{Existing files can be replaced.} A stop request cannot
-interrupt final publication. A failed restore may leave a partial tree.
-Compare a restored sample before relying on it.}
-Keep the client service running. The browser can close. Overlapping
-restore targets wait for each other. Check interrupted jobs after a restart.
+\pic{destination}{\linewidth}{\activitypanels{.245}\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.124}{.191}{4}}
+\step{1}{Enter an absolute path or choose \ui{Browse}. For a first test, use an empty,
+writable folder inside the allowed restore roots. Allow space for staging and existing files.}
+\step{2}{Set the first run. Check any dates, times or cron expression under \ui{Repeat}.}
+\step{3}{New restores (\ui{Save definition}) and copies of backups or restores (\ui{Save copy})
+stay inactive. Use the play icon in \ui{Tasks} to start or schedule them.}
+\step{4}{Select a server to see its tasks. Expand a task for progress. Long summaries scroll only when needed.
+You can stop, edit, copy, disable or delete a task. The Janus logo animates during active backups
+and restores on this server unless you prefer reduced motion.}
+\hint{\textbf{Check the destination before saving edits.} Restores can overwrite existing
+files. For an enabled backup or restore, choose \ui{Now} and \ui{Save and start}
+to run it immediately. Choose \ui{Date \& time} and \ui{Save and schedule} to run it later.
+Both apply the new \ui{Repeat} settings. \ui{Save changes} keeps a disabled task disabled.}
+\ui{Repo Busy} means another backup holds the repository. Rates exclude this wait.
+ETA uses remaining bytes and average transfer speed. It excludes final saving time.
+A dash means no estimate is available.
+
+Keep the client service running. The browser can close. Overlapping restore targets
+wait for each other. Stopping cannot interrupt final publication. A failed restore
+may leave a partial tree. Check interrupted jobs after a restart and compare a restored
+sample before relying on it.

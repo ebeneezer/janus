@@ -27,7 +27,7 @@ pub(super) async fn install(c: &mut Db, scope: &str, backend: Backend) -> Result
 				.replace("BINARY(32)", "BLOB");
 		} else {
 			ddl.push_str(" ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=");
-			ddl.push_str(innodb::collation(backend));
+			ddl.push_str(collation(backend));
 		}
 		query(sqlx::AssertSqlSafe(ddl)).execute(&mut *c).await?;
 	}
@@ -42,4 +42,11 @@ pub(super) async fn install(c: &mut Db, scope: &str, backend: Backend) -> Result
 	}
 	query("UPDATE j_meta SET rev=1 WHERE id=1").execute(c).await?;
 	Ok(())
+}
+pub(super) fn collation(b: Backend) -> &'static str {
+	if b == Backend::Mysql {
+		"utf8mb4_0900_bin"
+	} else {
+		"utf8mb4_nopad_bin"
+	}
 }

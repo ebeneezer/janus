@@ -27,7 +27,7 @@ pub(super) async fn save(
 		.collect::<std::result::Result<Vec<_>, _>>()?;
 	header["revision"] = json!(1);
 	if activate {
-		if task.disabled || rev.is_some() || header["kind"] != "backup" {
+		if task.disabled || (rev.is_none() && header["kind"] != "backup") {
 			return Err("invalid activation".into());
 		}
 		let at = task

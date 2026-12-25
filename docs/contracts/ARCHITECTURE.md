@@ -1,8 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus architecture
 
-Version: 0.11.1
-Status: ENTWURF (draft for review, supersedes draft 0.11.0)
+Version: 0.11.2
+Status: ENTWURF (draft for review, supersedes draft 0.11.1)
+
+## Correctness at the source
+
+The maintainer prohibits compensating watchdogs, obsolete compatibility
+paths and one-off bypasses. The owner of each operation must implement the
+general rule and expose its outcome. Callers consume this outcome and never
+infer success from elapsed time. Apply the [code contract](CODESTYLE.md#fix-defects-at-their-source)
+to the client, server, database adapters, UI, build and updater.
 
 The [network trust decision](../decisions/0001-network-trust.md) is accepted for the first release.
 

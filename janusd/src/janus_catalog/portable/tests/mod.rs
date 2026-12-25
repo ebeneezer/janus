@@ -4,6 +4,7 @@ use crate::janus_catalog::{database::Reader, generation, query::Catalog};
 mod pagination;
 mod pins;
 mod search;
+mod sizes;
 
 async fn get(db: &Reader, params: Value) -> Result<Value> {
 	let mut body = json!({"server":"test","repo":"test"});
@@ -20,6 +21,7 @@ async fn get(db: &Reader, params: Value) -> Result<Value> {
 async fn browse_and_restore() -> Result<()> {
 	for (dir, c) in crate::janus_database::test::settings().await {
 		crate::janus_index::fixture(&c).await?;
+		sizes::check(&c).await?;
 		let db = Reader::new(&c)?;
 		let versions = generation::portable(&c.database).await?;
 		assert_eq!(versions["test"], "2");

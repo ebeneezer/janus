@@ -13,7 +13,10 @@ impl Key<'_> {
 	) -> Result<Value> {
 		let mut tx = write(db).await?;
 		let old = self.header(&mut tx).await?;
-		if old["run"]["state"] == "running" || activate && !old.is_null() || rev.is_some_and(|v| old["revision"] != v) {
+		if old["run"]["state"] == "running"
+			|| rev.is_some_and(|v| old["revision"] != v)
+			|| activate && !old.is_null() && (rev.is_none() || old["disabled"] == true || old["kind"] != header["kind"])
+		{
 			return Ok(json!(false));
 		}
 		let prior = old["revision"].as_i64().unwrap_or_default();

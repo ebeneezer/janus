@@ -15,7 +15,7 @@ export async function saveEdit(e:Edit){
 	if(action.kind==='restore')await checkPins(e.server,action.items)
 	if(e.copy)await store(task)
 	else{
-		await request(guarded(e.row),'PUT',task)
+		await request(guarded(e.row)+(e.activate?'&activate=true':''),'PUT',task)
 		await refreshTasks()
 	}
 	editing.current=null

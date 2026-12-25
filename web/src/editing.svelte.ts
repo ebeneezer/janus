@@ -18,6 +18,12 @@ export class Edit {
 		}
 	}
 	get backup(){return this.row.kind==='backup'}
+	get activate(){return !this.copy&&!this.row.disabled}
+	get saveLabel(){
+		if(this.copy)return 'Save copy'
+		if(!this.activate)return 'Save changes'
+		return this.draft.delay?'Save and schedule':'Save and start'
+	}
 	get server(){return this.row.server}
 	entries(repo:string){return [...this.items.values()].filter(i=>i.repo===repo)}
 	focus(repo:string){

@@ -2,9 +2,10 @@
 use super::{Hub, Result, Router, api, mutate, options};
 use crate::janus_catalog::{self, tls};
 use crate::janus_client::file::Client;
+use crate::janus_runner::backup::estimate;
 use axum::{
 	Json,
-	routing::{get, put},
+	routing::{get, post, put},
 };
 
 pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Client) -> Result<Router> {
@@ -25,10 +26,8 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 		.route("/api/client/peers/changes", get(Hub::changes))
 		.route("/api/client/peers/series", get(super::availability::read))
 		.route("/api/client/peers/events", get(super::availability::events))
-		.route(
-			"/api/client/backup-size",
-			axum::routing::post(crate::janus_runner::backup::estimate::read),
-		)
+		.route("/api/client/backup-size/catalog", post(estimate::catalog))
+		.route("/api/client/backup-size", post(estimate::read))
 		.route("/api/client/metrics/{name}", get(super::metrics::events))
 		.route(
 			"/api/health",
@@ -36,7 +35,7 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 		)
 		.route(
 			"/api/client/paths",
-			axum::routing::post(crate::janus_paths::read).layer(axum::extract::DefaultBodyLimit::max(16384)),
+			post(crate::janus_paths::read).layer(axum::extract::DefaultBodyLimit::max(16384)),
 		)
 		.route("/api/client/workspace", get(options::workspace))
 		.route("/api/cfg/janus-workspace", put(options::save))

@@ -27,7 +27,7 @@
 	<fieldset class="pad stack" disabled={ui.busy||!available(server)}>
 		{#if !backup}<Items items={keys.map(itemFor)}/>{/if}
 		{#if !picking}<label>Task name<input maxlength="100" placeholder="Optional" bind:value={draft.name}/></label>{/if}
-		<PathField {host} {backup} bind:path={draft.path} bind:picking/>
+		<PathField {server} {repo} {host} {backup} bind:path={draft.path} bind:picking/>
 		{#if !picking}
 			{#if backup}<div>Destination · {server} / {repo}</div>{/if}
 			<Schedule {draft}/>

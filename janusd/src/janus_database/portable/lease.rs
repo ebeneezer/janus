@@ -9,12 +9,6 @@ impl Lease {
 	pub(super) fn new(db: Db) -> Self {
 		Self(Some(db))
 	}
-	pub(super) async fn close(mut self) -> Result<()> {
-		if let Some(c) = self.0.take() {
-			c.close().await?;
-		}
-		Ok(())
-	}
 }
 impl Deref for Lease {
 	type Target = Db;

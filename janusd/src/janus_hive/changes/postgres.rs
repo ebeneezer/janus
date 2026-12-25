@@ -17,8 +17,10 @@ pub(super) async fn save(
 		header["revision"] = json!(r.checked_add(1).ok_or("revision overflow")?);
 		db.execute(
 			"UPDATE hive.definition SET header=$4,body=$5
- WHERE server=$1 AND device=$2 AND id=$3 AND header#>>'{run,state}' IS DISTINCT FROM 'running' AND COALESCE((header->>'revision')::bigint,0)=$6",
-			&[&host, &device, &id, &header, &body, &r],
+ WHERE server=$1 AND device=$2 AND id=$3 AND header#>>'{run,state}' IS DISTINCT FROM 'running'
+ AND COALESCE((header->>'revision')::bigint,0)=$6
+ AND (NOT $7 OR (header->>'kind'=$4::jsonb->>'kind' AND NOT COALESCE((header->>'disabled')::bool,false)))",
+			&[&host, &device, &id, &header, &body, &r, &activate],
 		)
 		.await?
 	} else {

@@ -32,15 +32,19 @@
 			<Items items={[...edit.items.values()]} {remove}/>
 		{/if}
 		{#if !picking}<label>Task name<input maxlength="100" placeholder="Optional" bind:value={edit.draft.name}/></label>{/if}
-		<PathField host={ui.client?.host||location.hostname} backup={edit.backup} bind:path={edit.draft.path} bind:picking/>
+		<PathField server={edit.server} repo={edit.repo} host={ui.client?.host||location.hostname} backup={edit.backup} bind:path={edit.draft.path} bind:picking/>
 		{#if !picking}
 			{#if edit.backup}<div>Destination · {edit.server} / {edit.repo}</div>{/if}
 			<Schedule draft={edit.draft}/>
 			{#if error}<small role="alert">{error}</small>{/if}
 			<div class="line">
-				<small>{edit.row.disabled?'Disabled':'Defined'} · Save before starting.</small>
+				{#if !edit.activate}
+					<small>{edit.row.disabled?'Disabled':'Defined'} · Save before starting.</small>
+				{:else if !edit.backup}
+					<small>Restoring may replace existing files.</small>
+				{/if}
 				<span class="spacer"></span>
-				<button class="primary" disabled={!edit.backup&&!edit.items.size}>{ui.busy?'Saving…':edit.copy?'Save copy':'Save changes'}</button>
+				<button class="primary" disabled={!edit.backup&&!edit.items.size}>{ui.busy?'Saving…':edit.saveLabel}</button>
 			</div>
 		{/if}
 	</fieldset>

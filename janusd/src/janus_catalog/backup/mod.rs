@@ -3,6 +3,7 @@
 mod admission;
 mod ingest;
 mod pipe;
+mod sizes;
 use super::devices::{Counter, Devices};
 use crate::configuration::Server;
 use axum::{
@@ -40,6 +41,7 @@ pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
 	app.merge(
 		Router::new()
 			.route("/api/backup/{repo}", get(check).post(ingest::receive))
+			.route("/api/catalog/backup-size", axum::routing::post(sizes::read))
 			.with_state((
 				d,
 				targets(c),

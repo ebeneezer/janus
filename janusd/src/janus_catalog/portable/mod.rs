@@ -14,7 +14,9 @@ mod history;
 mod node;
 mod restore;
 mod search;
+mod sizes;
 mod summary;
+pub(super) use sizes::sizes;
 #[cfg(test)]
 mod tests;
 pub(super) use restore::plan;
