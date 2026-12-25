@@ -1,22 +1,28 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{client}{03 \quad / \quad INSTALLATION}{Install the client}
-For Alpine see \hyperlink{alpine}{page 12}. On a separate Debian machine
-repeat the account, binary and settings-directory steps on page 2.
-Install \texttt{packaging/systemd/client.service} as
-\texttt{/etc/systemd/system/janusd.service} instead of the server unit.
-The supplied client unit requires Tailscale, a mounted \texttt{/data} and
-a writable \texttt{/srv/janus}. Review its filesystem permissions first.
-\sub{Choose the permitted folders}
-Create \texttt{/etc/janusd.d/client.toml} with these example settings.
-Use your own Tailscale IPv4 address. The service checks the address when
-\texttt{tailscale} is enabled. Separate multiple roots with a colon.
+For Alpine see \hyperlink{alpine}{page 12}. On Debian repeat the account,
+binary and settings directory steps on page 2. Install
+\texttt{packaging/systemd/client.service} as
+\texttt{/etc/systemd/system/janusd.service}. The template requires
+Tailscale, a mounted \texttt{/data} and a writable \texttt{/srv/janus}.
+\hint{\textbf{Secure access before starting.} The web UI uses plain HTTP.
+Anyone who can reach it can control this client. By default it listens on
+all interfaces on port 8420. Use only trusted networks. Restrict access with a firewall.
+Never expose the UI to the Internet.}
+\sub{Choose the network and folders}
+Create \texttt{/etc/janusd.d/client.toml}. Replace \texttt{eth0} with a trusted
+interface on this client. Separate folder roots with a colon.
 {\small\begin{verbatim}
-bind = "100.100.10.20:8420"
-tailscale = true
+web_interfaces = ["eth0"]
 backup_roots = "/data/Projects:/data/Documents"
 restore_roots = "/srv/janus"
 [servers]
 \end{verbatim}}
+Use \verb|web_interfaces = []| for all interfaces. Upgrades preserve
+\texttt{bind}, \texttt{tailscale} and the implicit loopback binding of
+existing Hive members until you apply a change in
+\hyperlink{trouble}{Client settings on page 11}. The option
+\verb|--bind| takes precedence.
 \sub{Activate a new client}
 {\small\begin{verbatim}
 cd /etc/janusd.d
@@ -27,13 +33,8 @@ systemctl daemon-reload
 systemctl enable --now janusd
 systemctl status janusd
 \end{verbatim}}
-Open \texttt{http://100.100.10.20:8420/} using your actual address.
-Restrict access to trusted devices. For a local test use loopback and
-disable the Tailscale address check. Never publish this UI to the Internet.
-\hint{The browser controls the machine running the client. Source paths
-and restore paths are on that machine. The client needs neither the
-database login nor the Borg passphrase.}
+Open \texttt{http://192.0.2.20:8420/} using the selected interface's address.
+Source and restore paths are on the client. It needs no SQL login or Borg passphrase.
 \sub{First member}
 A new Hive needs an administrator-provisioned client certificate and matching
-server trust before it can issue invitations. An empty client can join an
-existing Hive as described on the next page.
+server trust before it can issue invitations. To join an existing Hive, see page 5.

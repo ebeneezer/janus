@@ -43,7 +43,14 @@ with cached dependencies via `cargo test --locked --offline -p janus-frameworks`
 ## Client
 
 The only local state is bootstrap data. An empty server table is valid.
-Use `bind` for the HTTP socket (loopback by default). For the development
+New clients serve plain HTTP on all interfaces on port 8420. Anyone who
+can reach the web UI can control the client. Restrict access before startup.
+Set `web_interfaces = ["eth0"]` above all tables for a trusted network,
+or select interfaces under **Client settings → Web UI interfaces**.
+An empty TOML list selects all. Changes apply immediately and can disconnect
+the browser. Reconnect using an address on a selected interface.
+Existing Hive members keep their binding, including implicit loopback.
+The command-line option `--bind` disables the picker. For the development
 service set `tailscale = true` and bind to the machine's Tailscale IPv4
 and port. The startup check rejects any mismatch. Configure `backup_roots`
 and `restore_roots` as colon-separated absolute paths. OS mounts and

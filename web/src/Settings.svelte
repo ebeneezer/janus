@@ -2,14 +2,19 @@
 <script lang="ts">
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
+	import InterfacePicker from './InterfacePicker.svelte'
+	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
 	import {layout,persist,reset} from './layout.svelte'
+	const network=new Interfaces()
 	let dialog:HTMLDialogElement
 	onMount(()=>dialog.showModal())
 </script>
-<dialog bind:this={dialog} aria-labelledby="preferences" onclose={()=>ui.settings=false}>
+<dialog bind:this={dialog} aria-labelledby="preferences"
+	oncancel={e=>{if(network.open){e.preventDefault();network.close()}}}
+	onclose={()=>ui.settings=false}>
 	<h2 id="preferences"><Settings size={17}/>Client settings<span class="spacer"></span>
-		<button aria-label="Close settings" class="icon" onclick={()=>dialog.close()}><X size={16}/></button>
+		<button aria-label="Close settings" class="icon" disabled={network.busy&&network.open} onclick={()=>dialog.close()}><X size={16}/></button>
 	</h2>
 	<div class="pad stack">
 		<h3>Appearance</h3>
@@ -22,6 +27,7 @@
 		</div>
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
+		<InterfacePicker p={network}/>
 	</div>
 </dialog>
 <style>

@@ -9,19 +9,11 @@ pub(crate) type Identity = BTreeMap<String, String>;
 pub(crate) struct Client {
 	pub bind: Option<String>,
 	pub tailscale: bool,
+	pub web_interfaces: Option<Vec<String>>,
 	pub servers: List,
 	pub identity: Identity,
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
-}
-impl Client {
-	pub fn roots(&self) -> (String, String) {
-		let root = |v: &Option<String>, key| v.clone().or_else(|| env::var(key).ok()).unwrap_or_default();
-		(
-			root(&self.backup_roots, "JANUSD_BACKUP_ROOTS"),
-			root(&self.restore_roots, "JANUSD_RESTORE_ROOTS"),
-		)
-	}
 }
 fn path() -> PathBuf {
 	env::var_os("JANUSD_CONFIG")
@@ -30,13 +22,17 @@ fn path() -> PathBuf {
 }
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {
-		Ok(s) => toml::from_str(&s).map_err(|_| "invalid client TOML".into()),
-		Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Client::default()),
+		Ok(s) => toml::from_str(&s)
+			.map(Client::normalize)
+			.map_err(|_| "invalid client TOML".into()),
+		Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Client::default().normalize()),
 		Err(e) => Err(e.into()),
 	}
 }
 pub(crate) fn store(old: &Client, new: &Client) -> Result<(), BoxError> {
 	use std::io::Write;
+	static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+	let guard = LOCK.lock().map_err(|_| "client settings busy")?;
 	let file = if path().try_exists()? {
 		path().canonicalize()?
 	} else {
@@ -51,5 +47,6 @@ pub(crate) fn store(old: &Client, new: &Client) -> Result<(), BoxError> {
 	}
 	tmp.persist(file.as_path())?;
 	fs::File::open(dir)?.sync_all()?;
+	drop(guard);
 	Ok(())
 }

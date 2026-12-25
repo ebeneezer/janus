@@ -39,7 +39,7 @@ and [signed Linux updates](packaging/update/README.md).
 ## Running the current daemon
 
 Use stable Rust with edition 2024 support. Local development works without
-systemd. Production targets Linux. Use loopback by default. For a dedicated tailnet test machine, see the
+systemd. Production targets Linux. Use loopback for local tests. For a dedicated tailnet test machine, see the
 [Debian development unit](packaging/systemd/README.md).
 
 ```sh
@@ -50,7 +50,11 @@ cargo run --locked -- --bind 127.0.0.1:8420
 
 The default mode probes local Borg at startup and exposes `/api/server`.
 Build the Svelte UI before compiling the release. The binary embeds the
-UI and icon. Start the client with `janusd --client`. Its Servers pane
+UI and icon. For a local test run `janusd --client --bind 127.0.0.1:8420`.
+A new client without a binding serves plain HTTP on all interfaces on
+port 8420. Anyone with access can control the client. Restrict access to
+trusted networks before starting. Choose **Client settings → Web UI interfaces**
+to change the selection. The Servers pane
 accepts a single-use invitation. The client discovers other servers from
 authenticated peers and loads settings over the same connection. No local
 client database is opened. Both profiles expose health and telemetry.

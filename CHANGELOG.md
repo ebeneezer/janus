@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.53 · Client web interfaces
+
+- Select one or more network interfaces in Client settings. New clients without a configured binding listen on all interfaces. Existing address and Tailscale bindings stay in effect until explicitly changed. Only expose the UI on trusted networks.
+- Optimize the complete release executable with cross-crate link-time optimization and one code generation unit per crate on both Linux targets.
+
 ### 0.1.52 · Managed Borg 2 repositories
 
 - Create encrypted repositories on Borg 2.0.0b25 and export the recovery key to private server storage.

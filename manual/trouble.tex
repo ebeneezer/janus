@@ -1,33 +1,37 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{trouble}{10 \quad / \quad SUPPORT}{Check the result}
 \sub{Server grey or missing}
-A server reports an unsupported or missing Borg immediately. A silent
-connection expires 60 seconds after the last valid message. The row becomes
-available again automatically. Check the service account's Borg executable,
-certificate, network and Janus versions. Upgrade servers before clients.
-Older servers without event streams cannot report availability.
+Servers report missing or unsupported Borg immediately. Silent connections
+expire after 60 seconds and reconnect automatically. Check Borg, certificates,
+network and versions. Upgrade servers before clients. Older servers without
+event streams cannot report availability.
 \sub{Missing backup or empty tree}
-Check the Tasks result before retrying. Verify the intended destination and
-the last published index. Look for warnings on the repository icon. Check
-database access, the pinned repository ID, disk space and Borg locks.
-Avoid concurrent maintenance. Never break a lock to speed up a check.
+Check the task result, destination and last published index before retrying.
+Check repository warnings, database access, pinned ID, free space and Borg
+locks. Avoid concurrent maintenance. Never break a lock to speed up a check.
 \sub{Restore does not match the original}
-Check the chosen archive and destination. Regular files, folders and
-symbolic links are supported. Links may point outside the restored tree.
-Ownership, original modes, ACLs and extended attributes are not restored.
-Compare file contents before replacing a working tree.
+Verify the archive and destination. Regular files, folders and symbolic links
+are supported. Links can point outside the restored tree. Ownership, modes,
+ACLs and extended attributes are not restored. Compare contents before
+replacing a working tree.
 \sub{Manage storage deliberately}
-Remove task references first. Check the name above the warning. Confirming
-permanent deletion removes the Janus-managed repository in place, including
-all archives, the key export and catalog entries. The name is then available
-again. For items moved to Trash, zero retention days pauses automatic expiry.
-\sub{Reset the workspace}
+Remove task references and check the name. Permanent deletion removes the
+managed repository, archives, key export and catalog entries. You can then
+reuse the name. In Trash, zero retention days pauses expiry.
+\sub{Client settings}
 \begin{minipage}{.42\linewidth}
 \pic{settings}{\linewidth}{}
 \end{minipage}\hfill
 \begin{minipage}{.53\linewidth}
 Open the toolbar gear. Choose \ui{System}, \ui{Light} or \ui{Dark}.
-\ui{Reset layout and theme} restores the defaults for this device.
+\ui{Reset layout and theme} restores appearance
+defaults for this device.
+
+Expand \ui{Web UI interfaces}. Check one or more trusted interfaces or
+choose \ui{All interfaces}. \ui{Cancel} discards changes.
+\ui{Apply} updates \texttt{/etc/janusd.toml} and switches immediately.
+If disconnected, reopen the page at an address on a selected interface.
+Server port 8421 stays unchanged.
 \end{minipage}
 \hint{For support include the client and server versions, task time and
 redacted error. Never share credentials, invitation keys or full settings.}

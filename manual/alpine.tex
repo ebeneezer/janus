@@ -19,8 +19,8 @@ For Borg 2.0.0b25, check the catalog upgrade and managed storage paths.
 Mount the repository volume before startup. Ensure the service can run Borg
 and read the identity and \texttt{borg-pass} credentials. For backups, Janus
 tries Borg 2’s built-in mimalloc, then the standard allocator.}
-\step{2}{\ui{Client.} Use the client settings on page 4. For a local test,
-set \texttt{bind = "127.0.0.1:8420"} and \texttt{tailscale = false}.
+\step{2}{\ui{Client.} Follow \hyperlink{client}{page 4}. For a local test,
+set \texttt{web\_interfaces = ["lo"]} above all tables.
 Grant read access to backup sources and write access to restore targets.
 Install OpenSSL for enrollment.}
 \sub{Start the selected service with OpenRC}
