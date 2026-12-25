@@ -35,10 +35,3 @@ pub fn stub_bor(dir: &Path, name: &str, body: &str) -> PathBuf {
 	}
 	path
 }
-
-/// Body of a stub that sleeps forever and exits 0 on TERM.
-// Used by a subset of the test binaries linking this module.
-#[allow(dead_code)]
-pub fn sleep_stub_body() -> &'static str {
-	"#!/bin/sh\ntrap 'exit 0' TERM\necho ready\nwhile true; do sleep 0.05; done\n"
-}
