@@ -36,3 +36,17 @@ Append module filters to select scenarios. Use `--nocapture` for timings.
 | runner, backup | Concurrent jobs, reload, restore, cancellation and raw links |
 | existing, managed | Registry, encryption, retention, trash and expiry |
 | indexer, scale, shrink | Atomic publication, restart, pins, reuse and removal |
+
+## Additional adapters
+
+Run `cargo test --locked --bin janusd` for isolated SQLite schema, state,
+index and restore tests. Add `cargo test --locked --test linux -- --ignored
+adapters::dialog_and_restart` for the client/server configuration path.
+The tests only use temporary files and disposable identities.
+
+For the same database tests with MariaDB, point `JANUS_TEST_MARIA_SOCKET`
+at an approved disposable local test socket and `CREDENTIALS_DIRECTORY`
+at the private test credential directory with a `database` password.
+The local login `janus_lab` needs ALL on the `jtest%` database pattern
+in that isolated instance only. Each test uses unique database names.
+Discard the disposable instance after the test.

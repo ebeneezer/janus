@@ -30,6 +30,7 @@ const REPOS: &str = "client/hosts/one/repositories";
 mod helpers;
 use helpers::*;
 mod actions;
+mod adapters;
 mod admission;
 mod backup;
 mod bootstrap;

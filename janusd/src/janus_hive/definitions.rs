@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Call, Result, Value, json, wire::valid_id};
-use tokio_postgres::Client;
+use super::{Call, Result, Value, session::Session, wire::valid_id};
+mod query;
 
-pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> Result<Value> {
+/// Validate task requests before dispatch to either store.
+pub(super) async fn handle(db: &mut Session, host: &str, device: &str, op: Call) -> Result<Value> {
 	match op {
 		Call::Run { .. } => super::run::change(db, host, device, op).await,
-		Call::Definitions { after } if after.is_empty() || valid_id(&after) => {
-			let rows = db.query(include_str!("headers.sql"), &[&host, &device, &after]).await?;
-			Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
-		}
+		Call::Definitions { after } if after.is_empty() || valid_id(&after) => db.headers(host, device, &after).await,
 		Call::Save {
 			id,
 			task,
@@ -20,25 +18,8 @@ pub(super) async fn handle(db: &Client, host: &str, device: &str, op: Call) -> R
 		Call::Toggle { id, revision, disabled } if valid_id(&id) => {
 			super::toggle::toggle(db, host, device, &id, revision, disabled).await
 		}
-		Call::Open { id } if valid_id(&id) => {
-			let row = db
-				.query_opt(
-					"SELECT body FROM hive.definition WHERE server=$1 AND device=$2 AND id=$3",
-					&[&host, &device, &id],
-				)
-				.await?;
-			Ok(row.map_or(Value::Null, |r| r.get(0)))
-		}
-		Call::Remove { id, revision } if valid_id(&id) => {
-			let count = db
-				.execute(
-					"DELETE FROM hive.definition WHERE server=$1 AND device=$2 AND id=$3 AND header#>>'{run,state}' IS DISTINCT FROM 'running'
- AND ($4::bigint IS NULL OR COALESCE((header->>'revision')::bigint,0)=$4)",
-					&[&host, &device, &id, &revision],
-				)
-				.await?;
-			Ok(json!(count == 1 || revision.is_none()))
-		}
+		Call::Open { id } if valid_id(&id) => db.task(host, device, &id).await,
+		Call::Remove { id, revision } if valid_id(&id) => db.remove(host, device, &id, revision).await,
 		_ => Err("invalid definition".into()),
 	}
 }

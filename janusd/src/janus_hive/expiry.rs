@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Value, backend::Backend};
-use crate::janus_catalog::generation::{self, Versions};
-use tokio_postgres::Client;
+use super::{portable, session::Session};
+use crate::janus_catalog::generation::Versions;
 
+/// Signal a new catalog publication.
 pub(crate) static PUBLISHED: tokio::sync::Notify = tokio::sync::Notify::const_new();
 #[cfg(test)]
 mod tests;
 
+/// Return true only for a confirmed generation mismatch.
 pub(super) fn stale(body: &Value, server: &str, current: &Versions) -> bool {
 	if body["schema_version"] != 1 || body["server"] != server {
 		return false;
@@ -19,33 +21,30 @@ pub(super) fn stale(body: &Value, server: &str, current: &Versions) -> bool {
 		host == server && saved.parse::<i64>().is_ok_and(|n| n > 0) && current.get(&repo).is_some_and(|now| *now != saved)
 	})
 }
-pub(super) async fn remove(db: &Client, server: &str, device: &str, body: &Value) -> Result<()> {
-	db.execute(
-		"DELETE FROM hive.draft WHERE server=$1 AND device=$2 AND body=$3",
-		&[&server, &device, body],
-	)
-	.await?;
-	Ok(())
-}
 async fn sweep(store: &Backend) -> Result<()> {
-	let db = store.open().await?;
-	let rows = db
+	let mut db = store.open().await?;
+	let pg = match &mut db {
+		Session::Postgres(pg) => pg,
+		Session::Portable(sql) => return portable::sweep::sweep(store, sql).await,
+	};
+	let rows = pg
 		.query(
 			"SELECT device,body FROM hive.draft WHERE server=$1 AND body->'marks' <> '[]'::jsonb",
 			&[&store.name],
 		)
 		.await?;
 	if !rows.is_empty() {
-		let versions = generation::current(&store.reader).await?;
+		let versions = store.versions().await?;
 		for row in rows {
 			let body = row.get(1);
 			if stale(&body, &store.name, &versions) {
-				remove(&db, &store.name, row.get(0), &body).await?
+				db.discard(&store.name, row.get(0), &body).await?
 			}
 		}
 	}
 	Ok(())
 }
+/// Remove stale drafts on startup and each publication.
 pub(super) async fn watch(store: std::sync::Arc<Backend>) {
 	loop {
 		if sweep(&store).await.is_err() {

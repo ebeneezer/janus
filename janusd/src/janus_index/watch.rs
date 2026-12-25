@@ -8,7 +8,12 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 		state.record(name, "checking", None);
 		for attempt in 0..2 {
 			let t = clock();
-			let store = Postgres(&c.database);
+			let db = &c.database;
+			let store: &dyn CatalogStore = if db.portable() {
+				&super::portable::Portable(db)
+			} else {
+				&Postgres(db)
+			};
 			let Ok(_lease) = crate::janus_host::access(name).try_read_owned() else {
 				state.record(name, "retry", None);
 				break;

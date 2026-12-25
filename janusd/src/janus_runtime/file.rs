@@ -62,7 +62,7 @@ pub(super) async fn next(last: &mut Stamp) -> Result<Server> {
 }
 
 pub(crate) fn check(cfg: &Server) -> Result<()> {
-	if cfg.indexer.enabled {
+	if cfg.indexer.enabled && !cfg.database.portable() {
 		cfg.database.connection(&cfg.database.catalog)?;
 	}
 	Ok(())

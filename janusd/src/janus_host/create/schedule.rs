@@ -27,7 +27,7 @@ pub(crate) async fn maintenance() {
 async fn plan(c: &Server) -> Result<u64, crate::BoxError> {
 	let p = &c.backup;
 	let prune = if p.prune_days > 0 { p.prune_interval_days } else { 0 };
-	if c.database.state.is_empty() || c.borg_version.is_none() {
+	if c.database.backend.is_none() || c.borg_version.is_none() {
 		return Ok(86400);
 	}
 	let mut next = i64::MAX;

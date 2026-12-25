@@ -8,7 +8,7 @@ mod tests;
 
 pub(super) fn apply(old: &Database, new: &Database, doc: &mut DocumentMut) -> Result<()> {
 	if !new.trusted_endpoints.is_empty() || !old.accepts(new) {
-		return Err("Approve this host and port in [database] trusted_endpoints on the server first.");
+		return Err("Approve this endpoint or SQLite path in [database] trusted_endpoints on the server first.");
 	}
 	new.validate().map_err(|_| "Check database parameters.")?;
 	let encode = |d: &Database| toml_edit::ser::to_document(d).map_err(|_| "Invalid database fields.");

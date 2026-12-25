@@ -24,7 +24,7 @@ pub(super) async fn daily() {
 async fn check() -> Result<(), crate::BoxError> {
 	let cfg = File::load()?.cfg;
 	let days = cfg.backup.completed_task_days;
-	if days == 0 || cfg.database.state.is_empty() {
+	if days == 0 || cfg.database.backend.is_none() {
 		return Ok(());
 	}
 	let now = Utc::now().timestamp_millis();

@@ -22,15 +22,7 @@ impl Writer {
 		if self.modern && mt.is_none() {
 			return Err("missing mtime".into());
 		}
-		if self.imported
-			&& let Some(ns) =
-				f.0.iter()
-					.find(|(k, _)| k.as_slice() == Some(b"user"))
-					.and_then(|(_, v)| v.as_str()?.strip_prefix("JANUS.ns.")?.parse::<i64>().ok())
-		{
-			mt = Some(ns);
-			f.take("user");
-		}
+		mt = imported_time(&mut f, self.imported, mt);
 		let attr = self.attributes(f)?;
 		self.out.file_version.row(&[
 			int!(version),
@@ -45,5 +37,20 @@ impl Writer {
 			source.as_slice(),
 		])?;
 		self.out.member.row(&[int!(self.id.block), int!(n), int!(version)])
+	}
+}
+
+/// Restore the original Janus nanosecond timestamp and mask its transport marker.
+pub(in crate::janus_index) fn imported_time(f: &mut Fields, imported: bool, mt: Option<i64>) -> Option<i64> {
+	if imported
+		&& let Some(ns) =
+			f.0.iter()
+				.find(|(k, _)| k.as_slice() == Some(b"user"))
+				.and_then(|(_, v)| v.as_str()?.strip_prefix("JANUS.ns.")?.parse::<i64>().ok())
+	{
+		f.take("user");
+		Some(ns)
+	} else {
+		mt
 	}
 }

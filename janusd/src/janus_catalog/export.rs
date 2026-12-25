@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{database::Postgres, devices::Counter};
+use super::{database::Reader, devices::Counter};
 use crate::{configuration::Server, janus_definition::Item};
 use axum::{
 	Extension, Json, Router,
@@ -10,13 +10,13 @@ use axum::{
 };
 use janusd::janus_telemetry::Telemetry;
 use std::sync::Arc;
-type Config = (Server, Arc<Postgres>);
+type Config = (Server, Arc<Reader>);
 
 pub(super) fn attach(app: Router, c: &Server) -> super::Result<Router> {
 	if c.borg_version.as_deref() != Some("1") && c.borg_version.as_deref() != Some("2") {
 		return Ok(app);
 	}
-	let db = Arc::new(Postgres::new(c)?);
+	let db = Arc::new(Reader::new(c)?);
 	Ok(app.merge(
 		Router::new()
 			.route("/api/restore", post(send))
@@ -42,7 +42,13 @@ async fn send(
 				Code::SERVICE_UNAVAILABLE
 			};
 		} else {
-			tracing::warn!(reason=%e,"restore plan unavailable");
+			tracing::warn!("restore plan unavailable");
+			if e.is::<tokio::time::error::Elapsed>() {
+				return Code::GATEWAY_TIMEOUT;
+			}
+			if e.is::<sqlx::Error>() {
+				return Code::SERVICE_UNAVAILABLE;
+			}
 		}
 		Code::CONFLICT
 	})?;

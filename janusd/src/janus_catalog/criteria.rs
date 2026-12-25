@@ -4,16 +4,26 @@ use serde::{Deserialize, Serialize};
 #[derive(Serialize, Deserialize, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub(super) struct Criteria {
-	name: Option<String>,
-	path: Option<String>,
-	kind: Option<i32>,
-	min: Option<i64>,
-	max: Option<i64>,
-	modified: Option<i64>,
-	until: Option<i64>,
-	saved: Option<i64>,
-	before: Option<i64>,
-	archive: Option<String>,
+	/// Filename prefix.
+	pub(super) name: Option<String>,
+	/// Path prefix.
+	pub(super) path: Option<String>,
+	/// POSIX file type.
+	pub(super) kind: Option<i32>,
+	/// Minimum bytes.
+	pub(super) min: Option<i64>,
+	/// Maximum bytes.
+	pub(super) max: Option<i64>,
+	/// Earliest mtime in ms.
+	pub(super) modified: Option<i64>,
+	/// Exclusive mtime limit in ms.
+	pub(super) until: Option<i64>,
+	/// Earliest backup in ms.
+	pub(super) saved: Option<i64>,
+	/// Exclusive backup limit in ms.
+	pub(super) before: Option<i64>,
+	/// Hex archive ID.
+	pub(super) archive: Option<String>,
 }
 impl Criteria {
 	pub fn archive_only(&self) -> bool {

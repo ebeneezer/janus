@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Path, Prior, Result, Writer, raw};
+use super::{Path, Prior, Result, raw};
 use std::fs;
-impl Writer {
-	pub(super) fn decode(&mut self, dir: &Path, chunks: &[String], prior: Prior) -> Result<()> {
+pub(in crate::janus_index) trait Blocks {
+	fn reference(&mut self, block: i32, n: i32) -> Result<()>;
+	fn unpack(&mut self, h: Option<&[u8]>, data: &[u8], start: usize) -> Result<usize>;
+	fn decode(&mut self, dir: &Path, chunks: &[String], prior: Prior) -> Result<()> {
 		let index = prior.index()?;
 		let mut carry = Vec::new();
 		let mut previous = None;

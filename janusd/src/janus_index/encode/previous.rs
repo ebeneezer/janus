@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{HashMap, Result};
 type Row = (Option<String>, i32, usize, usize, i32);
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, Default)]
 pub(in crate::janus_index) struct Prior(pub(super) Vec<Row>);
 pub(super) struct Index {
 	pub blocks: HashMap<String, (i32, usize, usize, i32)>,

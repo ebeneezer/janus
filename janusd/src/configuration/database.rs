@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! One service identity per server. Only the selected adapter interprets its parameters.
 use serde::{Deserialize, Serialize};
+mod adapters;
 mod validate;
 type Result<T> = std::result::Result<T, crate::BoxError>;
 
@@ -8,6 +9,8 @@ type Result<T> = std::result::Result<T, crate::BoxError>;
 #[serde(rename_all = "lowercase")]
 pub(crate) enum Backend {
 	Postgresql,
+	Mariadb,
+	Sqlite,
 }
 
 fn port() -> u16 {

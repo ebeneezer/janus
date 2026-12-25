@@ -51,9 +51,12 @@ generation on the first upgraded pass. Archive IDs and previous rows
 remain intact. The final inventory must match before publication.
 
 Use the existing `borg-pass` service credential for encrypted repositories.
-Reserve private temporary space for one archive's raw metadata blocks
-and its newly decoded binary COPY rows. PostgreSQL needs staging,
-permanent rows, indexes and WAL. The server uses its own database
-credential for catalog reads, indexing and state. File contents stay in Borg.
+Reserve private temporary space for the raw metadata blocks of one archive.
+PostgreSQL also uses binary COPY batches, staging tables, indexes and WAL.
+MariaDB and SQLite bind batches directly to the catalog. Both retain archive
+metadata across generations so a pinned restore can detect missing archives.
+Publication rebuilds the current browse tree within one transaction. SQLite
+serializes these writes with updates to task state. File contents stay in Borg.
 
-[PostgreSQL setup and tests](../../janusd/sql/indexer/README.md)
+See [database adapters](configuration.md#database-backend) and
+[PostgreSQL setup and tests](../../janusd/sql/indexer/README.md).

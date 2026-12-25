@@ -1,24 +1,34 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
-	Request, Result,
+	Request, Result, generation, portable,
 	query::{self, Catalog},
 };
+use crate::configuration::{Database, Server};
 use std::time::Duration;
-use tokio::sync::Semaphore;
+use tokio::{sync::Semaphore, time::timeout};
 use tokio_postgres::{Config, NoTls};
 
-pub(super) struct Postgres {
-	pub(super) cfg: Config,
+/// Resolve the configured database once per server.
+pub(super) enum Backend {
+	Postgres(Config),
+	Portable(Database),
+}
+/// Independent limits for browsing and full-text scans.
+pub(super) struct Reader {
+	pub(super) backend: Backend,
 	reads: Semaphore,
 	searches: Semaphore,
 }
-impl Postgres {
-	pub fn new(server: &crate::configuration::Server) -> Result<Self> {
-		let mut cfg: Config = server.database.connection(&server.database.catalog)?;
-		cfg.connect_timeout(Duration::from_secs(4)).application_name("janusd-reader")
-   .options("-cdefault_transaction_read_only=on -cstatement_timeout=50000 -cjit=off -csearch_path=pg_catalog,janus_browse,catalog");
+impl Reader {
+	/// Route browsing and restore to the same server database.
+	pub(super) fn new(c: &Server) -> Result<Self> {
+		let backend = if c.database.portable() {
+			Backend::Portable(c.database.clone())
+		} else {
+			Backend::Postgres(generation::reader(c)?)
+		};
 		Ok(Self {
-			cfg,
+			backend,
 			reads: Semaphore::new(4),
 			searches: Semaphore::new(1),
 		})
@@ -26,15 +36,19 @@ impl Postgres {
 }
 
 #[async_trait::async_trait]
-impl Catalog for Postgres {
+impl Catalog for Reader {
 	async fn page(&self, q: &Request) -> Result<serde_json::Value> {
 		let limit = if matches!(q.view, super::View::Search) {
 			&self.searches
 		} else {
 			&self.reads
 		};
-		let permit = tokio::time::timeout(Duration::from_secs(5), limit.acquire()).await??;
-		let (mut db, conn) = self.cfg.connect(NoTls).await?;
+		let permit = timeout(Duration::from_secs(5), limit.acquire()).await??;
+		let cfg = match &self.backend {
+			Backend::Portable(d) => return timeout(Duration::from_secs(50), portable::page(d, q)).await?,
+			Backend::Postgres(cfg) => cfg,
+		};
+		let (mut db, conn) = cfg.connect(NoTls).await?;
 		tokio::spawn(async move {
 			let _ = conn.await;
 		});

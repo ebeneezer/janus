@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::Result;
+use super::{
+	Result,
+	database::{Backend, Reader},
+};
 use crate::janus_definition::Item;
 use std::collections::{BTreeMap, HashSet};
 
@@ -13,9 +16,16 @@ pub(crate) struct Plan {
 	pub count: usize,
 }
 
-impl super::database::Postgres {
+impl Reader {
+	/// Resolve all pins before starting a restore.
 	pub(crate) async fn plan(&self, items: &[Item]) -> Result<Plan> {
-		let (db, conn) = self.cfg.connect(tokio_postgres::NoTls).await?;
+		let cfg = match &self.backend {
+			Backend::Postgres(cfg) => cfg,
+			Backend::Portable(d) => {
+				return tokio::time::timeout(std::time::Duration::from_secs(50), super::portable::plan(d, items)).await?;
+			}
+		};
+		let (db, conn) = cfg.connect(tokio_postgres::NoTls).await?;
 		tokio::spawn(async move {
 			let _ = conn.await;
 		});
@@ -49,20 +59,7 @@ impl super::database::Postgres {
 				return Err("snapshot unavailable or selection too large".into());
 			}
 			for r in rows {
-				let path: Vec<u8> = r.get(2);
-				if !paths.insert(path.clone()) {
-					return Err("overlapping paths".into());
-				}
-				result.count += 1;
-				result.bytes = result
-					.bytes
-					.checked_add(u64::try_from(r.get::<_, i64>(3))?)
-					.ok_or("size overflow")?;
-				result
-					.groups
-					.entry((i.repo.clone(), r.get(0)))
-					.or_default()
-					.push((r.get(1), path, r.get(4)));
+				result.push(&mut paths, &i.repo, (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4)))?;
 			}
 		}
 		Ok(result)

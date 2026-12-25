@@ -34,6 +34,7 @@ chrono-tz = "0.10"
 rustix = { version = "1", features = ["fs", "net"] }
 tempfile = "3"
 rmpv = "1"
+sqlx = { version = "0.9.1", default-features = false, features = ["any", "sqlite-bundled", "mysql", "runtime-tokio", "tls-rustls-aws-lc-rs-native-roots"] }
 
 [target.'cfg(all(target_os = "linux", target_arch = "x86_64", any(target_env = "gnu", target_env = "musl")))'.dependencies]
 zip.workspace = true

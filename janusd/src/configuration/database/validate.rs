@@ -2,6 +2,10 @@
 use super::{Database, Result};
 impl Database {
 	pub fn validate(&self) -> Result<()> {
+		self.check_adapter()?;
+		if self.sqlite() {
+			return Ok(());
+		}
 		let fields = [&self.host, &self.user, &self.catalog, &self.state];
 		if self.backend.is_none() && fields.iter().all(|s| s.is_empty()) {
 			return Ok(());
@@ -32,7 +36,11 @@ impl Database {
 	}
 
 	pub fn accepts(&self, new: &Self) -> bool {
-		if self.host == new.host && self.port == new.port {
+		if new.sqlite() {
+			return self.sqlite() && self.catalog == new.catalog
+				|| self.trusted_endpoints.contains(&format!("sqlite:{}", new.catalog));
+		}
+		if self.backend == new.backend && self.host == new.host && self.port == new.port {
 			return true;
 		}
 		let host = &new.host;

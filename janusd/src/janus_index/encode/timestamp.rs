@@ -3,7 +3,7 @@
 use super::{Result, Value, fields::Fields};
 
 impl Fields {
-	pub(super) fn timestamp(&mut self, name: &str, modern: bool) -> Result<Option<i64>> {
+	pub(in crate::janus_index) fn timestamp(&mut self, name: &str, modern: bool) -> Result<Option<i64>> {
 		if !modern {
 			return Ok(self.number(name));
 		}

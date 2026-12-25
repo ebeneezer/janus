@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Value, json};
-use tokio_postgres::Client;
-pub(super) async fn toggle(db: &Client, host: &str, device: &str, id: &str, r: i64, disabled: bool) -> Result<Value> {
+use super::{portable::tasks::Key, session::Session};
+/// Apply a revision-checked change to the disabled flag.
+pub(super) async fn toggle(
+	db: &mut Session,
+	host: &str,
+	device: &str,
+	id: &str,
+	r: i64,
+	disabled: bool,
+) -> Result<Value> {
+	let db = match db {
+		Session::Postgres(db) => db,
+		Session::Portable(db) => return Key(host, device, id).toggle(db, r, disabled).await,
+	};
 	let changed = db
 		.execute(
 			"UPDATE hive.definition SET

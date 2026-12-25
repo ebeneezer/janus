@@ -4,6 +4,9 @@ mod bulk;
 mod encode;
 pub(crate) mod erase;
 mod ingest;
+mod portable;
+#[cfg(test)]
+pub(crate) use portable::fixture::fixture;
 mod publish;
 mod reason;
 mod source;
@@ -39,7 +42,7 @@ impl Default for Settings {
 	}
 }
 #[async_trait::async_trait]
-trait CatalogStore {
+trait CatalogStore: Sync {
 	async fn reconcile(&self, name: &str, path: &Path, stats: &Telemetry) -> Result<Value>;
 }
 struct Postgres<'a>(&'a crate::configuration::Database);

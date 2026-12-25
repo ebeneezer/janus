@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Establish the selected backend before accepting traffic or applying a change.
+#[cfg(test)]
+mod checks;
+pub(crate) mod portable;
 mod postgres;
+#[cfg(test)]
+pub(crate) mod test;
 use crate::configuration::{Backend, Database, Server};
 type Result<T> = std::result::Result<T, crate::BoxError>;
 
@@ -8,6 +13,10 @@ type Result<T> = std::result::Result<T, crate::BoxError>;
 pub(crate) static CHANGE: tokio::sync::RwLock<()> = tokio::sync::RwLock::const_new(());
 
 pub(crate) async fn setup(d: &Database) -> Result<()> {
+	d.validate()?;
+	if d.portable() {
+		return tokio::time::timeout(std::time::Duration::from_secs(20), portable::prepare(d)).await?;
+	}
 	if let Some(Backend::Postgresql) = d.backend {
 		tokio::time::timeout(std::time::Duration::from_secs(20), postgres::prepare(d)).await??;
 	}
@@ -17,6 +26,7 @@ pub(crate) async fn setup(d: &Database) -> Result<()> {
 pub(crate) async fn idle(c: &Server) -> Result<bool> {
 	match c.database.backend {
 		Some(Backend::Postgresql) => postgres::idle(c).await,
+		Some(_) => crate::janus_hive::portable_idle(c).await,
 		None => Ok(true),
 	}
 }

@@ -15,6 +15,8 @@ pub(crate) mod listener;
 mod page;
 mod pipe;
 mod plan;
+mod plan_rows;
+mod portable;
 mod query;
 pub(crate) mod secret;
 mod server;

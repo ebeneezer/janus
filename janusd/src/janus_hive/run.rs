@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Call, Result, Value, json, wire::valid_id};
-use tokio_postgres::Client;
+use super::{portable::tasks::Key, session::Session};
 
-pub(super) async fn change(db: &Client, host: &str, device: &str, op: Call) -> Result<Value> {
+/// Validate a state transition and update the matching run.
+pub(super) async fn change(db: &mut Session, host: &str, device: &str, op: Call) -> Result<Value> {
 	let Call::Run {
 		id,
 		revision,
@@ -21,6 +22,10 @@ pub(super) async fn change(db: &Client, host: &str, device: &str, op: Call) -> R
 	{
 		return Err("invalid state".into());
 	}
+	let db = match db {
+		Session::Postgres(db) => db,
+		Session::Portable(db) => return Key(host, device, &id).run(db, revision, before, after).await,
+	};
 	// Keep the server timestamp outside the client-owned run used for compare-and-swap.
 	let stamp = if after["state"] == "complete" {
 		json!({"completed_ms":chrono::Utc::now().timestamp_millis()})

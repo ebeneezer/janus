@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Decode raw MessagePack without converting archive paths to Unicode.
 use super::{
 	Path, Result,
 	source::{Archive, raw},
@@ -16,18 +15,23 @@ macro_rules! opt {
 		$v.map(|s| s.to_be_bytes()).as_ref().map(|b| b.as_slice())
 	};
 }
+use delta::Blocks;
 mod copy;
-mod fields;
+pub(super) mod fields;
 mod start;
 #[cfg(test)]
 mod tests;
 pub(super) use start::encode;
 mod archive;
+pub(super) use archive::stamp;
 mod attrs;
 mod blocks;
-mod delta;
+pub(super) use blocks::records;
+pub(super) mod delta;
 mod item;
+pub(super) use item::imported_time;
 mod payload;
+pub(super) use payload::extent;
 mod previous;
 mod timestamp;
 pub(super) use previous::Prior;

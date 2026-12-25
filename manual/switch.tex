@@ -1,22 +1,22 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sub{Set up a new target}
+\sub{Switch targets with the server dialog}
 \begin{minipage}[t]{.332\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
 \pic{database}{\linewidth}{\pin{.75}{.934}{1}\pin{.80}{.77}{2}\pin{.80}{.46}{3}\pin{.78}{.285}{4}\pin{.79}{.061}{5}}
 \end{minipage}\hfill
 \begin{minipage}[t]{.625\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
-Wait for active jobs to finish. Prepare the login on the target with the
+Wait for active jobs to finish. For a remote backend, prepare its login with the
 same password. To change host or port, first approve the new address in
 \texttt{[database]} in the server's \texttt{/etc/janusd.toml}.
 {\small\begin{verbatim}
 trusted_endpoints = ["192.0.2.31:5432"]
 \end{verbatim}}
 \step{1}{Open the gear beside the server in \ui{Servers}. Under
-\ui{Database backend}, select \ui{PostgreSQL}.}
-\step{2}{Enter the \ui{Host or socket directory} and \ui{Port}.}
+\ui{Database backend}, select the adapter shown here or on \hyperlink{adapters}{page 16}.}
+\step{2}{For SQLite enter only the approved file path and skip step 3. Otherwise set the host and port.}
 \step{3}{Set \ui{Database user}, \ui{Catalog database} and
 \ui{State database}. Choose two new names.}
 \step{4}{Check \ui{Use this trusted database endpoint}.
-Janus uses the server's existing credential.}
+Remote connections use the existing credential.}
 \step{5}{Choose \ui{Save host}. Janus sets up the new databases and
 tables. It does not copy data or take over another owner's databases.}
 \sub{Migrate from separate logins}

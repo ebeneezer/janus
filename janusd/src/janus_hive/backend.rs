@@ -1,60 +1,68 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, Row};
+use super::{Result, session::Session};
+use crate::{
+	configuration::{Database, Server},
+	janus_catalog::generation::{self, Versions},
+};
 use std::time::Duration;
 use tokio_postgres::{Client, Config, NoTls};
 
+enum Driver {
+	Postgres(Box<(Config, Config)>),
+	Portable(Database),
+}
+
+/// Per-server settings and concurrency limit for administrative requests.
 pub(super) struct Backend {
 	pub name: String,
-	config: Config,
-	pub reader: Config,
+	driver: Driver,
 	pub permits: tokio::sync::Semaphore,
 }
 
 impl Backend {
-	pub fn new(cfg: &crate::configuration::Server) -> Result<Self> {
-		let mut config = cfg.database.connection(&cfg.database.state)?;
-		config
-			.application_name("janusd-state")
-			.connect_timeout(Duration::from_secs(3));
+	/// Keep only the selected backend's connection settings.
+	pub fn new(cfg: &Server) -> Result<Self> {
+		let driver = if cfg.database.portable() {
+			Driver::Portable(cfg.database.clone())
+		} else {
+			let mut config = cfg.database.connection(&cfg.database.state)?;
+			config
+				.application_name("janusd-state")
+				.connect_timeout(Duration::from_secs(3));
+			Driver::Postgres(Box::new((config, generation::reader(cfg)?)))
+		};
 		Ok(Self {
 			name: cfg.name.clone(),
-			reader: crate::janus_catalog::generation::reader(cfg)?,
-			config,
+			driver,
 			permits: tokio::sync::Semaphore::new(5),
 		})
 	}
-	pub async fn open(&self) -> Result<Client> {
-		let (db, conn) = self.config.connect(NoTls).await?;
+
+	/// Open a PostgreSQL state connection.
+	pub async fn postgres(&self) -> Result<Client> {
+		let Driver::Postgres(pair) = &self.driver else {
+			return Err("expected PostgreSQL".into());
+		};
+		let (db, conn) = pair.0.connect(NoTls).await?;
 		tokio::spawn(async move {
 			let _ = conn.await;
 		});
 		Ok(db)
 	}
-}
 
-pub(super) fn decode(r: &tokio_postgres::Row) -> Result<Row> {
-	Ok(Row {
-		device: r.try_get(0)?,
-		revision: r.try_get(1)?,
-		issuer: r.try_get(2)?,
-		layout: serde_json::from_value(r.try_get(3)?)?,
-	})
-}
-pub(super) async fn merge(db: &Client, row: &Row) -> Result<()> {
-	if row.revision < 1 || row.device.len() != 64 || !row.layout.valid() {
-		return Err("invalid peer record".into());
+	/// Open the configured state store.
+	pub async fn open(&self) -> Result<Session> {
+		match &self.driver {
+			Driver::Portable(db) => Ok(Session::Portable(super::portable::state(db).await?)),
+			Driver::Postgres(_) => Ok(Session::Postgres(self.postgres().await?)),
+		}
 	}
-	db.execute(
-		"INSERT INTO hive.preference AS p(device,revision,issuer,layout) VALUES ($1,$2,$3,$4)
- ON CONFLICT(device) DO UPDATE SET revision=$2,issuer=$3,layout=$4
- WHERE (p.revision,p.issuer COLLATE \"C\") < ($2,$3::text COLLATE \"C\")",
-		&[
-			&row.device,
-			&row.revision,
-			&row.issuer,
-			&serde_json::to_value(&row.layout)?,
-		],
-	)
-	.await?;
-	Ok(())
+
+	/// Resolve draft pins against the same backend as the state store.
+	pub async fn versions(&self) -> Result<Versions> {
+		match &self.driver {
+			Driver::Portable(db) => generation::portable(db).await,
+			Driver::Postgres(pair) => generation::current(&pair.1).await,
+		}
+	}
 }

@@ -2,12 +2,12 @@
 use super::{Archive, Result, Writer, raw};
 use crate::janus_index::source::bytes;
 use chrono::{DateTime, NaiveDateTime};
-fn stamp(s: &str) -> Result<i64> {
+pub(in crate::janus_index) fn stamp(s: &str) -> Result<i64> {
 	let utc = match DateTime::parse_from_rfc3339(s) {
 		Ok(t) => t.timestamp_micros(),
 		Err(_) => s.parse::<NaiveDateTime>()?.and_utc().timestamp_micros(),
 	};
-	Ok(utc - 946684800000000)
+	Ok(utc)
 }
 impl Writer {
 	pub(super) fn archive(&mut self, hash: &str, a: Archive) -> Result<()> {
@@ -26,8 +26,8 @@ impl Writer {
 			Some(&raw(hash)?),
 			Some(a.name.as_bytes()),
 			user.as_deref(),
-			int!(stamp(start)?),
-			int!(stamp(end)?),
+			int!(stamp(start)? - 946684800000000i64),
+			int!(stamp(end)? - 946684800000000i64),
 			Some(&comment),
 			opt!(m["nfiles"].as_i64()),
 			opt!(m["size"].as_i64()),

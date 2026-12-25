@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Poll trusted, certificate-bound peers, including when clients are offline.
-use super::{
-	Arc, Call, Remote, Result, Row,
-	backend::{Backend, merge},
-};
+use super::{Arc, Call, Remote, Result, Row, backend::Backend, pg_preferences, portable, session::Session};
 use crate::{configuration::Server, janus_catalog::tls};
 use std::time::Duration;
 
+/// Start background synchronization with each known peer.
 pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::JoinSet<()>) -> Result<()> {
 	for (name, addr) in &cfg.replicas {
 		let peer = Remote {
@@ -43,13 +41,19 @@ async fn pull(peer: &Remote, store: &Backend) -> Result<()> {
 			return Ok(());
 		}
 		let permit = store.permits.try_acquire()?;
-		let db = store.open().await?;
 		for row in &rows {
-			if row.device <= after {
+			if row.device <= after || row.revision < 1 || row.device.len() != 64 || !row.layout.valid() {
 				return Err("invalid replication order".into());
 			}
-			merge(&db, row).await?;
 			after.clone_from(&row.device);
+		}
+		match store.open().await? {
+			Session::Portable(mut db) => portable::preferences::merge(&mut db, &rows).await?,
+			Session::Postgres(db) => {
+				for row in &rows {
+					pg_preferences::merge(&db, row).await?
+				}
+			}
 		}
 		drop(permit);
 		if rows.len() < 64 {

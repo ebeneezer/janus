@@ -1,0 +1,42 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{adapters}{15 \quad / \quad ADMINISTRATION}{Set up MariaDB or SQLite}
+\sub{MariaDB}
+Choose two unused database names. Use lowercase letters, digits and
+underscores. Restrict a single login to the Janus host and these two databases.
+Set a unique password in the database service and store it as \texttt{database}
+in the server identity. With the login in place, grant rights before starting Janus.
+{\small\begin{verbatim}
+GRANT ALL ON alphaindex.* TO 'janus_alpha'@'192.0.2.10';
+GRANT ALL ON alphastate.* TO 'janus_alpha'@'192.0.2.10';
+\end{verbatim}}
+Set the following fields on the server. For TCP use a DNS name whose
+certificate is trusted by the server OS. For a local connection, set
+\texttt{host} to the full socket filename instead.
+{\small\begin{verbatim}
+[database]
+backend = "mariadb"
+host = "db.example.org"
+port = 3306
+user = "janus_alpha"
+catalog = "alphaindex"
+state = "alphastate"
+\end{verbatim}}
+\sub{SQLite}
+Use a private local disk and a directory owned by the daemon with mode 0700.
+Keep it outside Borg repositories and cache directories. Choose this option for
+a single server with light write traffic. Indexing and task updates share a
+single writer. The daemon creates a private file for both stores.
+{\small\begin{verbatim}
+[database]
+backend = "sqlite"
+catalog = "/etc/janusd.d/store/alpha.sqlite3"
+\end{verbatim}}
+No database service or password is required. Allow space for the temporary
+rollback journal. Leave recovery files in place after a crash.
+To approve this target for the dialog on \hyperlink{database}{page 15},
+add the following line to the current \texttt{[database]} section first.
+{\small\begin{verbatim}
+trusted_endpoints = ["sqlite:/etc/janusd.d/store/alpha.sqlite3"]
+\end{verbatim}}
+\hint{Switching adapters leaves the old data in place. A fresh catalog can be
+reindexed. Saved tasks and preferences stay with the original database.}

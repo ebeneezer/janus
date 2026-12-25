@@ -17,7 +17,11 @@ mod members;
 mod mutate;
 pub(crate) mod notice;
 mod options;
+mod pg_preferences;
+mod portable;
 mod preferences;
+mod session;
+pub(crate) use portable::{STATE_DDL, portable_idle};
 mod replication;
 mod routes;
 mod run;
@@ -43,8 +47,12 @@ mod links;
 mod metrics;
 mod wire_stream;
 pub(crate) use links::Hub;
+/// Whether any saved task on this server still references the repository.
 pub(crate) async fn referenced(cfg: &crate::configuration::Server, name: &str) -> Result<bool> {
-	let db = backend::Backend::new(cfg)?.open().await?;
+	if cfg.database.portable() {
+		return portable::referenced(cfg, name).await;
+	}
+	let db = backend::Backend::new(cfg)?.postgres().await?;
 	Ok(db
 		.query_one(
 			"SELECT EXISTS(SELECT 1 FROM hive.definition WHERE server=$1 AND

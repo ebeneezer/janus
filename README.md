@@ -18,7 +18,7 @@ filters, multi-repository selections, drafts and task definitions use
 server-side storage. The client can schedule and run concurrent restores from
 a Borg 1.4 server. A new run replaces regular files at the selected target.
 Borg 1.4 and 2.0.0b25 servers can [index in the background](packaging/systemd/indexer.md)
-with PostgreSQL. [Server settings and logging](packaging/systemd/configuration.md)
+with PostgreSQL, MariaDB or SQLite. [Server settings and logging](packaging/systemd/configuration.md)
 can be adjusted while the daemon runs. See [backup support and limits](packaging/systemd/backup.md).
 See [restore setup and current limits](packaging/systemd/restore.md). See the [device settings decision](docs/decisions/0003-client-state.md)
 and [signed Linux updates](packaging/update/README.md).
@@ -29,7 +29,7 @@ and [signed Linux updates](packaging/update/README.md).
   version-specific binary reader. Keep the Borg CLI for operational tasks
   and explicit compatibility paths.
 - Expose a normalized relational catalog through one typed Rust interface.
-  PostgreSQL is the reference adapter. Other SQL engines can provide their own bulk loaders.
+  Select one adapter for catalog and state. PostgreSQL uses COPY. MariaDB and SQLite share bound batch inserts.
 - Reconcile the complete archive inventory. Read only missing or replaced
   archives, and publish a consistent generation atomically. Preserve every
   occurrence, including unchanged files, without copying file contents.

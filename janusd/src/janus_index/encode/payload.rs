@@ -9,20 +9,11 @@ impl Writer {
 		let p = advance(&mut self.id.payload)?;
 		let (mut total, mut compressed) = (0i64, 0i64);
 		for (j, c) in list.iter().enumerate() {
-			let [digest, x, rest @ ..] = c.as_array().ok_or("bad extent")?.as_slice() else {
-				return Err("bad extent".into());
-			};
-			let size = i32::try_from(x.as_u64().ok_or("bad size")?)?;
-			let stored = match (self.modern, rest) {
-				(true, []) => None,
-				(false, [y]) => Some(i32::try_from(y.as_u64().ok_or("bad size")?)?),
-				_ => return Err("bad extent".into()),
-			};
+			let (h, size, stored) = extent(c, self.modern)?;
 			total += i64::from(size);
 			if let Some(n) = stored {
 				compressed += i64::from(n);
 			}
-			let h: [u8; 32] = digest.as_slice().ok_or("bad chunk")?.try_into()?;
 			let key = (h, size, stored);
 			let chunk = if let Some(id) = self.chunks.get(&key) {
 				*id
@@ -49,4 +40,18 @@ impl Writer {
 		])?;
 		Ok(Some(p))
 	}
+}
+
+/// Validate a chunk reference against the local Borg series.
+pub(in crate::janus_index) fn extent(c: &Value, modern: bool) -> Result<super::Chunk> {
+	let [digest, x, rest @ ..] = c.as_array().ok_or("bad extent")?.as_slice() else {
+		return Err("bad extent".into());
+	};
+	let size = i32::try_from(x.as_u64().ok_or("bad size")?)?;
+	let stored = match (modern, rest) {
+		(true, []) => None,
+		(false, [y]) => Some(i32::try_from(y.as_u64().ok_or("bad size")?)?),
+		_ => return Err("bad extent".into()),
+	};
+	Ok((digest.as_slice().ok_or("bad chunk")?.try_into()?, size, stored))
 }

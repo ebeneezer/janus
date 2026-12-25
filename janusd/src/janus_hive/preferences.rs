@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Call, Result, Value, backend::decode, json};
+use super::{Call, Result, Value, json, pg_preferences::decode};
 use tokio_postgres::Client;
 
+/// Read or write PostgreSQL device preferences.
 pub(super) async fn handle(db: &Client, host: &str, id: &str, op: Call) -> Result<Value> {
 	let rows = match op {
 		Call::Replicate { after } => {

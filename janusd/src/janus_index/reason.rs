@@ -4,7 +4,7 @@ pub(super) fn code(e: &crate::BoxError) -> &'static str {
 	if e.is::<tokio::time::error::Elapsed>() {
 		return "timeout";
 	}
-	if e.is::<tokio_postgres::Error>() {
+	if e.is::<tokio_postgres::Error>() || e.is::<sqlx::Error>() {
 		return "database";
 	}
 	if e.is::<std::io::Error>() {

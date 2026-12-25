@@ -109,13 +109,13 @@ appears unavailable. There is no fallback to periodic status requests.
 
 ## Database backend
 
-Dedicate a database backend to Janus. Each server uses a single login for
-catalog reads, indexing and state. Keep separate database names and a
-different account for every server. Clients have no SQL credentials.
+Dedicate a database backend to Janus. Select one adapter for catalog reads,
+indexing and task state. For a database service, reserve one login and unique
+database names per server. Clients have no SQL credentials.
 
 ### PostgreSQL adapter
 
-PostgreSQL is the first available adapter. Create a login with LOGIN and
+Create a login with LOGIN and
 CREATEDB, for example `CREATE ROLE janus_alpha LOGIN CREATEDB`. Set the
 password interactively with `\password janus_alpha` in psql and supply it
 in the server identity as `database`. Keep superuser, replication, role
@@ -153,3 +153,27 @@ individually. Never reassign all objects of a cluster administrator. Update
 the identity and TOML together before starting the new binary. Verify catalog
 access, task history and indexing. Retire the former Janus roles only after
 checking their remaining dependencies. There is no multi-login fallback.
+
+### MariaDB adapter
+
+Set `backend = "mariadb"`, `port = 3306`, `host`, `user`, `catalog` and
+`state`. Grant the server login ALL on its two distinct databases only.
+Use lowercase ASCII letters and digits in names. If you use underscores,
+escape them in GRANT patterns. Janus creates the databases and InnoDB tables.
+Use an absolute Unix socket filename or a hostname with a certificate trusted
+by the local operating system. TCP requires certificate and hostname verification
+and the password in the existing `database` credential.
+
+### SQLite adapter
+
+Set `backend = "sqlite"` and `catalog = "/etc/janusd.d/store/alpha.sqlite3"`.
+Leave host, login and state fields empty. Use a dedicated local directory
+owned by janusd with mode 0700. Keep it separate from repository and cache paths.
+Janus creates one file with mode 0600. Allow space for the temporary rollback
+journal. Leave it intact after an interrupted write. Use a database service for
+busy installations, where indexing may otherwise delay task updates.
+
+To switch through the dialog, first include the exact `sqlite:/absolute/path.sqlite3`
+or `host:port` in `trusted_endpoints` on the server. Switching adapters does
+not transfer data. Reindex existing repositories on the new target and keep
+the original backend until you have verified the new catalog and tasks.

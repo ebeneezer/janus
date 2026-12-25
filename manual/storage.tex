@@ -1,18 +1,11 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and a database}
-\ui{We recommend a dedicated database backend for Janus.} Give each Janus server
-one login. Clients need none. The \texttt{janusd} process controls
-all databases, schemas and tables for its Janus server. The current adapter requires
-server-wide permission to create additional databases.
+\ui{We recommend a dedicated database backend for Janus.} Select one backend per server for catalog queries, indexing and task state. Clients need no database login.
 \sub{Choose the backend}
-Select one backend for all connections on a server. Follow the adapter guide on
-\hyperlink{database}{page~15} to create the
-login and set its password. On first start,
-\texttt{janusd} creates missing catalog and state databases and sets up
-their schemas and tables. Give each server unique names.
-\hint{The current adapter uses an unencrypted connection. Use a protected private network
-or a local socket.}
-\sub{Example configuration for the current adapter}
+For a database service, give each Janus server one login and unique database names. For embedded storage, reserve a private local directory. See the setup instructions on \hyperlink{database}{pages 15} and \hyperlink{adapters}{16}.
+On first start, \texttt{janusd} creates missing databases and tables. It manages these objects throughout their lifetime.
+\sub{Example configuration with PostgreSQL}
+Use a protected network or local socket for this adapter. Its connection is unencrypted.
 Adapt \texttt{/etc/janusd.d/server.toml}. Keep existing paths and full
 64-character Borg IDs. Omit both \texttt{projects} lines on an empty server.
 {\small\begin{verbatim}

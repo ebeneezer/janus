@@ -28,12 +28,12 @@ pub(super) async fn commit(file: &File, text: &str, next: Server) -> Result<Valu
 	let gate = timeout(Duration::from_secs(1), database::CHANGE.write())
 		.await
 		.map_err(|_| "Task settings busy. Retry.")?;
-	if !old.database.state.is_empty() {
+	if old.database.backend.is_some() {
 		idle(old).await?;
 	}
 	database::setup(&next.database)
 		.await
-		.map_err(|_| "Check database login, CREATEDB, ownership and schemas.")?;
+		.map_err(|_| "Check database access, creation rights and schemas.")?;
 	idle(&next).await?;
 	check(&next).await?;
 	let result = install(file, text, next).await;

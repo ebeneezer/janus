@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Value};
-pub(super) struct Fields(pub Vec<(Value, Value)>);
+pub(in crate::janus_index) struct Fields(pub Vec<(Value, Value)>);
 impl Fields {
 	pub fn take(&mut self, name: &str) -> Value {
 		self
