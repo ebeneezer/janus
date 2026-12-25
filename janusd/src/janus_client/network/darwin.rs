@@ -27,11 +27,13 @@ pub(super) fn listeners(mut port: u16, names: &[String]) -> io::Result<Vec<TcpLi
 		let addresses: BTreeSet<_> = getifaddrs()?
 			.filter(|a| a.interface_name == *name)
 			.filter_map(|a| {
+				let local = a.flags.contains(nix::net::if_::InterfaceFlags::IFF_LOOPBACK);
 				let s = a.address?;
 				s.as_sockaddr_in()
 					.copied()
 					.map(SocketAddr::from)
 					.or_else(|| s.as_sockaddr_in6().copied().map(SocketAddr::from))
+					.filter(|addr| !local || addr.ip().is_loopback())
 			})
 			.filter(|a| !a.ip().is_unspecified() && !a.ip().is_multicast())
 			.collect();

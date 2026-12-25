@@ -55,6 +55,7 @@ async fn fixed_bind_wins_and_conflicting_settings_fail_closed() {
 async fn darwin_loopback_only() {
 	use super::bind::devices;
 	let sockets = devices(0, &["lo0".into()]).unwrap();
+	assert!(sockets.len() >= 2);
 	let port = sockets[0].local_addr().unwrap().port();
 	for s in sockets {
 		let a = s.local_addr().unwrap();
