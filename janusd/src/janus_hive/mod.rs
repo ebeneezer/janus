@@ -17,6 +17,8 @@ mod members;
 mod mutate;
 pub(crate) mod notice;
 mod options;
+mod pending;
+pub(crate) use pending::recover;
 mod pg_preferences;
 mod portable;
 mod preferences;

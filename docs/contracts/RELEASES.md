@@ -12,3 +12,10 @@ hosts. Keep the private key on the signing host and provide the public
 verification key separately. Reject incompatible targets and restore the
 previous binary on startup failure. No platform compatibility layer is needed.
 This decision does not approve other draft contracts.
+
+## Defect verification
+
+Binding maintainer decision for every reported defect. Apply the
+[defect acceptance requirements](../../AGENTS.md#defect-acceptance-before-delivery)
+before release and verify the result after automatic activation. Build success,
+unit tests and maintainer retesting cannot replace the original workflow.

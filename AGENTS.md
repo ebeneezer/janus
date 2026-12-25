@@ -72,3 +72,30 @@ Require zero warnings for every build. Keep warning denial enabled in both Cargo
 - The maintainer is an experienced software engineer with multiple academic degrees in computer science and 45 years of programming experience across C, C++, Swift, Pascal, BASIC, assembly, and other languages. Omit trivial explanations and ask only substantive questions.
 - Code-tranche approvals also authorize corrective changes within that tranche (transitively); do not request separate approval for in-scope corrections.
 - The AI acts as the maintainer's advisor: explicitly identify risks and warnings, and offer relevant improvement recommendations instead of merely agreeing or implementing silently. Again: Distanced polite style is used.
+
+## Defect acceptance before delivery
+
+This is a binding maintainer decision for every reported defect, across all
+components and platforms. The implementing agent owns verification. Never
+delegate reproduction, regression testing or release acceptance to the maintainer.
+
+- Before changing code, capture the observed behavior and expected result.
+  Reproduce the failure on the affected version in isolation, preserving
+  relevant saved data, permissions, configuration and lifecycle events.
+- Fix the owner of the failed transition. Add an automated regression test
+  that exposes the original defect and passes with the correction. Cover
+  ordinary variants, negative cases and affected neighboring workflows.
+- Replay the original user workflow through the real public interface and
+  verify its final observable effect. For persisted state, test upgrade from
+  the failing record and repeat the restart. Verify both the expected change
+  and the absence of duplicate or unintended effects. A clean installation
+  or a successful save alone cannot establish this.
+- Exercise the release candidates on all affected supported targets before
+  publication. Keep the test independent of manual workarounds. Never
+  substitute a manual command for the automation under test. Use disposable
+  environments for destructive scenarios. Preserve live data and authorization
+  boundaries.
+- Record the failing and passing evidence, scope and exclusions. An unresolved
+  reproduction or failed required check blocks release. After automatic
+  distribution, verify the installed versions and the affected workflow.
+  Investigate failures and retest independently before reporting completion.

@@ -10,25 +10,24 @@ pub(super) async fn save(
 	id: &str,
 	mut header: Value,
 	body: Value,
-	mode: (Option<i64>, bool),
+	rev: Option<i64>,
 ) -> Result<Value> {
-	let (rev, activate) = mode;
 	let changed = if let Some(r) = rev {
 		header["revision"] = json!(r.checked_add(1).ok_or("revision overflow")?);
 		db.execute(
 			"UPDATE hive.definition SET header=$4,body=$5
  WHERE server=$1 AND device=$2 AND id=$3 AND header#>>'{run,state}' IS DISTINCT FROM 'running'
  AND COALESCE((header->>'revision')::bigint,0)=$6
- AND (NOT $7 OR (header->>'kind'=$4::jsonb->>'kind' AND NOT COALESCE((header->>'disabled')::bool,false)))",
-			&[&host, &device, &id, &header, &body, &r, &activate],
+ AND header->>'kind'=$4::jsonb->>'kind'
+ AND COALESCE((header->>'disabled')::bool,false)=($4::jsonb->>'disabled')::bool",
+			&[&host, &device, &id, &header, &body, &r],
 		)
 		.await?
 	} else {
 		db.execute(
-			"INSERT INTO hive.definition AS d(server,device,id,header,body) VALUES($1,$2,$3,$4,$5)
- ON CONFLICT(server,device,id) DO UPDATE SET body=excluded.body,
- header=excluded.header || jsonb_build_object('revision',COALESCE((d.header->>'revision')::bigint,0)+1) WHERE NOT $6 AND d.header#>>'{run,state}' IS DISTINCT FROM 'running'",
-			&[&host, &device, &id, &header, &body,&activate],
+			"INSERT INTO hive.definition(server,device,id,header,body) VALUES($1,$2,$3,$4,$5)
+ ON CONFLICT(server,device,id) DO NOTHING",
+			&[&host, &device, &id, &header, &body],
 		)
 		.await?
 	};

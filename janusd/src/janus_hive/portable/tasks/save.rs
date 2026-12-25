@@ -9,13 +9,12 @@ impl Key<'_> {
 		mut header: Value,
 		body: Value,
 		rev: Option<i64>,
-		activate: bool,
 	) -> Result<Value> {
 		let mut tx = write(db).await?;
 		let old = self.header(&mut tx).await?;
 		if old["run"]["state"] == "running"
 			|| rev.is_some_and(|v| old["revision"] != v)
-			|| activate && !old.is_null() && (rev.is_none() || old["disabled"] == true || old["kind"] != header["kind"])
+			|| !old.is_null() && (rev.is_none() || old["disabled"] != header["disabled"] || old["kind"] != header["kind"])
 		{
 			return Ok(json!(false));
 		}

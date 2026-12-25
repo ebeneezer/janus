@@ -44,7 +44,7 @@ pub(super) async fn save(
 	}
 	s.server = Some(task.server.clone());
 	let revision = s.revision;
-	let activate = s.activate;
+	let activate = super::changes::activation(&task, revision, s.activate);
 	send(
 		h,
 		s,

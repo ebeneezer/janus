@@ -35,6 +35,9 @@ pub(crate) async fn prepare(old: Option<&Server>, c: &Server) -> Result<()> {
 	crate::janus_runtime::check(c)?;
 	if old.is_none_or(|v| v.database != c.database) {
 		setup(&c.database).await?;
+		if c.database.backend.is_some() {
+			crate::janus_hive::recover(c).await?;
+		}
 	}
 	Ok(())
 }

@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{tasks}{08 \quad / \quad TASKS}{Restore and monitor a task}
-\pic{destination}{\linewidth}{\activitypanels{.245}\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.124}{.191}{4}}
+\pic{destination}{\linewidth}{\pin{.852}{.58}{1}\pin{.585}{.475}{2}\pin{.83}{.366}{3}\pin{.111}{.205}{4}}
 \step{1}{Enter an absolute path or choose \ui{Browse}. For a first test, use an empty,
 writable folder inside the allowed restore roots. Allow space for staging and existing files.}
 \step{2}{Set the first run. Check any dates, times or cron expression under \ui{Repeat}.}
@@ -17,7 +17,8 @@ Both apply the new \ui{Repeat} settings. \ui{Save changes} keeps a disabled task
 ETA uses remaining bytes and average transfer speed. It excludes final saving time.
 A dash means no estimate is available.
 
-Keep the client service running. The browser can close. Overlapping restore targets
-wait for each other. Stopping cannot interrupt final publication. A failed restore
-may leave a partial tree. Check interrupted jobs after a restart and compare a restored
-sample before relying on it.
+Keep the client running. You can close the browser. On upgrade the server schedules
+enabled backup edits that lost their first run. Due backups can start immediately.
+It never infers a restore request. Reload open tabs before editing.
+Overlapping restores wait. Final publication cannot be stopped. Check for partial
+files after a failure and verify a restored sample.

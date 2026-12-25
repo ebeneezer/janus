@@ -21,6 +21,7 @@ pub(super) async fn check(s: &Backend, c: &Server) -> Result<()> {
 	assert!(referenced(c, "east").await?);
 	assert!(referenced(c, "west").await?);
 	assert!(list(s).await?[0]["run"].is_null());
+	assert!(call(s, restore(Some(1), false, None)).await.is_err());
 	assert_eq!(call(s, save(s, Some(1), true)).await?, false);
 	let at = 4_102_444_800_000;
 	assert_eq!(call(s, restore(Some(1), true, Some(at))).await?, true);

@@ -20,7 +20,10 @@ pub(super) fn check(a: &Node) {
 		assert_eq!(rows.as_array().unwrap().len(), 1);
 		assert_eq!(rows[0]["calendar"], rule);
 		assert_eq!(rows[0]["interval_minutes"], task["interval_minutes"]);
+		a.expect("PUT", &path, &task, 409);
+		a.expect("DELETE", &path, &V::Null, 204);
 	}
+	a.put(&path, &task);
 	let mut bad = task.clone();
 	bad["interval_minutes"] = json!(30);
 	a.expect("PUT", &path, &bad, 400);
@@ -32,7 +35,7 @@ pub(super) fn check(a: &Node) {
 	// No destination is configured. Only an actual run can report that failure.
 	task["action"]["paths"] = json!(["/janus-test-missing"]);
 	a.put(&path, &task);
-	let edit = |r| format!("{path}?server=one&revision={r}&activate=true");
+	let edit = |r| format!("{path}?server=one&revision={r}");
 	let now = || UNIX_EPOCH.elapsed().unwrap().as_millis();
 	for (r, due) in [(1, Some(now() + 1200)), (2, None)] {
 		task["start_ms"] = json!(due);

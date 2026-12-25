@@ -55,3 +55,9 @@ With both sockets configured, run `cargo test --locked --test linux -- --ignored
 innodb::switch_and_reconnect` to change adapters through a real client and
 server. Check restart and rejection of a mismatched server. Discard both
 disposable instances after the tests.
+
+For each native release candidate, set `JANUS_TEST_BINARY` to its absolute
+executable path and run the profile, size and adapter restart tests against
+that file. The adapter tests require the sqlite3 CLI. The upgrade case migrates saved
+definitions, checks immediate and future runs, and counts runner claims
+across two restarts. The isolated destination is intentionally absent.

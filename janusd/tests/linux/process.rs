@@ -12,7 +12,8 @@ impl Drop for Node {
 }
 impl Lab {
 	pub(super) fn daemon(&self, who: &str, cfg: &str) -> Command {
-		let mut c = self.cmd(BIN);
+		let candidate = std::env::var("JANUS_TEST_BINARY");
+		let mut c = self.cmd(candidate.as_deref().unwrap_or(BIN));
 		c.env("JANUSD_CONFIG", self.p(cfg))
 			.env("CREDENTIALS_DIRECTORY", self.p(who));
 		c
