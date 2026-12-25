@@ -26,9 +26,11 @@ and explain its consequences.
 ## Development host
 
 Develop, build, lint and test Janus on Linux on Janus-Dev, the Proxmox LXC.
-Use `ssh janus-dev` and work in `/home/idoc/Developer/Janus`. Use the Mac only
-as a control terminal. All macOS development, builds, tests and Clippy runs
-are suspended until Dr. Raus explicitly authorizes their resumption.
+Use `ssh janus-dev` and work in `/home/idoc/Developer/Janus`. Keep the local Mac
+as a control terminal. The macOS development build runs exclusively on
+GitHub-hosted macOS runners for Apple Silicon and Intel. Check both native
+jobs and the loopback startup probe. Keep their test artifacts separate
+from signed Linux releases and automatic Hive updates.
 
 ## Performance tests
 

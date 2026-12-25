@@ -9,6 +9,8 @@ use tokio_util::sync::CancellationToken;
 mod api;
 mod bind;
 mod change;
+#[cfg(target_os = "macos")]
+mod darwin;
 mod serve;
 #[cfg(test)]
 mod tests;

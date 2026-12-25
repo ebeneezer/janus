@@ -60,6 +60,16 @@ authenticated peers and loads settings over the same connection. No local
 client database is opened. Both profiles expose health and telemetry.
 See the [installation and troubleshooting guide](packaging/systemd/README.md).
 
+## Experimental macOS builds
+
+The [macOS workflow](.github/workflows/macos.yml) on `janus/macos` builds
+the embedded web UI and Rust binary natively for Apple Silicon and Intel.
+Each job runs Clippy, the workspace tests and a local HTTP check on
+`lo0`. Download the matching artifact from a successful run. Extract
+`janusd.tar.gz` and use `./janusd --client --bind 127.0.0.1:8420` for
+a local trial. The binaries have no Developer ID signature or notarization.
+Automatic package updates remain Linux-only.
+
 ## Task activity
 
 The [Neurons icon](assets/janus%20neurons.webp) in the upper left animates while a backup or restore runs on the focused server. The web client generates the pulses locally. Reduced motion keeps the logo still. **Repo Busy** indicates that another Janus backup holds the repository. Transfer rates and ETA exclude the wait.

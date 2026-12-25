@@ -3,6 +3,10 @@ use super::{SocketAddr, Ui};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
+#[cfg(target_os = "macos")]
+pub(super) use super::darwin::names;
+
+#[cfg(not(target_os = "macos"))]
 /// The client service permits Internet sockets but does not need a netlink socket.
 pub(super) fn names() -> Result<BTreeSet<String>, &'static str> {
 	let data = std::fs::read_to_string("/proc/net/dev").map_err(|_| "Cannot read network interfaces.")?;
@@ -28,7 +32,7 @@ impl Ui {
 				selected.push("tailscale0".to_owned());
 			} else if let Some(a) = self.bind.as_deref().and_then(|b| b.parse::<SocketAddr>().ok()) {
 				if a.ip().is_loopback() {
-					selected.push("lo".to_owned());
+					selected.push(if cfg!(target_os = "macos") { "lo0" } else { "lo" }.to_owned());
 				} else if !a.ip().is_unspecified() {
 					selected.push(a.ip().to_string());
 				}

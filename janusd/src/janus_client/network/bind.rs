@@ -20,7 +20,7 @@ pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<TcpLis
 		TcpSocket::new_v4()?
 	} else {
 		let s = TcpSocket::new_v6()?;
-		rustix::net::sockopt::set_ipv6_v6only(&s, false)?;
+		rustix::net::sockopt::set_ipv6_v6only(&s, cfg!(target_os = "macos") && nic.is_some())?;
 		s
 	};
 	socket.set_reuseaddr(true)?;
@@ -32,7 +32,9 @@ pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<TcpLis
 		}
 		#[cfg(target_os = "linux")]
 		socket.bind_device(Some(name.as_bytes()))?;
-		#[cfg(not(target_os = "linux"))]
+		#[cfg(target_os = "macos")]
+		super::darwin::pin(&socket, name, addr)?;
+		#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 		return Err(std::io::Error::other(format!("Cannot bind interface {name}")));
 	}
 	socket.bind(addr)?;
@@ -47,5 +49,10 @@ pub(super) fn devices(port: u16, names: &[String]) -> std::io::Result<Vec<TcpLis
 	if names.is_empty() {
 		return Ok(vec![one(addr, None)?]);
 	}
+	#[cfg(target_os = "macos")]
+	{
+		super::darwin::listeners(port, names)
+	}
+	#[cfg(not(target_os = "macos"))]
 	names.iter().map(|n| one(addr, Some(n))).collect()
 }

@@ -3,7 +3,6 @@ name: janusd macOS
 on:
   push:
     branches: [janus/macos]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
+          - runner: macos-15
             arch: arm64
           - runner: macos-26-intel
             arch: x86_64
@@ -36,7 +35,6 @@ jobs:
           test "$(uname -m)" = "${{ matrix.arch }}"
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
-          rustc -Vv
           cd web
           npm ci
           npm run build
@@ -48,9 +46,14 @@ jobs:
           cargo build --release --bin janusd --locked
           cd target/release
           file janusd
-          ./janusd --help
+          export JANUSD_CONFIG="$RUNNER_TEMP/client.toml"
+          echo 'web_interfaces = ["lo0"]' > "$JANUSD_CONFIG"
+          ./janusd --client &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl -fsS --retry 4 --retry-connrefused 127.0.0.1:8420/api/client/interfaces | jq -e '.selected==["lo0"]'
           tar -czf janusd.tar.gz janusd
-          shasum -a 256 janusd janusd.tar.gz
+          shasum -a 256 janusd
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: janusd-macos-${{ matrix.arch }}

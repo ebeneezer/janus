@@ -2,9 +2,9 @@
 \thispagestyle{empty}\hypertarget{start}{}
 \pdfbookmark[0]{Janus User Manual}{guide}
 {\centering
-\includegraphics[width=74mm]{../assets/janus repo logo.png}\par
+\includegraphics[width=68mm]{../assets/janus repo logo.png}\par
 {\fontsize{24}{28}\selectfont\bfseries\color{jade}User Manual\par}
-Version \JanusVersion{} \quad / \quad Pre-alpha \quad / \quad Linux\par}
+Version \JanusVersion{} \quad / \quad Pre-alpha \quad / \quad Linux and macOS preview\par}
 \vspace{3mm}
 Start with a small folder. Back it up, find another version, then restore it
 to an empty directory. Only use real data after you have checked the result.
@@ -25,6 +25,5 @@ to an empty directory. Only use real data after you have checked the result.
 \entry{packages}{13}{Download, verify and update Janus}
 \entry{pairing}{14}{Add a server to an existing Hive}
 \vfill
-\hint{Already have an invitation? Go to \hyperlink{join}{page 5}.
-Screens show the Janus interface with simulated test data. Orange numbers
-refer to the numbered steps. Examples use fictitious hosts.}
+\hint{Screens use simulated data. Orange numbers refer to the steps.\par
+\textbf{macOS preview.} The \href{https://github.com/ebeneezer/janus/actions/workflows/macos.yml}{Apple Silicon and Intel builds} lack Developer ID signing, notarization and auto-updates. For local tests run \texttt{./janusd -{}-client -{}-bind 127.0.0.1:8420}.}

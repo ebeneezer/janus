@@ -46,5 +46,20 @@ async fn fixed_bind_wins_and_conflicting_settings_fail_closed() {
 	assert!(Ui::prepare(&cfg, None).await.is_err());
 	let ui = Ui::prepare(&cfg, cfg.bind.clone()).await.unwrap();
 	assert!(ui.fixed);
-	assert_eq!(ui.view(&Default::default())["selected"], json!(["lo"]));
+	let lo = if cfg!(target_os = "macos") { "lo0" } else { "lo" };
+	assert_eq!(ui.view(&Default::default())["selected"], json!([lo]));
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn darwin_loopback_only() {
+	use super::bind::devices;
+	let sockets = devices(0, &["lo0".into()]).unwrap();
+	let port = sockets[0].local_addr().unwrap().port();
+	for s in sockets {
+		let a = s.local_addr().unwrap();
+		assert!(a.ip().is_loopback());
+		assert_eq!(a.port(), port);
+	}
+	assert!(devices(0, &["invalid-nic".into()]).is_err());
 }
