@@ -23,6 +23,8 @@ mod session;
 mod photo;
 
 #[cfg(test)]
+mod invitation;
+#[cfg(test)]
 mod preview;
 
 #[cfg(not(any(test, target_os = "ios")))]
