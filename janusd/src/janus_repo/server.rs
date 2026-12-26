@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Named roots of the backup forest.
+//! Named servers in the Hive.
 
 use serde::{Deserialize, Serialize};
 

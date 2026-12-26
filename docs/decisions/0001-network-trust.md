@@ -11,7 +11,7 @@ different access rights are required.
 ## Consequences
 
 - Enroll a device once. Verify membership automatically in the background.
-  Navigating the forest, switching servers, accessing configuration and
+  Navigating the Hive, switching servers, accessing configuration and
   starting jobs never trigger another Janus sign-in or permission prompt.
 - All members have equal application rights. There are no user, group,
   administrator, per-server, per-repository or per-item access levels.
