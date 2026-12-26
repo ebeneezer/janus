@@ -29,14 +29,20 @@ fn main() -> Result<()> {
 	let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().ok_or("no root")?;
 	manual::check(repo, Some(code))?;
 	let xml = repo.join("android");
-	fs::create_dir_all(d.join("res/drawable"))?;
-	fs::create_dir_all(d.join("res/xml"))?;
+	fs::create_dir_all(d.join("res/drawable-nodpi"))?;
 	fs::copy(
 		repo.join("docs/assets/janus-app-icon-256.png"),
-		d.join("res/drawable/janus.png"),
+		d.join("res/drawable-nodpi/janus.png"),
 	)?;
-	fs::copy(xml.join("res/xml/network.xml"), d.join("res/xml/network.xml"))?;
-	fs::copy(xml.join("AndroidManifest.xml"), d.join("AndroidManifest.xml"))?;
+	for resource in [
+		"AndroidManifest.xml",
+		"res/xml/network.xml",
+		"res/mipmap-anydpi-v26/janus.xml",
+	] {
+		let target = d.join(resource);
+		fs::create_dir_all(target.parent().ok_or("invalid resource path")?)?;
+		fs::copy(xml.join(resource), target)?;
+	}
 	let lib = "lib/arm64-v8a/libjanus_android.so";
 	fs::create_dir_all(d.join("lib/arm64-v8a"))?;
 	fs::copy(

@@ -1,15 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
- import {encode} from 'uqr'
- let {ticket}:{ticket:string}=$props()
- let status=$state('')
- let qr=$derived.by(()=>{
-  try{
-   const {size,data}=encode(ticket,{border:4,ecc:'M'})
-   const path=data.map((row,y)=>row.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')
-   return {size,path}
-  }catch{return null}
- })
+ import InviteSymbol from "./InviteSymbol.svelte"
+ let {ticket,remaining,fraction}:{ticket:string,remaining:number,fraction:number}=$props()
+ let status=$state("")
+ const pad=(n:number)=>String(n).padStart(2,"0")
  async function copy(){
   try{
    if(navigator.clipboard)await navigator.clipboard.writeText(ticket)
@@ -30,23 +24,15 @@
   }catch{status='Clipboard unavailable'}
  }
 </script>
-{#if qr}
- <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${qr.size} ${qr.size}`}
-  role="img" aria-label="Invitation QR code" shape-rendering="crispEdges">
-  <rect width="100%" height="100%" fill="white"/>
-  <path fill="black" d={qr.path}/>
- </svg>
-{:else}
- <p role="alert">Could not create the QR code.</p>
-{/if}
+<InviteSymbol {ticket} {fraction}/>
 <div class="instructions">
- <strong>Single use · Valid for 10 minutes</strong>
- <span>In Janus on Android, tap <b>Photograph QR code</b>. Include the whole code and its white border.</span>
+ <strong>Single use · <span role="timer">{pad(Math.floor(remaining/60))}:{pad(remaining%60)} left</span></strong>
+ <span>In Janus on Android, tap <strong>Photograph QR code</strong>. Include the whole code and its white border.</span>
  <small>Membership grants full Hive access.</small>
  <button type="button" onclick={copy}>Copy for desktop</button>
  {#if status}<small role="status">{status}</small>{/if}
 </div>
 <style>
- svg{width:100%;max-width:320px;margin:auto;display:block;forced-color-adjust:none}
+ [role=timer]{font-variant-numeric:tabular-nums}
  .instructions{display:grid;gap:8px}
 </style>
