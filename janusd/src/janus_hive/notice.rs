@@ -39,7 +39,13 @@ pub(crate) fn activated(c: &crate::configuration::Server, old: Option<&crate::co
 			|| o.name != c.name
 			|| o.bind != c.bind
 	});
-	super::feed::publish(c, renew);
+	let reset = old.is_none_or(|o| {
+		o.revoked != c.revoked
+			|| o.replicas != c.replicas
+			|| o.replica_ca != c.replica_ca
+			|| c.replicas.keys().any(|k| c.members.get(k) != o.members.get(k))
+	});
+	super::feed::publish(c, renew, reset);
 	if renew {
 		SERVERS.send_modify(|v| *v += 1);
 	}

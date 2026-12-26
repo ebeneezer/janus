@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod confirm;
 mod invitations;
 mod reload;
 mod revoke;

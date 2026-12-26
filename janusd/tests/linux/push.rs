@@ -2,7 +2,8 @@
 //! Real clock, one open EventSource, no client polling.
 use super::*;
 use std::io::{BufRead, BufReader};
-fn stream(n: &Node, path: &str) -> impl Iterator<Item = V> {
+/// Read authenticated JSON events until the connection closes or the deadline expires.
+pub(super) fn stream(n: &Node, path: &str, seconds: u8) -> impl Iterator<Item = V> {
 	let mut c = n
 		.curl()
 		.args([
@@ -10,7 +11,7 @@ fn stream(n: &Node, path: &str) -> impl Iterator<Item = V> {
 			"--noproxy",
 			"*",
 			"-m",
-			"100",
+			&seconds.to_string(),
 			&format!("https://{}/api/client/{path}", n.addr),
 		])
 		.stdout(Stdio::piped())
@@ -29,11 +30,11 @@ fn passive_expiry() {
 	let l = Lab::database();
 	l.write(server::CONFIG, l.local());
 	let (one, a) = l.pair();
-	let mut events = stream(&a, "peers/events");
+	let mut events = stream(&a, "peers/events", 100);
 	let version = |v: &V| v["series"]["one"] == "1";
 	assert!(events.any(|v| version(&v)));
 	let addr = one.addr.clone();
-	let mut metrics = stream(&a, "metrics/one");
+	let mut metrics = stream(&a, "metrics/one", 100);
 	assert!(metrics.next().unwrap()["ping_ms"].is_number());
 	let now = Instant::now();
 	drop(one);

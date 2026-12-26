@@ -13,7 +13,7 @@ pub(super) fn start(cfg: &Server, db: Option<Arc<Backend>>, workers: &mut tokio:
 		workers.spawn(async move {
 			let mut after = 0;
 			loop {
-				if super::members::sync(&peer).await.is_err() {
+				if super::members::sync(&peer, &name).await.is_err() {
 					tracing::warn!("member sync deferred")
 				}
 				super::directory::observe(&peer, &name).await;

@@ -56,6 +56,7 @@ async fn follow(h: &Hub, name: &str, p: &Remote, refresh: &Notify, beat: &Notify
 		}
 		beat.notify_one();
 		h.prompts(name, frame.browsers);
+		h.exclusions(name, frame.exclusions);
 		h.report(name, frame.series, first && cfg!(target_os = "android"));
 		if first {
 			refresh.notify_one();
