@@ -16,4 +16,5 @@ The server looks for a fully qualified name matching its bound IP in \texttt{/et
 \stage{Local network}{Use the reachable local address. Tailscale and public DNS are optional.}
 \stage{Across the Internet}{Publish the server name in DNS and provide a direct path to the same TCP port, normally 8421. The network operator controls routing and any required port forwarding. Keep the web UI, database and Borg private.}
 \stage{Mobile clients}{Changing Wi-Fi or moving to mobile data preserves the enrolled certificate. A server without a reachable route remains offline. Other servers do not relay its files.}
-\hint{Update every server before relying on revocation. Removing a client closes its sessions on that server. Disconnected replicas apply the block after synchronization.}
+\input{exclude}
+\hint{Update every server. Excluding a client closes its sessions and cancels all unused invitations on that server. Other servers enforce the exclusion and cancel their invitations when they synchronize.}
