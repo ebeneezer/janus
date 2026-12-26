@@ -19,6 +19,7 @@ fn approval_across_servers() {
 	let two = l.start("two", "two/server.toml", b, false);
 	let alice = l.client("alice", "one", &one.addr);
 	let bob = l.client("bob", "two", &two.addr);
+	assert_eq!(alice.hive_ca(), bob.hive_ca());
 	until(10, || alice.get("client/peers/series")["one"].is_string());
 	for allow in [false, true] {
 		let jar = tempfile::NamedTempFile::new().unwrap();

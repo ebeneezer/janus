@@ -1,38 +1,61 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+use axum::Router;
+use control::Report;
 use tokio::{
-	sync::watch,
+	sync::{Notify, watch},
 	time::{Duration, sleep},
 };
+mod active;
+mod enroll;
+mod hive;
 mod source;
+use active::Running;
 
-/// Invalid TLS material disables only the UI. Keep scheduled work running.
-pub(in super::super) fn serve(addr: SocketAddr) -> Live {
+pub(in super::super) fn serve(addr: SocketAddr, app: Router, hub: crate::janus_hive::Hub) -> (Router, Live) {
 	let (tx, rx) = watch::channel(None);
-	let mut current = None;
-	refresh(addr, &mut current, &tx);
+	let (report, info) = watch::channel(Report::default());
+	let wake = Arc::new(Notify::new());
+	let app = control::attach(app, addr.port(), rx.clone(), info, wake.clone());
 	tokio::spawn(async move {
+		let mut running = Running {
+			hub: hub.clone(),
+			tx,
+			report,
+			current: None,
+		};
+		let mut changes = hub.revision.subscribe();
+		let mut delay = 60;
 		loop {
-			tokio::select! {_=tx.closed()=>break,_=sleep(Duration::from_secs(60))=>{}}
-			refresh(addr, &mut current, &tx);
+			let count = hub.names().len();
+			let result = source::select(addr, &mut running).await;
+			if let Err(msg) = result {
+				tracing::warn!(reason = msg, "Web certificate unavailable");
+				running.report.send_modify(|info| info.status = msg);
+				delay = if msg == hive::WAIT {
+					5
+				} else if msg == INVALID || msg == SAVE {
+					60
+				} else {
+					(delay * 2).min(3600)
+				};
+			} else {
+				delay = 60
+			}
+			tokio::select! {
+						_=running.tx.closed()=>break,
+						_=wake.notified()=>delay=60,
+			_=changes.wait_for(|_|hub.names().len()!=count)=>delay=60,
+						_=sleep(Duration::from_secs(delay))=>{}
+					  }
 		}
 	});
-	rx
+	(app, rx)
 }
 
-fn refresh(addr: SocketAddr, current: &mut Option<Certificate>, tx: &watch::Sender<Option<Endpoint>>) {
-	let managed = current.as_ref().is_some_and(|v| !v.local);
-	let next = source::select(addr, managed).and_then(|new| {
-		if Some(&new) != current.as_ref() {
-			let tls = new.load()?;
-			tx.send_replace(Some(tls));
-			*current = Some(new);
-		}
-		Ok(())
-	});
-	if next.is_err() {
-		tracing::error!(
-			"HTTPS identity unavailable. Check certificate permissions, SAN, trust chain, dates and key. Retrying in 60 s."
-		);
-	}
+fn now() -> i64 {
+	time::OffsetDateTime::now_utc().unix_timestamp()
 }
+type Check<T> = std::result::Result<T, &'static str>;
+const SAVE: &str = "Settings changed or could not be saved. Retrying.";
+const INVALID: &str = "Check certificate, name, key, permissions and trust chain.";

@@ -6,8 +6,24 @@ use tracing_subscriber::fmt::MakeWriter;
 
 pub(crate) struct Output(pub bool);
 pub(crate) struct Line(Option<u8>);
-static INSTALL: std::sync::LazyLock<bool> =
-	std::sync::LazyLock::new(|| std::env::args_os().nth(1).is_some_and(|s| s == "--create-hive"));
+static INSTALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
+	std::env::args_os().nth(1).is_some_and(|s| {
+		matches!(
+			s.to_str(),
+			Some(
+				"--create-hive"
+					| "--enroll-client"
+					| "--web-bootstrap"
+					| "--web-ca"
+					| "--web-certificate"
+					| "--issue-client"
+					| "--setup-client"
+					| "--web-code"
+					| "--recover-browser"
+			)
+		)
+	})
+});
 impl<'a> MakeWriter<'a> for Output {
 	type Writer = Line;
 	fn make_writer(&'a self) -> Line {

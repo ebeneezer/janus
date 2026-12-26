@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod bootstrap;
 mod display;
 
 pub(crate) async fn command() -> Option<Result<(), BoxError>> {
@@ -10,6 +11,9 @@ pub(crate) async fn command() -> Option<Result<(), BoxError>> {
 		"--web-certificate" => b'P',
 		"--issue-client" => b'I',
 		"--setup-client" => b'S',
+		"--enroll-client" => b'E',
+		"--web-ca" => b'A',
+		"--web-bootstrap" => b'B',
 		_ => return None,
 	};
 	Some(run(op, args.collect()).await)
@@ -21,7 +25,7 @@ async fn run(op: u8, args: Vec<String>) -> Result<(), BoxError> {
 			display::pipe(1)?;
 			it.next().ok_or("missing issuer")?
 		}
-		b'S' => display::read()?,
+		b'S' | b'E' => display::read(op)?,
 		_ => String::new(),
 	};
 	if op == b'C' || op == b'R' && !std::io::IsTerminal::is_terminal(&std::io::stdout()) {
@@ -54,5 +58,9 @@ async fn run(op: u8, args: Vec<String>) -> Result<(), BoxError> {
 	{
 		return Err("installer action refused".into());
 	}
-	display::show(op, &answer)
+	if op == b'B' {
+		bootstrap::page(&answer)
+	} else {
+		display::show(op, &answer)
+	}
 }

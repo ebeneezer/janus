@@ -11,6 +11,8 @@ pub(crate) struct Client {
 	pub tailscale: bool,
 	pub https: Option<super::network::https::Certificate>,
 	pub acme: Option<super::network::https::acme::Source>,
+	pub web_tls: Option<super::network::https::policy::Settings>,
+	pub tls_state: Option<super::network::https::policy::Record>,
 	pub web_interfaces: Option<Vec<String>>,
 	pub servers: List,
 	pub identity: Identity,

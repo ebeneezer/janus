@@ -28,6 +28,7 @@ fn private_link() {
 	assert_eq!(exchange(&mut n, &origin, "bad"), 410);
 	n.bytes("GET", "api/client", None, 401);
 	assert_eq!(exchange(&mut n, &origin, token), 204);
+	n.hive_ca();
 	assert_eq!(n.get("client/peers"), json!(["one"]));
 	assert_eq!(exchange(&mut n, &origin, token), 410);
 	assert!(!l.text(CONFIG).contains(token));

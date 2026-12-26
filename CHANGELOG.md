@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.67 · Browser certificates
+
+- A private Hive can issue and renew Linux web certificates without public DNS. Use the trusted offline installer page to download Janus-CA.cer once per browser trust store. Keep the issuing server identity and configuration together for recovery.
+- Client settings show the active certificate and renewal date. Choose Janus Hive, Let’s Encrypt, Tailscale, a custom ACME directory or existing certificate files. Browser approval no longer assumes a paired Android device.
+- See the [updated installation guide](manual/manual.pdf) before enrollment.
+
 ### 0.1.66 · Direct updates and HTTPS enrollment
 
 - Each Linux client and server downloads its own signed update from GitHub over HTTPS. No Git installation is required. Hive package forwarding, cached updates and the offline inbox are retired. Allow outbound HTTPS to `github.com` and `release-assets.githubusercontent.com`.

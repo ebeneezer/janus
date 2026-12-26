@@ -1,10 +1,18 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sub{Example for a managed private network}
-A site with its own certificate paths can provision these values in the Linux client's existing \texttt{/etc/janusd.toml}. Keep the rest of the file intact. Omit this section when the local ACME lineage is detected automatically.
-{\small\begin{verbatim}
-[acme]
-host = "client.example.org"
-fullchain = "/etc/site/tls/fullchain.pem"
-privkey = "/etc/site/tls/privkey.pem"
-\end{verbatim}}
-Use a dedicated key readable only by its owner and, if needed, a restricted service group. Point your internal DNS entry at the selected private interface. New installations listen on loopback until a network interface or address is selected.
+\sect{webtrust}{CLIENT SETTINGS}{Choose a certificate source}
+Open the top gear on Linux. Scroll to \ui{HTTPS \& Certificates} in \ui{Client settings}. Keep the web port private.
+
+\begin{minipage}[c]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{shots/https.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Read \ui{Active provider}, \ui{HTTPS URL}, expiry and the next renewal. With \ui{Janus Hive} active, \ui{Download Janus Certificate} saves the public CA for \link{https}{another browser}. The command \texttt{janusd -{}-web-ca} exports it in PEM format.}
+\step{2}{Choose a source and select \ui{Apply}. Use \ui{Refresh status} to check the result. The previous certificate can remain active while Janus checks the new one.}
+\end{minipage}
+
+\stage{Automatic}{Janus retains configured certificate files or ACME settings and detects a matching Certbot installation under \texttt{/etc/letsencrypt/live/}. Otherwise the enrolled client uses Janus Hive. Select \ui{Janus Hive} to return directly to the private issuer. Before enrollment a temporary local certificate cannot establish browser trust.}
+\stage{Tailscale}{Select the Tailscale interface in \ui{Web UI interfaces}. Enable MagicDNS and HTTPS in your tailnet. The local Tailscale daemon must be online and permit Janus to obtain the node's certificate. Use the reported DNS name.}
+\stage{Let's Encrypt or Custom ACME}{Janus orders and renews a certificate for one DNS name. For external renewal, select \ui{Existing certificate}. See the \link{acme}{provider settings}.}
+
+\hint{Check the new address before changing providers. A different hostname or port can require \link{browser}{pairing} again. An expired certificate can block browser access. Backup traffic uses a separate connection.}

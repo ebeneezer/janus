@@ -9,6 +9,12 @@ use tokio_rustls::{
 };
 pub(crate) mod acme;
 mod certificate;
+mod control;
+mod identity;
+mod issue;
+pub(crate) mod policy;
+mod tailscale;
+use policy::{Mode, Settings};
 mod rotate;
 mod validate;
 pub(super) use rotate::serve;
@@ -30,25 +36,5 @@ pub(super) struct Endpoint {
 	pub accept: TlsAcceptor,
 	pub until: i64,
 	pub public: Arc<str>,
-}
-impl Certificate {
-	pub(super) fn load(&self) -> Result<Endpoint> {
-		let chain = crate::janus_catalog::tls::decode(self.chain.as_bytes())?;
-		let until = validate::chain(&chain, self.local)?;
-		let leaf = chain.first().ok_or("missing HTTPS identity")?;
-		let public = base64::Engine::encode(&base64::engine::general_purpose::STANDARD, leaf.as_ref()).into();
-		let cert = webpki::EndEntityCert::try_from(leaf)?;
-		cert.verify_is_valid_for_subject_name(&ServerName::try_from(self.name.as_str())?)?;
-		let key = rustls_pemfile::private_key(&mut self.key.as_bytes())?.ok_or("no HTTPS key")?;
-		let config = ServerConfig::builder_with_provider(default_provider().into())
-			.with_safe_default_protocol_versions()?
-			.with_no_client_auth()
-			.with_single_cert(chain, key)?;
-		Ok(Endpoint {
-			name: self.name.as_str().into(),
-			accept: TlsAcceptor::from(Arc::new(config)),
-			until,
-			public,
-		})
-	}
+	pub root: Option<Arc<str>>,
 }

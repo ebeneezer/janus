@@ -9,6 +9,7 @@ mod browser;
 mod fence;
 mod lifecycle;
 mod race;
+mod web_ca;
 const SETTINGS: &str = "server.toml";
 const BUNDLE: &str = "one/identity";
 const JOIN: &str = "client/join";

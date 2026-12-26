@@ -14,15 +14,27 @@ impl Drop for Node {
 		let _ = self.child.wait();
 	}
 }
+fn binary() -> String {
+	std::env::var("JANUS_TEST_BINARY").unwrap_or_else(|_| BIN.to_owned())
+}
 impl Lab {
 	pub(super) fn daemon(&self, who: &str, cfg: &str) -> Command {
-		let candidate = std::env::var("JANUS_TEST_BINARY");
-		let mut c = self.cmd(candidate.as_deref().unwrap_or(BIN));
+		let mut c = self.cmd(&binary());
 		c.env("JANUSD_CONFIG", self.p(cfg))
 			.env("CREDENTIALS_DIRECTORY", self.p(who));
 		c
 	}
 	pub(super) fn start(&self, who: &str, cfg: &str, addr: String, client: bool) -> Node {
+		let mut n = self.spawn(who, cfg, addr, client);
+		if client {
+			n.authorize(self.daemon(who, cfg));
+		}
+		n
+	}
+	pub(super) fn unpaired(&self, cfg: &str) -> Node {
+		self.spawn("", cfg, port(), true)
+	}
+	fn spawn(&self, who: &str, cfg: &str, addr: String, client: bool) -> Node {
 		let mut cmd = self.daemon(who, cfg);
 		cmd.args(["--bind", &addr]);
 		if client {
@@ -39,8 +51,7 @@ impl Lab {
 			std::net::TcpStream::connect(&n.addr).is_ok()
 		});
 		if client {
-			n.trust(self, cfg);
-			n.authorize(self.daemon(who, cfg));
+			n.trust();
 		}
 		n
 	}

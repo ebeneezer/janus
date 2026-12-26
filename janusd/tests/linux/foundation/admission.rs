@@ -14,6 +14,8 @@ fn single_client_before_database() {
 	let cfg = l.text(SETTINGS);
 	assert!(cfg.contains("hive_founded = true"));
 	assert!(!cfg.contains("PRIVATE KEY"));
+	assert!(!a.get(HOST).to_string().contains("web_ca"));
+	assert_eq!(fs::metadata(l.p(SETTINGS)).unwrap().permissions().mode() & 0o777, 0o600);
 	assert!(!l.text("a.toml").contains(ticket.as_str().unwrap()));
 	b.expect("POST", JOIN, &ticket, 400);
 	let addr = server.addr.clone();
@@ -21,7 +23,7 @@ fn single_client_before_database() {
 	let resumed = l.start("one", SETTINGS, addr, false);
 	assert_eq!(a.get(HOST)["host"]["name"], "one");
 	b.expect("POST", JOIN, &ticket, 400);
-	assert_eq!(l.text(SETTINGS), cfg);
+	assert!(l.text(SETTINGS) == cfg);
 	drop(resumed);
 }
 

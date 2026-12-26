@@ -13,7 +13,7 @@ impl Node {
 		cmd
 	}
 
-	pub(super) fn authorize(&mut self, mut cli: Command) {
+	pub(in super::super) fn authorize(&mut self, mut cli: Command) {
 		let address = &self.addr;
 		let status = output(self.curl().args([
 			"-sS",

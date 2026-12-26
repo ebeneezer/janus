@@ -40,7 +40,7 @@ pub(super) fn listen(auth: Sessions, port: u16, h: Hub, certs: https::Live) -> R
 			if time::OffsetDateTime::now_utc().unix_timestamp() >= tls.until {
 				continue;
 			}
-			let job = local::handle(stream, auth.clone(), h.clone(), tls, port);
+			let job = local::handle(stream, auth.clone(), h.clone(), tls, port, certs.clone());
 			let _ = timeout(Duration::from_secs(10), job).await;
 		}
 	});

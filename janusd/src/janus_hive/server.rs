@@ -2,11 +2,12 @@
 use super::{Arc, Call, Code, Json, Result, Router, State, Value, backend::Backend, replication};
 use crate::{configuration::Server, janus_catalog::devices::Counter};
 use axum::{extract::ConnectInfo, routing::post};
+mod web;
 
 /// Hive routes.
 pub(crate) fn attach(app: Router, cfg: &Server, workers: &mut tokio::task::JoinSet<()>) -> Result<Router> {
 	let app = super::members::share(cfg, super::feed::attach(app));
-	let app = super::directory::share(cfg, app);
+	let app = super::directory::share(cfg, web::attach(app));
 	if cfg.database.backend.is_none() {
 		replication::start(cfg, None, workers)?;
 		return super::broker::attach(app, cfg, workers);

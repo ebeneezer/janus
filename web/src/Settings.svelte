@@ -3,6 +3,7 @@
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
+	import HttpsSettings from './HttpsSettings.svelte'
 	import BrowserRequest from './BrowserRequest.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
@@ -30,10 +31,12 @@
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
 		<InterfacePicker p={network}/>
+		<HttpsSettings/>
 	</div>
 </dialog>
 <style>
-	dialog{width:min(400px,94vw);padding:0;color:var(--ink);background:var(--paper);
+	dialog{width:min(400px,94vw);scroll-padding-top:55px;padding:0;color:var(--ink);background:var(--paper);
 		border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+	h2{position:sticky;top:0;z-index:1;background:var(--paper)}
 	dialog::backdrop{background:#10181366}
 </style>

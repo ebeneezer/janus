@@ -37,6 +37,9 @@ impl Node {
 	}
 	pub(super) fn expect(&self, m: &str, path: &str, v: &V, status: u16) -> V {
 		let body = self.bytes(m, &format!("api/{path}"), Some(v), status);
+		if path == "client/join" && status == 204 {
+			self.hive_ca();
+		}
 		if status >= 400 { V::Null } else { decode(&body) }
 	}
 	pub(super) fn get(&self, path: &str) -> V {

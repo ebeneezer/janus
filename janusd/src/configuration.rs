@@ -6,8 +6,9 @@ use std::{collections::BTreeMap, net::IpAddr, path::PathBuf};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Server {
 	pub name: String,
-	/// Absent on pre-provisioned servers. Never authorizes an invitation.
+	/// Absent on pre-provisioned servers.
 	pub hive_founded: Option<bool>,
+	pub web_ca: Option<WebCa>,
 	#[serde(default)]
 	pub storage: Storage,
 	#[serde(default)]
@@ -41,7 +42,9 @@ pub(crate) struct Server {
 pub(crate) mod borg;
 mod database;
 mod load;
+mod web_ca;
 pub(crate) use database::{Backend, Database};
+pub(crate) use web_ca::WebCa;
 
 #[derive(Deserialize, Default, Clone, PartialEq)]
 #[serde(default, deny_unknown_fields)]

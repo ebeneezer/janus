@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::super::super::change::revision;
 use super::*;
+mod enroll;
 
 pub(super) async fn handle(
 	mut stream: UnixStream,
@@ -8,6 +9,7 @@ pub(super) async fn handle(
 	h: Hub,
 	tls: https::Endpoint,
 	port: u16,
+	mut live: https::Live,
 ) -> Result<(), BoxError> {
 	let len = stream.read_u16().await? as usize;
 	if len == 0 || len > 16385 {
@@ -27,6 +29,15 @@ pub(super) async fn handle(
 		format!("https://{host}:{port}/#{kind}={token}")
 	};
 	let out = match op {
+		b'A' if arg.is_empty() => tls.root.ok_or("CA")?.to_string(),
+		b'B' if arg.is_empty() && !h.names().is_empty() => live
+			.wait_for(|v| v.as_ref().is_some_and(|p| p.root.is_some()))
+			.await?
+			.as_ref()
+			.and_then(|p| p.root.clone())
+			.ok_or("no active Hive CA")?
+			.to_string(),
+		b'E' if h.names().is_empty() => enroll::join(auth, h, arg).await?,
 		b'P' if arg.is_empty() => tls.public.to_string(),
 		b'C' | b'R' if arg.is_empty() && (op == b'C' || !h.names().is_empty()) => {
 			let code = revision()?;

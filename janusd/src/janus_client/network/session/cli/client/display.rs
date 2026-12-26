@@ -19,10 +19,10 @@ pub(super) fn pipe(fd: u8) -> Result<(), BoxError> {
 	}
 	Ok(())
 }
-pub(super) fn read() -> Result<String, BoxError> {
+pub(super) fn read(op: u8) -> Result<String, BoxError> {
 	use std::io::BufRead;
 	pipe(0)?;
-	if !stdout().is_terminal() {
+	if op == b'S' && !stdout().is_terminal() {
 		pipe(1)?
 	}
 	let mut data = String::new();
@@ -33,7 +33,7 @@ pub(super) fn read() -> Result<String, BoxError> {
 	Ok(data.trim().to_owned())
 }
 pub(super) fn show(op: u8, text: &str) -> Result<(), BoxError> {
-	if op == b'P' {
+	if matches!(op, b'P' | b'A') {
 		println!("-----BEGIN CERTIFICATE-----");
 		for chunk in text.as_bytes().chunks(64) {
 			println!("{}", std::str::from_utf8(chunk)?);

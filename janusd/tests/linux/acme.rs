@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 mod pki;
+mod settings;
 const HOSTNAME: &str = "client.example.org";
 
 fn hit(n: &Node, key: &str) -> bool {

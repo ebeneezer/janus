@@ -1,22 +1,20 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{first}{FIRST HIVE}{Connect the first browser and client}
-Start with a new server and a Linux client. In our example, the server is alpha and the workstation is client.example.org. The server has no member who could approve a browser request yet.
+\sect{first}{LINUX INSTALLATION}{Enroll a client before opening Janus}
+Start the Linux client service. Run installer commands under the Janus service account on each machine. The server in this example is named alpha.
 
 \begin{map}
-\tile{dark}{s}{(2.45,1.6)}{4.9}{New server}{Create one invitation}
-\tile{main}{c}{(8.2,1.6)}{4.9}{Installer}{Deliver it to the client}
-\tile{box}{b}{(13.95,1.6)}{4.9}{Browser}{Open the private link}
+\tile{dark}{s}{(2.45,1.6)}{4.9}{Hive server}{Issue an invitation}
+\tile{main}{c}{(8.2,1.6)}{4.9}{Linux client}{Join over TLS}
+\tile{box}{b}{(13.95,1.6)}{4.9}{Browser}{Trust CA and pair}
 \draw[to] (s)--(c);\draw[to] (c)--(b);
 \end{map}
-\begin{minipage}[c]{.52\linewidth}
-\pic{setup}{\linewidth}{}
-\end{minipage}\hfill
-\begin{minipage}[c]{.45\linewidth}
-\raggedright\setlength{\parskip}{6pt}
-\step{1}{Use the new Hive path in a trusted installation session. The installer supplies an HTTPS link or its QR code. The invitation lasts at most ten minutes.}
-\step{2}{Open the link on the intended device. Check the \link{https}{certificate} and client address. Choose \ui{Connect this browser}.}
-\end{minipage}
-\step{3}{The workstation proves ownership of its new key to alpha and saves the verified server. The browser gains full access through that client. Check that alpha appears in \ui{Servers}.}
-\step{4}{Open the gear beside alpha. Select a \link{database}{database backend} in \ui{Host settings}. Save and verify the inventory loads before you invite another client. An empty list is normal.}
+\sub{Choose the issuer}
+\stage{New Hive}{The trusted installer starts \texttt{janusd -{}-create-hive alpha 192.0.2.10:8421} on a fresh server. Substitute the server's reachable address. The installer reads one invitation line from standard output and keeps the server running. A restart or settings change cancels an unused invitation.}
+\stage{Existing Hive}{On an enrolled Linux client, the installer requests an invitation from alpha with \texttt{janusd -{}-issue-client alpha}.}
 
-\hint{A restart or a server configuration change cancels an unused founding invitation. Stop and recover through the trusted installation process. Janus never reopens founding simply because the last member disappeared. Preserve the original identity and settings.}
+\sub{On the new client}
+\step{1}{Within ten minutes, the installer sends that line to the standard input of \texttt{janusd -{}-enroll-client} over authenticated transport and private pipes. Wait for \texttt{Enrolled}. Janus saves the device identity and verifies the server using mutual TLS.}
+\step{2}{Establish \link{https}{browser trust}. For the first browser, use \texttt{janusd -{}-recover-browser} to obtain a private link. Follow the \link{browser}{pairing steps}.}
+\step{3}{Check that alpha appears in \ui{Servers}. For a new Hive, open its gear. Configure the \link{database}{database backend} in \ui{Host settings} before inviting other clients.}
+
+\hint{An invitation grants full Hive access. Keep it out of files, logs and command arguments. Preserve the original server identity and settings after admission.}

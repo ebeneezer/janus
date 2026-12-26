@@ -10,11 +10,12 @@ fn validation_and_stale_save() {
 	let a = &pair.1;
 	let call = |row: &V| a.expect("PUT", HOST, row, 200);
 	let old = a.get(HOST);
+	let original = l.config();
 	assert!(old["host"].get("repositories").is_none());
 	let mut row = a.get(HOST);
 	row["host"]["loglevel"] = json!(9);
 	assert!(call(&row).get("error").is_some());
-	assert_eq!(l.config(), original);
+	assert!(l.config() == original);
 	row["host"]["loglevel"] = json!(2);
 	row["host"]["indexer"]["interval_seconds"] = json!(23);
 	let mut changed = call(&row);
@@ -43,7 +44,7 @@ fn database_switch() {
 	row["host"]["database"]["state"] = json!(l.dbname("two"));
 	row["host"]["database"]["host"] = json!("untrusted.invalid");
 	assert!(put(&row)["error"].is_string());
-	assert_eq!(l.config(), original);
+	assert!(l.config() == original);
 	row["host"]["database"]["host"] = json!(central::host());
 	let after = put(&row);
 	assert_eq!(after["host"], row["host"], "{after}");

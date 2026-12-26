@@ -16,6 +16,7 @@ fn foreign_state_blocks_both_databases() {
 	let original = format!("name='one'\n[clients]\nalice='127.0.0.1'\n[database]\ntrusted_endpoints=['{host}:5432']\n");
 	l.write(server::CONFIG, &original);
 	let pair = l.pair();
+	let snapshot = l.config();
 	let mut form = pair.1.get(HOST);
 	form["host"]["database"] = json!({"backend":"postgresql","host":host,"port":5432,"user":"janus_test_server","catalog":catalog,"state":state});
 	let result = pair.1.expect("PUT", HOST, &form, 200);
@@ -25,5 +26,5 @@ fn foreign_state_blocks_both_databases() {
 	]));
 	assert_eq!(String::from_utf8(rows).unwrap(), format!("{state}|janus_test_owner\n"));
 	assert!(result["error"].is_string());
-	assert_eq!(l.config(), original);
+	assert!(l.config() == snapshot);
 }

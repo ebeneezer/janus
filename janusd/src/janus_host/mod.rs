@@ -11,6 +11,7 @@ pub(crate) use create::{Retired, can_create, confirmation, maintenance, managed,
 mod disk;
 pub(crate) mod member;
 pub(crate) mod pairing;
+pub(crate) mod web_ca;
 pub(crate) use member::register;
 mod edit;
 mod format;

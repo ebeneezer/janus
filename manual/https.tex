@@ -1,20 +1,23 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{https}{WEB SECURITY}{Open Janus over HTTPS}
-Use the address shown by the installer, for example \texttt{https://client.example.org:8420/}. The name identifies the Linux client hosting the page. The browser may be on any permitted workstation.
+\sect{https}{WEB SECURITY}{Trust the Janus certificate}
+After \link{first}{Linux enrollment}, a new installation normally uses the private Janus Hive certificate authority (CA). If your site uses a \link{webtrust}{different provider} and your browser already trusts it, proceed to \link{browser}{pairing}. The Android app needs no browser certificate.
 
-\begin{map}
-\tile{box}{b}{(2.3,2.2)}{4.6}{Browser}{Trust the site's CA}
-\tile{dark}{c}{(8.2,2.2)}{4.6}{Janus client}{Web certificate}
-\tile{main}{s}{(14.1,2.2)}{4.6}{Hive server}{Device identities}
-\draw[both] (b)--(c) node[note,midway]{HTTPS};
-\draw[both] (c)--(s) node[note,midway]{mTLS};
-\end{map}
-\sub{Choose the trust source}
-\stage{Existing ACME service}{The site's certificate manager obtains and renews the certificate. Janus looks for the local fully qualified host name under \texttt{/etc/letsencrypt/live/}. Other managers can supply a host name and two PEM file paths in the existing client settings.}
-\stage{Private network}{An internal certificate authority (CA) works when the Linux client and browser both trust it. A stand-alone client can generate its own certificate. Have your administrator provision trust securely before opening the link and again when that certificate changes.}
-\stage{Android}{The APK provides its own interface at an internal HTTPS address. The WebView talks to Rust inside the app. No browser certificate installation is needed on the phone for this interface.}
+\sub{Before the first browser visit}
+On the enrolled client, run this command as the Janus service account. If the port differs from 8420, append it before the redirection.
+\begin{verbatim}
+janusd --web-bootstrap > Janus.html
+\end{verbatim}
+\begin{minipage}[c]{.48\linewidth}\centering
+\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{shots/bootstrap.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Deliver \texttt{Janus.html} through an authenticated channel to the administrator of the browser device. Open this file offline.}
+\step{2}{Select \ui{Download Janus Certificate}. Compare the SHA-256 fingerprint of \texttt{Janus-CA.cer} with the value from the trusted installation session.}
+\step{3}{If they match, import the certificate as a trusted website CA in the store used by your browser. Downloading alone does not grant trust.}
+\end{minipage}
 
-\input{webtrust}
-\sub{During renewal}
-Janus checks the configured files every minute. An incomplete or mismatched replacement leaves the last valid certificate in use until it expires. Scheduled work uses a separate connection.
-\hint{Stop at any certificate warning. Check the name, clock, issuer and certificate chain. Keep the browser port private. Tailscale is optional. A VPN alone does not establish Hive membership.}
+\sub{Check the connection}
+Use the exact HTTPS address supplied by Janus. Stop at any certificate warning. Check the address, issuer, clock and trust store. Pairing grants browser access separately. Renewing the web certificate under the same CA requires no further import.
+
+\hint{Admit only trusted devices. The Hive CA can sign private IP addresses for registered clients. With NAT or roaming, the same address can identify another device. A signature cannot establish exclusive ownership of an address.}

@@ -1,0 +1,14 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{acme}{CLIENT SETTINGS}{Configure a DNS certificate}
+In \link{webtrust}{Certificate source}, choose the service that manages this client's web certificate. Enter a fully qualified lowercase \ui{Hostname} such as \texttt{client.example.org}. Point that name at a reachable client interface.
+
+\sub{Janus manages renewal}
+\step{1}{Select \ui{Let's Encrypt} for the public service. For \ui{Custom ACME}, enter the CA's HTTPS directory URL without credentials, query or fragment. The Linux client must trust that service. Both client and browser must trust the issued chain.}
+\step{2}{Choose how the CA verifies control of the name. Keep the chosen method available for renewals.}
+\stage{HTTP-01}{By default Janus temporarily serves the challenge on TCP port 80. The service must be able to bind that port and the CA must reach it. This port serves no Janus controls.}
+\stage{DNS-01}{For a Cloudflare zone, select \ui{Use Cloudflare DNS-01}. Enter the 32-digit hexadecimal zone ID and an API token limited to DNS edits in that zone. Leave the token blank to keep a saved token for the same zone. Janus creates a temporary TXT record and requests its removal after verification. No inbound port 80 is needed.}
+\step{3}{Review and accept the CA's terms. Select \ui{Apply}, then \ui{Refresh status}. If issuance fails, check the selected challenge, DNS and trust chain.}
+
+\sub{A site administrator manages renewal}
+Choose \ui{Existing certificate}. Enter absolute paths on the Linux client to the full PEM chain and matching private key. Use regular files owned by root or the service account. Restrict key access to its owner and, if needed, a trusted read-only group. Janus checks for replacements automatically.
+\hint{Protect the client's settings and any backup copies. They may contain DNS tokens, account credentials and private keys. Keep these out of logs and support requests.}

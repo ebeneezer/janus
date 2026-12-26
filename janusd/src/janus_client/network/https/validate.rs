@@ -9,14 +9,18 @@ use tokio_rustls::rustls::{
 pub(super) fn chain(chain: &[CertificateDer<'_>], local: bool) -> Result<i64> {
 	let (leaf, rest) = chain.split_first().ok_or("no HTTPS certificate")?;
 	let mut until = certificate::expires(leaf)?;
-	if local {
-		if !rest.is_empty() {
-			return Err("unexpected private certificate chain".into());
-		}
+	if local && rest.is_empty() {
 		return Ok(until);
 	}
 	let mut roots = RootCertStore::empty();
-	roots.add_parsable_certificates(rustls_native_certs::load_native_certs().certs);
+	if local {
+		let [root] = rest else {
+			return Err("invalid Hive chain".into());
+		};
+		roots.add(root.clone().into_owned())?;
+	} else {
+		roots.add_parsable_certificates(rustls_native_certs::load_native_certs().certs);
+	}
 	webpki::EndEntityCert::try_from(leaf)?.verify_for_usage(
 		default_provider().signature_verification_algorithms.all,
 		&roots.roots,

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Server lifecycle.
 mod epoch;
 mod launch;
 use crate::{janus_database::prepare, janus_host};
@@ -34,6 +33,7 @@ async fn serve(cli: Option<String>, stats: Telemetry, log: Log, initial: Option<
 			let mut same = cfg.clone();
 			same.loglevel = c.loglevel;
 			same.indexer = c.indexer.clone();
+			same.web_ca.clone_from(&c.web_ca);
 			if same != c {
 				epoch = epoch::start(&c, bind(&c), &profile, Some(&epoch), None).await?;
 			}
@@ -51,7 +51,7 @@ async fn serve(cli: Option<String>, stats: Telemetry, log: Log, initial: Option<
 		}
 		.await;
 		if let Err(e) = update {
-			tracing::error!(reason=%e,"configuration rejected, keeping current settings");
+			tracing::error!(reason=%e,"settings rejected");
 		}
 	}
 }

@@ -20,7 +20,9 @@ pub(super) fn check(l: &Lab, a: &Node) {
 		l.sql("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND application_name='janusd-reader' AND wait_event_type='Lock'")
 			== "2"
 	});
-	l.replace(server::CONFIG, format!("{}extra=\"{}/repo\"\n", l.config(), l.base()));
+	let mut cfg = l.config().parse::<toml_edit::DocumentMut>().unwrap();
+	cfg["repositories"]["extra"] = toml_edit::value(format!("{}/repo", l.base()));
+	l.replace(server::CONFIG, cfg.to_string());
 	until(7, || {
 		a.catalog("repositories")["repositories"]
 			.as_array()

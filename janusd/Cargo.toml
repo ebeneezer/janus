@@ -1,12 +1,13 @@
 [package]
 name = "janusd"
-version = "0.1.66"
+version = "0.1.67"
 edition = "2024"
 license = "GPL-3.0-or-later"
 
 [dependencies]
+instant-acme = { version = "0.8.6", default-features = false, features = ["aws-lc-rs", "rcgen", "x509-parser", "time"] }
 base64="0.23"
-rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
 qrcode = { version = "0.15.0", default-features = false }
 webpki = { package = "rustls-webpki", version = "0.103", features = ["aws-lc-rs"] }
 time = "0.3"

@@ -57,7 +57,7 @@ impl Ui {
 	}
 
 	pub(super) async fn serve(mut self, app: Router, h: crate::janus_hive::Hub) -> Result<(), BoxError> {
-		let certs = https::serve(self.sockets[0].0.local_addr()?);
+		let (app, certs) = https::serve(self.sockets[0].0.local_addr()?, app, h.clone());
 		let (app, mut requests) = api::attach(app);
 		#[cfg(target_os = "linux")]
 		let app = self.sessions.protect(app, self.port, h, certs.clone())?;
