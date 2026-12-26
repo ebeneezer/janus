@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod direct;
+mod endpoint;
 use super::*;
 const PEERS: &str = "client/peers";
 #[test]

@@ -54,6 +54,7 @@ mod interval;
 mod links;
 mod maintenance;
 mod managed;
+mod members;
 mod monitor;
 mod pins;
 mod policy;

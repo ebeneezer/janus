@@ -5,11 +5,11 @@ use serde_json::{Value, json};
 #[test]
 fn network_defaults_preserve_membership() {
 	let mut new = Client::default().normalize();
-	assert_eq!(new.web_interfaces, Some(vec![]));
+	assert_eq!(new.bind.as_deref(), Some("127.0.0.1:8420"));
 	new.servers.insert("hive".into(), "127.0.0.1:8421".parse().unwrap());
 	let saved: Client = toml::from_str(&toml::to_string(&new).unwrap()).unwrap();
-	assert_eq!(saved.normalize().web_interfaces, Some(vec![]));
-	new.web_interfaces = None;
+	assert_eq!(saved.normalize().bind.as_deref(), Some("127.0.0.1:8420"));
+	new.bind = None;
 	assert_eq!(new.normalize().bind.as_deref(), Some("127.0.0.1:8420"));
 }
 

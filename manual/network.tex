@@ -1,0 +1,19 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{network}{CONNECTIVITY}{Reach each server directly}
+The browser controls the client. The client transfers files to and from the selected server over a separate connection. Closing the browser leaves running Linux tasks alone.
+\begin{map}
+\tile{box}{a}{(2.3,5)}{4.6}{Browser}{Operator}
+\tile{dark}{b}{(2.3,1.6)}{4.6}{Linux client}{Local files}
+\tile{main}{c}{(14.1,1.6)}{4.6}{Server beta}{Borg and catalog}
+\tile{box}{d}{(14.1,5)}{4.6}{Server alpha}{Other repositories}
+\draw[both] (a)--(b) node[note,midway]{Paired session};
+\draw[both] (b)--(c) node[note,midway]{Backup and restore / mTLS};
+\draw[both] (c)--(d) node[note,midway]{Membership};
+\draw[both] (b.north east)--(d.south west) node[note,midway,sloped]{Separate direct route};
+\end{map}
+\sub{One server, multiple routes}
+The server looks for a fully qualified name matching its bound IP in \texttt{/etc/hosts}. An invitation can carry both. Clients learn further names from the authenticated directory. Each connection can use the original address or a fresh DNS result. Janus still validates the certificate against the enrolled IP and trust anchor.
+\stage{Local network}{Use the reachable local address. Tailscale and public DNS are optional.}
+\stage{Across the Internet}{Publish the server name in DNS and provide a direct path to the same TCP port, normally 8421. The network operator controls routing and any required port forwarding. Keep the web UI, database and Borg private.}
+\stage{Mobile clients}{Changing Wi-Fi or moving to mobile data preserves the enrolled certificate. A server without a reachable route remains offline. Other servers do not relay its files.}
+\hint{Update every server before relying on revocation. Removing a client closes its sessions on that server. Disconnected replicas apply the block after synchronization.}

@@ -7,7 +7,7 @@ A QR invitation admits a client. Adding a server requires an administrator to ex
 \draw[to] (4.8,2.62)--(11.5,2.62)node[note,midway]{1. Alpha's public card};
 \draw[to] (11.5,1.79)--(4.8,1.79)node[note,midway]{2. Beta's public card};
 \end{map}
-\step{1}{Use authenticated administrative sessions. On both servers, use the Janus service identity with read access to the loaded credentials and write access to its settings directory. Confirm the advertised IP matches the server certificate.}
+\step{1}{Use authenticated administrative sessions. On both servers, use the Janus service identity with read access to the loaded credentials and write access to its settings directory. Confirm that the server certificate covers the advertised IP. Server replicas still require their configured source IP.}
 \step{2}{On both hosts run the command below. It prints a JSON card containing the server name, address, CA and certificate. The first export can record an outbound certificate.}
 {\small\begin{verbatim}
 /opt/janusd/janusd --server-card

@@ -2,7 +2,7 @@
 import {tree,type Server} from './servers.svelte'
 import {ui} from './state.svelte'
 import {inventory,updateRepos} from './peers'
-import {loadDraft} from './draftSync'
+import {loadDraft,sync} from './draftSync'
 
 type Snapshot={names:string[],series:typeof tree.live}
 export function observe(){
@@ -21,11 +21,11 @@ export function observe(){
    }
    const version=series[name]
    if(!version){host.borg_version=null;return}
-   if(host.borg_version===version)return
+   if(host.borg_version===version){sync(name);return}
    try{
     const info=await inventory(name)
     await loadDraft(name)
-    if(id===serial&&info.series===version)updateRepos(name,info)
+    if(id===serial&&info.series===version){updateRepos(name,info);sync(name)}
    }catch{ /* The next snapshot or manual refresh retries the inventory. */ }
   }))
  }

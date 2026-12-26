@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{BoxError, SocketAddr, TcpListener};
+pub(super) type Listener = (TcpListener, bool);
 use tokio::net::TcpSocket;
 
 pub(super) async fn tailscale(addr: Option<SocketAddr>) -> Result<(), BoxError> {
@@ -15,7 +16,7 @@ pub(super) async fn tailscale(addr: Option<SocketAddr>) -> Result<(), BoxError> 
 	Ok(())
 }
 
-pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<TcpListener> {
+pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<Listener> {
 	let socket = if addr.is_ipv4() {
 		TcpSocket::new_v4()?
 	} else {
@@ -36,16 +37,14 @@ pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<TcpLis
 		return Err(std::io::Error::other(format!("Cannot bind interface {name}")));
 	}
 	socket.bind(addr)?;
-	socket.listen(128)
+	Ok((socket.listen(128)?, nic == Some("tailscale0")))
 }
 
-pub(super) fn devices(port: u16, names: &[String]) -> std::io::Result<Vec<TcpListener>> {
-	let mut addr = SocketAddr::from(([0; 8], port));
-	if TcpSocket::new_v6().is_err() {
-		addr = SocketAddr::from(([0; 4], port));
+mod selection;
+pub(super) use selection::{devices, listeners};
+pub(super) async fn address(bind: Option<&str>) -> Result<Option<SocketAddr>, BoxError> {
+	match bind {
+		Some(s) => Ok(Some(tokio::net::lookup_host(s).await?.next().ok_or("invalid bind")?)),
+		None => Ok(None),
 	}
-	if names.is_empty() {
-		return Ok(vec![one(addr, None)?]);
-	}
-	names.iter().map(|n| one(addr, Some(n))).collect()
 }

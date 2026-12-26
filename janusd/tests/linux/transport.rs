@@ -2,9 +2,8 @@
 use super::*;
 impl Node {
 	pub(super) fn bytes(&self, method: &str, path: &str, data: Option<&V>, status: u16) -> Vec<u8> {
-		let mut c = Command::new("curl");
+		let mut c = self.curl();
 		c.args([
-			"-q",
 			"-sS",
 			"--noproxy",
 			"*",

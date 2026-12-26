@@ -27,7 +27,11 @@ interval_seconds={seconds}"#
 		.stdout(fs::File::create(l.p("log")).unwrap())
 		.spawn()
 		.unwrap();
-	let mut n = Node { addr: a.clone(), child };
+	let mut n = Node {
+		addr: a.clone(),
+		child,
+		cookie: None,
+	};
 	let wait = |n: &Node, level, secs| {
 		until(6, || {
 			std::net::TcpStream::connect(&n.addr).is_ok() && n.get("server")["loglevel"] == level

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Close retired keep-alive connections and bound the lifetime of streaming responses.
-use super::{CancellationToken, Router, TcpListener, Ui};
+use super::{CancellationToken, Router, Ui, bind::Listener};
 use hyper_util::{rt::TokioIo, service::TowerToHyperService};
 use tokio::{
 	task::JoinSet,
@@ -17,7 +17,7 @@ impl Ui {
 	}
 }
 
-async fn run(socket: TcpListener, app: Router, stop: CancellationToken) {
+async fn run((socket, tailnet): Listener, app: Router, stop: CancellationToken) {
 	let mut connections = JoinSet::new();
 	loop {
 		tokio::select! {
@@ -25,11 +25,22 @@ async fn run(socket: TcpListener, app: Router, stop: CancellationToken) {
 			_ = stop.cancelled() => break,
 			Some(_) = connections.join_next() => {},
 			client = socket.accept() => {
-				let Ok((stream,_)) = client else {
+				let Ok((stream,peer)) = client else {
 					sleep(Duration::from_millis(100)).await;
 					continue
 				};
 				let service = TowerToHyperService::new(app.clone());
+				#[cfg(target_os = "linux")]
+				let service = {
+					let Ok(local)=stream.local_addr() else {continue};
+					let link=super::session::Link{local,peer:peer.ip().to_canonical(),tailnet};
+					hyper::service::service_fn(move |mut req| {
+						req.extensions_mut().insert(link);
+						hyper::service::Service::call(&service,req)
+					})
+				};
+				#[cfg(not(target_os = "linux"))]
+				let _ = (tailnet, peer);
 				let signal = stop.clone();
 				connections.spawn(async move {
 					let conn = hyper::server::conn::http1::Builder::new().serve_connection(TokioIo::new(stream), service);

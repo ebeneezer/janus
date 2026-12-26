@@ -10,7 +10,7 @@
  <summary>Network members</summary>
  <small>Device certificates must already be installed.</small>
  {#each groups as group}
-  <h3>{group==='clients'?'Clients · IP':'Replicas · IP:port'}</h3>
+  <h3>{group==='clients'?'Clients · IP on record':'Replicas · IP:port'}</h3>
   {#each Object.keys(host[group]) as name (name)}
    <label>{name}
     <span><input required bind:value={host[group][name]}/>

@@ -23,6 +23,7 @@ fn local_borg_controls_series() {
 	install("borg 1.4.0");
 	let addr = port();
 	let mut server = Node {
+		cookie: None,
 		addr: addr.clone(),
 		child: l
 			.daemon("one", server::CONFIG)

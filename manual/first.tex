@@ -9,7 +9,7 @@ The first client has a special task. It gives the administrator a trusted place 
 \end{map}
 \sub{What must already be in place}
 \step{1}{Each device has a distinct identity. The server certificate must cover its advertised IP address. The client trusts the certificate authority (CA) that issued it. Private keys stay on their respective devices.}
-\step{2}{The administrator provisions the first client with alpha's address and trust anchor. Alpha needs the client's public certificate and the source IP it will see. Merely listing an IP is insufficient.}
+\step{2}{The administrator provisions the first client with alpha's address and trust anchor. Alpha needs the client certificate. Its recorded IP is informational. Server replicas still check both address and certificate.}
 \step{3}{Open the client and select alpha in \ui{Servers}. Its gear should open \ui{Host settings}. If the database is unset, the settings interface is available before the catalog or invitation service.}
 \step{4}{Choose a prepared \link{database}{database backend} and save. Confirm the inventory loads. An empty list is normal on a fresh server. Only now use \link{join}{Create invitation QR code} to admit another client.}
 \hint{A healthy process does not prove that authentication works. Check access from the intended client. If a previously working server has lost its identity, recover its existing credentials before trying to establish a new Hive.}

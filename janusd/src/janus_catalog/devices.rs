@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-pub(crate) use super::identities::load;
+pub(crate) use super::identities::{fingerprint, load};
 use axum::body::HttpBody;
 use axum::{
 	Json, Router,
@@ -18,6 +18,7 @@ pub(crate) struct Device {
 	pub replica: bool,
 	pub cert: CertificateDer<'static>,
 	pub metric: Arc<Sample>,
+	pub revoked: tokio_util::sync::CancellationToken,
 }
 pub(crate) type Devices = BTreeMap<String, Device>;
 #[derive(Clone, Debug)]
@@ -47,4 +48,18 @@ pub(crate) fn routes(api: Router, devices: Arc<Devices>) -> Router {
 			)
 		}),
 	)
+}
+
+impl Device {
+	pub(super) fn matches(&self, other: &Self) -> bool {
+		self.cert == other.cert && self.replica == other.replica && (!self.replica || self.ip == other.ip)
+	}
+}
+/// Stop every session of removed devices, including streams draining from prior configurations.
+pub(crate) fn retire(old: &Devices, next: &Devices) {
+	for p in old.values() {
+		if !next.values().any(|d| d.matches(p)) {
+			p.revoked.cancel();
+		}
+	}
 }

@@ -3,9 +3,9 @@
 use super::*;
 use std::io::{BufRead, BufReader};
 fn stream(n: &Node, path: &str) -> impl Iterator<Item = V> {
-	let mut c = Command::new("curl")
+	let mut c = n
+		.curl()
 		.args([
-			"-q",
 			"-Ns",
 			"--noproxy",
 			"*",

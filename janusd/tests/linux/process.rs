@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod session;
 pub(super) struct Node {
 	pub(super) addr: String,
 	pub(super) child: Child,
+	pub(super) cookie: Option<tempfile::NamedTempFile>,
 }
 impl Drop for Node {
 	fn drop(&mut self) {
@@ -26,12 +28,16 @@ impl Lab {
 		}
 		let mut n = Node {
 			child: cmd.spawn().unwrap(),
+			cookie: None,
 			addr,
 		};
 		until(10, || {
 			assert!(n.child.try_wait().unwrap().is_none(), "daemon exited during startup");
 			std::net::TcpStream::connect(&n.addr).is_ok()
 		});
+		if client {
+			n.authorize(self.daemon(who, cfg));
+		}
 		n
 	}
 	pub(super) fn client(&self, who: &str, server: &str, addr: &str) -> Node {

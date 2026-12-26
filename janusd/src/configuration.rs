@@ -20,6 +20,8 @@ pub(crate) struct Server {
 	#[serde(default)]
 	pub members: crate::janus_client::file::Identity,
 	#[serde(default)]
+	pub revoked: std::collections::BTreeSet<String>,
+	#[serde(default)]
 	pub clients: BTreeMap<String, IpAddr>,
 	#[serde(default)]
 	pub replicas: BTreeMap<String, std::net::SocketAddr>,
@@ -47,4 +49,11 @@ pub(crate) struct Storage {
 	pub key_exports: Option<PathBuf>,
 	pub release_dir: Option<PathBuf>,
 	pub cache: Option<PathBuf>,
+}
+
+impl Server {
+	/// Resolve the server listener. A command line override takes precedence.
+	pub(crate) fn listener(&self, cli: Option<&str>) -> String {
+		cli.or(self.bind.as_deref()).unwrap_or(crate::args::DEFAULT_BIND).into()
+	}
 }

@@ -35,6 +35,10 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
+	#[cfg(target_os = "linux")]
+	if std::env::args().nth(1).as_deref() == Some("--web-code") {
+		return janus_client::code();
+	}
 	if let Some(result) = janus_host::pairing::command().await {
 		return result;
 	}

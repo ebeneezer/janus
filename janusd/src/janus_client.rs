@@ -6,6 +6,8 @@ use janusd::janus_http::web;
 use std::{env, sync::OnceLock};
 pub(crate) mod file;
 mod network;
+#[cfg(target_os = "linux")]
+pub(crate) use network::session::code;
 pub(crate) static ROOTS: OnceLock<(String, String)> = OnceLock::new();
 pub(crate) fn roots(backup: bool) -> String {
 	if let Some((a, b)) = ROOTS.get() {
@@ -35,14 +37,9 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 }
 
 impl file::Client {
-	/// Keep implicit loopback on enrolled clients. Record the new default at first enrollment.
 	fn normalize(mut self) -> Self {
 		if self.bind.is_none() && self.web_interfaces.is_none() && !self.tailscale {
-			if self.servers.is_empty() && self.identity.is_empty() {
-				self.web_interfaces = Some(vec![]);
-			} else {
-				self.bind = Some(crate::args::DEFAULT_BIND.into());
-			}
+			self.bind = Some(crate::args::DEFAULT_BIND.into());
 		}
 		self
 	}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A server owns its state. Reconnect without withdrawing status during the grace period.
+pub(crate) mod network;
 use super::{Hub, Remote, Result, directory, feed::Frame, wire_stream};
 use tokio::{
 	sync::Notify,
@@ -15,18 +16,18 @@ pub(super) async fn listen(h: Hub, name: String, p: Remote) {
 				.await
 				.is_err()
 			{
-				h.report(&name, None)
+				h.report(&name, None, false)
 			}
 		}
 	};
-	let receive = async {
+	let receive = network::observe(|| async {
 		let mut delay = 1;
 		loop {
 			let _ = follow(&h, &name, &p, &refresh, &beat, &mut delay).await;
 			sleep(Duration::from_secs(delay)).await;
 			delay = (delay * 2).min(15);
 		}
-	};
+	});
 	let discovery = async {
 		loop {
 			refresh.notified().await;
@@ -53,7 +54,7 @@ async fn follow(h: &Hub, name: &str, p: &Remote, refresh: &Notify, beat: &Notify
 			return Err("server identity or series mismatch".into());
 		}
 		beat.notify_one();
-		h.report(name, frame.series);
+		h.report(name, frame.series, first && cfg!(target_os = "android"));
 		if first {
 			refresh.notify_one();
 			first = false;

@@ -9,9 +9,9 @@ pub(super) async fn read(State(h): State<Hub>) -> Json<Series> {
 	Json(h.availability.read().unwrap().clone())
 }
 impl Hub {
-	pub(super) fn report(&self, host: &str, series: Option<String>) {
+	pub(super) fn report(&self, host: &str, series: Option<String>, reconnected: bool) {
 		let mut map = self.availability.write().unwrap();
-		if map.get(host) == Some(&series) {
+		if !reconnected && map.get(host) == Some(&series) {
 			return;
 		}
 		map.insert(host.into(), series);

@@ -19,6 +19,6 @@ Bootstrap means establishing enough trust for two devices to communicate. Choose
 \end{map}
 \sub{Before you issue an invitation}
 \step{1}{Confirm the issuing server is online in \ui{Servers}. On a new installation, finish the database setup first.}
-\step{2}{Check that the new client can reach the server's configured IP and port, for example \texttt{192.0.2.10:8421}. Opening the web UI on 8420 tests a different connection.}
-\step{3}{Use a stable route. The server checks the client address it observes and the device certificate together. An address change can prevent later access.}
+\step{2}{Check the route from the new client to the issuing server, for example \texttt{192.0.2.10:8421}. Opening the web UI on 8420 tests a different connection.}
+\step{3}{Use a client and issuer with the current join protocol. The device certificate stays valid across client IP changes. Check the \link{network}{server route}.}
 \hint{Already joined? Preserve the local identity. To add another server, pair it with an existing server.}

@@ -32,6 +32,8 @@ impl Host {
 				format::replace(doc.as_table_mut(), key, item);
 			}
 		}
+		crate::janus_host::member::removed(&mut doc, old, &self.clients)
+			.map_err(|_| "Check enrolled device certificates.")?;
 		Ok(doc.to_string())
 	}
 }
