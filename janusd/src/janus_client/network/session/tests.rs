@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 use axum::http::{HeaderMap, Method};
+mod dns;
+mod navigation;
 mod pairing;
 
 #[test]
@@ -32,18 +34,18 @@ fn transport_is_checked_before_pairing() {
 		peer: "100.88.88.2".parse().unwrap(),
 		tailnet: false,
 	};
-	assert!(link.scope(&h, &Method::GET).is_none());
+	assert!(link.scope(&h, &Method::GET, false).is_none());
 	link.tailnet = true;
-	assert!(link.scope(&h, &Method::GET).is_some());
-	assert!(link.scope(&h, &Method::POST).is_none());
+	assert!(link.scope(&h, &Method::GET, false).is_some());
+	assert!(link.scope(&h, &Method::POST, false).is_none());
 	link.peer = "192.168.1.5".parse().unwrap();
-	assert!(link.scope(&h, &Method::GET).is_none());
+	assert!(link.scope(&h, &Method::GET, false).is_none());
 	h.insert("host", "localhost:23456".parse().unwrap());
 	link.peer = link.local.ip();
-	assert!(link.scope(&h, &Method::GET).is_some());
+	assert!(link.scope(&h, &Method::GET, false).is_some());
 	h.insert("sec-fetch-site", "cross-site".parse().unwrap());
-	assert!(link.scope(&h, &Method::GET).is_none());
+	assert!(link.scope(&h, &Method::GET, false).is_none());
 	h.remove("sec-fetch-site");
 	h.insert("host", "untrusted.example:8420".parse().unwrap());
-	assert!(link.scope(&h, &Method::GET).is_none());
+	assert!(link.scope(&h, &Method::GET, false).is_none());
 }

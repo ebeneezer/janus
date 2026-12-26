@@ -21,7 +21,15 @@ async fn check(
 	mut req: Request,
 	next: Next,
 ) -> Response {
-	let Some(scope) = link.scope(req.headers(), req.method()) else {
+	let page = super::origin::entry::page(req.headers(), req.method(), req.uri().path());
+	let Some(scope) = link.scope(req.headers(), req.method(), page) else {
+		if page && let Some(addr) = link.target(req.headers()).await {
+			return (
+				[(header::CACHE_CONTROL, "no-store")],
+				axum::response::Redirect::to(&format!("http://{addr}/")),
+			)
+				.into_response();
+		}
 		return (
 			Status::FORBIDDEN,
 			"Open Janus locally, through an SSH tunnel or on the selected Tailscale interface.",
@@ -31,7 +39,8 @@ async fn check(
 	let mut expiry = None;
 	match req.uri().path() {
 		"/" | "/index.html" | "/assets/janus-app-icon-256.png" => {}
-		PATH => {
+		PATH | super::approval::REQUEST | super::approval::RESULT => {
+			req.extensions_mut().insert(auth.clone());
 			req.extensions_mut().insert(scope);
 		}
 		_ => {

@@ -9,8 +9,10 @@ pub(in super::super) struct Link {
 	pub tailnet: bool,
 }
 
+pub(super) mod entry;
+
 impl Link {
-	pub(super) fn scope(self, h: &HeaderMap, m: &Method) -> Option<String> {
+	pub(super) fn scope(self, h: &HeaderMap, m: &Method, page: bool) -> Option<String> {
 		let ip = self.local.ip().to_canonical();
 		let local = ip == self.peer || (ip.is_loopback() && self.peer.is_loopback());
 		if !(local || self.tailnet && tail(ip) && tail(self.peer)) {
@@ -34,9 +36,10 @@ impl Link {
 		} else if !matches!(*m, Method::GET | Method::HEAD) {
 			return None;
 		}
-		if h
-			.get("sec-fetch-site")
-			.is_some_and(|v| v != "same-origin" && v != "none")
+		if !page
+			&& h
+				.get("sec-fetch-site")
+				.is_some_and(|v| v != "same-origin" && v != "none")
 		{
 			return None;
 		}

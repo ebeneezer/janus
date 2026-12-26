@@ -3,7 +3,9 @@ import {panes} from './panes.svelte'
 import {tree,root} from './servers.svelte'
 import { repositories, request, type Repo, type Client } from './api'
 
+export type BrowserAccess={id:string,client:string,peer:string,code:string}
 export const ui = $state({
+	browsers:[] as BrowserAccess[],
 	client:null as Client|null, repos:[] as Repo[], active:'', selected:'',
 	panel:'new' as 'new'|'edit'|'host', settings:false, query:'', online:false,
 	loading:true, busy:false, error:'', message:'', revision:0

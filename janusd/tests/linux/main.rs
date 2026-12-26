@@ -36,6 +36,7 @@ mod backup;
 mod bootstrap;
 mod bootstrap_dialog;
 mod bootstrap_owner;
+mod browser;
 mod catalog;
 mod completed;
 mod control;

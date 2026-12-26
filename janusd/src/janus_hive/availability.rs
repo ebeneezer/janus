@@ -31,7 +31,8 @@ pub(super) async fn events(State(h): State<Hub>) -> impl axum::response::IntoRes
 			rx.changed().await.ok()?;
 		}
 		rx.borrow_and_update();
-		let snap = serde_json::json!({"names":h.names(),"series":*h.availability.read().unwrap()});
+		let snap =
+			serde_json::json!({"browsers":h.requests(),"names":h.names(),"series":*h.availability.read().unwrap()});
 		let e = Event::default().json_data(snap).ok()?;
 		Some((Ok::<_, std::convert::Infallible>(e), (h, rx, false)))
 	});

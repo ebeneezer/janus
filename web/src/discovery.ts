@@ -4,7 +4,7 @@ import {ui} from './state.svelte'
 import {inventory,updateRepos} from './peers'
 import {loadDraft,sync} from './draftSync'
 
-type Snapshot={names:string[],series:typeof tree.live}
+type Snapshot={browsers?:typeof ui.browsers,names:string[],series:typeof tree.live}
 export function observe(){
  const feed=new EventSource('/api/client/peers/events')
  let serial=0,timer=0
@@ -32,9 +32,12 @@ export function observe(){
  feed.onmessage=e=>{
   clearTimeout(timer)
   timer=0
-  void apply(JSON.parse(e.data),++serial)
+  const snapshot:Snapshot=JSON.parse(e.data)
+  ui.browsers=snapshot.browsers??[]
+  void apply(snapshot,++serial)
  }
  feed.onerror=()=>{
+  ui.browsers=[]
   if(!timer)timer=window.setTimeout(()=>{serial++;tree.live={}},60000)
  }
  return ()=>{serial++;clearTimeout(timer);feed.close()}

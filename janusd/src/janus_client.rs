@@ -7,7 +7,11 @@ use std::{env, sync::OnceLock};
 pub(crate) mod file;
 mod network;
 #[cfg(target_os = "linux")]
-pub(crate) use network::session::code;
+pub(crate) use network::session::{code, web_grants};
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn web_grants(app: axum::Router<janus_hive::Hub>) -> axum::Router<janus_hive::Hub> {
+	app
+}
 pub(crate) static ROOTS: OnceLock<(String, String)> = OnceLock::new();
 pub(crate) fn roots(backup: bool) -> String {
 	if let Some((a, b)) = ROOTS.get() {

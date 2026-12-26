@@ -7,6 +7,8 @@
 	import {bar,focus} from './taskbar.svelte'
 	import {activity} from './runs.svelte'
 
+	const pending=$derived(ui.browsers.length>0)
+	const label=$derived(pending?'Client settings · Browser access request':'Settings')
 	let busy=$derived(!activity.offline&&!bar.error&&bar.items.some(row=>{
 		if(row.server!==focus()||row.disabled||row.run?.state!=='running')return false
 		const live=activity.rows[row.server+':'+row.id]
@@ -24,7 +26,7 @@
 	<ClientCard/>
 	<button class="icon" aria-label="Refresh repositories" title="Refresh" disabled={ui.busy || ui.loading}
 		onclick={()=>refresh()}><RefreshCw size={16}/></button>
-	<button class="icon" aria-label="Settings" title="Settings" aria-pressed={ui.settings}
+	<button class={["icon",{pending}]} aria-label={label} title={label} aria-pressed={ui.settings}
 		disabled={ui.busy} onclick={()=>{ui.settings=!ui.settings}}>
 		<Settings size={17}/>
 	</button>

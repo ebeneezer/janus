@@ -6,8 +6,10 @@ use std::{
 	sync::{Arc, Mutex},
 	time::Instant,
 };
+mod approval;
 mod cli;
 mod cookie;
+pub(crate) use approval::web_grants;
 mod guard;
 mod origin;
 #[cfg(test)]
@@ -19,6 +21,7 @@ const PATH: &str = "/api/client/session";
 #[derive(Clone)]
 pub(super) struct Sessions {
 	key: hmac::Key,
+	requests: approval::Requests,
 	ticket: Arc<Mutex<Option<(Instant, String)>>>,
 }
 
@@ -34,6 +37,7 @@ impl Sessions {
 		};
 		Ok(Self {
 			key,
+			requests: Default::default(),
 			ticket: Arc::default(),
 		})
 	}
