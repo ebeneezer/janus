@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   preview:
-    runs-on: macos-15
+    runs-on: ${{ endsWith(matrix.target, '-sim') && 'macos-15' || 'macos-26-intel' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
