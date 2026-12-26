@@ -27,6 +27,9 @@ fn replication_and_schedules() {
 	let a = l.client("alice", "one", &one.addr);
 	let b = l.client("alice", "two", &two.addr);
 	let c = l.client("bob", "one", &one.addr);
+	let ca = a.hive_ca();
+	assert_eq!(b.hive_ca(), ca);
+	assert_eq!(c.hive_ca(), ca);
 	let ws = "client/workspace";
 	assert!(a.get(ws).is_null());
 	for (from, to, theme) in [(&a, &b, "dark"), (&b, &a, "light")] {
