@@ -17,7 +17,7 @@ mod receive;
 pub(crate) use receive::accept;
 
 #[derive(Serialize, Deserialize)]
-pub(super) struct Ticket {
+pub(crate) struct Ticket {
 	pub server: String,
 	pub addr: SocketAddr,
 	pub ca: String,

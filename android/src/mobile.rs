@@ -47,6 +47,7 @@ async fn start(app: &AndroidApp) -> Result<(), BoxError> {
 		Bytes::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/icon"))),
 	);
 	let web = crate::update::attach(web, app.clone());
+	let web = crate::photo::attach(web, app.clone());
 	let web = session::protect(web, host.clone(), token.clone());
 	tokio::spawn(async move {
 		if axum::serve(listener, web).await.is_err() {

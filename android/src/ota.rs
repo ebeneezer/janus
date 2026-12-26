@@ -45,4 +45,5 @@ pub fn sign(apk: &[u8], pkcs8: &[u8], version: u32) -> Option<Vec<u8>> {
 }
 
 #[cfg(test)]
+#[path = "ota/tests.rs"]
 mod tests;

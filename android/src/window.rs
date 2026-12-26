@@ -5,6 +5,7 @@ use jni::{Env, JValue::Object, JavaVM, errors::Result, jni_sig, jni_str, objects
 
 mod load;
 mod view;
+pub(crate) use view::post;
 
 #[unsafe(no_mangle)]
 fn android_on_create(state: &OnCreateState) {
@@ -14,6 +15,7 @@ fn android_on_create(state: &OnCreateState) {
 	let r = vm.attach_current_thread(|env| -> Result<()> {
 		// SAFETY: the borrowed Activity never escapes onCreate.
 		let owner = unsafe { env.as_cast_raw::<JObject>(&raw)? };
+		crate::photo::register(env, &owner)?;
 		let w = env
 			.call_method(&owner, jni_str!("getWindow"), jni_sig!("()Landroid/view/Window;"), &[])?
 			.l()?;

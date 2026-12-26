@@ -2,7 +2,7 @@
 use super::*;
 use jni::JValue::Bool;
 
-pub(super) fn post(app: &AndroidApp, f: impl FnOnce(&mut Env, &JObject) -> Result<()> + Send + 'static) {
+pub(crate) fn post(app: &AndroidApp, f: impl FnOnce(&mut Env, &JObject) -> Result<()> + Send + 'static) {
 	let handle = app.clone();
 	app.run_on_java_main_thread(Box::new(move || {
 		let raw = handle.activity_as_ptr().cast();

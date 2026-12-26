@@ -19,3 +19,10 @@ mod tests;
 
 #[cfg(target_os = "android")]
 mod update;
+
+#[cfg(target_os = "android")]
+mod photo;
+
+#[cfg(all(test, not(target_os = "android")))]
+#[path = "photo/decode.rs"]
+mod decode;

@@ -2,6 +2,8 @@
 //! Assemble and independently sign an arm64 preview. Run from janusd/.
 use std::{env, fs, path::Path, process::Command};
 
+#[path = "bridge.rs"]
+mod janus_bridge;
 #[path = "src/ota.rs"]
 mod ota;
 mod sign;
@@ -38,8 +40,9 @@ fn main() -> Result<()> {
 		"target/aarch64-linux-android/preview/examples/libjanus_android.so",
 		d.join(lib),
 	)?;
+	janus_bridge::compile(d)?;
 	sign::link(d, code)?;
-	run("zip", d, &["-0q", "app.apk", lib])?;
+	run("zip", d, &["-0q", "app.apk", lib, "classes.dex"])?;
 	run("zipalign", d, &["-P", "16", "4", "app.apk", "aligned.apk"])?;
 	sign::package(d, code)
 }

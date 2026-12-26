@@ -40,6 +40,8 @@ sqlx = { version = "0.9.1", default-features = false, features = ["any", "sqlite
 zip.workspace = true
 
 [dev-dependencies]
+rxing = { version = "0.9.4", default-features = false, features = ["qrcode", "multi_barcode_readers", "encoding_rs"] }
+qrcode = { version = "0.15.0", default-features = false }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 zip.workspace = true
 http = "1"
@@ -70,12 +72,17 @@ codegen-units = 1
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", features = ["native-activity"] }
+rxing = { version = "0.9.4", default-features = false, features = ["qrcode", "multi_barcode_readers", "encoding_rs"] }
 jni = "0.22"
 webpki-roots = "1"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 
+[features]
+android-preview = []
+
 [[example]]
 name = "janus-android"
+required-features = ["android-preview"]
 path = "../android/src/lib.rs"
 crate-type = ["cdylib"]
 
