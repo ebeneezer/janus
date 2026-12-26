@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>de.oldfire.janus.preview</string>
+<key>CFBundleName</key><string>Janus</string>
+<key>CFBundleExecutable</key><string>Janus</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleIconFiles</key><array><string>Icon</string></array>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>UIDeviceFamily</key><array><integer>1</integer></array>
+<key>UILaunchScreen</key><dict/>
+<key>NSCameraUsageDescription</key><string>Photograph a Janus Hive invitation QR code for local decoding.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Connect to your Janus Hive servers to browse the catalog.</string>
+<key>NSAppTransportSecurity</key><dict>
+<key>NSAllowsLocalNetworking</key><true/>
+</dict>
+<key>UIApplicationSceneManifest</key><dict>
+<key>UIApplicationSupportsMultipleScenes</key><false/>
+<key>UISceneConfigurations</key><dict>
+<key>UIWindowSceneSessionRoleApplication</key><array><dict>
+<key>UISceneConfigurationName</key><string>Janus</string>
+<key>UISceneDelegateClassName</key><string>JanusScene</string>
+</dict></array>
+</dict></dict>
+</dict></plist>

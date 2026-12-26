@@ -9,7 +9,7 @@ use axum::body::Bytes;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::routing::get;
 
-/// Load the two known web assets at startup. No request path reaches the filesystem.
+/// Load both UI assets once.
 pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 	if !root.is_absolute() {
 		return Err(io::Error::new(
@@ -21,7 +21,7 @@ pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 	let icon = Bytes::from(fs::read(root.join("assets/janus-app-icon-256.png"))?);
 	Ok(mount(app, page, icon))
 }
-/// Serve two immutable assets from the running executable.
+/// Mount the embedded UI.
 pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 	let index = get(move || async move {
 		(
@@ -30,11 +30,18 @@ pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 		)
 	});
 	let about = get(|| async {
+		let os = std::env::consts::OS;
+		let host = match os {
+			"ios" => Some("iOS".into()),
+			"android" => Some("Android".into()),
+			_ => fs::read_to_string("/etc/hostname").ok().map(|n| n.trim().to_owned()),
+		};
 		axum::Json(serde_json::json!({
 			"profile": "client",
-			"android": cfg!(target_os = "android"),
+			"android": os == "android",
+			"mobile": matches!(os, "android" | "ios").then_some(os),
 			"version": env!("CARGO_PKG_VERSION"),
-			"host": if cfg!(target_os = "android") { Some("Android".into()) } else { std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned()) }
+			"host": host
 		}))
 	});
 	app.route("/api/client", about)
@@ -46,7 +53,7 @@ pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 		)
 }
 
-/// A fresh client has no saved workspace. Return JSON null without a missing-route error.
+/// Return the stored workspace or null.
 pub fn with_workspace(app: Router, cfg: crate::janus_cfg::CfgStore) -> Router {
 	app.route(
 		"/api/client/workspace",

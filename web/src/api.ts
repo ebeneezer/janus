@@ -12,7 +12,7 @@ export type Repo = {
 	notes?:string
 }
 type RecordEntry = {name:string, value:Repo}
-export type Client = {android?:boolean,version:string, profile:'client', host:string|null}
+export type Client = {android?:boolean,mobile?:"android"|"ios"|null,version:string, profile:'client', host:string|null}
 
 export async function request<T>(path:string, method='GET', value?: unknown,timeout=12000): Promise<T> {
 	const r = await fetch('/api/' + path, {

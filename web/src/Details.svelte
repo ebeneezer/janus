@@ -8,7 +8,7 @@
 	import Repository from './Repository.svelte'
 	import TaskEditor from './TaskEditor.svelte'
 	import Definition from './Definition.svelte'
-	import AndroidCatalog from './AndroidCatalog.svelte'
+	import MobileCatalog from './MobileCatalog.svelte'
 	let selected=$derived(ui.repos.find(r=>r.name===ui.selected&&(!tree.remote||r.server===ui.active)))
 	let panel=$state<HTMLElement>()
 	$effect(()=>{
@@ -20,8 +20,8 @@
 {#if !tree.remote||selected}
 	<div class="zone details" hidden={!!editing.current}>
 		<section bind:this={panel}>
-			{#if ui.client?.android}
-				{#key ui.revision}<AndroidCatalog server={ui.active} repo={ui.selected}/>{/key}
+			{#if ui.client?.mobile}
+				{#key ui.revision}<MobileCatalog server={ui.active} repo={ui.selected}/>{/key}
 			{:else if tree.remote}
 				{#key ui.revision}<Definition server={ui.active} repo={ui.selected}/>{/key}
 			{:else if ui.panel==='host'}

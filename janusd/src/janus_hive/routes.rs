@@ -8,13 +8,13 @@ use axum::{
 	routing::{get, post, put},
 };
 
-pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Client) -> Result<Router> {
+pub(crate) async fn client(stats: crate::Telemetry, cfg: Client) -> Result<Router> {
 	let hub = Hub::default();
 	if !cfg.servers.is_empty() {
-		let tls = if !cfg.identity.contains_key("cert.pem") {
-			tls::client()?
-		} else {
+		let tls = if cfg.identity.contains_key("cert.pem") {
 			tls::connect(&cfg.identity, true)?
+		} else {
+			tls::client()?
 		};
 		for (name, addr) in cfg.servers {
 			janusd::janus_ident::validate_name(&name)?;
@@ -49,10 +49,9 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 				.delete(mutate::remove),
 		)
 		.with_state(hub.clone());
-	let app = if cfg!(target_os = "android") {
-		app
-	} else {
-		crate::janus_runner::attach(app, hub.clone(), stats)
+	let app = match std::env::consts::OS {
+		"android" | "ios" => app,
+		_ => crate::janus_runner::attach(app, hub.clone(), stats),
 	};
 	Ok(janus_catalog::attach(app, hub))
 }

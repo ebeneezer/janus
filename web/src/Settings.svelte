@@ -28,7 +28,7 @@
 		</div>
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
-		{#if ui.client?.android}<AndroidUpdate/>{:else}<InterfacePicker p={network}/>{/if}
+		{#if ui.client?.android}<AndroidUpdate/>{:else if ui.client&&!ui.client.mobile}<InterfacePicker p={network}/>{/if}
 	</div>
 </dialog>
 <style>

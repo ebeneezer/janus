@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+hard_tabs = true
+tab_spaces = 3
+max_width = 120

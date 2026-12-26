@@ -5,7 +5,7 @@
  import {refresh} from './refresh'
  import {ui} from './state.svelte'
  import PhotoInvite from './PhotoInvite.svelte'
- let android=$derived(ui.client?.android)
+ let mobile=$derived(ui.client?.mobile)
  let key=$state(''),busy=$state(false),error=$state(''),joining=$state(false)
  async function join(){
   if(!key.trim()||busy)return
@@ -26,13 +26,13 @@
 {/snippet}
 <form class="stack" onsubmit={e=>{e.preventDefault();void join()}}>
  <h3>Join a Hive</h3>
- {#if android}
-  <PhotoInvite bind:busy bind:key bind:error/>
+ {#if mobile}
+  <PhotoInvite {mobile} bind:busy bind:key bind:error/>
   <details><summary>Paste a key instead</summary>{@render manual()}</details>
  {:else}
   {@render manual()}
  {/if}
  {#if busy&&!joining}<small role="status">Waiting for the photo and reading the QR code…</small>{/if}
  {#if error}<small role="alert">{error}</small>{/if}
- <button class={{primary:android&&!!key}} disabled={busy||!key.trim()}><Plus size={16}/> {joining?'Joining…':'Join Hive'}</button>
+ <button class={{primary:mobile&&!!key}} disabled={busy||!key.trim()}><Plus size={16}/> {joining?'Joining…':'Join Hive'}</button>
 </form>

@@ -72,13 +72,16 @@ codegen-units = 1
 
 [target.'cfg(target_os = "android")'.dependencies]
 android-activity = { version = "0.6", features = ["native-activity"] }
-rxing = { version = "0.9.4", default-features = false, features = ["qrcode", "multi_barcode_readers", "encoding_rs"] }
 jni = "0.22"
 webpki-roots = "1"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+rxing = { version = "0.9.4", default-features = false, features = ["qrcode", "multi_barcode_readers", "encoding_rs"] }
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 
 [features]
 android-preview = []
+ios-preview = []
 
 [[example]]
 name = "janus-android"
@@ -95,3 +98,14 @@ codegen-units = 16
 [[example]]
 name = "janus-apk"
 path = "../android/package.rs"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSObject", "NSObjCRuntime", "NSPathUtilities", "NSString", "NSURL", "NSURLRequest", "NSGeometry", "objc2-core-foundation"] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIApplication", "UIResponder", "UIScene", "UISceneOptions", "UISceneSession", "UIView", "UIViewController", "UIWindow", "UIWindowScene"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKWebViewConfiguration", "WKWebsiteDataStore"] }
+
+[[example]]
+name = "janus-ios"
+required-features = ["ios-preview"]
+path = "../ios/src/main.rs"

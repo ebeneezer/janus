@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Janus iOS
+on:
+  push:
+    branches: [janus/ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-ios-sim, aarch64-apple-ios]
+    env:
+      IOS_TARGET: ${{ matrix.target }}
+      IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: rustup update stable --no-self-update
+      - run: rustup default stable
+      - run: rustup target add "$IOS_TARGET"
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: cargo clippy --locked --target "$IOS_TARGET" --features ios-preview --example janus-ios -- -D warnings
+        working-directory: janusd
+      - run: cargo build --locked --target "$IOS_TARGET" --features ios-preview --example janus-ios
+        working-directory: janusd
+      - if: endsWith(matrix.target, '-sim')
+        run: brew install tesseract
+      - run: rustc --edition=2024 -D warnings ios/package.rs -o package-ios
+      - run: ./package-ios
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Janus-${{ matrix.target }}
+          path: |
+            Janus.zip
+            launch-*.png
+          retention-days: 5
+          if-no-files-found: ignore

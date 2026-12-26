@@ -2,8 +2,9 @@
 <script lang="ts">
  import {Camera,Server} from '@lucide/svelte'
  import {request} from './api'
+ import {photograph} from './iosPhoto'
  type Ticket={key:string,server:string,address:string}
- let {busy=$bindable(),key=$bindable(),error=$bindable()}:{busy:boolean,key:string,error:string}=$props()
+ let {mobile,busy=$bindable(),key=$bindable(),error=$bindable()}:{mobile:"ios"|"android",busy:boolean,key:string,error:string}=$props()
  let ticket=$state<Ticket>()
  async function capture(){
   if(busy)return
@@ -11,7 +12,7 @@
   key=error=''
   ticket=undefined
   try{
-   const result=await request<Ticket|{error:string}|null>('android/invitation','POST',undefined,315000)
+   const result=mobile==="ios"?await photograph():await request<Ticket|{error:string}|null>('android/invitation','POST',undefined,315000)
    if(!result)return
    if('error' in result){error=result.error;return}
    ticket=result
