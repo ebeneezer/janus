@@ -1,0 +1,22 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\definecolor{navy}{HTML}{153D4A}
+\definecolor{mist}{HTML}{EDF4F3}
+\definecolor{amber}{HTML}{AF491F}
+\newcommand{\go}[2]{\par\noindent\hyperlink{#1}{\makebox[8mm][l]{\bfseries\color{rust}\pageref*{pg:#1}}#2}\par}
+\newcommand{\link}[2]{\hyperlink{#1}{#2 (p.\,\pageref*{pg:#1})}}
+\newcommand{\pg}[1]{\hyperlink{#1}{page~\pageref*{pg:#1}}}
+\newcommand{\sect}[3]{\topic{#1}{\thepage\quad / \quad #2}{#3}}
+\newcommand{\band}[1]{\par\smallskip\noindent{\color{jade}\rule{\linewidth}{.65pt}}\par\textbf{\color{jade}#1}\par}
+\newenvironment{map}{\par\smallskip\noindent\begin{tikzpicture}[x=1cm,y=1cm,
+ every node/.style={font=\small,align=center,inner sep=0pt},
+ box/.style={rounded corners=4pt,fill=mist,minimum height=1.45cm,text=ink},
+ dark/.style={box,fill=navy,text=white},
+ main/.style={box,fill=jade,text=white},
+ tip/.style={box,fill=rust!10,text=amber},
+ to/.style={->,>=stealth,line width=1.1pt,draw=jade},
+ both/.style={to,<->},
+ line/.style={line width=1pt,draw=jade!40},
+ note/.style={font=\footnotesize,text=navy,fill=white,inner sep=2pt}]}
+ {\end{tikzpicture}\par\smallskip}
+\newcommand{\tile}[6]{\node[#1,minimum width=#4cm] (#2) at #3 {\textbf{#5}\\[3pt]#6};}
+\newcommand{\stage}[2]{\par\noindent\textbf{\color{jade}#1}\enspace #2\par}

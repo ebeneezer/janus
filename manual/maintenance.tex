@@ -1,5 +1,5 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{maintenance}{09 \quad / \quad MAINTENANCE}{Manage repository space}
+\sect{maintenance}{MAINTENANCE}{Manage repository space}
 \begin{minipage}[t]{.25\linewidth}\vspace{0pt}
 \pic{maintenance}{\linewidth}{\pin{.79}{.421}{1}\pin{.79}{.315}{2}\pin{.79}{.252}{3}\pin{.788}{.172}{4}\pin{.79}{.099}{5}}
 \end{minipage}\hfill
@@ -12,13 +12,11 @@ Zero disables this schedule. An unchanged repository may release no space.}
 Zero disables the schedule. Pruning alone does not release disk blocks.}
 \step{3}{\ui{Retention} keeps all archives inside the time window. Zero
 blocks pruning. The rules also keep an older fallback if present, per
-repository on Borg 1.4 and per name and host on the tested Borg 2 release.}
+repository on Borg 1.4 and per name and host on Borg 2.0.0b25.}
 \step{4}{\ui{Compact now} requests a single thorough run on the saved
 server. Confirm the name and choose \ui{Refresh results}. Check each
 repository and the bytes freed. This does not run pruning.}
 \step{5}{Open \ui{Task cleanup}. Set \ui{Keep completed tasks (days)} to 1--3650, confirm the change and choose \ui{Save host}. The default, zero, disables cleanup.}
 At midnight UTC the server removes only successful one-time backup and restore tasks after the specified number of full days. Older tasks without an end time are dated on the first enabled check. Archives and files are kept.
-\hint{Borg 2 cannot undo previous archive deletions after compaction.
-Pruning bypasses the repository Trash. Legacy append-only repositories
-cannot release space. New Janus repositories are encrypted and writable.}
+\hint{Deleting a Janus-managed repository permanently removes its archives. Only a confirmation offering Trash moves a repository there. Zero Trash retention pauses expiry. Pruning bypasses Trash. Borg 2 compaction makes archive deletions permanent.}
 \end{minipage}

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Build-only package signer.
+#[path = "../../packaging/update/manual.rs"]
+mod manual;
 #[path = "../../packaging/update/sources.rs"]
 mod sources;
 #[path = "../../packaging/update/version.rs"]
@@ -25,6 +27,7 @@ async fn main() -> Result<()> {
 		return Err("expected ROOT BINARY PRIVATE_KEY OUTPUT".into());
 	};
 	let n = version::build(binary).await?;
+	manual::check(root, None)?;
 	let abi = target::identify(binary).await?;
 	if dest.file_name().is_none_or(|f| {
 		f != format!(

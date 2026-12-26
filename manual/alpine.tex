@@ -1,38 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{alpine}{11 \quad / \quad ALPINE LINUX}{Run either profile on Alpine}
-Install the \ui{musl} build on x86-64 Alpine. You can
-use an Alpine client with a Debian server or the reverse. Only the server
-needs Borg and the database connection details.
-\sub{Prepare a fresh host}
-Follow \hyperlink{packages}{page 13} to verify and extract the executable.
-As root, create the user and install Janus.
+\sub{Alpine \quad / \quad System V--style init scripts (OpenRC)}
+Check the service and its runlevel. A running service may still be missing its repository mount. Inspect the system log if startup fails.
 {\small\begin{verbatim}
-addgroup -S janusd
-adduser -S -D -h /var/lib/janusd -G janusd janusd
-mkdir -p /opt/janusd /etc/janusd.d
-install -m755 janusd /opt/janusd/janusd
-chown root:janusd /etc/janusd.d
-chmod 770 /etc/janusd.d
-\end{verbatim}}
-\step{1}{\ui{Server.} Follow \hyperlink{storage}{page 3} for database and server settings.
-Check the managed storage paths.
-Mount the repository volume before startup. Ensure the service can run Borg
-and read the identity and \texttt{borg-pass} credentials. For backups, Janus
-tries Borg 2’s built-in mimalloc, then the standard allocator.}
-\step{2}{\ui{Client.} Follow \hyperlink{client}{page 4}. For a local test,
-set \texttt{web\_interfaces = ["lo"]} above all tables.
-Grant read access to backup sources and write access to restore targets.
-Install OpenSSL for enrollment.}
-\sub{Start the selected service with OpenRC}
-For either profile, link its protected settings file to
-\texttt{/etc/janusd.toml}. Use the \href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/update/README.md}{OpenRC template}
-for \texttt{/etc/init.d/janusd}. Set the client argument only on a client.
-{\small\begin{verbatim}
-chmod 755 /etc/init.d/janusd
-rc-update add janusd default
-rc-service janusd start
 rc-service janusd status
+rc-update show
 \end{verbatim}}
-\hint{On the client open \texttt{http://127.0.0.1:8420/} locally and
-follow page 5. On the server check the service log with \texttt{logread}
-or inspect \texttt{/var/log/messages}.}

@@ -1,34 +1,20 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{storage}{02 \quad / \quad INSTALLATION}{Connect storage and a database}
-\ui{We recommend a dedicated database backend for Janus.} Select one backend per server for catalog queries, indexing and task state. Clients need no database login.
-\sub{Choose the backend}
-For a database service, give each Janus server one login and unique database names. For embedded storage, reserve a private local directory. See the setup instructions on \hyperlink{database}{pages 15} and \hyperlink{adapters}{16}.
-On first start, \texttt{janusd} creates missing databases and tables. It manages these objects throughout their lifetime.
-\sub{Example configuration with PostgreSQL}
-Use a protected network or local socket for this adapter. Its connection is unencrypted.
-Adapt \texttt{/etc/janusd.d/server.toml}. Keep existing paths and full
-64-character Borg IDs. Omit both \texttt{projects} lines on an empty server.
-{\small\begin{verbatim}
-name = "alpha"
-bind = "192.0.2.10:8421"
-[clients]
-studio = "192.0.2.20"
-[database]
-backend = "postgresql"
-host = "192.0.2.30"
-port = 5432
-user = "janus_alpha"
-catalog = "alpha_index"
-state = "alpha_state"
-[repositories]
-projects = "/data/borg/repos/projects"
-[repository_ids]
-projects = "REPLACE_WITH_REAL_BORG_ID"
-[storage]
-repository_root = "/data/borg/managed"
-key_exports = "/etc/janusd.d/repository-keys"
-[indexer]
-enabled = true
-interval_seconds = 900
-\end{verbatim}}
+\sect{storage}{ADMINISTRATION}{What lives on the server}
+A repository, a catalog and an identity each solve a different problem. Protect all three. Only the server needs Borg credentials and access to the chosen database.
+
+\begin{map}
+\tile{dark}{s}{(8.15,5.5)}{16.3}{Janus server \quad / \quad alpha}{Runs Borg, indexes archives and serves authenticated requests}
+\tile{main}{a}{(2.6,3)}{5.2}{Repository}{Borg archives}
+\tile{main}{b}{(8.15,3)}{5.2}{Catalog}{Search and versions}
+\tile{main}{c}{(13.7,3)}{5.2}{Task state}{Schedules, settings}
+\foreach \x in {2.6,8.15,13.7}{\draw[both] (\x,4.78)--(\x,3.73);}
+\node at (2.6,1.56){Repository volume};
+\node at (10.93,1.56){One database backend per server};
+\draw[line] (5.55,2.04)--(16.3,2.04);
+\end{map}
+\sub{Before creating a repository}
+Verify the repository volume is mounted and writable by the service. A missing mount can leave a writable directory on the wrong disk. Keep the managed repository root, cache and key export location separate. Existing repositories retain their paths and Borg IDs.
+
+\stage{Reindexing}{The indexer reads archives and publishes a catalog. It can reconstruct indexed information from accessible archives. It cannot reconstruct an archive from its catalog or recover the lost task database.}
+\stage{Database layout}{PostgreSQL, MariaDB and MySQL use a catalog database and a state database with one service login per server. SQLite places both stores in one local file.}
 \input{secrets}

@@ -1,5 +1,5 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{restore}{07 \quad / \quad RECOVERY}{Find the right version}
+\sect{restore}{RECOVERY}{Find the right version}
 \pic{restore}{\linewidth}{\activitypanels{.245}\pin{.51}{.815}{1}\pin{.84}{.74}{2}\pin{.55}{.555}{3}\pin{.35}{.66}{4}\pin{.87}{.816}{5}}
 \step{1}{Choose the repository, then \ui{Restore}. The tree merges paths
 across the indexed archives and shows their latest occurrences.}
@@ -14,6 +14,7 @@ repositories. Selections can span repositories on the same server.
 Each client keeps a separate restore draft for each server.}
 \step{5}{Choose \ui{Details} to review paths and enter the destination.
 Use \ui{Edit selection} to return without starting anything.}
+A plan can resolve up to 250,000 entries. Use one catalog generation per repository. If two items would produce the same relative destination, even across repositories, restore them separately into different folders.
 \hint{\textbf{Why did my selection disappear?} Until you save the draft as a
 task, Janus checks the catalog generation recorded for each selected item.
 If even one item refers to an outdated generation, Janus automatically
