@@ -4,7 +4,7 @@
  .desk{display:flex;flex-direction:column}
  button.split{display:none}
  .zone{padding:8px 10px}
- .forest .pad{padding:12px}
+ .hive .pad{padding:12px}
  .pane>.fold{right:16px;top:12px}
  .pane h2{padding-inline:12px 56px}
  .pane h2.definition{padding-block:12px;row-gap:4px}

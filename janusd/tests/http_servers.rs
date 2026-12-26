@@ -9,7 +9,7 @@ use http_common::{body_bytes, empty_request, json_request, send};
 use serde_json::{Value, json};
 
 #[tokio::test]
-async fn forest_roots_are_distinct() {
+async fn hive_servers_are_distinct() {
 	let state = http_common::state("servers");
 	let repo = json!({"schema_version":1,"name":"photos","server":"a","location":"file:///backup"});
 	let put = || json_request("PUT", "/api/repos/photos", &repo);
