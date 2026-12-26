@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 @media(max-width:1000px){
 	.desk,.desk.compact{grid-template-columns:minmax(245px,38%) minmax(0,1fr);align-content:start}
-	.forest{grid-column:1/-1}
-	.forest .stack{flex-direction:row;align-items:center;flex-wrap:wrap}
-	.forest .row{max-width:190px}
-	.forest .wide{display:inline}
-	.forest .pad{padding:12px}
-	.forest .search{max-width:180px}
-	.forest .new{margin-left:auto}
+	.hive{grid-column:1/-1}
+	.hive .stack{flex-direction:row;align-items:center;flex-wrap:wrap}
+	.hive .row{max-width:190px}
+	.hive .wide{display:inline}
+	.hive .pad{padding:12px}
+	.hive .search{max-width:180px}
+	.hive .new{margin-left:auto}
 	.zone{padding:9px}
 	button.split{display:none}
-	.compact .forest .wide{display:inline}
+	.compact .hive .wide{display:inline}
 }
 @media(max-width:680px){
 	.toolbar{gap:7px;padding:11px 13px}
