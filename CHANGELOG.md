@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.57 · Finish backups when source files change
+
 - Finish a backup when the source tree changes and every transmitted entry is complete. Expand the task to see the affected paths, change types and byte counts. Recurring tasks retain the next scheduled time.
 - Verify the actual entry count, payload size and SHA-256 digest before completing an import. Update servers and clients together for the new JNB2 transfer format. Existing archives remain readable.
 
