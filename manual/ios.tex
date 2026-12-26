@@ -1,0 +1,18 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{ios}{iOS PREVIEW}{Explore Janus on iPhone}
+This development preview follows the Android client. It requires iOS 17 or later. The simulator build runs in Apple's iPhone Simulator. An iPhone needs a signed and provisioned build.
+
+\begin{minipage}[t]{.40\linewidth}\vspace{0pt}
+\pic{ios}{\linewidth}{\pin{.87}{.705}{2}\pin{.87}{.53}{3}\pin{.915}{.914}{4}\pin{.87}{.60}{5}}
+\par\raggedright\small Mobile interface with the iOS profile and sample data.
+\end{minipage}\hfill
+\begin{minipage}[t]{.55\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{6pt}
+\sub{Connect to a Hive}
+\step{1}{On an enrolled computer, follow the \link{join}{invitation steps}. Keep the code private. A new member has full access to the Hive.}
+\step{2}{On the iPhone, tap \ui{Photograph QR code}. Allow camera access when prompted. Include one complete code with its white border. Janus reads the image on the phone.}
+\step{3}{Check the server name, address and port. Choose \ui{Retake photo} if anything differs. Only tap \ui{Join Hive} once the details match. Allow local network access if iOS asks.}
+\step{4}{Select a server and repository to browse the catalog. Reopen Janus to check that the server list returns. The top gear saves appearance settings on this device even before enrollment.}
+\sub{Without a camera}
+\step{5}{Choose \ui{Copy for desktop} on the enrolled computer. Transfer the key privately. On the new client, expand \ui{Paste a key instead}, paste the key and tap \ui{Join Hive}. If the key expired, issue another invitation.}
+\end{minipage}
+\hint{Use a Linux client to run backup and restore tasks. The iPhone preview supports catalog browsing and version selection.}

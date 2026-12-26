@@ -4,9 +4,9 @@ Rust runs on both sides of a Janus connection. Svelte renders the controls and s
 
 \begin{map}
 \tile{box}{web}{(3.85,8)}{7.7}{Desktop browser}{Svelte web interface}
-\tile{box}{view}{(12.5,8)}{7.7}{Android WebView}{Embedded Svelte interface}
+\tile{box}{view}{(12.5,8)}{7.7}{Android WebView or iOS WKWebView}{Embedded Svelte interface}
 \tile{dark}{client}{(3.85,5.4)}{7.7}{Desktop client \quad / \quad Rust}{\texttt{janusd --client} \\ Local paths, schedules, transfers}
-\tile{dark}{app}{(12.5,5.4)}{7.7}{Android client \quad / \quad Rust}{Native library in the APK\\Camera, identity, catalog, OTA}
+\tile{dark}{app}{(12.5,5.4)}{7.7}{Mobile client \quad / \quad Rust}{Camera, device identity, catalog\\APK updates on Android}
 \draw[both] (web)--(client) node[note,midway]{HTTP, normally 8420};
 \draw[both] (view)--(app) node[note,midway]{Private loopback port};
 \tile{main}{host}{(8.18,2.75)}{16.35}{Server \quad / \quad Rust \quad / \quad \texttt{janusd}}{Device checks, repository operations, indexing, task state}
@@ -17,4 +17,4 @@ Rust runs on both sides of a Janus connection. Svelte renders the controls and s
 \draw[both] (3.85,2.025)--(borg);\draw[both] (12.5,2.025)--(db);
 \end{map}
 \stage{Linux}{The same executable runs one profile per process. Closing a browser tab leaves the service and scheduled tasks running. Only the server needs Borg or database access.}
-\stage{Android}{The app starts its own local client. It has no task runner. It can browse the Hive while open. Switching the phone off does not stop work on a separate Linux client.}
+\stage{Mobile}{The app starts its own local client. It has no task runner. It can browse the Hive while open. Switching the phone off does not stop work on a separate Linux client.}
