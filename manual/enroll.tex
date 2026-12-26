@@ -8,7 +8,7 @@ The QR code carries the server name, IP address and port, a public trust certifi
 \foreach \x in {2.15,8.2,14.25}{\draw[line] (\x,7.75)--(\x,.1);}
 \draw[to] (2.15,7.1)--(8.2,7.1) node[note,midway]{1. Request invitation};
 \draw[to] (8.2,5.9)--(2.15,5.9) node[note,midway]{2. Return ticket};
-\draw[to,draw=rust] (2.15,4.7)--(14.25,4.7) node[note,midway]{3. Private handoff by photo or clipboard};
+\draw[to,draw=rust] (2.15,4.7)--(14.25,4.7) node[note,midway]{3. Camera capture or private clipboard transfer};
 \draw[to] (14.25,3.5)--(8.2,3.5) node[note,midway]{4. TLS, secret + certificate};
 \draw[to] (8.2,2.3)--(14.25,2.3) node[note,midway]{5. Accept device};
 \draw[both] (8.2,1.1)--(14.25,1.1) node[note,midway]{6. Mutual TLS, directory};

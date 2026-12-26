@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
- import {Image,Server} from '@lucide/svelte'
+ import {Camera,Server} from '@lucide/svelte'
  import {request} from './api'
  type Ticket={key:string,server:string,address:string}
  let {busy=$bindable(),key=$bindable(),error=$bindable()}:{busy:boolean,key:string,error:string}=$props()
  let ticket=$state<Ticket>()
- async function pick(){
+ async function capture(){
   if(busy)return
   busy=true
   key=error=''
@@ -16,7 +16,7 @@
    if('error' in result){error=result.error;return}
    ticket=result
    key=ticket.key
-  }catch{error='Could not read the photo. Choose it again.'}
+  }catch{error='Could not read the QR code. Take another photo.'}
   finally{busy=false}
  }
 </script>
@@ -27,12 +27,12 @@
   <p>Confirm that this is the server you trust.</p>
  </div>
 {:else}
- <p>Photograph the invitation QR code on the other screen. Choose the photo within ten minutes.</p>
+ <p>Open the camera and photograph the entire invitation QR code, including its white border.</p>
 {/if}
-<button type="button" class={{new:!key}} onclick={pick} disabled={busy}>
- <Image size={19}/>{ticket?'Choose another photo':'Choose QR photo'}
+<button type="button" class={{new:!key}} onclick={capture} disabled={busy}>
+ <Camera size={19}/>{ticket?'Retake photo':'Photograph QR code'}
 </button>
-<small>Janus reads the photo on this device.</small>
+<small>Janus reads the code locally. The photo is discarded.</small>
 <style>
  div{padding:12px;border-radius:10px;background:var(--pale);overflow-wrap:anywhere}
  strong{display:flex;align-items:center;gap:7px}

@@ -9,6 +9,8 @@
         android:label="Janus Preview" android:icon="@drawable/janus"
         android:networkSecurityConfig="@xml/network"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <provider android:name=".Capture" android:authorities="de.oldfire.janus.preview.capture"
+            android:exported="false" android:grantUriPermissions="true"/>
         <activity android:name=".JanusActivity" android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"

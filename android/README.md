@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Janus Android ARM64 preview
 
-Install the signed APK. Use **Choose QR photo** to select a photograph of
-the invitation from the enrolled client. Review the server name and address
+Install the signed APK. Tap **Photograph QR code** and use the system camera to capture the complete invitation on the enrolled client. Review the server name and address
 before choosing **Join Hive**. Pasting a key is optional. See the Android
 page of the manual. The device needs network access to the issuing server.
 The server pins its observed address and device certificate. Membership
@@ -19,20 +18,20 @@ The certificate is generated in process. The same Hive join, mTLS, discovery
 and catalog code runs on Linux and Android. The Android preview does not
 start the task runner or accept task changes.
 
-## Photo selection
+## System camera
 
-The package includes a generated NativeActivity subclass for the Android
-activity result. D8 compiles the constructor and JNI declaration during
-packaging. Android 13 and later use the system photo picker. On Android
-10 to 12 the system document picker opens for images only. The native
-client checks the image bounds, samples it in memory and decodes one QR
-code locally. No gallery permission, image upload or third-party service
-is required. The WebView receives the invitation and server details.
+Janus sends ACTION_IMAGE_CAPTURE with EXTRA_OUTPUT and a temporary grant for
+one random URI. A non-exported ContentProvider accepts only the active URI
+and duplicates an anonymous file descriptor. The full-size output remains
+in private temporary storage. Janus ignores thumbnail data and accepts a
+null result Intent on success. Cancellation, timeout and errors discard
+the pending request. The app requests neither camera nor gallery access.
 
-Check cancellation, an unreadable picture, two QR codes in one frame and
-a fresh photo on a device. Keep the white margin in frame. Confirm that
-no connection starts before **Join Hive** and that the issuer rejects an
-expired or used invitation.
+D8 compiles the generated NativeActivity and provider bridge classes.
+The native client limits encoded size and dimensions, samples the photo
+and reads a single QR code locally. Only the decoded invitation and server
+details reach the WebView. Test cancellation, retake, an unreadable photo
+and two codes in one frame. Confirm that joining requires a separate tap.
 
 ## Rebuild on Janus-Dev
 

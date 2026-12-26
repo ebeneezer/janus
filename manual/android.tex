@@ -1,18 +1,15 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{android}{ANDROID}{Join a Hive from your phone}
-\begin{minipage}[t]{.39\linewidth}\vspace{0pt}
+\begin{minipage}[t]{.40\linewidth}\vspace{0pt}
 \pic{android}{\linewidth}{\pin{.90}{.68}{3}\pin{.90}{.49}{4}\pin{.91}{.908}{5}}
 \end{minipage}\hfill
-\begin{minipage}[t]{.57\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{5pt}
-\step{1}{Open the \href{https://github.com/ebeneezer/janus/releases/tag/v\JanusVersion}{Janus APK} on an ARM64 phone with Android 10 or later. Launch Janus. The app provides the client, interface and certificate generation. No separate terminal, OpenSSL or QR app is needed.}
-\step{2}{On an enrolled computer, open the gear beside the server. Choose \ui{Create invitation QR code}. Photograph the entire square with the white border.}
-\pic{invitation}{\linewidth}{\pin{.95}{.83}{2}}
-\small Example only. Use a fresh code on your screen.
-\normalsize
-\step{3}{Tap \ui{Choose QR photo}. Select one image. Janus reads it locally. If it fails, move closer and hold the phone square to the screen.}
-\step{4}{Check the server name, IP and port. Tap \ui{Join Hive}. Check that the server list persists after reopening. Delete the photo.}
+\begin{minipage}[t]{.55\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{6pt}
+\step{1}{Install the \href{https://github.com/ebeneezer/janus/releases/tag/v\JanusVersion}{Janus APK} on an ARM64 phone with Android 10 or later. Open Janus. The APK includes the client, web interface, certificate generation and QR decoder.}
+\step{2}{On an enrolled computer, open the gear beside the server. Choose \ui{Create invitation QR code}. Leave the code visible in the left column. See \pg{join}.}
+\step{3}{In Janus on the phone, tap \ui{Photograph QR code}. The system camera opens. Hold the phone parallel to the screen. Fill the frame with the square, including its white border. Take the photo and confirm it in the camera.}
+\step{4}{Janus reads the image locally. Check the server name, IP address and port. If they match the intended Hive, tap \ui{Join Hive}. Check the server list after reopening.}
 \end{minipage}
-\step{5}{Use the top gear to check the build or request an \link{packages}{update}. The gear next to a server opens that server's settings.}
-\sub{What you can do on the phone}
-Browse the catalog and select versions. The phone does not run backup or restore tasks or transfer files in this release. Use a Linux client for those operations. Hive membership still grants full access.
-\hint{If the code is recognized but joining fails, check the route to the displayed server address. A phone that can download an update may still have no route to the Hive.}
+\step{5}{The top gear shows the build and \link{packages}{update controls}. A gear beside a server opens that server's settings.}
+\sub{If the camera returns without a result}
+If you cancelled, tap \ui{Photograph QR code} again. Avoid reflections and include only one QR code. Use \ui{Retake photo} if the address is wrong. Janus discards the image. No gallery selection or separate QR app is needed.
+\hint{A successful scan only confirms that the code was readable. The phone still needs a route to the issuing server. Android supports catalog access. Run backup and restore jobs from a Linux client.}

@@ -15,14 +15,15 @@ use tokio::sync::oneshot;
 
 mod bitmap;
 mod callback;
+mod camera;
 mod decode;
-mod picker;
+mod intent;
 mod pixels;
+mod provider;
 mod ticket;
 
 pub(crate) use callback::register;
-struct Uri(Global<JObject<'static>>);
-type Reply = Result<Option<Uri>, &'static str>;
+type Reply = Result<Option<std::fs::File>, &'static str>;
 
 pub(super) fn attach(web: Router, app: AndroidApp) -> Router {
 	web.route(
@@ -38,11 +39,11 @@ pub(super) fn attach(web: Router, app: AndroidApp) -> Router {
 }
 
 async fn read(app: AndroidApp) -> Result<Value, &'static str> {
-	let Some(uri) = picker::choose(&app).await? else {
+	let Some(image) = camera::capture(&app).await? else {
 		return Ok(Value::Null);
 	};
 	tokio::task::spawn_blocking(move || {
-		let (w, h, pixels) = bitmap::read(&app, uri).map_err(|_| "Cannot open this photo.")?;
+		let (w, h, pixels) = bitmap::read(&app, image).map_err(|_| "Cannot open this photo.")?;
 		let key = decode::decode(w, h, pixels).ok_or("Photograph one complete QR code, including its white border.")?;
 		ticket::preview(key).map_err(|_| "Invalid Janus invitation.")
 	})

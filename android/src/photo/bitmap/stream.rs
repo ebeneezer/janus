@@ -1,61 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 
-pub(super) fn resolver<'a>(env: &mut Env<'a>, owner: &JObject, uri: &JObject) -> Result<JObject<'a>, BoxError> {
-	let scheme = env
-		.call_method(uri, jni_str!("getScheme"), jni_sig!("()Ljava/lang/String;"), &[])?
-		.l()?;
-	let content = env.new_string("content")?;
-	if !env
-		.call_method(
-			content,
-			jni_str!("equals"),
-			jni_sig!("(Ljava/lang/Object;)Z"),
-			&[Object(&scheme)],
-		)?
-		.z()?
-	{
-		return Err("expected content URI".into());
+pub(super) fn bytes(file: std::fs::File) -> Result<Vec<u8>, BoxError> {
+	use std::os::unix::fs::FileExt;
+	let len = file.metadata()?.len();
+	if !(1..=32 * 1024 * 1024).contains(&len) {
+		return Err("Empty or oversized camera image".into());
 	}
-	Ok(env
-		.call_method(
-			owner,
-			jni_str!("getContentResolver"),
-			jni_sig!("()Landroid/content/ContentResolver;"),
-			&[],
-		)?
-		.l()?)
+	let mut buf = vec![0; len as usize];
+	file.read_exact_at(&mut buf, 0)?;
+	Ok(buf)
 }
 
-// Reopen for the second pass since a provider may expose a non-seekable pipe.
-pub(super) fn open<'a>(
-	e: &mut Env<'a>,
-	resolver: &JObject,
-	uri: &JObject,
-	opts: &JObject,
-) -> Result<JObject<'a>, BoxError> {
-	let stream = e
-		.call_method(
-			resolver,
-			jni_str!("openInputStream"),
-			jni_sig!("(Landroid/net/Uri;)Ljava/io/InputStream;"),
-			&[Object(uri)],
+pub(super) fn open<'a>(e: &mut Env<'a>, image: &JObject, opts: &JObject) -> Result<JObject<'a>, BoxError> {
+	let len = e
+		.call_static_method(
+			jni_str!("java/lang/reflect/Array"),
+			jni_str!("getLength"),
+			jni_sig!("(Ljava/lang/Object;)I"),
+			&[Object(image)],
 		)?
-		.l()?;
-	if stream.is_null() {
-		return Err("unavailable content".into());
-	}
-	let result = e.call_static_method(
-		jni_str!("android/graphics/BitmapFactory"),
-		jni_str!("decodeStream"),
-		jni_sig!(
-			"(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;"
-		),
-		&[Object(&stream), Object(&JObject::null()), Object(opts)],
-	);
-	if e.exception_check() {
-		e.exception_clear();
-	}
-	e.call_method(stream, jni_str!("close"), jni_sig!("()V"), &[])?;
-	Ok(result?.l()?)
+		.i()?;
+	Ok(e
+		.call_static_method(
+			jni_str!("android/graphics/BitmapFactory"),
+			jni_str!("decodeByteArray"),
+			jni_sig!("([BIILandroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;"),
+			&[Object(image), Int(0), Int(len), Object(opts)],
+		)?
+		.l()?)
 }

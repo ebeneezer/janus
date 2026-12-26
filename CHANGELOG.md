@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.59 · Photograph an invitation directly from Janus
+
+- Show the QR code inline in the server settings. Open the system camera from the Android join screen. Read the invitation locally and review the server before joining. Android build 4 replaces the gallery picker.
+- Keep the version check in the package builder. Test upgrades to a different release.
+
 ### 0.1.58 · Invite a phone with a QR code
 
 - Display a single-use QR code in the existing server settings. Janus on Android can read it from a photo. Desktop clients can copy the invitation without displaying the secret as text.

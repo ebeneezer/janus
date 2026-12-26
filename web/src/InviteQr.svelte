@@ -39,15 +39,14 @@
 {:else}
  <p role="alert">Could not create the QR code.</p>
 {/if}
-<div class="stack">
+<div class="instructions">
  <strong>Single use · Valid for 10 minutes</strong>
- <span>Photograph the entire code. In Janus on Android, tap <b>Choose QR photo</b>.</span>
+ <span>In Janus on Android, tap <b>Photograph QR code</b>. Include the whole code and its white border.</span>
  <small>Membership grants full Hive access.</small>
  <button type="button" onclick={copy}>Copy for desktop</button>
  {#if status}<small role="status">{status}</small>{/if}
- <button type="button" onclick={e=>e.currentTarget.closest('dialog')?.close()}>Close</button>
 </div>
 <style>
- svg{width:100%;display:block;forced-color-adjust:none}
- .stack{gap:10px}
+ svg{width:100%;max-width:320px;margin:auto;display:block;forced-color-adjust:none}
+ .instructions{display:grid;gap:8px}
 </style>

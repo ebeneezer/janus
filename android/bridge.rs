@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Generate a NativeActivity subclass with one JNI callback (JVMS §4).
+//! Android bridge (JVMS §4).
 use super::{Path, Result, env, fs, run};
+#[path = "bridge/provider.rs"]
+mod provider;
 
 fn words(class: &mut Vec<u8>, values: &[u16]) {
 	class.extend(values.iter().flat_map(|v| v.to_be_bytes()));
 }
 
-/// Compile only the constructor and the native declaration into classes.dex.
+/// Emit both Android bridge classes.
 pub(super) fn compile(dir: &Path) -> Result<()> {
 	let mut class = vec![0xca, 0xfe, 0xba, 0xbe];
 	words(&mut class, &[0, 52, 12]); // Version 52, constant pool slots 1..=11
@@ -34,6 +36,7 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 	words(&mut class, &[0x104, 6, 7, 0]); // Protected native onActivityResult
 	words(&mut class, &[0]); // No class attributes
 	fs::write(dir.join("JanusActivity.class"), class)?;
+	provider::write(dir)?;
 	run(
 		"d8",
 		dir,
@@ -44,6 +47,7 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 			"--lib",
 			&env::var("ANDROID_JAR")?,
 			"JanusActivity.class",
+			"Capture.class",
 		],
 	)
 }
