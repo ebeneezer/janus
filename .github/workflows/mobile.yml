@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Janus mobile tests
+on:
+  push:
+    branches: [janus/ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: rustup default stable
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: cargo fmt --all -- --check
+        working-directory: janusd
+      - run: rustfmt --edition=2024 --check ios/package.rs
+      - run: cargo clippy --locked --features android-preview,ios-preview --example janus-ios --example janus-android --tests -- -D warnings
+        working-directory: janusd
+      - run: cargo test --locked --features android-preview,ios-preview --example janus-android --example janus-ios --test language --test web
+        working-directory: janusd
