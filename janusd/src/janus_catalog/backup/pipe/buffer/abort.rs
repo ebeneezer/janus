@@ -17,13 +17,9 @@ impl Write for Blocked {
 
 #[test]
 fn invalid_stream_interrupts_pending_write_and_preserves_error() {
-	let mut data = frame(b"entry");
-	data.truncate(data.len() - 7);
-	for offset in [12, 44] {
-		data[offset..offset + 8].copy_from_slice(&(BLOCK as u64).to_be_bytes());
-	}
-	data.resize(data.len() + BLOCK, 0);
-	data.extend(b"FAIL");
+	let mut data = frame(b"entry", &vec![0; BLOCK]);
+	data.pop();
+	data.push(b'!');
 	let (tx, rx) = mpsc::channel();
 	let failure = send(&mut data.as_slice(), &mut Blocked(rx), false, || tx.send(()).unwrap()).unwrap_err();
 	assert_eq!(failure.to_string(), "incomplete backup");

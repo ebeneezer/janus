@@ -1,41 +1,55 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Verify the preview before handing it to Android. No daemon restart or Linux installer.
+//! Check and stage automatically. Only an explicit tap may launch the installer.
 use crate::{BoxError, ota};
 use android_activity::AndroidApp;
-use axum::{Json, Router, http::StatusCode, routing::post};
-use std::time::Duration;
+use axum::{Json, Router, body::Bytes, http::StatusCode, routing::get};
+use std::{sync::Arc, time::Duration};
+use tokio::sync::Mutex;
 
 mod feed;
 mod install;
+mod stage;
 type Result<T> = std::result::Result<T, BoxError>;
+type Staged = Option<(String, u32, Bytes)>;
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Action {
+	Auto,
+	Check,
+	Install(u32),
+}
 
 pub(super) fn attach(router: Router, app: AndroidApp) -> Router {
+	let current = app.clone();
+	let build = get(move || async move {
+		install::current(&current)
+			.map(Json)
+			.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
+	});
+	let cache = Arc::new(Mutex::new(None));
 	router.route(
 		"/api/android/update",
-		post(move || async move {
-			static CHECK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-			let lock = CHECK.try_lock().map_err(|_| StatusCode::CONFLICT)?;
-			let result = tokio::time::timeout(Duration::from_secs(75), check(app)).await;
-			drop(lock);
-			match result {
-				Ok(Ok(message)) => Ok(Json(serde_json::json!({"message":message}))),
-				_ => Err(StatusCode::BAD_GATEWAY),
+		build.post(move |Json(action): Json<Action>| async move {
+			let mut lock = cache.try_lock().map_err(|_| StatusCode::CONFLICT)?;
+			let current = install::current(&app).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+			let Action::Install(requested) = action else {
+				let check = stage::check(current, matches!(action, Action::Check), &mut lock);
+				return match tokio::time::timeout(Duration::from_secs(75), check).await {
+					Ok(Ok(version)) => Ok(Json(version)),
+					_ => Err(StatusCode::BAD_GATEWAY),
+				};
+			};
+			let Some((_, code, apk)) = lock.clone() else {
+				return Err(StatusCode::CONFLICT);
+			};
+			if requested != code || code <= current {
+				return Err(StatusCode::CONFLICT);
+			}
+			match tokio::task::spawn_blocking(move || install::offer(&app, code, &apk)).await {
+				Ok(Ok(())) => Ok(Json(code)),
+				_ => Err(StatusCode::INTERNAL_SERVER_ERROR),
 			}
 		}),
 	)
-}
-
-async fn check(app: AndroidApp) -> Result<&'static str> {
-	let Some(data) = feed::download().await? else {
-		return Ok("No Android preview has been published for this release.");
-	};
-	let current = install::current(&app)?;
-	let key = include_bytes!(env!("JANUS_ANDROID_PUBLIC_KEY"));
-	let (code, apk) = ota::verify(&data, key, 0).ok_or("invalid Janus update")?;
-	if code <= current {
-		return Ok("No newer Android preview is available.");
-	}
-	let apk = data.slice(data.len() - apk.len()..);
-	tokio::task::spawn_blocking(move || install::offer(&app, code, &apk)).await??;
-	Ok("Verified update sent to Android. Confirm installation when prompted.")
 }

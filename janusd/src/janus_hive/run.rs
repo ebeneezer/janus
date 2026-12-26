@@ -18,7 +18,13 @@ pub(super) async fn change(db: &mut Session, host: &str, device: &str, op: Call)
 			after["state"].as_str(),
 			Some("waiting" | "running" | "complete" | "failed" | "stopped")
 		)
-		|| after.to_string().len() > 2048
+		|| after.to_string().len()
+			> 2048
+				+ if after["changes"].is_object() {
+					super::CHANGE_BYTES
+				} else {
+					0
+				}
 	{
 		return Err("invalid state".into());
 	}

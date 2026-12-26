@@ -10,13 +10,17 @@ const BASE: &str = "/ebeneezer/janus/releases";
 const ASSET: &str = "janusd-android-arm64-v8a-preview.janus";
 const CDN: &str = "release-assets.githubusercontent.com";
 
-pub(super) async fn download() -> Result<Option<Bytes>> {
+pub(super) async fn latest() -> Result<String> {
 	let head = https::get(HOST, &format!("{BASE}/latest"), true).await?;
 	let location = https::redirect(&head)?;
 	let tag = location
 		.strip_prefix(&format!("https://{HOST}{BASE}/tag/v"))
 		.filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit() || b == b'.'))
 		.ok_or("unexpected release")?;
+	Ok(tag.to_owned())
+}
+
+pub(super) async fn download(tag: &str) -> Result<Option<Bytes>> {
 	let mut r = https::get(HOST, &format!("{BASE}/download/v{tag}/{ASSET}"), false).await?;
 	if r.status() == 404 {
 		return Ok(None);

@@ -22,7 +22,7 @@ fn upload_and_restore() {
 			"--key",
 			"alice/key.pem",
 			"--data-binary",
-			"JNB1",
+			"JNB2",
 			"-o",
 			"/dev/null",
 			"-w",

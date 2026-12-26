@@ -24,9 +24,9 @@ Creating a backup via **Start now** or **Schedule backup** activates it
 within the same insert.
 
 Saving an edit to an enabled backup or restore activates the revised
-definition and replaces the previous schedule. **Save and start** requests
-an immediate run. **Save and schedule** sets the first run to the selected
-date and time. Both apply the revised repeat rule. Saving edits to a
+definition and replaces the previous schedule. **Save changes** uses
+the selected start setting. **Now** requests an immediate run. **Date & time**
+sets the first run to the selected instant. Both apply the revised repeat rule. Saving edits to a
 disabled task leaves it disabled. Reject stale revisions and duplicate
 activation. A stored definition alone never authorizes execution.
 
@@ -59,6 +59,15 @@ Flag the total as an estimate if it includes any catalog sizes. Never
 use this estimate as the run total. The client checks live source sizes
 when the backup starts.
 
+Compare the live scan to the entries actually sent. A changed tree alone
+must not cancel a backup. Include complete new or changed entries, identify
+paths that disappeared before opening and flag unstable reads. Require a
+nonempty stream, complete payloads, verified counts and digest, a clean end
+and confirmation of the archive. A failed transfer must never become a
+successful run with warnings. Store the observed totals and any source
+changes with the run. Keep the exact count even when the detail list is
+too large to store in full. Preserve the next scheduled time.
+
 The UI can query the client's task list at any time. The list spans all
 configured servers for this client, independent of the active repository.
 Identify a task by its server and stable task ID. Report its state, the
@@ -74,6 +83,14 @@ The client accepts an explicit start through `POST /api/client/runs`,
 reports per-task samples through `GET /api/client/runs` and handles
 `POST /api/client/stop`.
 A stored definition alone is no evidence of an active or waiting run.
+
+If an upload ends without a valid trailer, keep Borg input open while
+requesting rollback. Bound stalled writes and the wait for process exit.
+Reap the importer before releasing admission and requesting a fresh index
+pass. The enabled indexer defers checks during admitted uploads. After a
+crash, let Borg verify local lock ownership through its standard locking
+protocol. Preserve locks with live or uncertain owners. Never infer ownership
+from a timer or delete lock files.
 
 ### 2.2 Runner lifetime and recurrence
 

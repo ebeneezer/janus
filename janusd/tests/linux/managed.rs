@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod interrupted;
 mod modern;
 fn passphrase() -> String {
 	random(32).iter().map(|x| format!("{x:02x}")).collect()
@@ -7,7 +8,6 @@ fn passphrase() -> String {
 pub(super) fn setup() -> Lab {
 	let l = Lab::catalog();
 	let root = l.base();
-	let pin = l.pin("repo");
 	l.mkdir("new");
 	l.mkdir("exports");
 	l.write("one/borg-pass", passphrase());
@@ -16,8 +16,9 @@ pub(super) fn setup() -> Lab {
 repository_root="{root}/new"
 key_exports="{root}/exports"
 [repository_ids]
-sample="{pin}"
-"#
+sample="{}"
+"#,
+		l.pin("repo")
 	));
 	l
 }

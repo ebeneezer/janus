@@ -143,7 +143,9 @@ at the destination. Overlapping stage durations are not additive.
   subprocesses. Cancel cooperatively, then signal the child process group,
   allow a grace period, escalate if required and reap. Drain both pipes
   concurrently with bounded buffers. Report forced termination and possible
-  stale locks. Lock removal is a separate explicit maintenance task.
+  stale locks. At the next inventory, use normal Borg locking to reclaim
+  abandoned local locks. Forced lock removal remains a separate explicit
+  maintenance task.
 - **HTTP**. Serve the browser, paged queries and job control. JSON is
   appropriate for bounded API messages. Full archive listings must have a
   binary path to the indexer. Never build an in-memory JSON tree of an archive.

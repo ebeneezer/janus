@@ -16,7 +16,7 @@ impl Session {
 		Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
 	}
 	/// Open the saved definition body.
-	pub(super) async fn task(&mut self, h: &str, d: &str, id: &str) -> Result<Value> {
+	pub(in crate::janus_hive) async fn task(&mut self, h: &str, d: &str, id: &str) -> Result<Value> {
 		let db = match self {
 			Self::Portable(db) => return Key(h, d, id).open(db).await,
 			Self::Postgres(db) => db,

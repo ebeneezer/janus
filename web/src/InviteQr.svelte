@@ -1,43 +1,53 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import {encode} from 'uqr'
- let {key,close}:{key:string,close:()=>void}=$props()
+ let {ticket}:{ticket:string}=$props()
+ let status=$state('')
  let qr=$derived.by(()=>{
   try{
-   const {size,data}=encode(key,{border:4,ecc:'M'})
-   const path=data.map((row,y)=>row.map((dark,x)=>dark?`M${x} ${y}h1v1h-1z`:'').join('')).join('')
+   const {size,data}=encode(ticket,{border:4,ecc:'M'})
+   const path=data.map((row,y)=>row.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')
    return {size,path}
   }catch{return null}
  })
+ async function copy(){
+  try{
+   if(navigator.clipboard)await navigator.clipboard.writeText(ticket)
+   else{
+    let done=false
+    const send=(e:ClipboardEvent)=>{
+     if(!e.clipboardData)return
+     e.preventDefault()
+     e.clipboardData.setData('text/plain',ticket)
+     done=true
+    }
+    document.addEventListener('copy',send)
+    try{document.execCommand('copy')}
+    finally{document.removeEventListener('copy',send)}
+    if(!done)throw Error()
+   }
+   status='Copied'
+  }catch{status='Clipboard unavailable'}
+ }
 </script>
 {#if qr}
- <svg xmlns="http://www.w3.org/2000/svg" width={qr.size*5} height={qr.size*5}
-  role="img" aria-label="Invitation QR code" viewBox={`0 0 ${qr.size} ${qr.size}`} shape-rendering="crispEdges">
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${qr.size} ${qr.size}`}
+  role="img" aria-label="Invitation QR code" shape-rendering="crispEdges">
   <rect width="100%" height="100%" fill="white"/>
   <path fill="black" d={qr.path}/>
  </svg>
 {:else}
- <p role="alert">QR code unavailable. Copy the invitation key instead.</p>
+ <p role="alert">Could not create the QR code.</p>
 {/if}
 <div class="stack">
- <div class="line">
-  <h3 id="invitation">Janus Hive invitation</h3>
-  <button type="button" onclick={close}>Close</button>
- </div>
- <div>
-  <strong>Single use · Valid for 10 minutes</strong>
-  <p>Membership grants full access to the Hive.</p>
- </div>
- {#if qr}<p>Photograph the code, then tap <strong>Choose QR photo</strong> in Janus on Android and select the photo.</p>{/if}
- <label>
-  {qr?'Or paste':'Paste'} the invitation key into Join a Hive.
-  <input type="text" readonly autocomplete="off" spellcheck={false} value={key} aria-label="Invitation key"
-   onclick={e=>e.currentTarget.select()} onfocus={e=>e.currentTarget.select()}/>
- </label>
+ <strong>Single use · Valid for 10 minutes</strong>
+ <span>Photograph the entire code. In Janus on Android, tap <b>Choose QR photo</b>.</span>
+ <small>Membership grants full Hive access.</small>
+ <button type="button" onclick={copy}>Copy for desktop</button>
+ {#if status}<small role="status">{status}</small>{/if}
+ <button type="button" onclick={e=>e.currentTarget.closest('dialog')?.close()}>Close</button>
 </div>
 <style>
- svg{display:block;width:100%;height:auto;justify-self:center;forced-color-adjust:none}
- @media(max-aspect-ratio:6/5){svg{max-width:max(220px,96dvh - 320px)}}
- .stack{min-width:0;gap:10px}
- .line{justify-content:space-between}
+ svg{width:100%;display:block;forced-color-adjust:none}
+ .stack{gap:10px}
 </style>

@@ -16,6 +16,7 @@
 	import Details from './Details.svelte'
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
+ import AndroidUpdate from './AndroidUpdate.svelte'
 	const serversTitle='Servers'
 	onMount(()=>{void refresh();return observe()})
 	$effect(()=>{for(const host of tree.all)sync(host.name)})
@@ -24,6 +25,7 @@
 
 <main style:--transition-time={transitionMs+'ms'}>
 	<Toolbar/>
+ {#if ui.client?.android}<AndroidUpdate automatic/>{/if}
 	{#if ui.settings}<Settings/>{/if}
 	{#if ui.error}<div role="alert">{ui.error}</div>{/if}
 	<div class="desk"

@@ -6,6 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.58 · Invite a phone with a QR code
+
+- Display a single-use QR code in the existing server settings. Janus on Android can read it from a photo. Desktop clients can copy the invitation without displaying the secret as text.
+
+### 0.1.57 · Finish backups when source files change
+
+- Finish a backup when the source tree changes and every transmitted entry is complete. Expand the task to see the affected paths, change types and byte counts. Recurring tasks retain the next scheduled time.
+- Verify the actual entry count, payload size and SHA-256 digest before completing an import. Update servers and clients together for the new JNB2 transfer format. Existing archives remain readable.
+
+### 0.1.56 · Recover scheduled backup edits and interrupted imports
+
+- Let Borg roll back cancelled uploads before closing its input. Bound stalled pipe writes and the wait for process exit. Recheck the index after both successful and interrupted imports.
+- Defer inventory during active uploads. Let Borg verify and reclaim abandoned local locks on registered repositories during normal inventory. Preserve active locks.
+
+- Restore the Save changes label for backup and restore edits. Save scheduled repository maintenance with Save host. Manual compaction still requires confirmation.
+- Apply the saved start and repeat settings to enabled backup edits even when the browser omits the activation flag. Reject attempts to overwrite an existing definition without its current revision.
+- On server startup, recover enabled backup edits saved without a run. A saved start time in the past or Now makes the backup due immediately. A future start time remains scheduled. Untouched copies, toggles, disabled tasks, restores and tasks with a recorded run are excluded.
+- Reload open browser tabs before editing a restore. The server requires explicit activation for a restore edit that could overwrite files.
+
 ### 0.1.55 · Task scheduling and backup size
 
 - Save and activate edits to enabled backup and restore tasks in one transaction. The runner follows the selected start and repeat schedule. Saving a restore with Now can replace existing files.

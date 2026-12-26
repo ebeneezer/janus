@@ -62,9 +62,13 @@ cargo run --locked --example janus-apk -- CODE
 ```
 
 The packager writes Janus-Preview.apk and janusd-android-arm64-v8a-preview.janus
-under target/preview. Distribute the APK for first installs. The updater
-looks for the signed envelope on the latest GitHub release. No Android
-asset is published as part of a preview build. For an upgrade test, use
+under target/preview. Attach the APK and signed envelope to the same Janus
+release as the two native Linux assets. Use the existing GitHub latest
+release URL and keep the Android asset name fixed. Android checks on startup
+and hourly in the foreground. A matching release tag skips the automatic
+package download. Manual checks also verify builds under the current tag.
+A newer verified package is staged in memory until the user elects to install.
+The Android package manager handles installation. To test updates, use
 two consecutively numbered builds with the same keys. Verify rejection
 of a modified package, cancellation and retained membership after upgrade.
 

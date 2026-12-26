@@ -26,6 +26,12 @@ pub(super) async fn launch(
 	let job = super::worker::execute(&t, &p, m.clone(), stats).await;
 	sampler.abort();
 	let mut result = m.finish();
+	let job = job.map(|(next, changes)| {
+		if let Some(changes) = changes {
+			result["changes"] = changes;
+		}
+		next
+	});
 	result["state"] = match job {
 		Ok(Some(at)) => {
 			result["due"] = json!(at);

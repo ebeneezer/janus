@@ -4,6 +4,9 @@ import type {Header} from './tasks'
 import {bar,refreshTasks} from './taskbar.svelte'
 
 export type Run={
+ changes?:{count:number,planned:number,items:{
+  kind:'added'|'removed'|'modified'|'unstable',path:string,before?:number,after?:number
+ }[]}
  state:'waiting'|'running'|'complete'|'failed'|'stopped'
  waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
  chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
@@ -40,13 +43,4 @@ export function observe(){
  }
  void poll()
  return ()=>{done=true;clearTimeout(timer)}
-}
-export function status(r?:Run,backup=false){
- if(!r)return 'Defined'
- if(r.stopping)return 'Stopping…'
- if(r.state==='running'&&r.waiting_for_repo)return 'Repo Busy'
- if(backup&&r.state==='running'&&r.total)return r.bytes===r.total?'Saving archive…':'Sending backup…'
- if(r.state==='running'&&!r.bytes)return r.total?'Reading archive…':'Preparing…'
- if(r.state==='waiting'&&r.due)return 'Waiting · '+new Date(r.due).toLocaleString()
- return r.state[0].toUpperCase()+r.state.slice(1)
 }

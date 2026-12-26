@@ -22,6 +22,11 @@ impl Meter {
 		*self.transfer.lock().unwrap() = Some((now, total, History::default()));
 		now
 	}
+	pub fn sent(&self, bytes: u64) {
+		if let Some((_, total, _)) = self.transfer.lock().unwrap().as_mut() {
+			*total = bytes;
+		}
+	}
 	pub fn check(&self) -> std::io::Result<()> {
 		if self.stop.load(Relaxed) {
 			return Err(std::io::Error::other("Stopped"));

@@ -25,6 +25,19 @@ cargo test --release --locked --test linux -- --ignored --test-threads=3
 ```
 
 Append module filters to select scenarios. Use `--nocapture` for timings.
+Run `managed::interrupted::changes::` with Borg 1.4 and Borg 2 in turn.
+The isolated pair uses SQLite and copies of project files. The tests change
+sources between the scan and upload, verify the restored bytes and check
+the report across restarts, the next clean backup and a recurring task.
+
+For the cancellation tests in `managed::interrupted`, set `JANUS_TEST_BACKUP_PATHS` to a JSON array
+of absolute paths to readable real files totalling at least 100 GB. Use a
+read-only source. The test starts a backup through the isolated client, stops
+it after transfer begins, removes its definition and checks the inventory.
+With Borg 1.4 it also replays the recorded lock in the disposable repository
+with a live owner and a terminated owner across restarts. Use
+`JANUS_TEST_BINARY` to select an absolute release binary path.
+
 
 | Modules | Scope |
 |---|---|
@@ -55,3 +68,9 @@ With both sockets configured, run `cargo test --locked --test linux -- --ignored
 innodb::switch_and_reconnect` to change adapters through a real client and
 server. Check restart and rejection of a mismatched server. Discard both
 disposable instances after the tests.
+
+For each native release candidate, set `JANUS_TEST_BINARY` to its absolute
+executable path and run the profile, size and adapter restart tests against
+that file. The adapter tests require the sqlite3 CLI. The upgrade case migrates saved
+definitions, checks immediate and future runs, and counts runner claims
+across two restarts. The isolated destination is intentionally absent.

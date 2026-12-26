@@ -5,6 +5,9 @@ use tokio::time::Duration;
 
 pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 	for (name, path) in &c.repositories {
+		if crate::janus_catalog::backup::writing(path) {
+			continue;
+		}
 		state.record(name, "checking", None);
 		for attempt in 0..2 {
 			let t = clock();
@@ -18,7 +21,10 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 				state.record(name, "retry", None);
 				break;
 			};
-			let work = store.reconcile(name, path, stats);
+			let work = async {
+				super::source::prepare(c, name, path).await?;
+				store.reconcile(name, path, stats).await
+			};
 			match tokio::time::timeout(Duration::from_secs(7200), work)
 				.await
 				.unwrap_or_else(|e| Err(e.into()))
@@ -46,14 +52,8 @@ pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
 					}
 				}
 				Err(e) => {
-					let pg = e
-						.downcast_ref::<tokio_postgres::Error>()
-						.and_then(|e| e.code())
-						.map(|c| c.code());
-					let cause = super::reason::code(&e);
-					tracing::warn!(repo=%name,sqlstate=pg,cause,"index not published");
 					stats.record(Stage::SqlImport, t.elapsed(), 0, 0, true);
-					state.record(name, "retry", Some(json!({"sqlstate":pg,"reason":cause})));
+					super::reason::failed(state, name, &e);
 					break;
 				}
 			}

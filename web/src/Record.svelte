@@ -2,7 +2,8 @@
 <script lang="ts">
  import {PanelTopOpen,PanelTopClose} from '@lucide/svelte'
  import type {Header} from './tasks'
- import {activity,progress,status} from './runs.svelte'
+ import {activity,progress} from './runs.svelte'
+ import {status} from './runStatus'
  import {percent,countdown} from './taskStats'
  import TaskActions from './TaskActions.svelte'
  import TaskBody from './TaskBody.svelte'
@@ -27,13 +28,13 @@
   <button class="plain heading" aria-expanded={expanded} onclick={()=>expanded=!expanded}>
    {row.name||(row.kind==='restore'?'Restore':'Backup')}
   </button>
-  <small class="phase">{row.name?(row.kind==='backup'?'Backup':'Restore')+' · ':''}{row.disabled?'Disabled':status(run,row.kind==='backup')}
+  <small class="phase">{row.name?(row.kind==='backup'?'Backup':'Restore')+' · ':''}{status(row,run)}
    {#if pct!==null}<strong>{pct}%</strong>{/if}
    <span style="white-space:nowrap"> · ETA {eta}</span>
   </small>
  </div>
  {#if expanded}
-  <TaskBody {row}/>
+  <TaskBody {row} {run}/>
   {#if run}<TaskProgress r={run}/>{/if}
  {:else}
   <TaskRibbon {row} r={run}/>

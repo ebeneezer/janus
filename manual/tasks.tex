@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \topic{tasks}{08 \quad / \quad TASKS}{Restore and monitor a task}
-\pic{destination}{\linewidth}{\activitypanels{.245}\pin{.852}{.546}{1}\pin{.602}{.4}{2}\pin{.83}{.313}{3}\pin{.124}{.191}{4}}
+\pic{destination}{\linewidth}{\pin{.852}{.58}{1}\pin{.585}{.475}{2}\pin{.83}{.366}{3}\pin{.111}{.205}{4}}
 \step{1}{Enter an absolute path or choose \ui{Browse}. For a first test, use an empty,
 writable folder inside the allowed restore roots. Allow space for staging and existing files.}
 \step{2}{Set the first run. Check any dates, times or cron expression under \ui{Repeat}.}
@@ -10,14 +10,14 @@ stay inactive. Use the play icon in \ui{Tasks} to start or schedule them.}
 You can stop, edit, copy, disable or delete a task. The Janus logo animates during active backups
 and restores on this server unless you prefer reduced motion.}
 \hint{\textbf{Check the destination before saving edits.} Restores can overwrite existing
-files. For an enabled backup or restore, choose \ui{Now} and \ui{Save and start}
-to run it immediately. Choose \ui{Date \& time} and \ui{Save and schedule} to run it later.
-Both apply the new \ui{Repeat} settings. \ui{Save changes} keeps a disabled task disabled.}
+files. For enabled backups and restores, \ui{Save changes} applies the first start
+and \ui{Repeat} settings. \ui{Now} starts the task immediately. \ui{Date \& time}
+schedules it for later. A disabled task stays disabled.}
 \ui{Repo Busy} means another backup holds the repository. Rates exclude this wait.
-ETA uses remaining bytes and average transfer speed. It excludes final saving time.
-A dash means no estimate is available.
+ETA uses average speed and excludes final saving time. A dash means no estimate.
+Expand \ui{Completed with warnings} to \hyperlink{changes}{review the affected paths}.
 
-Keep the client service running. The browser can close. Overlapping restore targets
-wait for each other. Stopping cannot interrupt final publication. A failed restore
-may leave a partial tree. Check interrupted jobs after a restart and compare a restored
-sample before relying on it.
+Keep the client running after closing the browser. Reload open tabs after an upgrade.
+Missed backup edits can start immediately. Janus never infers a restore request.
+Overlapping restores wait. Final publication cannot be stopped. Check for partial
+files after a failure and verify a restored sample.

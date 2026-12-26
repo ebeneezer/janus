@@ -1055,7 +1055,7 @@ dependencies = [
 
 [[package]]
 name = "janusd"
-version = "0.1.55"
+version = "0.1.58"
 dependencies = [
  "android-activity",
  "async-trait",

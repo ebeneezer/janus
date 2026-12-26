@@ -34,3 +34,31 @@ impl Source {
 		Ok(())
 	}
 }
+
+/// Give Borg first access to an interrupted local write, before taking the snapshot.
+pub(in crate::janus_index) async fn prepare(c: &crate::configuration::Server, name: &str, path: &Path) -> Result<()> {
+	if c.borg_version.as_deref() != Some("1") || !path.join("lock.exclusive").try_exists()? {
+		return Ok(());
+	}
+	if !crate::janus_catalog::backup::pinned(c, name, path)
+		|| path.canonicalize()? != path
+		|| ["lock.exclusive", "lock.roster", "data"]
+			.iter()
+			.any(|p| path.join(p).is_symlink())
+	{
+		return Err("repository identity changed".into());
+	}
+	let work = tempfile::tempdir()?;
+	let status = super::command::borg(work.path())?
+		.args(["list", "--lock-wait=2", "--last=1"])
+		.arg(path)
+		.status()
+		.await?;
+	if !status.success() {
+		if path.join("lock.exclusive").try_exists()? {
+			return Err("repository busy".into());
+		}
+		return Err("Borg failed".into());
+	}
+	Ok(())
+}

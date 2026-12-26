@@ -2,15 +2,9 @@
 use super::{super::tests::frame, *};
 
 fn payload() -> Vec<u8> {
-	let mut bytes = frame(b"dir/\xff");
 	let size = BLOCK * (COUNT + 2) + 17;
-	bytes.truncate(bytes.len() - 7);
-	for offset in [12, 44] {
-		bytes[offset..offset + 8].copy_from_slice(&(size as u64).to_be_bytes());
-	}
-	bytes.extend((0..size).map(|n| (n % 251) as u8));
-	bytes.extend(b"DONE");
-	bytes
+	let body: Vec<u8> = (0..size).map(|n| (n % 251) as u8).collect();
+	frame(b"dir/\xff", &body)
 }
 
 #[test]
@@ -28,7 +22,7 @@ fn queued_and_direct_match_across_pool_reuse() {
 
 #[test]
 fn no_pool_leaves_input_untouched() {
-	let bytes = frame(b"dir/item");
+	let bytes = frame(b"dir/item", b"abc");
 	let mut input = bytes.as_slice();
 	let mut out = Vec::new();
 	assert!(queued(&mut input, &mut out, None, || panic!()).is_none());

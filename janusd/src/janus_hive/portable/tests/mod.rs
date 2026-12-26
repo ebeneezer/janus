@@ -4,6 +4,7 @@ use crate::janus_hive::{Layout, backend::Backend, maintenance, portable_idle, re
 mod drafts;
 mod edits;
 mod jobs;
+mod pending;
 mod profiles;
 mod restore;
 mod runs;
@@ -43,6 +44,7 @@ async fn state_contract() -> Result<()> {
 		profiles::check(&store, &cfg).await?;
 		jobs::check(&cfg).await?;
 		runs::check(&store, &cfg).await?;
+		pending::check(&store, &cfg).await?;
 		edits::check(&store, &cfg).await?;
 		restore::check(&store, &cfg).await?;
 		drafts::check(&store, &cfg).await?;

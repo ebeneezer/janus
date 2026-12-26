@@ -117,15 +117,22 @@ the task in one transaction. **Save definition** for a new restore and
 **Save copy** for either task type leave the new task inactive. Use
 **Start task** or **Schedule task** to activate it once enabled.
 
-When editing an enabled backup or restore, **Save and start** runs the
-task immediately for **Now**. **Save and schedule** queues it for the chosen
-**Date & time**. Apply the new **Repeat** settings in both cases. Warn
+When editing an enabled backup or restore, **Save changes** applies the
+selected start setting. **Now** runs the task immediately. **Date & time**
+queues it for the selected instant. Apply the new **Repeat** settings in both cases. Warn
 that restoring can replace existing files before the user saves the edit.
 **Save changes** on a disabled task keeps it disabled.
 
 Show progress, bytes, file count and a throughput chart on the task.
 **Stop task** requests cancellation. Show the final result and average
 speed after completion.
+
+Show **Completed with warnings** for a confirmed backup with source
+changes. For recurring tasks show **Last backup had warnings** next to
+the next run time. Only the expanded task shows **Source changes**.
+List affected paths, change type, available byte counts and any omitted
+count. Flag copies that changed during the read as potentially inconsistent.
+A clean run replaces the previous report.
 
 The task runner inside client `janusd` requests pinned files from server
 `janusd` and writes them locally.

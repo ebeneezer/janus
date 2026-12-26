@@ -1,0 +1,28 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\topic{changes}{16 \quad / \quad BACKUP}{Review source changes}
+If sources change after the initial scan, Janus can still finish the backup.
+After the server verifies the transfer and confirms the archive, the task
+shows \ui{Completed with warnings}. Expand the task to review the changes.
+
+{\centering\pic{changes}{.84\linewidth}{}\par}
+
+\ui{Source changes} compares planned and saved bytes. Here, Janus backed
+up 93 fewer bytes because \texttt{notes.md} had shrunk. The other two files
+of equal size may have been renamed.
+
+\ui{Added} paths were included. \ui{Removed} paths disappeared before Janus
+could open them. \ui{Modified} means size, identity or metadata changed.
+A file that \ui{Changed while reading} may be inconsistent or lack later additions.
+
+\sub{What to check}
+Restore a sample to an empty folder. If applications were writing to those
+files, pause them or take a consistent snapshot and back up again. Janus
+cannot detect changes made after it has finished reading a path.
+
+Large lists show how many paths were omitted from the details. Recurring
+tasks show \ui{Last backup had warnings} beside the next start time.
+Review the details before the next run replaces them.
+
+\hint{If all sources disappear, a file ends before its announced length or
+the transfer fails verification, Janus stops the import. If the final
+confirmation is missing, check the archive list before retrying.}

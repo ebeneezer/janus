@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Action, Arc, Call, Definition, Meter, Remote, Result, Task, now};
 use janusd::janus_telemetry::Telemetry;
-pub(super) async fn execute(t: &Task, p: &Remote, m: Arc<Meter>, stats: Telemetry) -> Result<Option<i64>> {
+pub(super) async fn execute(
+	t: &Task,
+	p: &Remote,
+	m: Arc<Meter>,
+	stats: Telemetry,
+) -> Result<(Option<i64>, Option<super::Value>)> {
 	let value = p.call(&Call::Open { id: t.id.clone() }).await?;
 	let d: Definition = serde_json::from_value(value)?;
 	if d.disabled || d.server != t.server || !d.valid(0) {
@@ -11,8 +16,8 @@ pub(super) async fn execute(t: &Task, p: &Remote, m: Arc<Meter>, stats: Telemetr
 	let anchor = t.run["anchor"].as_i64().unwrap_or_else(now);
 	super::schedule::next(&d, anchor, now())?;
 	if let Action::Backup { repo, paths } = &d.action {
-		super::backup::send(p, repo, paths.clone(), m, stats).await?;
-		return super::schedule::next(&d, anchor, now());
+		let changes = super::backup::send(p, repo, paths.clone(), m, stats).await?;
+		return Ok((super::schedule::next(&d, anchor, now())?, changes));
 	}
 	let Action::Restore { items, target } = &d.action else {
 		unreachable!()
@@ -33,5 +38,5 @@ pub(super) async fn execute(t: &Task, p: &Remote, m: Arc<Meter>, stats: Telemetr
 	}
 	super::receive::restore(stream, m, stats, target.clone()).await?;
 	drop(claim);
-	super::schedule::next(&d, anchor, now())
+	Ok((super::schedule::next(&d, anchor, now())?, None))
 }
