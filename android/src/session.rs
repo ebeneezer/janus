@@ -1,48 +1,52 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! A loopback port alone does not identify this WebView.
-use axum::{
-	Router,
-	extract::Request,
-	http::StatusCode,
-	middleware::{self, Next},
-	response::Response,
-};
+//! A private WebMessagePort replaces the browser-facing TCP socket.
+use axum::Router;
+use tokio::sync::mpsc;
 
-pub(crate) fn protect(app: Router, host: String, token: String) -> Router {
-	let state = (host, token);
-	app.layer(middleware::from_fn_with_state(state, check))
+mod document;
+mod invoke;
+mod requests;
+pub(crate) const ORIGIN: &str = "https://appassets.androidplatform.net";
+
+#[cfg(target_os = "android")]
+mod channel;
+#[cfg(target_os = "android")]
+pub(crate) use channel::{Page, receive, start, stop};
+
+/// Bound in-flight calls per view. Dropping the view cancels its subscriptions.
+async fn serve(web: Router, mut calls: mpsc::Receiver<String>, replies: mpsc::Sender<String>) {
+	let mut jobs = tokio::task::JoinSet::new();
+	let mut handles = std::collections::HashMap::new();
+	loop {
+		tokio::select! {
+			call = calls.recv() => {
+				let Some(input) = call else { break };
+				let Ok(call) = serde_json::from_str::<requests::Call>(&input) else { continue };
+				let id = call.id;
+				if call.path.is_none() {
+					if let Some(handle) = handles.get(&id) {
+						tokio::task::AbortHandle::abort(handle);
+					}
+				} else if jobs.len() >= 128 || handles.contains_key(&id) {
+					if !invoke::reply(&replies, id, 429, "").await { break }
+				} else {
+					let task = jobs.spawn(invoke::run(web.clone(), call, replies.clone()));
+					handles.insert(id,task);
+				}
+			}
+			Some(result) = jobs.join_next(), if !jobs.is_empty() => {
+				if let Ok(id) = result {
+					handles.remove(&id);
+				} else {
+					handles.retain(|_,handle| !handle.is_finished());
+				}
+			}
+			_ = replies.closed() => break
+		}
+	}
 }
 
-async fn check(
-	axum::extract::State((host, token)): axum::extract::State<(String, String)>,
-	req: Request,
-	next: Next,
-) -> Result<Response, StatusCode> {
-	let h = req.headers();
-	let cookie = format!("janus={token}");
-	let bootstrap = req.uri().path() == "/" && h.get("x-janus-start").is_some_and(|v| v == token.as_str());
-	let valid = h.get("cookie").is_some_and(|v| v == cookie.as_str());
-	if !h.get("host").is_some_and(|v| v == host.as_str())
-		|| h.get("origin").is_some_and(|v| v != format!("http://{host}").as_str())
-		|| !(bootstrap || valid)
-	{
-		return Err(StatusCode::FORBIDDEN);
-	}
-	if req.uri().path().starts_with("/api/client/definitions") && req.method() != "GET" {
-		return Err(StatusCode::NOT_IMPLEMENTED);
-	}
-	let mut response = next.run(req).await;
-	let headers = response.headers_mut();
-	if bootstrap {
-		let value = format!("{cookie}; HttpOnly; SameSite=Strict; Path=/");
-		headers.insert(
-			"set-cookie",
-			value.parse().map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?,
-		);
-	}
-	headers.insert("cache-control", "no-store".parse().unwrap());
-	headers.insert("referrer-policy", "same-origin".parse().unwrap());
-	headers.insert("content-security-policy",
-		"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src blob:".parse().unwrap());
-	Ok(response)
-}
+#[cfg(test)]
+mod limits;
+#[cfg(test)]
+mod tests;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The expected origin comes from the private IPv4 loopback listener.
+//! The expected origin comes from the packaged HTML document.
 pub(super) const VIDEO: &str = "android.webkit.resource.VIDEO_CAPTURE";
 
 pub(super) fn allows(expected: &str, actual: &str, count: usize, first: &str, granted: bool) -> bool {
@@ -10,18 +10,21 @@ pub(super) fn allows(expected: &str, actual: &str, count: usize, first: &str, gr
 mod tests {
 	use super::*;
 
-	const APP: &str = "http://127.0.0.1:43871";
+	const APP: &str = crate::session::ORIGIN;
 
 	#[test]
 	fn binds_video_to_the_current_webview_origin() {
-		for uri in [APP, "http://127.0.0.1:43871/"] {
+		for uri in [APP, "https://appassets.androidplatform.net/"] {
 			assert!(allows(APP, uri, 1, VIDEO, true));
 		}
 		for uri in [
 			"http://127.0.0.1:43870/",
-			"http://127.0.0.1:43871@other.example/",
-			"http://127.0.0.1:43871/path",
-			"http://127.0.0.1:43871//",
+			"http://appassets.androidplatform.net/",
+			"https://appassets.androidplatform.net:444/",
+			"https://appassets.androidplatform.net.evil.example/",
+			"https://appassets.androidplatform.net@other.example/",
+			"https://appassets.androidplatform.net/path",
+			"https://appassets.androidplatform.net//",
 			"https://127.0.0.1:43871/",
 			"http://localhost:43871/",
 			"null",

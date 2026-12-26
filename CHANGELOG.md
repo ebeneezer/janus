@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### HTTPS enrollment
+
+- Start a new Hive in a private installation session. Open the one-use link to connect the first Linux client and browser. Later browsers request approval from a connected device. Local recovery uses a separate link.
+- Linux serves the UI over HTTPS, supports explicitly selected private networks and reloads the site certificate automatically. Set up web trust before upgrading. Existing HTTP sessions require fresh approval.
+- Android loads the bundled interface on a local HTTPS origin and exchanges messages inside the app without a browser port.
+
 ### 0.1.65 · Browser approval across a Hive
 
 - On an enrolled Linux client, choose **Request access**. Open the blinking gear in **Client settings** on a trusted, connected Hive device, including Android build 10. Compare the six characters and choose **Yes** or **No** within two minutes. Only the requesting browser can redeem the result.

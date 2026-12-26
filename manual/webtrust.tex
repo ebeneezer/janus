@@ -1,0 +1,10 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sub{Example for a managed private network}
+A site with its own certificate paths can provision these values in the Linux client's existing \texttt{/etc/janusd.toml}. Keep the rest of the file intact. Omit this section when the local ACME lineage is detected automatically.
+{\small\begin{verbatim}
+[acme]
+host = "client.example.org"
+fullchain = "/etc/site/tls/fullchain.pem"
+privkey = "/etc/site/tls/privkey.pem"
+\end{verbatim}}
+Use a dedicated key readable only by its owner and, if needed, a restricted service group. Point your internal DNS entry at the selected private interface. New installations listen on loopback until a network interface or address is selected.

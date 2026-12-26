@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{enroll}{MEMBERSHIP}{What happens during a join}
-The QR code carries the server name, IP address, port, optional DNS name, a public trust certificate and a one-use secret. The old client never gives the new device its private key.
+The Hive invitation carries the server name, IP address, port, optional DNS name, a public trust certificate and a one-use secret. The old client never gives the new device its private key.
 \begin{map}
 \tile{dark}{a}{(2.15,8.5)}{4.3}{Enrolled client}{Workstation}
 \tile{main}{b}{(8.2,8.5)}{4.3}{Issuing server}{alpha}
@@ -8,12 +8,12 @@ The QR code carries the server name, IP address, port, optional DNS name, a publ
 \foreach \x in {2.15,8.2,14.25}{\draw[line] (\x,7.75)--(\x,.1);}
 \draw[to] (2.15,7.1)--(8.2,7.1) node[note,midway]{1. Request invitation};
 \draw[to] (8.2,5.9)--(2.15,5.9) node[note,midway]{2. Return ticket};
-\draw[to,draw=rust] (2.15,4.7)--(14.25,4.7) node[note,midway]{3. Camera capture or private clipboard transfer};
+\draw[to,draw=rust] (2.15,4.7)--(14.25,4.7) node[note,midway]{3. Camera scan or private installer handoff};
 \draw[to] (14.25,3.5)--(8.2,3.5) node[note,midway]{4. TLS, secret + certificate};
 \draw[to] (8.2,2.3)--(14.25,2.3) node[note,midway]{5. Accept device};
 \draw[both] (8.2,1.1)--(14.25,1.1) node[note,midway]{6. Mutual TLS, directory};
 \end{map}
 
-\stage{At the device}{Janus creates its own key pair. Android does this inside the APK. Linux invokes OpenSSL. The client checks the server certificate against the trust information and IP from the invitation.}
+\stage{At the device}{Janus creates its own key pair. Both Linux and Android generate the key inside Janus. The client checks the server certificate against the trust information and IP from the invitation.}
 \stage{At the issuer}{The device proves possession of its private key before registration. The server consumes the code once. If the reply was lost, repeat the same scan on the same device. Janus can recover a completed registration using the pending key.}
 \stage{After acceptance}{The device connects again using mutual TLS, checks the server name and saves its identity and the issuer. It verifies additional servers from the directory as they become reachable.}

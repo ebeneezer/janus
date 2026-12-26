@@ -3,8 +3,6 @@
 use crate::{BoxError, Telemetry, janus_client::file, janus_hive, session, window};
 use android_activity::AndroidApp;
 use axum::body::Bytes;
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use tokio::net::TcpListener;
 
 #[unsafe(no_mangle)]
 fn android_main(app: AndroidApp) {
@@ -19,6 +17,7 @@ fn android_main(app: AndroidApp) {
 		window::failure(&app);
 	}
 	crate::network::poll(&app);
+	session::stop();
 }
 
 async fn start(app: &AndroidApp) -> Result<(), BoxError> {
@@ -29,11 +28,6 @@ async fn start(app: &AndroidApp) -> Result<(), BoxError> {
 	if file::CONFIG.get_or_init(|| path.clone()) != &path {
 		return Err("private directory changed".into());
 	}
-	let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
-	let host = listener.local_addr()?.to_string();
-	let mut random = [0u8; 32];
-	aws_lc_rs::rand::fill(&mut random).map_err(|_| "random source unavailable")?;
-	let token = URL_SAFE_NO_PAD.encode(random);
 	let stats = Telemetry::new(true);
 	let client = janus_hive::client(stats.clone(), file::load()?).await?;
 	let web = janusd::janus_http::web::mount(
@@ -43,12 +37,6 @@ async fn start(app: &AndroidApp) -> Result<(), BoxError> {
 	);
 	let web = crate::update::attach(web, app.clone());
 	let web = crate::photo::attach(web, app.clone());
-	let web = session::protect(web, host.clone(), token.clone());
-	tokio::spawn(async move {
-		if axum::serve(listener, web).await.is_err() {
-			eprintln!("Local UI stopped");
-		}
-	});
-	window::open(app, host, token);
+	session::start(app, web)?;
 	Ok(())
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {send} from "./transport"
 export type Repo = {
  erase?:string
  trashDays?:number
@@ -15,7 +16,7 @@ type RecordEntry = {name:string, value:Repo}
 export type Client = {android?:boolean,version:string, profile:'client', host:string|null}
 
 export async function request<T>(path:string, method='GET', value?: unknown,timeout=12000): Promise<T> {
-	const r = await fetch('/api/' + path, {
+	const r = await send('/api/' + path, {
 		method, cache:'no-store', signal:AbortSignal.timeout(timeout),
 		headers: value !== undefined ? {'Content-Type':'application/json'} : {},
 		body: value !== undefined ? JSON.stringify(value) : undefined

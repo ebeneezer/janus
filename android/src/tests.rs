@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::session;
-use axum::{Router, body::Body, http::Request, routing::get};
 use std::collections::BTreeMap;
-use tower::ServiceExt;
 
 type Identity = BTreeMap<String, String>;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
@@ -13,41 +10,15 @@ mod identity;
 #[path = "tls.rs"]
 mod tls;
 
-#[tokio::test]
-async fn webview_only() -> Result<()> {
-	let host = "127.0.0.1:5555";
-	let app = Router::new()
-		.route("/", get(|| async {}))
-		.route("/api/client", get(|| async {}));
-	let app = session::protect(app, host.into(), "private".into());
-	let call = |path: &str, name: &str, value: &str, origin: &str| {
-		let req = Request::get(path)
-			.header("host", host)
-			.header(name, value)
-			.header("origin", origin)
-			.body(Body::empty())
-			.unwrap();
-		app.clone().oneshot(req)
-	};
-	let origin = "http://127.0.0.1:5555";
-	let res = call("/", "x-janus-start", "private", origin).await?;
-	assert_eq!(res.status(), 200);
-	assert!(
-		res.headers()["set-cookie"]
-			.to_str()?
-			.contains("HttpOnly; SameSite=Strict")
-	);
-	assert_eq!(
-		call("/api/client", "cookie", "janus=private", origin).await?.status(),
-		200
-	);
-	for (key, value, from) in [
-		("cookie", "janus=other", origin),
-		("cookie", "janus=private", "http://127.0.0.1:6666"),
-		("x-janus-start", "private", origin),
-		("x-janus-start", "", origin),
-	] {
-		assert_eq!(call("/api/client", key, value, from).await?.status(), 403);
-	}
-	Ok(())
+#[test]
+fn webview_only() {
+	let xml = include_str!("../res/xml/network.xml");
+	assert!(!xml.contains("cleartextTrafficPermitted=\"true\""));
+	let mobile = include_str!("mobile.rs");
+	assert!(!mobile.contains("TcpListener"));
+	assert!(include_str!("window/view.rs").contains("setBlockNetworkLoads\"), true"));
+	let page = include_str!("window/load.rs");
+	assert!(page.contains("loadDataWithBaseURL"));
+	assert!(!page.contains("loadUrl"));
+	assert!(include_str!("../../web/src/mobilePort.ts").contains(crate::session::ORIGIN));
 }

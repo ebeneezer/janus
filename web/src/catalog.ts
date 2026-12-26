@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {send} from "./transport"
 import {SvelteMap,SvelteSet} from 'svelte/reactivity'
 export type Context={server:string,repo:string,generation:string,criteria?:object|null}
 export type Entry={latest_ns?:string|null,latest?:Pick<Version,'archive'|'started'|'ordinal'>,files:number,folders:number,bytes:string,file:number|null,origin:number,path:string,label:string,leaf:boolean,folder:boolean,count:number}
@@ -12,7 +13,7 @@ export const markKey=(c:Context,e:Entry)=>JSON.stringify([c.server,c.repo,c.gene
 export const when=(v:Pick<Version,'started'>)=>new Date(v.started).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
 export async function read<T>(body:object,signal?:AbortSignal):Promise<T>{
 	const timeout=AbortSignal.timeout(65000)
-	const res=await fetch('/api/catalog/read',{method:'POST',headers:{'Content-Type':'application/json'},
+	const res=await send('/api/catalog/read',{method:'POST',headers:{'Content-Type':'application/json'},
 		body:JSON.stringify(body),signal:signal?AbortSignal.any([timeout,signal]):timeout,cache:'no-store'})
 	if(!res.ok)throw new Error('Unable to read the catalog. Please retry.')
 	return res.json()

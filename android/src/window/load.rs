@@ -1,22 +1,46 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The first request carries a random capability outside the URL and browser history.
+//! Local signed content with a secure WebView origin. No socket or host lookup.
 use super::*;
-pub(super) fn page(env: &mut Env, web: &JObject, host: &str, token: &str) -> Result<()> {
-	let headers = env.new_object(jni_str!("java/util/HashMap"), jni_sig!("()V"), &[])?;
-	let name = env.new_string("X-Janus-Start")?;
-	let value = env.new_string(token)?;
-	env.call_method(
-		&headers,
-		jni_str!("put"),
-		jni_sig!("(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
-		&[Object(&name), Object(&value)],
-	)?;
-	let url = env.new_string(format!("http://{host}/"))?;
-	env.call_method(
+use crate::session::{ORIGIN, Page};
+use jni::{
+	EnvUnowned, NativeMethod,
+	objects::{JObjectArray, JString},
+};
+
+mod client;
+mod message;
+mod transfer;
+
+pub(super) fn page(e: &mut Env, owner: &JObject, web: &JObject, page: Page) -> Result<()> {
+	let array = e
+		.call_method(
+			web,
+			jni_str!("createWebMessageChannel"),
+			jni_sig!("()[Landroid/webkit/WebMessagePort;"),
+			&[],
+		)?
+		.l()?;
+	let ports = e.cast_local::<JObjectArray>(array)?;
+	let local = ports.get_element(e, 0)?;
+	let peer = ports.get_element(e, 1)?;
+	let callback = message::listen(e, owner, &local)?;
+	client::install(e, owner, web, &peer, &page.nonce)?;
+	let html = page.bind(e, &callback, &local)?;
+	let html = e.new_string(html)?;
+	let url = e.new_string(format!("{ORIGIN}/"))?;
+	let mime = e.new_string("text/html")?;
+	let encoding = e.new_string("UTF-8")?;
+	e.call_method(
 		web,
-		jni_str!("loadUrl"),
-		jni_sig!("(Ljava/lang/String;Ljava/util/Map;)V"),
-		&[Object(&url), Object(&headers)],
+		jni_str!("loadDataWithBaseURL"),
+		jni_sig!("(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"),
+		&[
+			Object(&url),
+			Object(&html),
+			Object(&mime),
+			Object(&encoding),
+			Object(&url),
+		],
 	)?;
 	Ok(())
 }

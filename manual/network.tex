@@ -6,7 +6,7 @@ The browser controls the client. The client transfers files to and from the sele
 \tile{dark}{b}{(2.3,1.6)}{4.6}{Linux client}{Local files}
 \tile{main}{c}{(14.1,1.6)}{4.6}{Server beta}{Borg and catalog}
 \tile{box}{d}{(14.1,5)}{4.6}{Server alpha}{Other repositories}
-\draw[both] (a)--(b) node[note,midway]{Paired session};
+\draw[both] (a)--(b) node[note,midway]{HTTPS session};
 \draw[both] (b)--(c) node[note,midway]{Backup and restore / mTLS};
 \draw[both] (c)--(d) node[note,midway]{Membership};
 \draw[both] (b.north east)--(d.south west) node[note,midway,sloped]{Separate direct route};

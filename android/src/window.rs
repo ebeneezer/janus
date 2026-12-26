@@ -41,8 +41,8 @@ fn android_on_create(state: &OnCreateState) {
 	}
 }
 
-pub(super) fn open(app: &AndroidApp, host: String, token: String) {
-	view::post(app, move |env, owner| view::show(env, owner, &host, &token));
+pub(super) fn open(app: &AndroidApp, page: crate::session::Page) {
+	view::post(app, move |env, owner| view::show(env, owner, page));
 }
 
 pub(super) fn failure(app: &AndroidApp) {

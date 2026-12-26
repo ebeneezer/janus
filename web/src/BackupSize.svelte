@@ -5,6 +5,7 @@
  export {bindTarget}
 </script>
 <script lang="ts">
+ import {send} from "./transport"
  import {amount} from './amounts'
  let {paths}:{paths:string}=$props()
  const destination=target()
@@ -15,7 +16,7 @@
   const query=new URLSearchParams(destination())
   const ac=new AbortController()
   async function read(paths:string[],suffix=''){
-   const r=await fetch('/api/client/backup-size'+suffix,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(paths),signal:ac.signal})
+   const r=await send('/api/client/backup-size'+suffix,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(paths),signal:ac.signal})
    if(!r.ok)throw Error(r.status>=500&&suffix?'Catalog unavailable':'Unavailable · check source paths and permissions')
    return r.json()
   }

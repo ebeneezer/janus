@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {events} from "./events"
 import {tree,type Server} from './servers.svelte'
 import {ui} from './state.svelte'
 import {inventory,updateRepos} from './peers'
@@ -6,7 +7,7 @@ import {loadDraft,sync} from './draftSync'
 
 type Snapshot={browsers?:typeof ui.browsers,names:string[],series:typeof tree.live}
 export function observe(){
- const feed=new EventSource('/api/client/peers/events')
+ const feed=events('/api/client/peers/events')
  let serial=0,timer=0
  async function apply({names,series}:Snapshot,id:number){
   while(ui.loading&&id===serial)await new Promise(r=>setTimeout(r,80))
@@ -29,7 +30,7 @@ export function observe(){
    }catch{ /* The next snapshot or manual refresh retries the inventory. */ }
   }))
  }
- feed.onmessage=e=>{
+ feed.onmessage=(e:MessageEvent<string>)=>{
   clearTimeout(timer)
   timer=0
   const snapshot:Snapshot=JSON.parse(e.data)

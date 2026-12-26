@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Android callbacks for camera access and default network changes.
+//! Android callbacks for secure content, camera and network changes.
 use super::{Path, Result, env, fs, run};
 #[path = "bridge/class.rs"]
 mod class;
@@ -33,6 +33,32 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 		],
 		&[],
 	)?;
+	class::write(
+		dir,
+		"PageClient",
+		"android/webkit/WebViewClient",
+		&[
+			("onPageFinished", "(Landroid/webkit/WebView;Ljava/lang/String;)V"),
+			(
+				"shouldOverrideUrlLoading",
+				"(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z",
+			),
+		],
+		&[
+			("peer", "Landroid/webkit/WebMessagePort;"),
+			("nonce", "Ljava/lang/String;"),
+		],
+	)?;
+	class::write(
+		dir,
+		"MessageClient",
+		"android/webkit/WebMessagePort$WebMessageCallback",
+		&[(
+			"onMessage",
+			"(Landroid/webkit/WebMessagePort;Landroid/webkit/WebMessage;)V",
+		)],
+		&[],
+	)?;
 	run(
 		"d8",
 		dir,
@@ -45,6 +71,12 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 			"JanusActivity.class",
 			"CameraClient.class",
 			"NetworkListener.class",
+			"PageClient.class",
+			"MessageClient.class",
 		],
 	)
 }
+
+#[cfg(test)]
+#[path = "bridge/tests.rs"]
+mod tests;

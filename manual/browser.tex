@@ -1,25 +1,27 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{browser}{LINUX CLIENT}{Pair a browser}
-A paired browser has full access through this client. Open Janus on a trusted device. Android manages its own session.\par
-\begin{minipage}[c]{.52\linewidth}
+A browser controls one Linux client. A paired browser has full access to its Hive. A computer running only the browser needs no Janus installation, registered name or public DNS entry.
+
+\sub{A new browser on an enrolled client}
+\begin{minipage}[c]{.50\linewidth}
 \pic{browser}{\linewidth}{}
 \end{minipage}\hfill
-\begin{minipage}[c]{.45\linewidth}
-\raggedright\setlength{\parskip}{6pt}
-\sub{Client already in the Hive}
-Select \ui{Request access}. Keep this tab open. Follow the \link{approve}{approval steps} on another trusted device. No typing is required.
-\sub{New client or recovery}
-\step{1}{On the Linux client, run the command below as root or the service account. Append the port if it differs from 8420.}
-\step{2}{Paste the code into \ui{One-time code}. Choose \ui{Pair browser} within two minutes.}
+\begin{minipage}[c]{.46\linewidth}
+\raggedright\setlength{\parskip}{5pt}
+\step{1}{Open the client's trusted HTTPS address. Select \ui{Request access}. Keep the tab open.}
+\step{2}{On a connected Hive member, check the reference and \link{approve}{approve the request}. The waiting browser opens automatically.}
 \end{minipage}
-{\small\begin{verbatim}
-/opt/janusd/janusd --web-code
-\end{verbatim}}
-A new code replaces the previous one. It works once. Keep it out of logs, URLs and messages.
-\sub{Where to open Janus}
-Open \texttt{http://127.0.0.1:8420} on the Linux client. For remote access use its enabled Tailscale address or forward the loopback port over SSH. Replace the example host and keep the tunnel open while using the local address.
-{\small\begin{verbatim}
-ssh -N -L 8420:127.0.0.1:8420 user@client.example.org
-\end{verbatim}}
-A name for the client can open the start page when it resolves to the selected Tailscale address. Janus redirects to that address. The browser workstation needs no DNS entry. Keep the web port private.
-\hint{Pairing gives a browser access to one client. To add a new device to the Hive, use a separate \link{join}{Hive invitation}.}
+
+\sub{A new Linux client}
+Use the private setup link from your installation session. For an \link{first}{empty Hive}, the new server supplies the first invitation. For an existing Hive, a member requests an invitation from a selected server. An ordinary visit to the page cannot choose the Hive. A setup link for 127.0.0.1 works only on the client itself.
+
+\sub{All paired browsers are unavailable}
+\begin{minipage}[c]{.50\linewidth}
+\pic{recover}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+\raggedright\setlength{\parskip}{5pt}
+Use the recovery option in a trusted administration session on the enrolled client. Open its private recovery link, check the address and choose \ui{Connect this browser} within two minutes. A new link replaces the old one.
+\end{minipage}
+
+\hint{Setup and recovery links grant access once. Keep them private. The page clears the secret from the address bar. Save only the plain HTTPS address as a bookmark.}

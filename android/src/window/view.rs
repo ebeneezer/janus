@@ -21,7 +21,7 @@ pub(super) fn mount(env: &mut Env, owner: &JObject, view: &JObject) -> Result<()
 	Ok(())
 }
 
-pub(super) fn show(env: &mut Env, owner: &JObject, host: &str, token: &str) -> Result<()> {
+pub(super) fn show(env: &mut Env, owner: &JObject, page: crate::session::Page) -> Result<()> {
 	let web = env.new_object(
 		jni_str!("android/webkit/WebView"),
 		jni_sig!("(Landroid/content/Context;)V"),
@@ -38,12 +38,13 @@ pub(super) fn show(env: &mut Env, owner: &JObject, host: &str, token: &str) -> R
 	for (method, on) in [
 		(jni_str!("setAllowFileAccess"), false),
 		(jni_str!("setAllowContentAccess"), false),
+		(jni_str!("setBlockNetworkLoads"), true),
 		(jni_str!("setJavaScriptEnabled"), true),
 		(jni_str!("setMediaPlaybackRequiresUserGesture"), false),
 	] {
 		env.call_method(&cfg, method, jni_sig!("(Z)V"), &[Bool(on)])?;
 	}
-	crate::photo::install(env, owner, &web, host)?;
+	crate::photo::install(env, owner, &web)?;
 	mount(env, owner, &web)?;
-	super::load::page(env, &web, host, token)
+	super::load::page(env, owner, &web, page)
 }

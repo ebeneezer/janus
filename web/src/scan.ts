@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {send} from "./transport"
 import {frame} from './scanFrame'
 
 const path='/api/android/invitation'
 export async function scan(video:HTMLVideoElement,signal:AbortSignal){
- const permission=await fetch(path,{method:'PUT',signal})
+ const permission=await send(path,{method:'PUT',signal})
  if(!permission.ok)throw Error()
  if(!await permission.json())throw new DOMException('Camera','NotAllowedError')
  signal.throwIfAborted()
@@ -21,7 +22,7 @@ export async function scan(video:HTMLVideoElement,signal:AbortSignal){
   while(!signal.aborted&&!document.hidden&&stream.active){
    if(video.readyState>=2){
     const pixels=frame(canvas,video)
-    const response=await fetch(path,{method:'POST',body:pixels,
+    const response=await send(path,{method:'POST',body:pixels,
      signal:AbortSignal.any([signal,AbortSignal.timeout(10000)])})
     if(!response.ok)throw Error()
     const key:unknown=await response.json()
