@@ -6,12 +6,9 @@ mod github;
 mod https;
 use super::platform;
 mod install;
-mod network;
 mod openrc;
-mod peers;
 #[cfg(test)]
 mod rollback;
-mod select;
 mod service;
 #[cfg(test)]
 mod sources;
@@ -43,30 +40,13 @@ pub(crate) async fn run() -> Result<()> {
 	} else {
 		0
 	};
-	let relay = state.join("relay");
-	let server = relay.is_dir();
-	let local = if server { relay.as_path() } else { state }.join("latest.janus");
-	let targets = if server { vec![] } else { peers::poll().await };
-	let mut sources = storage::inbox(state)?;
-	if server && local.try_exists()? {
-		sources.push(local.clone())
-	}
-	let mut best = select::Choice::find(&key, active, skip, &sources, &targets).await;
-	let online = best.online(&key, skip).await;
-	if best.number > active {
-		install::activate(home, &failed, best.number, &best.data).await?;
-		if !server {
-			storage::replace(&local, &best.data)?
-		}
+	let check = github::fetch(active, skip, &key);
+	if let Some((number, bytes)) = tokio::time::timeout(std::time::Duration::from_secs(45), check).await?? {
+		tracing::info!(release = number, "verified GitHub package");
+		install::activate(home, &failed, number, &bytes).await?;
 		if failed.try_exists()? {
-			fs::remove_file(failed)?
-		}
-		for path in sources {
-			if path != local && storage::read(&path).is_ok_and(|d| d == best.data) {
-				fs::remove_file(path)?
-			}
+			fs::remove_file(failed)?;
 		}
 	}
-	peers::distribute(&targets, best.number, &local, &key).await;
-	if best.number > active { Ok(()) } else { online }
+	Ok(())
 }

@@ -15,7 +15,7 @@ pub(crate) fn api(
 		let api = crate::janus_host::settings(crate::janus_hive::attach(Router::new(), config, workers)?);
 		return Ok(app.merge(devices::routes(api, d)));
 	}
-	let app = crate::janus_release::attach(super::export::attach(app, config)?, config.storage.release_dir.clone())?;
+	let app = super::export::attach(app, config)?;
 	let db: Backend = (Arc::new(config.clone()), Arc::new(Reader::new(config)?));
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
 	let api = super::backup::attach(crate::janus_host::server(api), config, d.clone());

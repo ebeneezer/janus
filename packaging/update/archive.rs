@@ -34,13 +34,3 @@ fn only_extract_binary() -> Result<()> {
 	assert!(install::extract(&data, &path).is_err());
 	Ok(())
 }
-
-#[tokio::test]
-async fn disabled_relay_does_not_request_uploads() -> Result<()> {
-	use axum::{Router, body::Body, http::Request};
-	use tower::ServiceExt;
-	let app = crate::janus_release::attach(Router::new(), None)?;
-	let reply = app.oneshot(Request::head("/api/release").body(Body::empty())?).await?;
-	assert_eq!(reply.status(), 501);
-	Ok(())
-}

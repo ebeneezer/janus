@@ -47,7 +47,6 @@ impl Server {
 			&cfg.storage.repository_root,
 			&cfg.storage.existing_root,
 			&cfg.storage.key_exports,
-			&cfg.storage.release_dir,
 			&cfg.storage.cache,
 		]
 		.into_iter()

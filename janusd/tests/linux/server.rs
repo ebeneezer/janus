@@ -47,3 +47,44 @@ bob="127.0.0.1"
 		output(self.daemon("one", CONFIG).arg(op));
 	}
 }
+
+#[test]
+#[ignore = "isolated SQLite server and authenticated loopback client"]
+fn retire_release_route() {
+	let l = adapters::configured();
+	l.write(CONFIG, format!("{}\n[storage]\nrelease_dir='/unused'\n", l.config()));
+	let (s, client) = l.pair();
+	for method in ["HEAD", "GET", "PUT"] {
+		let mut req = l.cmd("curl");
+		if method == "HEAD" {
+			req.arg("--head");
+		}
+		let code = output(req.args([
+			"-q",
+			"-sS",
+			"--noproxy",
+			"*",
+			"--max-time",
+			"3",
+			"--cacert",
+			"ca.pem",
+			"--cert",
+			"alice/cert.pem",
+			"--key",
+			"alice/key.pem",
+			"-o",
+			"/dev/null",
+			"-w",
+			"%{http_code}",
+			"-X",
+			method,
+			&format!("https://{}/api/release", s.addr),
+		]));
+		assert_eq!(code, b"404", "{method}");
+	}
+	let form = client.get(HOST);
+	client.expect("PUT", HOST, &form, 200);
+	assert!(!l.config().contains("release_dir"));
+	drop((s, client));
+	assert!(l.pair().1.get(HOST)["host"].is_object());
+}

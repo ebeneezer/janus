@@ -27,15 +27,12 @@ impl Remote {
 		body: Vec<u8>,
 	) -> Result<hyper::Response<hyper::body::Incoming>> {
 		self
-			.exchange(request.header("Content-Type", "application/json"), Body::from(body))
+			.dispatch(
+				request
+					.header("Content-Type", "application/json")
+					.body(Body::from(body))?,
+			)
 			.await
-	}
-	pub(crate) async fn exchange(
-		&self,
-		request: hyper::http::request::Builder,
-		body: Body,
-	) -> Result<hyper::Response<hyper::body::Incoming>> {
-		self.dispatch(request.body(body)?).await
 	}
 	/// Send a prepared request, preserving informational response handlers.
 	pub(crate) async fn dispatch(

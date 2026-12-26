@@ -11,20 +11,24 @@ const HOST: &str = "github.com";
 const BASE: &str = "/ebeneezer/janus/releases";
 const CDN: &str = "release-assets.githubusercontent.com";
 
-pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result<Option<Bytes>> {
+pub(super) fn newer(tag: &str, active: u64, skip: u64) -> Result<Option<u64>> {
+	let n = number(tag)?;
+	Ok((n > active && n != skip).then_some(n))
+}
+
+pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result<Option<(u64, Bytes)>> {
 	let head = get(HOST, &format!("{BASE}/latest"), true).await?;
 	let location = redirect(&head)?;
 	if location == format!("https://{HOST}{BASE}") {
 		return Ok(None);
 	}
-	let version = location
+	let tag = location
 		.strip_prefix(&format!("https://{HOST}{BASE}/tag/v"))
 		.ok_or("unexpected tag")?;
-	let n = number(version)?;
-	if n <= active || n == skip {
+	let Some(n) = newer(tag, active, skip)? else {
 		return Ok(None);
-	}
-	let path = format!("{BASE}/download/v{version}/janusd-linux-x86_64-{ABI}.janus");
+	};
+	let path = format!("{BASE}/download/v{tag}/janusd-linux-x86_64-{ABI}.janus");
 	let mut r = get(HOST, &path, false).await?;
 	if r.status().is_redirection() {
 		let url = asset(redirect(&r)?).ok_or("unexpected GitHub asset URL")?;
@@ -37,7 +41,7 @@ pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result
 	if key.verify(&bytes) != Some(n) {
 		return Err("release signature, target or tag mismatch".into());
 	}
-	Ok(Some(bytes))
+	Ok(Some((n, bytes)))
 }
 fn asset(url: &str) -> Option<&str> {
 	url.strip_prefix(&format!("https://{CDN}")).filter(|path| {
