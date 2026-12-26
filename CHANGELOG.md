@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.60 · Keep Android appearance settings across updates
+
+- Android build 5 saves the theme and column widths on the phone, including before enrollment and when offline. Existing Hive preferences are imported when available.
+
 ### 0.1.59 · Photograph an invitation directly from Janus
 
 - Show the QR code inline in the server settings. Open the system camera from the Android join screen. Read the invitation locally and review the server before joining. Android build 4 replaces the gallery picker.
