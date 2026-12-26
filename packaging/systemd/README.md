@@ -43,10 +43,14 @@ with cached dependencies via `cargo test --locked --offline -p janus-frameworks`
 ## Client
 
 The only local state is bootstrap data. An empty server table is valid.
-New clients use loopback at port 8420. Pair each browser once by running
-`/opt/janusd/janusd --web-code` as root or the service account. Paste the code
-within two minutes. Use a local browser, SSH forwarding or the selected
-Tailscale address. Keep the HTTP listener off the public Internet.
+New clients use loopback at port 8420. For first access or recovery, run
+`/opt/janusd/janusd --web-code` on the client as root or the service account.
+Paste the code within two minutes. Once enrolled, choose **Request access**
+and check the matching reference under **Client settings** on a connected
+Hive member. Approve only requests you recognize. Use a local browser, SSH
+forwarding or the selected Tailscale address. A name resolving to that
+address redirects to the IP. The requesting computer needs no DNS name.
+Keep the HTTP listener off the public Internet.
 Existing Hive members keep their binding, including implicit loopback.
 The command-line option `--bind` disables the picker. For the development
 service set `tailscale = true` and bind to the machine's Tailscale IPv4

@@ -12,6 +12,7 @@ pub(crate) struct Hub {
 	links: Arc<RwLock<BTreeMap<String, Link>>>,
 	first: Arc<OnceLock<String>>,
 	pub(super) availability: super::availability::Map,
+	pub(super) prompts: super::browser::Map,
 	pub(crate) revision: watch::Sender<u64>,
 }
 impl Default for Hub {
@@ -20,6 +21,7 @@ impl Default for Hub {
 			links: Arc::default(),
 			first: Arc::default(),
 			availability: Arc::default(),
+			prompts: Default::default(),
 			revision: watch::channel(1).0,
 		}
 	}

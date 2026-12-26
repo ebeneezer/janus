@@ -13,6 +13,8 @@ use tokio::{
 pub(super) struct Frame {
 	pub name: String,
 	pub series: Option<String>,
+	#[serde(default, skip_serializing_if = "Vec::is_empty")]
+	pub browsers: Vec<super::Prompt>,
 	#[serde(skip)]
 	epoch: u64,
 }
@@ -57,4 +59,14 @@ async fn stream() -> Body {
 		Some((Ok::<_, std::io::Error>(line), (rx, false)))
 	});
 	Body::from_stream(chunks)
+}
+
+pub(super) fn browsers(list: Vec<super::Prompt>) {
+	LIVE.send_if_modified(|f| {
+		if f.browsers == list {
+			return false;
+		}
+		f.browsers = list;
+		true
+	});
 }

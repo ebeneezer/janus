@@ -4,10 +4,12 @@
  import {ui} from './state.svelte'
  import {update} from './updates.svelte'
  const ready=$derived(ui.client?.android && update.ready>0)
- const label=$derived(ready?'Settings · Update available · Build '+update.ready:'Settings')
+ const pending=$derived(ui.browsers.length>0)
+ const label=$derived((pending?'Client settings · Browser access request':'Settings')+
+  (ready?' · Update available · Build '+update.ready:''))
 </script>
 
-<button class={["icon",{ready}]} aria-label={label} title={label} aria-pressed={ui.settings}
+<button class={["icon",{ready:ready||pending}]} aria-label={label} title={label} aria-pressed={ui.settings}
  disabled={ui.busy} onclick={()=>{ui.settings=!ui.settings}}>
  <Settings size={17}/>
 </button>

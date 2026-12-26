@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.65 · Browser approval across a Hive
+
+- On an enrolled Linux client, choose **Request access**. Open the blinking gear in **Client settings** on a trusted, connected Hive device, including Android build 10. Compare the six characters and choose **Yes** or **No** within two minutes. Only the requesting browser can redeem the result.
+- Keep the local one-time code for initial trust and recovery. Approving a browser grants full access through the client. It does not enroll a device.
+- Open the web UI by its selected Tailscale IP or a name resolving to that IP. Janus redirects the start page to the IP. The browser workstation needs no DNS registration. Keep the web port private.
+- Update the clients and servers in the Hive. Reload existing tabs after the update.
+
 ### 0.1.64 · Direct connections and device membership
 
 - Install matching server and client versions before creating a new invitation. New enrollments prove possession of the device key before admission. Existing clients keep their certificates.

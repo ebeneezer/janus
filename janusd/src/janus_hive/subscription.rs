@@ -24,6 +24,7 @@ pub(super) async fn listen(h: Hub, name: String, p: Remote) {
 		let mut delay = 1;
 		loop {
 			let _ = follow(&h, &name, &p, &refresh, &beat, &mut delay).await;
+			h.prompts(&name, Vec::new());
 			sleep(Duration::from_secs(delay)).await;
 			delay = (delay * 2).min(15);
 		}
@@ -44,7 +45,7 @@ async fn follow(h: &Hub, name: &str, p: &Remote, refresh: &Notify, beat: &Notify
 	let (mut input, _) = wire_stream::open(p, "/api/hive/events").await?;
 	let mut first = true;
 	loop {
-		let line = wire_stream::line(&mut input, 2048).await?;
+		let line = wire_stream::line(&mut input, 4096).await?;
 		if line.len() == 1 && !first {
 			beat.notify_one();
 			continue;
@@ -54,6 +55,7 @@ async fn follow(h: &Hub, name: &str, p: &Remote, refresh: &Notify, beat: &Notify
 			return Err("server identity or series mismatch".into());
 		}
 		beat.notify_one();
+		h.prompts(name, frame.browsers);
 		h.report(name, frame.series, first && cfg!(target_os = "android"));
 		if first {
 			refresh.notify_one();

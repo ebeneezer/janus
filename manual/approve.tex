@@ -1,0 +1,17 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{approve}{BROWSER ACCESS}{Approve a browser request}
+Open Janus in a paired browser or bring the Android app to the foreground. The approving device and the target client must be connected to the same Hive. Update both clients and their servers before using this feature.\par
+\begin{minipage}[c]{.51\linewidth}
+\pic{decision}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Choose the blinking gear for \ui{Client settings} at the top of the window. The server gear is for server configuration.}
+\step{2}{Check the target client and compare the six characters with the waiting browser. The source IP is the address the client sees. An SSH tunnel can show a loopback address.}
+\step{3}{Select \ui{Yes} within two minutes to open Janus in the waiting tab. Choose \ui{No} for an unexpected request.}
+\end{minipage}
+\sub{What happens next}
+The first decision applies across the Hive. A refusal or a timeout leaves the browser locked. If you close the waiting tab, start a fresh request after the previous one expires.
+\sub{When to pair again}
+Sessions last up to 30 days. A change of browser, address, port or device key may require another approval. A session created before Hive enrollment ends on the first client restart. If no trusted device is online, use \link{browser}{the recovery command} on the target client.
+\hint{The six characters identify the request. Never approve a request from the IP address alone. Several computers may share one address.}

@@ -3,6 +3,7 @@
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
+	import BrowserRequest from './BrowserRequest.svelte'
 	import AndroidUpdate from './AndroidUpdate.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
@@ -18,6 +19,7 @@
 		<button aria-label="Close settings" class="icon" disabled={network.busy&&network.open} onclick={()=>dialog.close()}><X size={16}/></button>
 	</h2>
 	<div class="pad stack">
+		{#each ui.browsers as entry (entry.id)}<BrowserRequest {entry}/>{/each}
 		<h3>Appearance</h3>
 		<div class="line">
 			{#each ['auto','light','dark'] as mode}

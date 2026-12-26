@@ -3,6 +3,7 @@ use super::{Code, Hub, Json, Router, State};
 use axum::routing::post;
 use tokio::time::{Duration, timeout};
 pub(super) fn attach(app: Router<Hub>) -> Router<Hub> {
+	let app = app.route("/api/client/browser/decide", post(super::browser::decide));
 	app.route("/api/client/join", post(join))
 		.route("/api/client/invite", post(invite))
 }
