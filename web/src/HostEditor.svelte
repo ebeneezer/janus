@@ -26,7 +26,7 @@
  <span class="crop" title={name}>{name}</span>
 </div>
 {#if current}
- <Invite server={name} disabled={busy}/>
+ {#key name}<Invite server={name} disabled={busy}/>{/key}
  <HostForm {current} bind:busy/>
 {:else if error}
  <div role="alert">{error}<button disabled={busy} onclick={load}><RefreshCw size={14}/>Retry</button></div>
