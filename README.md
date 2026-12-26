@@ -51,10 +51,9 @@ cargo run --locked -- --bind 127.0.0.1:8420
 The default mode probes local Borg at startup and exposes `/api/server`.
 Build the Svelte UI before compiling the release. The binary embeds the
 UI and icon. For a local test run `janusd --client --bind 127.0.0.1:8420`.
-A new client without a binding serves plain HTTP on all interfaces on
-port 8420. Anyone with access can control the client. Restrict access to
-trusted networks before starting. Choose **Client settings → Web UI interfaces**
-to change the selection. The Servers pane
+A new Linux client listens on loopback. Open the page via loopback, an SSH
+tunnel or the selected Tailscale interface. Pair a browser using the one-time
+code from `/opt/janusd/janusd --web-code` on the client. The Servers pane
 accepts a single-use invitation. The client discovers other servers from
 authenticated peers and loads settings over the same connection. No local
 client database is opened. Both profiles expose health and telemetry.
@@ -84,7 +83,7 @@ is a closed unit. Every member can perform every Janus operation throughout
 the network after a single enrollment. Nonmembers have no access. Use separate Janus networks for
 separate trust domains. The target design uses the existing web service
 for user interactions. Indexers write directly through an in-process SQL
-adapter. The prototype uses provisioned TLS identities between daemons. Limit browser access to trusted test devices. New clients can join with a single-use key.
+adapter. Janus authenticates enrolled devices with mutual TLS. Pair only browsers you trust. New clients can join with a single-use key.
 
 ## Contracts
 

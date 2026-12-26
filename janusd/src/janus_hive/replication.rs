@@ -1,24 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Poll trusted, certificate-bound peers, including when clients are offline.
+//! Pull from authenticated replicas.
 use super::{Arc, Call, Remote, Result, Row, backend::Backend, pg_preferences, portable, session::Session};
 use crate::{configuration::Server, janus_catalog::tls};
 use std::time::Duration;
 
 /// Start background synchronization with each known peer.
-pub(super) fn start(cfg: &Server, db: Arc<Backend>, workers: &mut tokio::task::JoinSet<()>) -> Result<()> {
+pub(super) fn start(cfg: &Server, db: Option<Arc<Backend>>, workers: &mut tokio::task::JoinSet<()>) -> Result<()> {
 	for (name, addr) in &cfg.replicas {
-		let peer = Remote {
-			address: *addr,
-			tls: tls::outbound(cfg, name)?,
-		};
+		let peer = Remote::new(*addr, tls::outbound(cfg, name)?, None);
 		let local = db.clone();
+		let name = name.clone();
 		workers.spawn(async move {
 			let mut after = 0;
 			loop {
 				if super::members::sync(&peer).await.is_err() {
 					tracing::warn!("member sync deferred")
 				}
-				if pull(&peer, &local).await.is_err() {
+				super::directory::observe(&peer, &name).await;
+				if let Some(store) = &local
+					&& pull(&peer, store).await.is_err()
+				{
 					tracing::warn!("profile synchronization deferred")
 				}
 				match super::notice::next(&peer, after).await {

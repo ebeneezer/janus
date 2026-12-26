@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{enroll}{MEMBERSHIP}{What happens during a join}
-The QR code carries the server name, IP address and port, a public trust certificate and a one-use secret. The old client never gives the new device its private key.
+The QR code carries the server name, IP address, port, optional DNS name, a public trust certificate and a one-use secret. The old client never gives the new device its private key.
 \begin{map}
 \tile{dark}{a}{(2.15,8.5)}{4.3}{Enrolled client}{Workstation}
 \tile{main}{b}{(8.2,8.5)}{4.3}{Issuing server}{alpha}
@@ -15,5 +15,5 @@ The QR code carries the server name, IP address and port, a public trust certifi
 \end{map}
 
 \stage{At the device}{Janus creates its own key pair. Android does this inside the APK. Linux invokes OpenSSL. The client checks the server certificate against the trust information and IP from the invitation.}
-\stage{At the issuer}{The server consumes the code and registers the public certificate and source IP. An interrupted attempt can consume a code before setup completes. Use a new one if required.}
+\stage{At the issuer}{The device proves possession of its private key before registration. The server consumes the code once. If the reply was lost, repeat the same scan on the same device. Janus can recover a completed registration using the pending key.}
 \stage{After acceptance}{The device connects again using mutual TLS, checks the server name and saves its identity and the issuer. It verifies additional servers from the directory as they become reachable.}

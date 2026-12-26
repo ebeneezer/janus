@@ -6,8 +6,8 @@ invitation provides the first contact. The client learns other servers
 from its authenticated peers. No broadcast, network scan or leader is used.
 The first contact serves preferences without any extra authority.
 
-The connecting certificate must match the server's enrolled device and
-source address. The database key for this deployment is the SHA-256
+The certificate and proof of possession must match the enrolled device. Client
+source addresses may change. Replica addresses remain fixed. The database key for this deployment is the SHA-256
 fingerprint of the authenticated client certificate. The browser never
 provides an identity. Replacing a certificate currently requires a managed
 identity migration. Certificate renewal remains separate work.

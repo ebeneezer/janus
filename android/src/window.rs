@@ -4,6 +4,8 @@ use android_activity::{AndroidApp, OnCreateState};
 use jni::{Env, JValue::Object, JavaVM, errors::Result, jni_sig, jni_str, objects::JObject};
 
 mod load;
+mod platform;
+pub(crate) use platform::{class, with_owner};
 mod view;
 pub(crate) use view::post;
 

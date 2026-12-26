@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Hub, Result, Router, api, mutate, options};
+use super::{Hub, Remote, Result, Router, api, mutate, options};
 use crate::janus_catalog::{self, tls};
-use crate::janus_client::file::Client;
+
 use crate::janus_runner::backup::estimate;
 use axum::{
 	Json,
 	routing::{get, post, put},
 };
 
-pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Client) -> Result<Router> {
+pub(crate) async fn client(stats: crate::Telemetry, cfg: crate::janus_client::file::Client) -> Result<Router> {
 	let hub = Hub::default();
 	if !cfg.servers.is_empty() {
 		let tls = if !cfg.identity.contains_key("cert.pem") {
@@ -19,7 +19,7 @@ pub(crate) async fn client(stats: janusd::janus_telemetry::Telemetry, cfg: Clien
 		for (name, addr) in cfg.servers {
 			janusd::janus_ident::validate_name(&name)?;
 			let tls = tls::for_host(&cfg.identity, &name, &tls)?;
-			hub.add(name, super::Remote { address: addr, tls });
+			hub.add(name.clone(), Remote::load(&name, addr, tls, &cfg.identity));
 		}
 	}
 	let app = super::admit::attach(Router::new())

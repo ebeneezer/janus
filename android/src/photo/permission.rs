@@ -7,7 +7,7 @@ use jni::{
 	NativeMethod,
 	errors::Result,
 	jni_sig, jni_str,
-	objects::{JClass, JIntArray, JObject, JObjectArray, JString},
+	objects::{JIntArray, JObject, JObjectArray, JString},
 };
 use std::{
 	sync::{

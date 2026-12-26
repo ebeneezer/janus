@@ -35,7 +35,7 @@
   <PeerFields {host}/>
   {#if change}
    <label><input type="checkbox" required bind:checked={acknowledged}/> Apply network changes
-    <small>Names and addresses must match peer configuration and certificates. Changes can disconnect clients or hide existing tasks.</small>
+    <small>Clients may change IP. Removing a client revokes its certificate across the Hive after synchronization.</small>
    </label>
   {/if}
   {#if error}<small role="alert">{error}</small>{/if}

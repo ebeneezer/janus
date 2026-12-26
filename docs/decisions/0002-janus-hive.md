@@ -30,8 +30,8 @@ membership. Transfer it privately and keep it out of URLs and logs.
 Android starts the camera with **Scan QR code and join**. One valid invitation triggers enrollment automatically. For desktop clients, use **Copy for desktop**. A client without servers accepts the key through **Join Hive** in **Servers**. It creates a local
 device key and certificate. During a pending invitation a separate handler
 on the same TLS socket accepts enrollment only. It cannot reach the HTTP
-router. The server consumes the invitation and pins the device certificate
-and observed IP before the client makes a mutual TLS request. Replicas
+router. The server checks the device key via a TLS handshake, consumes the invitation
+and pins the device certificate. Client IPs can change. Replicas
 exchange new public pins. The client verifies peer identities before
 storing the server list in its single protected TOML. No broadcast occurs.
 
@@ -48,6 +48,6 @@ to that named server. This is separate from client invitations.
 ## Limits
 
 Server peers still require mutual provisioning. Automatic discovery adds
-reachable servers. Renames, removal, key renewal, revocation propagation
+reachable servers. Renames, server removal, key renewal
 and device replacement need separate handling. A lost enrollment response
-may leave a registered device on the server. Issue a new invitation to retry.
+can be retried with the same invitation and device key. Servers retain revoked certificate fingerprints and propagate them when peers synchronize.

@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{trouble}{DIAGNOSTICS}{Find the point of failure}
-\stage{The page will not open}{Check the client service and selected interface. A new unbound Linux client can expose plain HTTP on all interfaces at 8420. Restrict access to trusted devices. Anyone who can reach this interface can control the client.}
-\stage{The server is grey}{Check the route from the client to the server, the source IP, certificates, Borg version and running versions. The browser reaching the client proves only the first connection.}
+\stage{The page will not open}{Use the correct client address and \link{browser}{pair the browser}. An expired code or a change of address can require pairing again.}
+\stage{The server is grey}{Check the route from the client to the server, the server name, certificates, Borg version and running versions. The browser reaching the client proves only the first connection.}
 \stage{An archive is missing}{Refresh the catalog. Check indexer status, repository ID, credentials and available space. An interrupted import may have rolled back. Never force a repository lock open.}
 \stage{A restore differs}{Check the version and destination. Links may point outside the tree. Ownership, modes, ACLs and extended attributes are not restored. Compare a sample before replacing working files.}
 \sub{Which gear should I open?}
@@ -11,6 +11,6 @@
 \begin{minipage}{.56\linewidth}
 The top gear opens \ui{Client settings}. On Linux, \ui{Web UI interfaces} controls where the client listens. \ui{All interfaces} includes untrusted networks. \ui{Apply} can disconnect the browser. Reopen it at an enabled address. A command-line override disables this choice.
 
-The gear beside a server opens \ui{Host settings}, including invitations and database selection. It affects the selected host. Changing the web UI address cannot change the server address embedded in a QR code.
+The gear beside a server opens \ui{Host settings}, including invitations and database selection. It affects the selected host. Changing the web UI address leaves the backup route unchanged.
 \end{minipage}
 \hint{For support record both versions, the affected server, time and redacted error. Never include invitations, QR photos, credentials or full settings.}

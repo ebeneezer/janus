@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Discover servers via mutually authenticated connections only.
+//! Only authenticated peers can advertise server contacts.
 use super::{Hub, Json, Remote, Result};
 use crate::{
 	configuration::Server,
@@ -7,30 +7,23 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 use tokio::time::{Duration, timeout};
+pub(crate) mod contact;
+pub(crate) use contact::observe;
+mod share;
+pub(super) use share::share;
+
 #[derive(Serialize, Deserialize)]
 pub(super) struct Directory {
 	pub name: String,
 	servers: List,
 	#[serde(default)]
-	roots: file::Identity,
-}
-pub(super) fn share(c: &Server, app: axum::Router) -> axum::Router {
-	let roots = c
-		.replica_ca
-		.iter()
-		.filter(|(n, _)| c.replicas.contains_key(*n))
-		.map(|(k, v)| (k.clone(), v.clone()))
-		.collect();
-	let (name, servers) = (c.name.clone(), c.replicas.clone());
-	app.route("/api/hive/changes", axum::routing::get(super::notice::changes))
-		.route(
-			"/api/hive/servers",
-			axum::routing::get(move || async move { Json(Directory { name, servers, roots }) }),
-		)
+	pub roots: file::Identity,
+	#[serde(default)]
+	pub contacts: file::Identity,
 }
 pub(super) async fn fetch(p: &Remote) -> Result<Directory> {
 	let r = p.send(hyper::Request::get("/api/hive/servers"), vec![]);
-	Ok(serde_json::from_value(timeout(Duration::from_secs(4), r).await??)?)
+	Ok(serde_json::from_value(timeout(Duration::from_secs(5), r).await??)?)
 }
 pub(super) async fn discover(h: &Hub, host: &str) -> Result<bool> {
 	let p = h.peer(host).ok_or("offline")?;
@@ -38,12 +31,21 @@ pub(super) async fn discover(h: &Hub, host: &str) -> Result<bool> {
 	if list.name != host {
 		return Err("server renamed".into());
 	}
+	if let Some(dns) = list.contacts.get(host) {
+		super::discovery::learn(host, &p, dns)?;
+	}
 	let mut complete = true;
-	for (name, address) in list.servers {
-		if h.peer(&name).is_some() || janusd::janus_ident::validate_name(&name).is_err() {
+	for (name, addr) in &list.servers {
+		if janusd::janus_ident::validate_name(name).is_err() {
 			continue;
 		}
-		if !super::discovery::add(h, host, &p, name, address, &list.roots).await? {
+		if let Some(peer) = h.peer(name) {
+			if let Some(dns) = list.contacts.get(name)
+				&& *addr == peer.address
+			{
+				super::discovery::learn(name, &peer, dns)?;
+			}
+		} else if !super::discovery::add(h, host, &p, name.clone(), *addr, &list).await? {
 			complete = false
 		}
 	}

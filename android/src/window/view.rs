@@ -5,15 +5,7 @@ use jni::JValue::Bool;
 pub(crate) fn post(app: &AndroidApp, f: impl FnOnce(&mut Env, &JObject) -> Result<()> + Send + 'static) {
 	let handle = app.clone();
 	app.run_on_java_main_thread(Box::new(move || {
-		let raw = handle.activity_as_ptr().cast();
-		// SAFETY: this callback runs on the VM thread of the retained AndroidApp.
-		let vm = unsafe { JavaVM::from_raw(handle.vm_as_ptr().cast()) };
-		let result = vm.attach_current_thread(|env| -> Result<()> {
-			// SAFETY: the global Activity is borrowed during the callback only.
-			let owner = unsafe { env.as_cast_raw::<JObject>(&raw)? };
-			f(env, &owner)
-		});
-		if result.is_err() {
+		if with_owner(&handle, f).is_err() {
 			eprintln!("Cannot display Janus");
 		}
 	}));

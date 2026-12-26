@@ -2,24 +2,7 @@
 use super::*;
 
 pub(crate) fn install(e: &mut Env, owner: &JObject, web: &JObject, host: &str) -> Result<()> {
-	let loader = e
-		.call_method(
-			owner,
-			jni_str!("getClassLoader"),
-			jni_sig!("()Ljava/lang/ClassLoader;"),
-			&[],
-		)?
-		.l()?;
-	let name = e.new_string("de.oldfire.janus.preview.CameraClient")?;
-	let obj = e
-		.call_method(
-			loader,
-			jni_str!("loadClass"),
-			jni_sig!("(Ljava/lang/String;)Ljava/lang/Class;"),
-			&[Object(&name)],
-		)?
-		.l()?;
-	let class = e.cast_local::<JClass>(obj)?;
+	let class = crate::window::class(e, owner, "CameraClient")?;
 	// SAFETY: CameraClient declares this method with the matching JNI descriptor.
 	unsafe {
 		let method = NativeMethod::from_raw_parts(

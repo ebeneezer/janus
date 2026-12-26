@@ -11,6 +11,9 @@ mod mobile;
 #[cfg(target_os = "android")]
 mod window;
 
+#[cfg(target_os = "android")]
+mod network;
+
 #[cfg(any(test, target_os = "android"))]
 mod session;
 

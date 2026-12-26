@@ -33,6 +33,7 @@ pub(crate) fn activated(c: &crate::configuration::Server, old: Option<&crate::co
 		o.clients != c.clients
 			|| o.database != c.database
 			|| o.members != c.members
+			|| o.revoked != c.revoked
 			|| o.replicas != c.replicas
 			|| o.replica_ca != c.replica_ca
 			|| o.name != c.name

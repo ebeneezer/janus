@@ -23,12 +23,12 @@ pub(super) async fn poll() -> Vec<Peer> {
 		tracing::warn!("release identity unavailable");
 		return vec![];
 	};
-	stream::iter(
-		cfg.servers
-			.into_iter()
-			.filter_map(|(name, addr)| tls::for_host(&cfg.identity, &name, &tls).ok().map(|t| (addr, t))),
-	)
-	.map(|(address, tls)| network::poll(Remote { address, tls }))
+	stream::iter(cfg.servers.into_iter().filter_map(|(name, addr)| {
+		tls::for_host(&cfg.identity, &name, &tls)
+			.ok()
+			.map(|t| Remote::load(&name, addr, t, &cfg.identity))
+	}))
+	.map(network::poll)
 	.buffer_unordered(8)
 	.filter_map(std::future::ready)
 	.collect()

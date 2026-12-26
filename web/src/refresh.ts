@@ -21,7 +21,7 @@ export async function refresh(){
 				await loadDraft(name)
 				expireDraft(name,info.repos)
 				return {name,...info}
-			}catch{return {name,repos:[],series:undefined,canCreate:false}}
+			}catch{return {name,repos:ui.repos.filter(r=>r.server===name),series:undefined,canCreate:false}}
 		}))
 		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series,canCreate:h.canCreate} as Server))
 		ui.repos=hosts.flatMap(h=>h.repos)

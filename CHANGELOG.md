@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.64 · Direct connections and device membership
+
+- Install matching server and client versions before creating a new invitation. New enrollments prove possession of the device key before admission. Existing clients keep their certificates.
+- A client can change networks. The issuer may include its fully qualified system name as an additional direct route. Janus checks the enrolled certificate identity on every route. It never opens a router port.
+- Linux now asks each browser to pair. Run `/opt/janusd/janusd --web-code` on the client as root or the Janus service account. Paste the code within two minutes. Use loopback, an SSH tunnel or the selected Tailscale interface. Keep port 8420 private.
+- Revoked certificates are blocked and active connections closed. Replicas apply removals after synchronization. Update all servers.
+- Android build 9 reconnects on network changes and foreground entry. Temporary outages preserve the selection, theme and unsaved work.
+
 ### 0.1.63 · Scan and join a Hive from the Android camera
 
 - Android build 8 automatically reads a single invitation in the live camera view and starts joining. No shutter, saved photo, server preview or second confirmation. Camera access is requested when scanning. The QR code can be rotated.

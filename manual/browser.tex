@@ -1,0 +1,25 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{browser}{LINUX CLIENT}{Pair a browser}
+A paired browser controls the Linux client with that device's full Hive access. Pair only a browser you trust. Android takes care of its own private session automatically.
+\begin{minipage}[c]{.51\linewidth}
+\pic{browser}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Open the client in your browser. A new Linux client normally uses \texttt{http://127.0.0.1:8420}.}
+\step{2}{On the client machine, run the command below as root or as the Janus service account.}
+\step{3}{Paste the one-time code into \ui{Pair this browser}. Choose \ui{Pair browser} within two minutes.}
+\end{minipage}
+{\small\begin{verbatim}
+/opt/janusd/janusd --web-code
+\end{verbatim}}
+If the client uses another port, append its number. Each request replaces the previous code. The code works once. Keep it out of messages, logs and URLs.
+\sub{Remote access}
+An existing Tailscale binding can serve the browser over the tailnet. For a client listening on loopback, forward the port over SSH. Replace the example name with your client host.
+{\small\begin{verbatim}
+ssh -N -L 8420:127.0.0.1:8420 user@client.example.org
+\end{verbatim}}
+Keep the tunnel open and visit the local address above. Use another terminal to run the pairing command on the client. Never publish the browser port on the Internet.
+\sub{When to pair again}
+Sessions last up to 30 days. A different browser, address, port or device key may require pairing again. A session created before Hive enrollment ends on the first client restart.
+\hint{Browser pairing unlocks a client. A separate \link{join}{Hive invitation} enrolls a device. Pairing a different browser does not add a Hive member.}

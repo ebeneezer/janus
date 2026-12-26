@@ -1,35 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Hub, Remote, Result, invite::Ticket};
+use super::{Hub, Remote, Result, directory, invite::Ticket};
 use crate::{
 	janus_catalog::tls,
 	janus_client::file::{self, Identity},
 };
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 static JOIN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 #[cfg_attr(target_os = "android", path = "../../../android/src/identity.rs")]
 mod identity;
+mod proof;
+
 pub(super) async fn enter(h: Hub, key: String) -> Result<()> {
 	let _guard = JOIN.try_lock()?;
-	let old = file::load()?;
+	let mut old = file::load()?;
 	if !old.servers.is_empty() || !h.names().is_empty() {
 		return Err("already joined".into());
 	}
 	let t = Ticket::parse(&key)?;
-	janusd::janus_ident::validate_name(&t.server)?;
-	let mut id = Identity::from([("ca.pem".into(), t.ca)]);
+	let mut id = Identity::from([("ca.pem".into(), t.ca.clone())]);
 	let gate = tls::connect(&id, false)?;
-	identity::create(&mut id).await?;
-	let tls = tls::connect(&id, true)?;
-	let stream = tokio::net::TcpStream::connect(t.addr).await?;
-	let mut s = gate.connect(t.addr.ip().into(), stream).await?;
-	let body = serde_json::to_vec(&(t.code, &id["cert.pem"]))?;
-	s.write_u16(body.len().try_into()?).await?;
-	s.write_all(&body).await?;
-	if s.read_u8().await? != 1 {
-		return Err("join denied".into());
+	if let Some(host) = &t.host {
+		id.insert(format!("dns:{}", t.server), host.clone());
 	}
-	let peer = Remote { address: t.addr, tls };
-	let list = super::directory::fetch(&peer).await?;
+	let retry = proof::prepare(&mut old, &mut id, &key).await?;
+	let peer = Remote::load(&t.server, t.addr, tls::connect(&id, true)?, &id);
+	let list = if retry && let Ok(d) = directory::fetch(&peer).await {
+		d
+	} else {
+		proof::register(&peer, &gate, &t, &id["cert.pem"]).await?;
+		let mut d = directory::fetch(&peer).await;
+		if d.is_err() {
+			tokio::time::sleep(std::time::Duration::from_millis(400)).await;
+			d = directory::fetch(&peer).await;
+		}
+		d?
+	};
 	if list.name != t.server {
 		return Err("wrong server".into());
 	}

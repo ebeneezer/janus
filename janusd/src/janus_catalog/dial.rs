@@ -2,16 +2,7 @@
 use super::Result;
 use http_body_util::{BodyExt, Limited};
 use serde_json::Value;
-use std::{
-	net::SocketAddr,
-	time::{Duration, Instant},
-};
-use tokio::net::TcpStream;
-pub(super) async fn connect(address: SocketAddr) -> Result<(TcpStream, Duration)> {
-	let start = Instant::now();
-	let stream = tokio::time::timeout(Duration::from_secs(10), TcpStream::connect(address)).await??;
-	Ok((stream, start.elapsed()))
-}
+use std::time::Duration;
 pub(super) async fn decode(res: hyper::Response<hyper::body::Incoming>) -> Result<Value> {
 	if !res.status().is_success() {
 		return Err("peer rejected request".into());

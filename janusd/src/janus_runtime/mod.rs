@@ -16,11 +16,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 	tokio::spawn(janus_host::maintenance());
 	tokio::spawn(janus_host::worker());
 	log.set(cfg.loglevel)?;
-	let bind = |c: &Server| {
-		cli.clone()
-			.or_else(|| c.bind.clone())
-			.unwrap_or_else(|| crate::args::DEFAULT_BIND.into())
-	};
+	let bind = |c: &Server| c.listener(cli.as_deref());
 	let mut index = Control::new();
 	let profile = Profile::new(stats, index.report());
 	let mut epoch = epoch::start(&cfg, bind(&cfg), &profile, None).await?;
@@ -33,7 +29,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 		data=file::next(&mut stamp)=>data
 		};
 		let update: Result<()> = async {
-			let c = next?;
+			let c = janus_host::member::reconcile(&cfg, next?, &epoch.devices)?;
 			prepare(Some(&cfg), &c).await?;
 			let mut same = cfg.clone();
 			same.loglevel = c.loglevel;

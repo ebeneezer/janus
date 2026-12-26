@@ -14,6 +14,13 @@ impl Server {
 	}
 	pub fn parse(raw: &str) -> Result<Self, crate::BoxError> {
 		let mut cfg: Self = toml::from_str(raw).map_err(|_| "invalid janusd TOML")?;
+		if cfg
+			.revoked
+			.iter()
+			.any(|id| id.len() != 64 || !id.bytes().all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase()))
+		{
+			return Err("invalid revocation".into());
+		}
 		cfg.borg_version = super::borg::series();
 		janusd::janus_ident::validate_name(&cfg.name)?;
 		if let Some(n) = cfg.loglevel

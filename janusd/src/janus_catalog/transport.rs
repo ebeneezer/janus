@@ -6,12 +6,15 @@ use hyper::client::conn::http1;
 use hyper_util::rt::TokioIo;
 use std::net::SocketAddr;
 
-use tokio_rustls::{TlsConnector, rustls::pki_types::ServerName};
+use tokio_rustls::TlsConnector;
+mod connect;
+pub(crate) mod contact;
 
 #[derive(Clone)]
 pub(crate) struct Remote {
 	pub address: SocketAddr,
 	pub tls: TlsConnector,
+	host: contact::Contact,
 }
 impl Remote {
 	pub(crate) async fn send(&self, request: hyper::http::request::Builder, body: Vec<u8>) -> Result<serde_json::Value> {
@@ -39,9 +42,7 @@ impl Remote {
 		&self,
 		mut req: hyper::Request<Body>,
 	) -> Result<hyper::Response<hyper::body::Incoming>> {
-		let (stream, t) = super::dial::connect(self.address).await?;
-		let host = ServerName::from(self.address.ip());
-		let stream = self.tls.connect(host, stream).await?;
+		let (stream, t) = self.open(&self.tls).await?;
 		let (mut sender, connection) = http1::handshake(TokioIo::new(stream)).await?;
 		tokio::spawn(async move {
 			let _ = connection.await;

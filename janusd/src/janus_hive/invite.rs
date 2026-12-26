@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! One outstanding invitation per issuer. No credentials in the URL or journal.
+//! One invitation per issuer.
 use super::{Code, Json, Result};
 use crate::{
 	configuration::Server,
@@ -14,19 +14,17 @@ use std::{
 };
 use tokio_rustls::TlsAcceptor;
 mod receive;
+mod ticket;
 pub(crate) use receive::accept;
 
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Ticket {
 	pub server: String,
 	pub addr: SocketAddr,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub host: Option<String>,
 	pub ca: String,
 	pub code: String,
-}
-impl Ticket {
-	pub fn parse(key: &str) -> Result<Self> {
-		Ok(serde_json::from_slice(&B64.decode(key.trim())?)?)
-	}
 }
 struct Pending {
 	code: String,
@@ -46,10 +44,12 @@ fn make() -> Result<String> {
 	let mut nonce = [0u8; 32];
 	aws_lc_rs::rand::fill(&mut nonce).map_err(|_| "entropy unavailable")?;
 	let code = B64.encode(nonce);
+	let addr = c.bind.ok_or("bind required")?.parse()?;
 	let ticket = Ticket {
 		code: code.clone(),
 		server: c.name,
-		addr: c.bind.ok_or("bind required")?.parse()?,
+		addr,
+		host: super::directory::contact::local(addr),
 		ca: String::from_utf8(secret::read("ca.pem")?)?,
 	};
 	let key = B64.encode(serde_json::to_vec(&ticket)?);

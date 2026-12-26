@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Run the existing client only for the lifetime of this activity.
 use crate::{BoxError, Telemetry, janus_client::file, janus_hive, session, window};
-use android_activity::{AndroidApp, MainEvent, PollEvent};
+use android_activity::AndroidApp;
 use axum::body::Bytes;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use tokio::net::TcpListener;
@@ -18,12 +18,7 @@ fn android_main(app: AndroidApp) {
 	if runtime.block_on(start(&app)).is_err() {
 		window::failure(&app);
 	}
-	let mut done = false;
-	while !done {
-		app.poll_events(None, |event| {
-			done = matches!(event, PollEvent::Main(MainEvent::Destroy));
-		});
-	}
+	crate::network::poll(&app);
 }
 
 async fn start(app: &AndroidApp) -> Result<(), BoxError> {

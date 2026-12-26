@@ -31,6 +31,8 @@ mod run;
 pub(crate) const CHANGE_BYTES: usize = 30_000;
 mod server;
 mod subscription;
+#[cfg(target_os = "android")]
+pub(crate) use subscription::network::reconnect;
 mod toggle;
 mod wire;
 
@@ -47,7 +49,6 @@ pub(crate) use server::attach;
 
 mod availability;
 mod feed;
-pub(crate) use feed::attach as events;
 mod links;
 mod metrics;
 mod wire_stream;
