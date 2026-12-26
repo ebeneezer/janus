@@ -27,7 +27,7 @@ an endpoint, public trust anchor and random one-use secret. It expires
 after ten minutes, on replacement or on server restart. It grants full
 membership. Transfer it privately and keep it out of URLs and logs.
 
-Android starts the camera with **Scan QR code and join**. One valid invitation triggers enrollment automatically. For desktop clients, use **Copy for desktop**. A client without servers accepts the key through **Join Hive** in **Servers**. It creates a local
+Android starts the camera with **Scan QR code and join**. One valid invitation triggers enrollment automatically. For Linux, the [trusted installer](../../packaging/systemd/handoff.md) supplies an HTTPS link with a single-use local grant. After confirmation the client creates its own
 device key and certificate. During a pending invitation a separate handler
 on the same TLS socket accepts enrollment only. It cannot reach the HTTP
 router. The server checks the device key via a TLS handshake, consumes the invitation

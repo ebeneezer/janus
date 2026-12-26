@@ -1,13 +1,16 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+	import {onDestroy} from 'svelte'
 	import {ask,type Reference} from './browserAccess'
-	let {waiting=$bindable(),disabled}:{waiting:boolean,disabled:boolean}=$props()
+	const cancel=new AbortController()
+	onDestroy(()=>cancel.abort())
+	let waiting=$state(false)
 	let reference=$state<Reference>(),error=$state('')
 	async function start(){
-		if(disabled||waiting)return
+		if(waiting)return
 		waiting=true
 		error=''
-		try{error=await ask(value=>reference=value)}
+		try{error=await ask(cancel.signal,value=>reference=value)}
 		finally{reference=undefined;waiting=false}
 	}
 </script>
@@ -21,14 +24,13 @@
 			Check that the code matches and choose Yes within two minutes.</p>
 	{:else}
 		<p>Ask a paired browser or the Janus Android app in this Hive to approve access.</p>
-		<button class="primary" type="button" disabled={disabled||waiting} onclick={start}>
+		<button class="primary" type="button" disabled={waiting} onclick={start}>
 			{waiting?'Requesting…':'Request access'}
 		</button>
 		{#if error}<small role="alert">{error}</small>{/if}
 	{/if}
 </div>
 <style>
-	div{overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
 	bdi{color:var(--ink)}
 	h3 bdi{color:var(--accent)}
 </style>

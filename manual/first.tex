@@ -1,15 +1,22 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{first}{FIRST HIVE}{Establish the first trusted pair}
-The first client has a special task. It gives the administrator a trusted place to open the server settings and invite other devices. A server with no trusted member cannot issue an invitation through the web UI.
+\sect{first}{FIRST HIVE}{Connect the first browser and client}
+Start with a new server and a Linux client. In our example, the server is alpha and the workstation is client.example.org. The server has no member who could approve a browser request yet.
 
 \begin{map}
-\tile{main}{s}{(3.15,1.7)}{6.3}{alpha \quad / \quad Server}{Server certificate and key\\Studio's public certificate}
-\tile{dark}{c}{(13.15,1.7)}{6.3}{studio \quad / \quad Client}{Client certificate and key\\Server CA certificate}
-\draw[both] (s)--(c) node[note,midway]{Mutual TLS};
+\tile{dark}{s}{(2.45,1.6)}{4.9}{New server}{Create one invitation}
+\tile{main}{c}{(8.2,1.6)}{4.9}{Installer}{Deliver it to the client}
+\tile{box}{b}{(13.95,1.6)}{4.9}{Browser}{Open the private link}
+\draw[to] (s)--(c);\draw[to] (c)--(b);
 \end{map}
-\sub{What must already be in place}
-\step{1}{Each device has a distinct identity. The server certificate must cover its advertised IP address. The client trusts the certificate authority (CA) that issued it. Private keys stay on their respective devices.}
-\step{2}{The administrator provisions the first client with alpha's address and trust anchor. Alpha needs the client certificate. Its recorded IP is informational. Server replicas still check both address and certificate.}
-\step{3}{Open the client and select alpha in \ui{Servers}. Its gear should open \ui{Host settings}. If the database is unset, the settings interface is available before the catalog or invitation service.}
-\step{4}{Choose a prepared \link{database}{database backend} and save. Confirm the inventory loads. An empty list is normal on a fresh server. Only now use \link{join}{Create invitation QR code} to admit another client.}
-\hint{A healthy process does not prove that authentication works. Check access from the intended client. If a previously working server has lost its identity, recover its existing credentials before trying to establish a new Hive.}
+\begin{minipage}[c]{.52\linewidth}
+\pic{setup}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.45\linewidth}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Use the new Hive path in a trusted installation session. The installer supplies an HTTPS link or its QR code. The invitation lasts at most ten minutes.}
+\step{2}{Open the link on the intended device. Check the \link{https}{certificate} and client address. Choose \ui{Connect this browser}.}
+\end{minipage}
+\step{3}{The workstation proves ownership of its new key to alpha and saves the verified server. The browser gains full access through that client. Check that alpha appears in \ui{Servers}.}
+\step{4}{Open the gear beside alpha. Select a \link{database}{database backend} in \ui{Host settings}. Save and verify the inventory loads before you invite another client. An empty list is normal.}
+
+\hint{A restart or a server configuration change cancels an unused founding invitation. Stop and recover through the trusted installation process. Janus never reopens founding simply because the last member disappeared. Preserve the original identity and settings.}

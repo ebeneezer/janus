@@ -3,7 +3,6 @@
  import {Trees,Search,Settings} from '@lucide/svelte'
  import {ui} from './state.svelte'
  import {tree} from './servers.svelte'
- import Join from './Join.svelte'
  import Tree from './Tree.svelte'
  import HostEditor from './HostEditor.svelte'
  import './turn.css'
@@ -24,7 +23,7 @@
         <Tree {name}/>
        {:else}<small>No matches</small>{/each}
       {:else}
-       {#if ui.online}<Join/>{:else}<p>{ui.loading?'Loading…':'Connection unavailable.'}</p>{/if}
+       {#if ui.online}<p>No servers are available in this Hive.</p>{:else}<p>{ui.loading?'Loading…':'Connection unavailable.'}</p>{/if}
       {/if}
      </div>
     </div>

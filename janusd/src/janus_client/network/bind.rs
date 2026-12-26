@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{BoxError, SocketAddr, TcpListener};
-pub(super) type Listener = (TcpListener, bool);
+use super::{BoxError, Reach, SocketAddr, TcpListener};
+pub(super) type Listener = (TcpListener, Reach);
 use tokio::net::TcpSocket;
 
 pub(super) async fn tailscale(addr: Option<SocketAddr>) -> Result<(), BoxError> {
@@ -37,7 +37,7 @@ pub(super) fn one(addr: SocketAddr, nic: Option<&str>) -> std::io::Result<Listen
 		return Err(std::io::Error::other(format!("Cannot bind interface {name}")));
 	}
 	socket.bind(addr)?;
-	Ok((socket.listen(128)?, nic == Some("tailscale0")))
+	Ok((socket.listen(128)?, selection::area::select(addr, nic)))
 }
 
 mod selection;

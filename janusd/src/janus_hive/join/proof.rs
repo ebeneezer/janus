@@ -6,7 +6,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio_rustls::TlsConnector;
 
 // Persist a pending key, never the invitation. No contact becomes active before verification.
-pub(super) async fn prepare(old: &mut file::Client, id: &mut Identity, key: &str) -> Result<bool> {
+pub(super) fn prepare(old: &mut file::Client, id: &mut Identity, key: &str) -> Result<bool> {
 	let marker = B64.encode(digest(&SHA256, key.trim().as_bytes()));
 	if old.identity.get("pending") == Some(&marker) {
 		for k in ["key.pem", "cert.pem"] {
@@ -14,7 +14,7 @@ pub(super) async fn prepare(old: &mut file::Client, id: &mut Identity, key: &str
 		}
 		return Ok(true);
 	}
-	identity::create(id).await?;
+	identity::create(id)?;
 	let mut next = old.clone();
 	next.identity = id.clone();
 	next.identity.insert("pending".into(), marker);

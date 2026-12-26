@@ -10,7 +10,7 @@ async fn all_routes_require_a_session() {
 	let link = Link {
 		local: host.parse().unwrap(),
 		peer: "127.0.0.1".parse().unwrap(),
-		tailnet: false,
+		reach: crate::janus_client::network::Reach::Local,
 	};
 	let base = Router::new().route("/api/client/interfaces", get(async || "ok"));
 	let app = guard::attach(base, auth.clone()).layer(Extension(link));
@@ -25,7 +25,7 @@ async fn all_routes_require_a_session() {
 			.unwrap();
 		app.clone().oneshot(req)
 	};
-	let origin = "http://127.0.0.1:8420";
+	let origin = "https://127.0.0.1:8420";
 	let url = "/api/client/interfaces";
 	let pair = || send("POST", PATH, origin, "");
 	let status = |origin: &str, cookie: &str| send("GET", url, origin, cookie);

@@ -29,3 +29,16 @@ async fn join(State(h): State<Hub>, Json(key): Json<String>) -> Result<Code, Cod
 		.map_err(|_| Code::BAD_REQUEST)?;
 	Ok(Code::NO_CONTENT)
 }
+
+pub(crate) use super::join::enter as install;
+
+pub(crate) fn validate(key: &str) -> super::Result<()> {
+	super::invite::Ticket::parse(key).map(|_| ())
+}
+pub(crate) async fn issue(h: Hub, name: &str) -> super::Result<String> {
+	let peer = h.peer(name).ok_or("unknown issuer")?;
+	let ticket = peer.send(hyper::Request::post("/api/hive/invite"), vec![]).await?;
+	let text = ticket.as_str().ok_or("invalid invitation")?;
+	validate(text)?;
+	Ok(text.into())
+}

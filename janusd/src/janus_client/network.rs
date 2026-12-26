@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Switch the HTTP listeners without reinitializing the Hive or task runner.
+
 use super::{BoxError, file};
 use axum::Router;
 use std::net::SocketAddr;
@@ -9,6 +9,9 @@ use tokio_util::sync::CancellationToken;
 mod api;
 mod bind;
 mod change;
+pub(super) mod https;
+mod reach;
+use reach::Reach;
 mod serve;
 #[cfg(target_os = "linux")]
 pub(super) mod session;
@@ -53,14 +56,15 @@ impl Ui {
 		})
 	}
 
-	pub(super) async fn serve(mut self, app: Router) -> Result<(), BoxError> {
+	pub(super) async fn serve(mut self, app: Router, h: crate::janus_hive::Hub) -> Result<(), BoxError> {
+		let certs = https::serve(self.sockets[0].0.local_addr()?);
 		let (app, mut requests) = api::attach(app);
 		#[cfg(target_os = "linux")]
-		let app = self.sessions.protect(app, self.port)?;
+		let app = self.sessions.protect(app, self.port, h, certs.clone())?;
 		let mut stop = CancellationToken::new();
-		self.start(&app, &mut stop);
+		self.start(&app, &mut stop, &certs);
 		while let Some((change, reply)) = requests.recv().await {
-			let result = self.apply(change, &app, &mut stop);
+			let result = self.apply(change, &app, &mut stop, &certs);
 			let _ = reply.send(result);
 		}
 		Err("Web UI stopped".into())

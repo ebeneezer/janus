@@ -1,27 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Server lifecycle.
 mod epoch;
+mod launch;
 use crate::{janus_database::prepare, janus_host};
+#[cfg(target_os = "linux")]
+pub(crate) use launch::create;
+pub(crate) use launch::run;
 mod file;
 pub(crate) use file::check;
 mod serve;
 use crate::{Telemetry, configuration::Server, janus_index::Control, janus_log::Log, profile::Profile};
 type Result<T> = std::result::Result<T, crate::BoxError>;
 
-pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Result<()> {
-	let mut stamp = file::stamp();
-	crate::configuration::borg::detect(Some(&stats)).await;
-	let mut cfg = Server::load()?;
-	prepare(None, &cfg).await?;
-	tokio::spawn(janus_host::maintenance());
-	tokio::spawn(janus_host::worker());
-	log.set(cfg.loglevel)?;
+async fn serve(cli: Option<String>, stats: Telemetry, log: Log, initial: Option<launch::Initial>) -> Result<()> {
+	let (raw, fresh) = initial.unzip();
+	let (mut stamp, mut cfg) = launch::settings(&stats, &log, raw.as_deref()).await?;
 	let bind = |c: &Server| c.listener(cli.as_deref());
 	let mut index = Control::new();
 	let profile = Profile::new(stats, index.report());
-	let mut epoch = epoch::start(&cfg, bind(&cfg), &profile, None).await?;
+	let mut epoch = epoch::start(&cfg, bind(&cfg), &profile, None, fresh).await?;
 	index.apply(None, &cfg, &profile.stats).await;
 	janus_host::activated(&cfg);
+	launch::publish(raw, &cfg)?;
 	tracing::info!(loglevel = crate::janus_log::level(), "server started");
 	loop {
 		let next = tokio::select! {
@@ -35,7 +35,7 @@ pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Resu
 			same.loglevel = c.loglevel;
 			same.indexer = c.indexer.clone();
 			if same != c {
-				epoch = epoch::start(&c, bind(&c), &profile, Some(&epoch)).await?;
+				epoch = epoch::start(&c, bind(&c), &profile, Some(&epoch), None).await?;
 			}
 			log.set(c.loglevel)?;
 			index.apply(Some(&cfg), &c, &profile.stats).await;

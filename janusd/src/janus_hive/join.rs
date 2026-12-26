@@ -8,7 +8,7 @@ static JOIN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 mod identity;
 mod proof;
 
-pub(super) async fn enter(h: Hub, key: String) -> Result<()> {
+pub(crate) async fn enter(h: Hub, key: String) -> Result<()> {
 	let _guard = JOIN.try_lock()?;
 	let mut old = file::load()?;
 	if !old.servers.is_empty() || !h.names().is_empty() {
@@ -20,7 +20,7 @@ pub(super) async fn enter(h: Hub, key: String) -> Result<()> {
 	if let Some(host) = &t.host {
 		id.insert(format!("dns:{}", t.server), host.clone());
 	}
-	let retry = proof::prepare(&mut old, &mut id, &key).await?;
+	let retry = proof::prepare(&mut old, &mut id, &key)?;
 	let peer = Remote::load(&t.server, t.addr, tls::connect(&id, true)?, &id);
 	let list = if retry && let Ok(d) = directory::fetch(&peer).await {
 		d

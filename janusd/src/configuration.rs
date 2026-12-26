@@ -6,6 +6,8 @@ use std::{collections::BTreeMap, net::IpAddr, path::PathBuf};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Server {
 	pub name: String,
+	/// Absent on pre-provisioned servers. Never authorizes an invitation.
+	pub hive_founded: Option<bool>,
 	#[serde(default)]
 	pub storage: Storage,
 	#[serde(default)]

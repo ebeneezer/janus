@@ -37,6 +37,10 @@ pub(super) struct Pending {
 pub(crate) fn web_grants(app: Router<Hub>) -> Router<Hub> {
 	app.route(REQUEST, post(request::begin).layer(DefaultBodyLimit::max(32)))
 		.route(RESULT, post(result::finish).layer(DefaultBodyLimit::max(64)))
+		.route(
+			super::setup::PATH,
+			post(super::setup::open).layer(DefaultBodyLimit::max(32)),
+		)
 }
 
 async fn send(issuer: &Remote, action: &str, value: serde_json::Value) -> Result<serde_json::Value, Code> {

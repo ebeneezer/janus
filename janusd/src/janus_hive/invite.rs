@@ -7,12 +7,10 @@ use crate::{
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as B64};
 use serde::{Deserialize, Serialize};
-use std::{
-	net::SocketAddr,
-	sync::Mutex,
-	time::{Duration, Instant},
-};
-use tokio_rustls::TlsAcceptor;
+use std::net::SocketAddr;
+use std::time::Duration;
+mod pending;
+pub(crate) use pending::{gate, invalidate};
 mod receive;
 mod ticket;
 pub(crate) use receive::accept;
@@ -26,21 +24,8 @@ pub(super) struct Ticket {
 	pub ca: String,
 	pub code: String,
 }
-struct Pending {
-	code: String,
-	end: Instant,
-	tls: TlsAcceptor,
-}
-static CURRENT: Mutex<Option<Pending>> = Mutex::new(None);
-pub(crate) fn gate() -> Option<TlsAcceptor> {
-	let mut p = CURRENT.lock().ok()?;
-	if p.as_ref()?.end <= Instant::now() {
-		*p = None;
-	}
-	p.as_ref().map(|p| p.tls.clone())
-}
-fn make() -> Result<String> {
-	let c = Server::load()?;
+/// Only a newly provisioned server can supply an initial settings snapshot.
+pub(crate) fn make(c: Server, initial: Option<String>) -> Result<String> {
 	let mut nonce = [0u8; 32];
 	aws_lc_rs::rand::fill(&mut nonce).map_err(|_| "entropy unavailable")?;
 	let code = B64.encode(nonce);
@@ -54,13 +39,12 @@ fn make() -> Result<String> {
 	};
 	let key = B64.encode(serde_json::to_vec(&ticket)?);
 	let tls = tls::server(&c.members, true)?;
-	*CURRENT.lock().unwrap() = Some(Pending {
-		code,
-		end: Instant::now() + Duration::from_secs(600),
-		tls,
-	});
+	pending::set(code, tls, initial);
 	Ok(key)
 }
 pub(super) async fn issue() -> std::result::Result<Json<String>, Code> {
-	make().map(Json).map_err(|_| Code::SERVICE_UNAVAILABLE)
+	Server::load()
+		.and_then(|c| make(c, None))
+		.map(Json)
+		.map_err(|_| Code::SERVICE_UNAVAILABLE)
 }

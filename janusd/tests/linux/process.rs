@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod https;
 mod session;
 pub(super) struct Node {
 	pub(super) addr: String,
 	pub(super) child: Child,
 	pub(super) cookie: Option<tempfile::NamedTempFile>,
+	pub(super) ca: Option<tempfile::NamedTempFile>,
 }
 impl Drop for Node {
 	fn drop(&mut self) {
@@ -29,6 +31,7 @@ impl Lab {
 		let mut n = Node {
 			child: cmd.spawn().unwrap(),
 			cookie: None,
+			ca: None,
 			addr,
 		};
 		until(10, || {
@@ -36,6 +39,7 @@ impl Lab {
 			std::net::TcpStream::connect(&n.addr).is_ok()
 		});
 		if client {
+			n.trust(self, cfg);
 			n.authorize(self.daemon(who, cfg));
 		}
 		n

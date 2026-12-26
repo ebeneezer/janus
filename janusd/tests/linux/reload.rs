@@ -31,6 +31,7 @@ interval_seconds={seconds}"#
 		addr: a.clone(),
 		child,
 		cookie: None,
+		ca: None,
 	};
 	let wait = |n: &Node, level, secs| {
 		until(6, || {

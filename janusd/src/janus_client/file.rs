@@ -9,6 +9,8 @@ pub(crate) type Identity = BTreeMap<String, String>;
 pub(crate) struct Client {
 	pub bind: Option<String>,
 	pub tailscale: bool,
+	pub https: Option<super::network::https::Certificate>,
+	pub acme: Option<super::network::https::acme::Source>,
 	pub web_interfaces: Option<Vec<String>>,
 	pub servers: List,
 	pub identity: Identity,

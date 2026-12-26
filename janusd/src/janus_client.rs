@@ -7,7 +7,7 @@ use std::{env, sync::OnceLock};
 pub(crate) mod file;
 mod network;
 #[cfg(target_os = "linux")]
-pub(crate) use network::session::{code, web_grants};
+pub(crate) use network::session::{command, web_grants};
 #[cfg(not(target_os = "linux"))]
 pub(crate) fn web_grants(app: axum::Router<janus_hive::Hub>) -> axum::Router<janus_hive::Hub> {
 	app
@@ -23,7 +23,7 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 	let cfg = file::load()?;
 	let network = network::Ui::prepare(&cfg, bind).await?;
 	let _ = ROOTS.set(cfg.roots());
-	let app = janus_hive::client(stats.clone(), cfg).await?;
+	let (app, hub) = janus_hive::client(stats.clone(), cfg).await?;
 	let app = if let Some(dir) = env::var_os("JANUSD_WEB_ROOT") {
 		web::with_web_root(app, std::path::Path::new(&dir))?
 	} else {
@@ -37,7 +37,7 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 			Bytes::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/icon"))),
 		)
 	};
-	network.serve(stats.attach(app)).await
+	network.serve(stats.attach(app), hub).await
 }
 
 impl file::Client {

@@ -22,24 +22,23 @@ async fn check(
 	next: Next,
 ) -> Response {
 	let page = super::origin::entry::page(req.headers(), req.method(), req.uri().path());
-	let Some(scope) = link.scope(req.headers(), req.method(), page) else {
-		if page && let Some(addr) = link.target(req.headers()).await {
-			return (
-				[(header::CACHE_CONTROL, "no-store")],
-				axum::response::Redirect::to(&format!("http://{addr}/")),
-			)
-				.into_response();
-		}
-		return (
-			Status::FORBIDDEN,
-			"Open Janus locally, through an SSH tunnel or on the selected Tailscale interface.",
-		)
-			.into_response();
+	let Some(scope) = link.scope(
+		req.headers(),
+		req.method(),
+		page,
+		req.extensions().get::<std::sync::Arc<str>>().map(|s| s.as_ref()),
+	) else {
+		return (Status::FORBIDDEN, "Use the configured Janus HTTPS address.").into_response();
 	};
 	let mut expiry = None;
+	let prior = if auth.prior.is_cancelled() {
+		Default::default()
+	} else {
+		auth.prior.clone()
+	};
 	match req.uri().path() {
 		"/" | "/index.html" | "/assets/janus-app-icon-256.png" => {}
-		PATH | super::approval::REQUEST | super::approval::RESULT => {
+		PATH | super::setup::PATH | super::approval::REQUEST | super::approval::RESULT => {
 			req.extensions_mut().insert(auth.clone());
 			req.extensions_mut().insert(scope);
 		}
@@ -55,11 +54,9 @@ async fn check(
 		}
 	}
 	let mut result = next.run(req).await;
-	let h = result.headers_mut();
-	h.insert(header::CACHE_CONTROL, header::HeaderValue::from_static("no-store"));
-	h.insert(header::X_FRAME_OPTIONS, header::HeaderValue::from_static("DENY"));
+	stream::headers(&mut result);
 	if let Some(limit) = expiry {
-		return stream::bound(result, limit);
+		return stream::bound(result, limit, prior);
 	}
 	result
 }

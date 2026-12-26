@@ -6,6 +6,8 @@ use tracing_subscriber::fmt::MakeWriter;
 
 pub(crate) struct Output(pub bool);
 pub(crate) struct Line(Option<u8>);
+static INSTALL: std::sync::LazyLock<bool> =
+	std::sync::LazyLock::new(|| std::env::args_os().nth(1).is_some_and(|s| s == "--create-hive"));
 impl<'a> MakeWriter<'a> for Output {
 	type Writer = Line;
 	fn make_writer(&'a self) -> Line {
@@ -22,6 +24,9 @@ impl<'a> MakeWriter<'a> for Output {
 }
 impl Write for Line {
 	fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+		if *INSTALL {
+			return io::stderr().write(data);
+		}
 		let mut out = io::stdout().lock();
 		if let Some(p) = self.0.take() {
 			write!(out, "<{p}>")?
@@ -30,6 +35,10 @@ impl Write for Line {
 		Ok(data.len())
 	}
 	fn flush(&mut self) -> io::Result<()> {
-		io::stdout().flush()
+		if *INSTALL {
+			io::stderr().flush()
+		} else {
+			io::stdout().flush()
+		}
 	}
 }

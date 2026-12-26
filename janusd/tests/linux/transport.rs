@@ -13,7 +13,7 @@ impl Node {
 			"%{http_code}",
 			"-X",
 			method,
-			&format!("http://{}/{path}", self.addr),
+			&format!("{}://{}/{path}", self.scheme(), self.addr),
 		]);
 		if data.is_some() {
 			c.args(["-H", "Content-Type: application/json", "--data-binary", "@-"])

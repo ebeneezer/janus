@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Client state is served by authenticated peers. Browsers never select a device ID.
-mod admit;
+pub(crate) mod admit;
 mod api;
 mod backend;
 mod broker;

@@ -25,14 +25,19 @@ impl Drop for Epoch {
 		self.workers.abort_all();
 	}
 }
-pub(super) async fn start(c: &Server, addr: String, p: &Profile, old: Option<&Epoch>) -> Result<Epoch> {
+pub(super) async fn start(
+	c: &Server,
+	addr: String,
+	p: &Profile,
+	old: Option<&Epoch>,
+	fresh: Option<TcpListener>,
+) -> Result<Epoch> {
 	let devices = devices::load(c, old.map(|e| e.devices.as_ref()))?;
-	let socket = match old.filter(|e| e.addr == addr) {
-		Some(e) => e.socket.try_clone()?,
-		None => tokio::net::TcpListener::bind(&addr).await?.into_std()?,
-	};
+	let prior = old.filter(|e| e.addr == addr).map(|e| &e.socket);
+	let socket = super::launch::bind(&addr, prior, fresh).await?;
 	let listener = tokio::net::TcpListener::from_std(socket.try_clone()?)?;
 	let secure = !listener.local_addr()?.ip().is_loopback()
+		|| c.hive_founded.is_some()
 		|| !devices.is_empty()
 		|| !c.revoked.is_empty()
 		|| old.is_some_and(|e| e.secure);

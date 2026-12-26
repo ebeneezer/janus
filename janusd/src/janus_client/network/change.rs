@@ -13,6 +13,7 @@ impl Ui {
 		change: Option<api::Change>,
 		app: &Router,
 		stop: &mut CancellationToken,
+		certs: &super::https::Live,
 	) -> api::Answer {
 		let available = view::names()?;
 		let Some(data) = change else {
@@ -42,7 +43,7 @@ impl Ui {
 		self.tailscale = false;
 		self.revision = revision;
 		self.sockets = sockets;
-		self.start(app, stop);
+		self.start(app, stop, certs);
 		Ok(self.view(&available))
 	}
 }

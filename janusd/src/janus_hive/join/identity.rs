@@ -1,37 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+//! Create the device identity in process. Only a public certificate leaves the client.
 use super::{Identity, Result};
-pub(super) async fn create(id: &mut Identity) -> Result<()> {
-	let output = tokio::process::Command::new("openssl")
-		.args([
-			"req",
-			"-new",
-			"-x509",
-			"-newkey",
-			"ed25519",
-			"-nodes",
-			"-days",
-			"3650",
-			"-subj",
-			"/CN=janusd-client",
-			"-addext",
-			"basicConstraints=critical,CA:FALSE",
-			"-addext",
-			"extendedKeyUsage=clientAuth",
-			"-keyout",
-			"-",
-			"-out",
-			"-",
-		])
-		.kill_on_drop(true)
-		.output()
-		.await?;
-	if !output.status.success() {
-		return Err("cannot generate device identity".into());
-	}
-	let pair = String::from_utf8(output.stdout)?;
-	let start = pair.find("-----BEGIN CERTIFICATE-----").ok_or("missing certificate")?;
-	let (key, cert) = pair.split_at(start);
-	id.insert("cert.pem".into(), cert.into());
-	id.insert("key.pem".into(), key.into());
+use rcgen::{CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, KeyPair, PKCS_ED25519};
+use time::{Duration, OffsetDateTime};
+
+pub(super) fn create(id: &mut Identity) -> Result<()> {
+	let key = KeyPair::generate_for(&PKCS_ED25519)?;
+	let mut params = CertificateParams::default();
+	params.distinguished_name.push(DnType::CommonName, "janusd-client");
+	params.is_ca = IsCa::ExplicitNoCa;
+	params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ClientAuth];
+	let now = OffsetDateTime::now_utc();
+	params.not_before = now - Duration::minutes(5);
+	params.not_after = now + Duration::days(3650);
+	id.insert("cert.pem".into(), params.self_signed(&key)?.pem());
+	id.insert("key.pem".into(), key.serialize_pem());
 	Ok(())
 }

@@ -9,7 +9,7 @@ async fn outside_links_only_open_the_document() {
 	let link = Link {
 		local: local.parse().unwrap(),
 		peer: "100.88.88.2".parse().unwrap(),
-		tailnet: true,
+		reach: crate::janus_client::network::Reach::Tail,
 	};
 	let auth = Sessions::new(&file::Client::default()).unwrap();
 	let base = Router::new().route("/", get(async || "UI"));

@@ -51,15 +51,12 @@ cargo run --locked -- --bind 127.0.0.1:8420
 The default mode probes local Borg at startup and exposes `/api/server`.
 Build the Svelte UI before compiling the release. The binary embeds the
 UI and icon. For a local test run `janusd --client --bind 127.0.0.1:8420`.
-A new Linux client listens on loopback. Open the page via loopback, an SSH
-tunnel or the selected Tailscale interface. On an enrolled client, choose
-**Request access**. Compare the reference on a paired browser or Android
-device and approve from the blinking client gear within two minutes. For
-initial trust or recovery, run `/opt/janusd/janusd --web-code` locally as
-root or the service account and paste the one-time code. The Servers pane
-accepts a single-use invitation. The client discovers other servers from
-authenticated peers and loads settings over the same connection. No local
-client database is opened. Both profiles expose health and telemetry.
+New Linux clients default to HTTPS on loopback. The trusted installer
+provides a single-use link for the first browser. See [HTTPS and first access](packaging/systemd/enrollment.md).
+On an enrolled client select **Request access**, compare the reference on a
+paired browser or Android device and approve at the blinking client gear.
+The client discovers servers from authenticated peers and loads settings
+over the same connection. Both profiles expose health and telemetry.
 See the [installation and troubleshooting guide](packaging/systemd/README.md).
 
 ## Task activity

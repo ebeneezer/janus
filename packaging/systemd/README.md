@@ -3,7 +3,7 @@
 
 One binary, one settings file per machine. This directory contains two
 service templates. Install only the matching one as `janusd.service`.
-Use `client.service` on the Tailscale development client and
+Use `client.service` on the Linux client and
 `janusd.service` on the Borg host. They define process lifecycle, OS
 access and mounts. Do not put Janus settings into units or drop-ins.
 
@@ -42,27 +42,15 @@ with cached dependencies via `cargo test --locked --offline -p janus-frameworks`
 
 ## Client
 
-The only local state is bootstrap data. An empty server table is valid.
-New clients use loopback at port 8420. For first access or recovery, run
-`/opt/janusd/janusd --web-code` on the client as root or the service account.
-Paste the code within two minutes. Once enrolled, choose **Request access**
-and check the matching reference under **Client settings** on a connected
-Hive member. Approve only requests you recognize. Use a local browser, SSH
-forwarding or the selected Tailscale address. A name resolving to that
-address redirects to the IP. The requesting computer needs no DNS name.
-Keep the HTTP listener off the public Internet.
-Existing Hive members keep their binding, including implicit loopback.
-The command-line option `--bind` disables the picker. For the development
-service set `tailscale = true` and bind to the machine's Tailscale IPv4
-and port. The startup check rejects any mismatch. Configure `backup_roots`
-and `restore_roots` as colon-separated absolute paths. OS mounts and
-permissions still apply.
+New clients default to HTTPS on loopback. Follow [HTTPS and first access](enrollment.md)
+and the [private installer handoff](handoff.md). On enrolled devices,
+choose **Request access** and compare the waiting reference at the blinking
+client gear before approving. Android joins via **Scan QR code and join**.
+The selected server issues that invitation in **Host settings**.
+The command-line option `--bind` disables the interface picker. Configure
+`backup_roots` and `restore_roots` as colon-separated absolute paths.
+Mounts and OS permissions still apply.
 
-In **Servers**, an existing member opens the gear beside the server
-that should issue the invitation and chooses **Create invitation QR code**.
-On Android, tap **Scan QR code and join**. The camera reads the entire invitation and Janus joins automatically.
-For another desktop, choose **Copy for desktop** and transfer the key privately.
-Paste it under **Servers**. Choose **Join Hive** within ten minutes.
 The client stores its own
 identity and verified server addresses in the same TOML. It retrieves
 personal settings and tasks directly from the servers. No SQL, standalone

@@ -11,23 +11,19 @@ mod revoke;
 pub(crate) use revoke::reconcile;
 type Result<T> = std::result::Result<T, BoxError>;
 
-fn identity(pem: &str) -> Result<String> {
-	if pem.len() > 4096
-		|| !pem.starts_with("-----BEGIN CERTIFICATE-----")
-		|| !pem.trim().ends_with("-----END CERTIFICATE-----")
-		|| pem.matches("-----BEGIN").count() != 1
-	{
-		return Err("invalid identity".into());
-	}
-	let certs = tls::decode(pem.as_bytes())?;
-	Ok(devices::fingerprint(certs.first().ok_or("missing certificate")?))
-}
+mod identity;
+use identity::identity;
 
 /// Never let admission override an earlier revocation.
-pub(crate) async fn register(ip: IpAddr, pem: String) -> Result<()> {
+pub(crate) async fn register(ip: IpAddr, pem: String, initial: Option<String>) -> Result<()> {
 	let id = identity(&pem)?;
 	let guard = save::WRITER.lock().await;
 	let file = File::load()?;
+	if let Some(raw) = &initial
+		&& (file.raw != *raw || file.cfg.hive_founded != Some(false))
+	{
+		return Err("initial settings changed".into());
+	}
 	if file.cfg.revoked.contains(&id) {
 		return Err("revoked device".into());
 	}
@@ -35,7 +31,10 @@ pub(crate) async fn register(ip: IpAddr, pem: String) -> Result<()> {
 	if file.cfg.clients.contains_key(&name) && file.cfg.members.get(&name) == Some(&pem) {
 		return Ok(());
 	}
-	let mut doc = file.raw.parse()?;
+	let mut doc: DocumentMut = file.raw.parse()?;
+	if initial.is_some() {
+		doc["hive_founded"] = value(true);
+	}
 	add(&mut doc, &file.cfg, &id, ip, pem)?;
 	store(&file, doc).await?;
 	drop(guard);

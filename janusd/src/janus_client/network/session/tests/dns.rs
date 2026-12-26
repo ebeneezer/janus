@@ -1,38 +1,34 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-use axum::{Extension, body::Body, http::Request, routing::get};
-use tower::ServiceExt;
 
-#[tokio::test]
-#[ignore = "JANUS_TEST_WEB_DNS must resolve to JANUS_TEST_WEB_IP on the tailnet"]
-async fn verified_name_opens_only_the_bound_ip() {
-	let host = std::env::var("JANUS_TEST_WEB_DNS").unwrap();
-	let ip = std::env::var("JANUS_TEST_WEB_IP").unwrap();
-	let name = format!("{host}:8420");
-	let auth = Sessions::new(&file::Client::default()).unwrap();
-	let app = guard::attach(Router::new().route("/", get(async || "ok")), auth);
-	let send = |address: &str, method: &str, path: &str| {
-		let link = Link {
-			local: address.parse().unwrap(),
-			peer: "100.102.144.91".parse().unwrap(),
-			tailnet: true,
-		};
-		let req = Request::builder()
-			.method(method)
-			.uri(path)
-			.header("host", &name)
-			.body(Body::empty())
-			.unwrap();
-		app.clone().layer(Extension(link)).oneshot(req)
+#[test]
+fn only_configured_https_origin_accepted() {
+	let link = Link {
+		local: "100.88.88.1:8420".parse().unwrap(),
+		peer: "100.88.88.2".parse().unwrap(),
+		reach: crate::janus_client::network::Reach::Tail,
 	};
-	let addr = format!("{ip}:8420");
-	let response = send(&addr, "GET", "/").await.unwrap();
-	assert_eq!(response.status(), 303);
-	assert_eq!(response.headers()["location"], format!("http://{addr}/"));
-	assert_eq!(response.headers()["cache-control"], "no-store");
-	assert!(response.headers().get("set-cookie").is_none());
-	for (method, path) in [("POST", PATH), ("GET", "/api/client/peers")] {
-		assert_eq!(send(&addr, method, path).await.unwrap().status(), 403);
+	let dns = Some("client.example.org");
+	let mut h = HeaderMap::new();
+	for (host, ok) in [
+		("client.example.org:8420", true),
+		("client.example.org:8421", false),
+		("other.example.org:8420", false),
+		("user@client.example.org:8420", false),
+		("client.example.org", false),
+	] {
+		h.insert("host", host.parse().unwrap());
+		assert_eq!(link.scope(&h, &Method::GET, false, dns).is_some(), ok);
 	}
-	assert_eq!(send("100.120.112.99:8420", "GET", "/").await.unwrap().status(), 403);
+	h.insert("host", "client.example.org:8420".parse().unwrap());
+	for (origin, ok) in [
+		("http://client.example.org:8420", false),
+		("https://client.example.org:8420", true),
+		("https://client.example.org", false),
+	] {
+		h.insert("origin", origin.parse().unwrap());
+		assert_eq!(link.scope(&h, &Method::POST, false, dns).is_some(), ok);
+	}
+	h.append("host", "client.example.org:8420".parse().unwrap());
+	assert!(link.scope(&h, &Method::GET, true, dns).is_none());
 }

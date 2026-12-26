@@ -25,7 +25,7 @@
 	</div>
 	{#if !p.draft?.length&&p.draft!==null}<small>Select at least one interface.</small>{/if}
 	{#if p.current?.tailscale}<p>Apply replaces the current Tailscale restriction.</p>{/if}
-	<p>Use loopback, Tailscale or an SSH tunnel. Changing interfaces may disconnect this browser.</p>
+	<p>Use HTTPS on a private interface or locally. Changing interfaces may disconnect this browser.</p>
 	<div class="line actions">
 		<span class="spacer"></span>
 		<button disabled={p.busy} onclick={()=>p.close()}>Cancel</button>

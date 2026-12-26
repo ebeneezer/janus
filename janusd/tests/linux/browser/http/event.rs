@@ -10,7 +10,7 @@ pub(in super::super) fn prompt(n: &Node, data: &V, allow: bool) -> V {
 			"*",
 			"-m",
 			"12",
-			&format!("http://{}/api/client/peers/events", n.addr),
+			&format!("https://{}/api/client/peers/events", n.addr),
 		])
 		.stdout(Stdio::piped())
 		.spawn()

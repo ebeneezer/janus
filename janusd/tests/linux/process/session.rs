@@ -4,12 +4,11 @@ use super::*;
 mod restart;
 impl Node {
 	pub(in super::super) fn curl(&self) -> Command {
-		let mut cmd = Command::new("curl");
-		cmd.arg("-q");
+		let mut cmd = self.anonymous();
 		if let Some(cookie) = &self.cookie {
 			cmd.arg("--cookie")
 				.arg(cookie.path())
-				.args(["-H", &format!("Origin: http://{}", self.addr)]);
+				.args(["-H", &format!("Origin: https://{}", self.addr)]);
 		}
 		cmd
 	}
@@ -26,7 +25,7 @@ impl Node {
 			"/dev/null",
 			"-w",
 			"%{http_code}",
-			&format!("http://{address}/api/client"),
+			&format!("https://{address}/api/client"),
 		]));
 		assert_eq!(status, b"401");
 		let code = output(cli.args(["--web-code", address.rsplit(':').next().unwrap()]));
@@ -43,10 +42,10 @@ impl Node {
 				"-m",
 				"10",
 				"-H",
-				&format!("Origin: http://{address}"),
+				&format!("Origin: https://{address}"),
 				"--data-binary",
 				"@-",
-				&format!("http://{address}/api/client/session"),
+				&format!("https://{address}/api/client/session"),
 			])
 			.stdin(Stdio::piped())
 			.spawn()

@@ -2,10 +2,10 @@
 use super::*;
 use tempfile::NamedTempFile as Jar;
 pub(super) fn call(n: &Node, jar: &Jar, path: &str, body: &str) -> (u16, V) {
-	let url = format!("http://{}/api/client/browser/{path}", n.addr);
-	let mut c = Command::new("curl")
+	let url = format!("https://{}/api/client/browser/{path}", n.addr);
+	let mut c = n
+		.anonymous()
 		.args([
-			"-q",
 			"-sS",
 			"--noproxy",
 			"*",
@@ -14,7 +14,7 @@ pub(super) fn call(n: &Node, jar: &Jar, path: &str, body: &str) -> (u16, V) {
 			"-w",
 			"%{http_code}",
 			"-H",
-			&format!("Origin: http://{}", n.addr),
+			&format!("Origin: https://{}", n.addr),
 			"--data-binary",
 			"@-",
 			&url,
@@ -41,9 +41,8 @@ pub(super) fn verify(n: &Node, jar: &Jar, token: &str, allow: bool) {
 		}
 	});
 	let s = output(
-		Command::new("curl")
+		n.anonymous()
 			.args([
-				"-q",
 				"-sS",
 				"--noproxy",
 				"*",
@@ -56,7 +55,7 @@ pub(super) fn verify(n: &Node, jar: &Jar, token: &str, allow: bool) {
 				"-b",
 			])
 			.arg(jar.path())
-			.arg(format!("http://{}/api/client", n.addr)),
+			.arg(format!("https://{}/api/client", n.addr)),
 	);
 	assert_eq!(s, if allow { b"200" } else { b"401" });
 	assert_eq!(call(n, jar, "result", token).0, 410);

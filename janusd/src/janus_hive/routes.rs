@@ -11,7 +11,7 @@ use axum::{
 pub(crate) async fn client(
 	stats: janusd::janus_telemetry::Telemetry,
 	cfg: crate::janus_client::file::Client,
-) -> Result<Router> {
+) -> Result<(Router, Hub)> {
 	let hub = Hub::default();
 	if !cfg.servers.is_empty() {
 		let tls = if !cfg.identity.contains_key("cert.pem") {
@@ -53,5 +53,5 @@ pub(crate) async fn client(
 		)
 		.with_state(hub.clone());
 	let app = crate::janus_runner::attach(app, hub.clone(), stats);
-	Ok(janus_catalog::attach(app, hub))
+	Ok((janus_catalog::attach(app, hub.clone()), hub))
 }

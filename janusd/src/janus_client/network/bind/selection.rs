@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+pub(super) mod area;
 use super::super::{file, view};
 use super::{Listener, SocketAddr, one};
 use std::io::Result;
@@ -27,7 +28,7 @@ pub(in super::super) fn devices(port: u16, names: &[String]) -> Result<Vec<Liste
 		return Ok(sockets);
 	}
 	let mut sockets = names.iter().map(|n| one(addr, Some(n))).collect::<Result<Vec<_>>>()?;
-	// LAN traffic cannot carry the cookie. Keep a local SSH endpoint for these selections.
+	// Keep local access when a selected LAN interface goes down.
 	if !names.iter().any(|n| n == "lo" || n == "tailscale0") {
 		sockets.push(one(SocketAddr::from(([127, 0, 0, 1], port)), None)?);
 	}

@@ -16,12 +16,12 @@ pub(super) fn now() -> u64 {
 impl Sessions {
 	pub(super) fn cookie(&self, scope: &str, port: u16, start: u64) -> String {
 		let expires = start + LIFE;
-		let mac = hmac::sign(&self.key, format!("{expires}|{scope}").as_bytes());
+		let mac = hmac::sign(&self.key.read().unwrap(), format!("{expires}|{scope}").as_bytes());
 		let tag = B64.encode(mac.as_ref());
-		format!("janus-{port}={expires}.{tag}; HttpOnly; SameSite=Strict; Path=/api/; Max-Age={LIFE}")
+		format!("__Secure-janus-{port}={expires}.{tag}; Secure; HttpOnly; SameSite=Strict; Path=/api/; Max-Age={LIFE}")
 	}
 	pub(super) fn check(&self, h: &HeaderMap, scope: &str, port: u16, time: u64) -> Option<Duration> {
-		let prefix = format!("janus-{port}=");
+		let prefix = format!("__Secure-janus-{port}=");
 		let mut tokens = h
 			.get_all("cookie")
 			.iter()
@@ -33,7 +33,12 @@ impl Sessions {
 		if tokens.next().is_some() || remaining == 0 || remaining > LIFE {
 			return None;
 		}
-		hmac::verify(&self.key, format!("{exp}|{scope}").as_bytes(), &B64.decode(tag).ok()?).ok()?;
+		hmac::verify(
+			&self.key.read().unwrap(),
+			format!("{exp}|{scope}").as_bytes(),
+			&B64.decode(tag).ok()?,
+		)
+		.ok()?;
 		Some(Duration::from_secs(remaining))
 	}
 }

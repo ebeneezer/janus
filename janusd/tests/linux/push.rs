@@ -11,7 +11,7 @@ fn stream(n: &Node, path: &str) -> impl Iterator<Item = V> {
 			"*",
 			"-m",
 			"100",
-			&format!("http://{}/api/client/{path}", n.addr),
+			&format!("https://{}/api/client/{path}", n.addr),
 		])
 		.stdout(Stdio::piped())
 		.spawn()

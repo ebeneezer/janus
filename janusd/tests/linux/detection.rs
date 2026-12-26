@@ -24,6 +24,7 @@ fn local_borg_controls_series() {
 	let addr = port();
 	let mut server = Node {
 		cookie: None,
+		ca: None,
 		addr: addr.clone(),
 		child: l
 			.daemon("one", server::CONFIG)
