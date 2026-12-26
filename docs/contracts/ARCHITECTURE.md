@@ -47,7 +47,7 @@ reads Borg 1.4 and writes through the PostgreSQL adapter. No HTTP endpoint accep
 See [signed Linux updates](../../packaging/update/README.md) for delivery
 of the shared executable, web build and UI sources.
 
-One forest may span many hosts. A
+One Hive may span many hosts. A
 configured server is one tree and owns one or more repositories. Several
 servers may share a host. The active UI selection never limits the set of
 servers being indexed or running jobs. Scope routes, pagination, events,
@@ -267,7 +267,7 @@ Enroll a machine once. Every member can perform every Janus operation
 throughout that network, including configuration and maintenance.
 Nonmembers have no access. There are no per-server logins, per-item
 permission prompts, user role matrices or repository grants. Service profiles
-determine which software runs on a machine. They do not partition the forest.
+determine which software runs on a machine. They do not partition the Hive.
 
 The web session uses the enrolled client's identity. A browser on the same
 LAN is not automatically a member. Establish membership and encrypted
@@ -276,7 +276,7 @@ Reuse the session across servers, jobs and reconnects. Unknown, foreign or
 revoked devices cannot use the network. Invalidate active sessions on
 revocation. Do not let a failed handshake fall back to anonymous access.
 
-A compromised member can use the entire forest. For independent trust
+A compromised member can use the entire Hive. For independent trust
 domains, deploy separate networks, each with its own enrollment authority,
 catalog, credentials and job routing. Never merge their trees or grant
 cross-network access by matching labels or host names. Membership grants

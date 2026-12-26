@@ -8,7 +8,7 @@
 	import Pane from './Pane.svelte'
  import {folded,reserve} from './panes.svelte'
  import Toolbar from './Toolbar.svelte'
-	import Forest from './Forest.svelte'
+	import Hive from './Hive.svelte'
 	import Workspace from './Workspace.svelte'
 	import Settings from './Settings.svelte'
 	import {tree} from './servers.svelte'
@@ -30,7 +30,7 @@
   style:--l={folded("left")?"54px":folded("mid")&&folded("right")?"minmax(0,1fr)":"min("+layout.left+"px,calc(100% - "+reserve()+"px))"}
   style:--m={folded('mid')?'54px':folded('right')?'minmax(0,1fr)':'min('+layout.mid+'px,35%,calc(100% - var(--l) - 290px))'}
   style:--r={folded('right')?'54px':'minmax(0,1fr)'}>
-  <Pane name={serversTitle} field="left"><Forest title={serversTitle}/></Pane>
+  <Pane name={serversTitle} field="left"><Hive title={serversTitle}/></Pane>
   <Split field="left"/>
   <Pane name="Repositories" field="mid"><Workspace/></Pane>
   <Split field="mid"/>

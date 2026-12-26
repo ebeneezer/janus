@@ -11,7 +11,7 @@
  let editing=$derived(!!tree.configure)
  let hosts=$derived(tree.all.map(s=>s.name).sort((a,b)=>a.localeCompare(b)))
 </script>
-<aside class="zone forest">
+<aside class="zone hive">
  <section>
   <h2>{#if editing}<Settings size={17}/>Host settings{:else}<Trees size={17}/>{title}{/if}</h2>
   <div class="pages">

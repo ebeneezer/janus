@@ -8,7 +8,7 @@ The [network trust decision](../decisions/0001-network-trust.md) is accepted for
 
 ## 1. Zentrale Metapher
 
-The forest contains one tree per configured Borg server. One server is
+The Hive contains one tree per configured Borg server. One server is
 active for browsing at a time. Switching or closing a tree leaves all jobs
 running. Use the last complete catalog generation of each repository to
 show the latest occurrence of every path. Multiple jobs on independent
@@ -23,7 +23,7 @@ below takes precedence over historical dock and drag-and-drop proposals.
 | Area | Purpose |
 |---|---|
 | Toolbar | Client version, connection and host name. Hover, tap or focus the name for client telemetry. Open client settings via the gear. |
-| Backup forest | Select a Borg server. |
+| Hive | Select a Borg server. |
 | Workspace | Show the focused server, janusd version, CPU, throughput and its repositories. Highlight the focused repository without a checkmark. Show selection counts per repository. |
 | Task Definition | Show the active repository's file tree, versions, filters and task options. |
 | Tasks | Inspect, edit, copy or delete definitions and control individual restore runs. |

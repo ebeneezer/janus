@@ -16,7 +16,7 @@ client has access to all servers in this network. Keep separate networks
 in independent catalogs with distinct credentials. No per-user, host or
 repository grant tables are required. See ARCHITECTURE §11.
 
-One server is one root in the forest. A host can run several servers.
+One server is one root in the Hive. A host can run several servers.
 Configure the Borg series on each server (`1` for 1.4.x, `2` for 2.x).
 A repository refers to the server and has its own verified Borg identity,
 location, optional credential reference and published manifest pointer.
