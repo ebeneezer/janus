@@ -1,52 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Images and their content URIs never leave the native client.
+//! The WebView submits a single, bounded, square luma frame over its private session.
 use android_activity::AndroidApp;
-use axum::{Json, Router, routing::post};
-use jni::{
-	Env, EnvUnowned,
-	JValue::{Bool, Int, Object},
-	JavaVM, NativeMethod, jni_sig, jni_str,
-	objects::JObject,
-	refs::Global,
-};
-use serde_json::{Value, json};
-use std::time::Duration;
-use tokio::sync::oneshot;
+use axum::{Json, Router, body::Bytes, http::StatusCode, routing::put};
 
-mod bitmap;
-mod callback;
-mod camera;
 mod decode;
-mod intent;
-mod pixels;
-mod provider;
+mod permission;
 mod ticket;
-
-pub(crate) use callback::register;
-type Reply = Result<Option<std::fs::File>, &'static str>;
+pub(crate) use permission::{install, register};
 
 pub(super) fn attach(web: Router, app: AndroidApp) -> Router {
 	web.route(
 		"/api/android/invitation",
-		post(move || async move {
-			static BUSY: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-			let guard = BUSY.try_lock().map_err(|_| axum::http::StatusCode::CONFLICT)?;
-			let result = read(app).await;
-			drop(guard);
-			Ok::<_, axum::http::StatusCode>(Json(result.unwrap_or_else(|error| json!({"error":error}))))
-		}),
+		put(move || async move { Json(permission::request(app).await) }).post(scan),
 	)
 }
 
-async fn read(app: AndroidApp) -> Result<Value, &'static str> {
-	let Some(image) = camera::capture(&app).await? else {
-		return Ok(Value::Null);
-	};
+async fn scan(data: Bytes) -> Result<Json<Option<String>>, StatusCode> {
+	static BUSY: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+	let side = data.len().isqrt();
+	if !(160..=1280).contains(&side) || side * side != data.len() {
+		return Err(StatusCode::BAD_REQUEST);
+	}
+	let guard = BUSY.try_lock().map_err(|_| StatusCode::CONFLICT)?;
 	tokio::task::spawn_blocking(move || {
-		let (w, h, pixels) = bitmap::read(&app, image).map_err(|_| "Cannot open this photo.")?;
-		let key = decode::decode(w, h, pixels).ok_or("Photograph one complete QR code, including its white border.")?;
-		ticket::preview(key).map_err(|_| "Invalid Janus invitation.")
+		let key = decode::decode(side, side, data.to_vec()).filter(|key| ticket::validate(key).is_ok());
+		drop(guard);
+		Json(key)
 	})
 	.await
-	.map_err(|_| "Photo processing failed.")?
+	.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }

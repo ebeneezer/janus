@@ -47,9 +47,11 @@ pub(super) fn show(env: &mut Env, owner: &JObject, host: &str, token: &str) -> R
 		(jni_str!("setAllowFileAccess"), false),
 		(jni_str!("setAllowContentAccess"), false),
 		(jni_str!("setJavaScriptEnabled"), true),
+		(jni_str!("setMediaPlaybackRequiresUserGesture"), false),
 	] {
 		env.call_method(&cfg, method, jni_sig!("(Z)V"), &[Bool(on)])?;
 	}
+	crate::photo::install(env, owner, &web, host)?;
 	mount(env, owner, &web)?;
 	super::load::page(env, &web, host, token)
 }

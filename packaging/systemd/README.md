@@ -58,7 +58,7 @@ permissions still apply.
 
 In **Servers**, an existing member opens the gear beside the server
 that should issue the invitation and chooses **Create invitation QR code**.
-On Android, photograph the entire code and select it in **Choose QR photo**.
+On Android, tap **Scan QR code and join**. The camera reads the entire invitation and Janus joins automatically.
 For another desktop, choose **Copy for desktop** and transfer the key privately.
 Paste it under **Servers**. Choose **Join Hive** within ten minutes.
 The client stores its own

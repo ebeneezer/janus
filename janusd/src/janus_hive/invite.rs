@@ -64,3 +64,7 @@ fn make() -> Result<String> {
 pub(super) async fn issue() -> std::result::Result<Json<String>, Code> {
 	make().map(Json).map_err(|_| Code::SERVICE_UNAVAILABLE)
 }
+
+#[cfg(all(test, not(target_os = "android")))]
+#[path = "../../../android/src/photo/ticket.rs"]
+mod android_ticket;

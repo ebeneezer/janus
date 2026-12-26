@@ -41,8 +41,8 @@ async fn check(
 		);
 	}
 	headers.insert("cache-control", "no-store".parse().unwrap());
-	headers.insert("referrer-policy", "no-referrer".parse().unwrap());
+	headers.insert("referrer-policy", "same-origin".parse().unwrap());
 	headers.insert("content-security-policy",
-		"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'".parse().unwrap());
+		"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src blob:".parse().unwrap());
 	Ok(response)
 }

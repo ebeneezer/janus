@@ -4,14 +4,18 @@ use rxing::{
 	qrcode::cpp_port::QrReader,
 };
 
-/// Return the sole invitation candidate in a packed grayscale photo.
-/// The caller still validates the ticket and issuer details.
-pub(crate) fn decode(width: usize, height: usize, luma: Vec<u8>) -> Option<String> {
+#[path = "decode/contrast.rs"]
+mod contrast;
+
+/// Return the sole invitation candidate in the entire camera frame.
+/// The caller validates the ticket and issuer before joining.
+pub(crate) fn decode(width: usize, height: usize, mut luma: Vec<u8>) -> Option<String> {
 	// The hybrid threshold uses a 5 × 5 neighborhood of 8-pixel blocks.
-	if width.min(height) < 40 || width.max(height) > 2400 {
+	if width.min(height) < 40 || width.max(height) > 2400 || luma.len() != width * height {
 		return None;
 	}
-	let source = Luma8Source::new(luma, width as u32, height as u32).ok()?;
+	contrast::stretch(&mut luma);
+	let source = Luma8Source::new_with_slice(&luma, width as u32, height as u32).ok()?;
 	let mut image = BinaryBitmap::new(HybridBinarizer::new(source));
 	let hints = DecodeHints {
 		PossibleFormats: Some([BarcodeFormat::QR_CODE].into()),
@@ -19,6 +23,7 @@ pub(crate) fn decode(width: usize, height: usize, luma: Vec<u8>) -> Option<Strin
 		..Default::default()
 	};
 	let results = QrReader.decode_multiple_with_hints(&mut image, &hints).ok()?;
+	// Reject ambiguity before checking the format, even for two identical codes.
 	let [code] = results.as_slice() else { return None };
 	let text = code.getText();
 	// The issuer always serializes {"server": first. Full parsing follows.

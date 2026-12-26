@@ -1,42 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Android bridge (JVMS §4).
+//! Android callbacks for camera access.
 use super::{Path, Result, env, fs, run};
-#[path = "bridge/provider.rs"]
-mod provider;
+#[path = "bridge/class.rs"]
+mod class;
 
-fn words(class: &mut Vec<u8>, values: &[u16]) {
-	class.extend(values.iter().flat_map(|v| v.to_be_bytes()));
-}
-
-/// Emit both Android bridge classes.
+/// Keep the trusted origin and Android permission owner on each WebView's client.
 pub(super) fn compile(dir: &Path) -> Result<()> {
-	let mut class = vec![0xca, 0xfe, 0xba, 0xbe];
-	words(&mut class, &[0, 52, 12]); // Version 52, constant pool slots 1..=11
-	for text in [
-		"de/oldfire/janus/preview/JanusActivity",
+	class::write(
+		dir,
+		"JanusActivity",
 		"android/app/NativeActivity",
-		"<init>",
-		"()V",
-		"Code",
-		"onActivityResult",
-		"(IILandroid/content/Intent;)V",
-	] {
-		class.push(1); // CONSTANT_Utf8, ASCII only
-		words(&mut class, &[text.len().try_into()?]);
-		class.extend(text.as_bytes());
-	}
-	class.extend([7, 0, 1, 7, 0, 2]); // #8 this class, #9 superclass
-	class.extend([12, 0, 3, 0, 4]); // #10 constructor name and type
-	class.extend([10, 0, 9, 0, 10]); // #11 superclass constructor
-	words(&mut class, &[0x21, 8, 9, 0, 0, 2]); // Public, no interfaces or fields, two methods
-	words(&mut class, &[1, 3, 4, 1, 5, 0, 17]); // Public constructor with Code attribute
-	words(&mut class, &[1, 1, 0, 5]); // Stack, locals, code length
-	class.extend([0x2a, 0xb7, 0, 11, 0xb1]); // aload_0, invokespecial #11, return
-	words(&mut class, &[0, 0]); // No exceptions or code attributes
-	words(&mut class, &[0x104, 6, 7, 0]); // Protected native onActivityResult
-	words(&mut class, &[0]); // No class attributes
-	fs::write(dir.join("JanusActivity.class"), class)?;
-	provider::write(dir)?;
+		"onRequestPermissionsResult",
+		"(I[Ljava/lang/String;[I)V",
+		&[],
+	)?;
+	class::write(
+		dir,
+		"CameraClient",
+		"android/webkit/WebChromeClient",
+		"onPermissionRequest",
+		"(Landroid/webkit/PermissionRequest;)V",
+		&[("owner", "Landroid/app/Activity;"), ("origin", "Ljava/lang/String;")],
+	)?;
 	run(
 		"d8",
 		dir,
@@ -47,7 +32,7 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 			"--lib",
 			&env::var("ANDROID_JAR")?,
 			"JanusActivity.class",
-			"Capture.class",
+			"CameraClient.class",
 		],
 	)
 }

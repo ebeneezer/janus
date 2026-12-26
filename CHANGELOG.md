@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.63 · Scan and join a Hive from the Android camera
+
+- Android build 8 automatically reads a single invitation in the live camera view and starts joining. No shutter, saved photo, server preview or second confirmation. Camera access is requested when scanning. The QR code can be rotated.
+
 ### 0.1.62 · Show the remaining lifetime of a Hive invitation
 
 - A green border recedes counterclockwise around the original black and white invitation code. A countdown shows the remaining minutes and seconds. Both follow the ten-minute window and update when the page becomes visible again.
