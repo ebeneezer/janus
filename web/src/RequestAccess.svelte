@@ -20,15 +20,17 @@
 		<h3>Waiting for approval · <bdi>{reference.code}</bdi></h3>
 		<p>Client <strong><bdi>{reference.client}</bdi></strong><br>
 			Source IP <bdi>{reference.peer}</bdi></p>
-		<p>Open Client settings in a paired browser or the Android app.
+		<p>On a device with access to this Hive, open Client settings.
 			Check that the code matches and choose Yes within two minutes.</p>
 	{:else}
-		<p>Ask a paired browser or the Janus Android app in this Hive to approve access.</p>
+		<p>New client? Open the private setup link from the installer.</p>
+		<p>If another device has access to this Hive, ask it to approve this browser.</p>
 		<button class="primary" type="button" disabled={waiting} onclick={start}>
 			{waiting?'Requesting…':'Request access'}
 		</button>
 		{#if error}<small role="alert">{error}</small>{/if}
 	{/if}
+	<p>No trusted device available? Open the private recovery link from the enrolled client’s administration session.</p>
 </div>
 <style>
 	bdi{color:var(--ink)}

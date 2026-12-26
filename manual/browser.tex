@@ -2,7 +2,7 @@
 \sect{browser}{LINUX CLIENT}{Pair a browser}
 A browser controls one Linux client. A paired browser has full access to its Hive. A computer running only the browser needs no Janus installation, registered name or public DNS entry.
 
-\sub{A new browser on an enrolled client}
+\sub{Another device already has access}
 \begin{minipage}[c]{.50\linewidth}
 \pic{browser}{\linewidth}{}
 \end{minipage}\hfill
@@ -15,13 +15,13 @@ A browser controls one Linux client. A paired browser has full access to its Hiv
 \sub{A new Linux client}
 Use the private setup link from your installation session. For an \link{first}{empty Hive}, the new server supplies the first invitation. For an existing Hive, a member requests an invitation from a selected server. An ordinary visit to the page cannot choose the Hive. A setup link for 127.0.0.1 works only on the client itself.
 
-\sub{All paired browsers are unavailable}
+\sub{No trusted device is available}
 \begin{minipage}[c]{.50\linewidth}
 \pic{recover}{\linewidth}{}
 \end{minipage}\hfill
 \begin{minipage}[c]{.46\linewidth}
 \raggedright\setlength{\parskip}{5pt}
-Use the recovery option in a trusted administration session on the enrolled client. Open its private recovery link, check the address and choose \ui{Connect this browser} within two minutes. A new link replaces the old one.
+In a private terminal on the enrolled client, run \texttt{janusd -{}-recover-browser} as the Janus service account. Append the port number if it differs from 8420. Open its private recovery link, check the address and choose \ui{Connect this browser} within two minutes. A new link replaces the old one.
 \end{minipage}
 
 \hint{Setup and recovery links grant access once. Keep them private. The page clears the secret from the address bar. Save only the plain HTTPS address as a bookmark.}

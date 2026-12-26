@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {access} from './access'
 import {ui,select,refresh} from '../src/state.svelte'
 import {tree} from '../src/servers.svelte'
 import {layout} from '../src/layout.svelte'
@@ -19,6 +20,7 @@ window.fetch=async path=>{
 }
 
 async function test(){
+ await access()
  await refresh()
  select(repo,server)
  const saved=JSON.stringify(snapshot(server))
