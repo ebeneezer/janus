@@ -3,27 +3,45 @@
  import {onMount} from 'svelte'
  import {update,check,install} from './updates.svelte'
  let {automatic=false}:{automatic?:boolean}=$props()
+ let pending=$state(false)
+ $effect(()=>{
+  if(pending&&!update.busy){pending=false;void check()}
+ })
  onMount(()=>{
   if(!automatic)return
+  let timer:ReturnType<typeof setInterval>
+  let blurred=false
   const poll=()=>void check()
-  poll()
-  const timer=setInterval(poll,60000)
-  document.addEventListener('visibilitychange',poll)
-  window.addEventListener('online',poll)
+  function resume(){
+   clearInterval(timer)
+   if(document.hidden)return
+   blurred=false
+   if(update.busy)pending=true
+   else poll()
+   timer=setInterval(poll,120_000)
+  }
+  const blur=()=>{blurred=true}
+  const focus=()=>{if(blurred)resume()}
+  resume()
+  document.addEventListener('visibilitychange',resume)
+  window.addEventListener('blur',blur)
+  window.addEventListener('focus',focus)
+  window.addEventListener('online',resume)
   return ()=>{
    clearInterval(timer)
-   document.removeEventListener('visibilitychange',poll)
-   window.removeEventListener('online',poll)
+   document.removeEventListener('visibilitychange',resume)
+   window.removeEventListener('blur',blur)
+   window.removeEventListener('focus',focus)
+   window.removeEventListener('online',resume)
   }
  })
 </script>
 {#if !automatic}
- <h3>Android preview{update.build?' · Build '+update.build:''}</h3>
- <button disabled={update.busy} onclick={()=>check(true)}>{update.busy?'Please wait…':'Check for updates'}</button>
-{/if}
-{#if update.ready}
- <button class="primary" disabled={update.busy} onclick={install}>Install Android update · Build {update.ready}</button>
-{/if}
-{#if update.message&&(!automatic||update.ready)}
- <small role="status">{update.message}</small>
+ <h3>Android{update.build?' · Build '+update.build:''}</h3>
+ {#if update.ready}
+  <button class="primary" disabled={update.busy} onclick={install}>Install Android update · Build {update.ready}</button>
+ {:else}
+  <button disabled={update.busy} onclick={()=>check(true)}>{update.busy?'Checking…':'Check for updates'}</button>
+ {/if}
+ {#if update.message}<small role="status">{update.message}</small>{/if}
 {/if}

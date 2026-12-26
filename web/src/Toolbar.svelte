@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-	import {RefreshCw,Settings} from '@lucide/svelte'
+	import {RefreshCw} from '@lucide/svelte'
 	import ClientCard from './ClientCard.svelte'
+	import UpdateGear from "./UpdateGear.svelte"
 	import JanusActivity from './assets/JanusActivity.svelte'
 	import {ui,refresh,select} from './state.svelte'
 	import {bar,focus} from './taskbar.svelte'
@@ -24,10 +25,7 @@
 	<ClientCard/>
 	<button class="icon" aria-label="Refresh repositories" title="Refresh" disabled={ui.busy || ui.loading}
 		onclick={()=>refresh()}><RefreshCw size={16}/></button>
-	<button class="icon" aria-label="Settings" title="Settings" aria-pressed={ui.settings}
-		disabled={ui.busy} onclick={()=>{ui.settings=!ui.settings}}>
-		<Settings size={17}/>
-	</button>
+	<UpdateGear/>
 </header>
 <style>
 	.signet{display:block;width:56px;height:56px;margin:-9px -5px -9px -6px;flex:none}

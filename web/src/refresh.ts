@@ -11,7 +11,10 @@ export async function refresh(){
 	ui.loading=true
 	ui.error=''
 	try{
-		const [client,peers]=await Promise.all([request<Client>('client'),request<string[]>('client/peers'),loadLayout()])
+		const first=!ui.client
+		const client=await request<Client>("client")
+		if(client.android)ui.client=client
+		const [peers]=await Promise.all([request<string[]>("client/peers"),loadLayout()])
 		const hosts=await Promise.all(peers.map(async name=>{
 			try{
 				const info=await inventory(name)
@@ -22,7 +25,7 @@ export async function refresh(){
 		}))
 		tree.all=hosts.map(h=>({name:h.name,borg_version:h.series,canCreate:h.canCreate} as Server))
 		ui.repos=hosts.flatMap(h=>h.repos)
-		if(!ui.client||!tree.opened&&peers.length&&!ui.active)open(tree.all.find(h=>h.borg_version)?.name??'')
+		if(first||!tree.opened&&peers.length&&!ui.active)open(tree.all.find(h=>h.borg_version)?.name??'')
 		ui.client=client
 		ui.online=true
 		if(ui.selected&&!ui.repos.some(r=>r.name===ui.selected&&r.server===ui.active))select('')
