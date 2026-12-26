@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.61 · Signal verified Android updates on the settings gear
+
+- Android build 6 checks GitHub on startup, on every return to the foreground and every two minutes while visible. A pulsing gear indicates an installable update. Open Settings to install it. Manual checks remain available when no update is staged.
+
 ### 0.1.60 · Keep Android appearance settings across updates
 
 - Android build 5 saves the theme and column widths on the phone, including before enrollment and when offline. Existing Hive preferences are imported when available.

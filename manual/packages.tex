@@ -14,5 +14,8 @@ Use the \href{https://github.com/ebeneezer/janus/releases/tag/v\JanusVersion}{re
 \sub{On Linux}
 Plan activation between jobs. Updating restarts the service. The updater checks the signature, target and version of the executable and can roll back on startup failure. Reopen the web UI. Compare the toolbar version and each server's version under \ui{Repositories}. Check a known catalog and saved task.
 \sub{On Android}
-Open the top gear. This release is \JanusVersion{}, build \AndroidBuild{}. Previous builds can request it with \ui{Check for updates}. Starting with build 3, Janus checks on opening and hourly while in use. It downloads and checks a new release before offering \ui{Install Android update}. Confirm in Android. Keep the app and its data.
-\hint{Two Android builds can share a version number. A manual check also checks the build number when the release tag is unchanged. If Android refuses the update, preserve the app and check the installed build first.}
+Janus \JanusVersion{}, build \AndroidBuild{}, checks GitHub immediately at startup and whenever you return to the app. It checks every two minutes while visible and pauses in the background. If the release tag is unchanged, the automatic check skips the package download.
+
+{\centering\pic{gear}{.56\linewidth}{}\par}
+The gear at the top right pulses once a newer package has been downloaded and verified. The amber dot stays visible even with reduced motion. Tap the gear, select \ui{Install Android update} and confirm in Android.
+\hint{When no update is ready, use \ui{Check for updates} in the same place. This also checks for a newer build under the same version. Keep the installed app and its data.}
