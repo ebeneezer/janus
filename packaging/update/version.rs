@@ -16,11 +16,7 @@ pub(super) async fn build(path: &Path) -> Result<u64> {
 	if fields.next() != Some("janusd") {
 		return Err("unexpected executable".into());
 	}
-	let version = fields.next().ok_or("missing version")?;
-	if version != env!("CARGO_PKG_VERSION") {
-		return Err("binary version differs from package builder".into());
-	}
-	number(version)
+	number(fields.next().ok_or("missing version")?)
 }
 pub(super) fn number(version: &str) -> Result<u64> {
 	let mut values = version.split('.');

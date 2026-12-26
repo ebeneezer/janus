@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Build-only package signer.
 #[path = "../../packaging/update/manual.rs"]
 mod manual;
 #[path = "../../packaging/update/sources.rs"]
@@ -24,9 +23,12 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>
 async fn main() -> Result<()> {
 	let args: Vec<_> = std::env::args_os().skip(1).map(PathBuf::from).collect();
 	let [root, binary, key, dest] = args.as_slice() else {
-		return Err("expected ROOT BINARY PRIVATE_KEY OUTPUT".into());
+		return Err("ROOT BINARY KEY OUTPUT".into());
 	};
 	let n = version::build(binary).await?;
+	if n != version::number(env!("CARGO_PKG_VERSION"))? {
+		return Err("wrong build version".into());
+	}
 	manual::check(root, None)?;
 	let abi = target::identify(binary).await?;
 	if dest.file_name().is_none_or(|f| {
@@ -36,7 +38,7 @@ async fn main() -> Result<()> {
 		)
 		.as_str()
 	}) {
-		return Err("wrong package filename".into());
+		return Err("wrong filename".into());
 	}
 	let mut data = vec![0; 64];
 	data.extend_from_slice(abi);
@@ -49,10 +51,10 @@ async fn main() -> Result<()> {
 	let signer = Ed25519KeyPair::from_pkcs8(pem.secret_der()).map_err(|_| "invalid Ed25519 key")?;
 	let sig = signer.sign(&data[64..]);
 	data[..64].copy_from_slice(sig.as_ref());
-	let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().ok_or("missing output directory")?)?;
+	let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().ok_or("bad output path")?)?;
 	tmp.write_all(&data)?;
 	tmp.as_file().sync_all()?;
 	tmp.persist(dest)?;
-	println!("Signed release {n} at {}", dest.display());
+	println!("Signed {n}");
 	Ok(())
 }
