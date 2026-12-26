@@ -50,3 +50,6 @@ fn reject_links_and_oversize() -> Result<()> {
 	assert!(storage::read(&big).is_err());
 	Ok(())
 }
+
+#[path = "staged.rs"]
+mod staged;
