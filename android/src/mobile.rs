@@ -30,10 +30,12 @@ async fn start(app: &AndroidApp) -> Result<(), BoxError> {
 	}
 	let stats = Telemetry::new(true);
 	let client = janus_hive::client(stats.clone(), file::load()?).await?;
-	let web = janusd::janus_http::web::mount(
+	let owner = app.clone();
+	let web = janusd::janus_http::web::mount_named(
 		stats.attach(client),
 		Bytes::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/index"))),
 		Bytes::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/icon"))),
+		move || Some(crate::device::read(&owner)),
 	);
 	let web = crate::update::attach(web, app.clone());
 	let web = crate::photo::attach(web, app.clone());

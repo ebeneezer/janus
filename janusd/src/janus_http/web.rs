@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Janus client UI served alongside the REST API.
+//! Local client UI and profile.
 
 use std::{fs, io, path::Path};
 
@@ -9,7 +9,7 @@ use axum::body::Bytes;
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::routing::get;
 
-/// Load the two known web assets at startup. No request path reaches the filesystem.
+/// Load only the two known assets at startup.
 pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 	if !root.is_absolute() {
 		return Err(io::Error::new(
@@ -21,20 +21,32 @@ pub fn with_web_root(app: Router, root: &Path) -> io::Result<Router> {
 	let icon = Bytes::from(fs::read(root.join("assets/janus-app-icon-256.png"))?);
 	Ok(mount(app, page, icon))
 }
-/// Serve two immutable assets from the running executable.
+/// Serve the UI with the local host name.
 pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
+	mount_named(app, page, icon, || {
+		fs::read_to_string("/etc/hostname").ok().map(|n| n.trim().to_owned())
+	})
+}
+
+/// Resolve the display name per request.
+pub fn mount_named(
+	app: Router,
+	page: Bytes,
+	icon: Bytes,
+	host: impl Fn() -> Option<String> + Clone + Send + Sync + 'static,
+) -> Router {
 	let index = get(move || async move {
 		(
 			[(CONTENT_TYPE, "text/html; charset=utf-8"), (CACHE_CONTROL, "no-store")],
 			page,
 		)
 	});
-	let about = get(|| async {
+	let about = get(move || async move {
 		axum::Json(serde_json::json!({
 			"profile": "client",
 			"android": cfg!(target_os = "android"),
 			"version": env!("CARGO_PKG_VERSION"),
-			"host": if cfg!(target_os = "android") { Some("Android".into()) } else { std::fs::read_to_string("/etc/hostname").ok().map(|n|n.trim().to_owned()) }
+			"host": host()
 		}))
 	});
 	app.route("/api/client", about)
@@ -46,7 +58,7 @@ pub fn mount(app: Router, page: Bytes, icon: Bytes) -> Router {
 		)
 }
 
-/// A fresh client has no saved workspace. Return JSON null without a missing-route error.
+/// Return JSON null for a fresh workspace.
 pub fn with_workspace(app: Router, cfg: crate::janus_cfg::CfgStore) -> Router {
 	app.route(
 		"/api/client/workspace",

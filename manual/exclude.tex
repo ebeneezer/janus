@@ -1,5 +1,12 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sub{Exclude a client from the Hive}
-\step{1}{On a different enrolled client, open the gear beside the server. Expand \ui{Network members} in \ui{Host settings}.}
-\step{2}{Under \ui{Clients}, verify the device name. The recorded IP can change. Select the \ui{X} beside the device you want to exclude.}
-\step{3}{Tick \ui{Apply network changes} and select \ui{Save host}. Check the client list on each server, including any that reconnect later.}
+\step{1}{On another enrolled client, open the gear beside the server. In \ui{Host settings}, expand \ui{Network members}.}
+\step{2}{Under \ui{Clients}, verify the device name. The IP can change. Select the \ui{X} beside the client, tick \ui{Apply network changes} and select \ui{Save host}.}
+\step{3}{Check the amber notice below the server name or under \ui{Network members}.}
+
+\begin{minipage}{.43\linewidth}
+\pic{exclusion}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+Here, Hive 2 still needs to confirm. The notice disappears when every configured replica reports all exclusions. Janus rechecks after a restart.
+\end{minipage}

@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import ExclusionStatus from "./ExclusionStatus.svelte"
+ import {tree} from "./servers.svelte"
  import type {Host} from './hostEdit'
  import {Plus,X} from '@lucide/svelte'
  let {host}:{host:Host}=$props()
@@ -8,6 +10,7 @@
 </script>
 <details>
  <summary>Network members</summary>
+ <ExclusionStatus name={tree.configure}/>
  <small>Device certificates must already be installed.</small>
  {#each groups as group}
   <h3>{group==='clients'?'Clients · IP on record':'Replicas · IP:port'}</h3>

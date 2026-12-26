@@ -4,11 +4,25 @@ use super::{Arc, BTreeMap, Hub, Json, State};
 use std::sync::RwLock;
 
 type Series = BTreeMap<String, Option<String>>;
+pub(super) type Exclusions = Arc<RwLock<BTreeMap<String, super::feed::Report>>>;
 pub(super) type Map = Arc<RwLock<Series>>;
 pub(super) async fn read(State(h): State<Hub>) -> Json<Series> {
 	Json(h.availability.read().unwrap().clone())
 }
 impl Hub {
+	pub(super) fn exclusions(&self, host: &str, next: Option<super::feed::Report>) {
+		let mut map = self.exclusions.write().unwrap();
+		if map.get(host) == next.as_ref() {
+			return;
+		}
+		if let Some(row) = next {
+			map.insert(host.into(), row);
+		} else {
+			map.remove(host);
+		}
+		drop(map);
+		self.changed();
+	}
 	pub(super) fn report(&self, host: &str, series: Option<String>, reconnected: bool) {
 		let mut map = self.availability.write().unwrap();
 		if !reconnected && map.get(host) == Some(&series) {
@@ -31,8 +45,7 @@ pub(super) async fn events(State(h): State<Hub>) -> impl axum::response::IntoRes
 			rx.changed().await.ok()?;
 		}
 		rx.borrow_and_update();
-		let snap =
-			serde_json::json!({"browsers":h.requests(),"names":h.names(),"series":*h.availability.read().unwrap()});
+		let snap = serde_json::json!({"exclusions":*h.exclusions.read().unwrap(),"browsers":h.requests(),"names":h.names(),"series":*h.availability.read().unwrap()});
 		let e = Event::default().json_data(snap).ok()?;
 		Some((Ok::<_, std::convert::Infallible>(e), (h, rx, false)))
 	});

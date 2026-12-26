@@ -4,6 +4,7 @@ import ServerStatus from '../src/ServerStatus.svelte'
 import {observe} from '../src/discovery'
 import {draftFor} from '../src/drafts.svelte'
 import {flush} from '../src/draftSync'
+import {exclusions} from "./exclusions"
 
 class Feed{
  static streams=new Map<string,Feed>()
@@ -42,6 +43,7 @@ export async function reconnect(){
  await flush('Hive')
  if(writes!==1)throw Error('Duplicate draft')
  window.fetch=fetch
+ await exclusions(data=>peers.onmessage!({data}))
  stop()
  await unmount(view)
  if(!peers.closed||!metrics()?.closed)throw Error('Leaked subscriber')

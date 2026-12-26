@@ -51,3 +51,13 @@ Server peers still require mutual provisioning. Automatic discovery adds
 reachable servers. Renames, server removal, key renewal
 and device replacement need separate handling. A lost enrollment response
 can be retried with the same invitation and device key. Servers retain revoked certificate fingerprints and propagate them when peers synchronize.
+
+## Exclusion confirmation
+
+Each server compares its durable revocations with each configured replica's own
+authenticated membership snapshot. A matching server name and the complete local
+revocation set are required for confirmation. An older response without a name
+cannot confirm. A later stale list reopens the warning. A restart rebuilds the
+confirmation state from the regular exchange. Clients receive counts and a
+bounded list of pending server names through the event stream. A disconnected
+replica may still serve an excluded client until it receives the revocation.

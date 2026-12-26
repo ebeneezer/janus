@@ -5,7 +5,7 @@ import {ui} from './state.svelte'
 import {inventory,updateRepos} from './peers'
 import {loadDraft,sync} from './draftSync'
 
-type Snapshot={browsers?:typeof ui.browsers,names:string[],series:typeof tree.live}
+type Snapshot={exclusions?:typeof tree.exclusions,browsers?:typeof ui.browsers,names:string[],series:typeof tree.live}
 export function observe(){
  const feed=events('/api/client/peers/events')
  let serial=0,timer=0
@@ -34,6 +34,7 @@ export function observe(){
   clearTimeout(timer)
   timer=0
   const snapshot:Snapshot=JSON.parse(e.data)
+  tree.exclusions=snapshot.exclusions??{}
   ui.browsers=snapshot.browsers??[]
   void apply(snapshot,++serial)
  }

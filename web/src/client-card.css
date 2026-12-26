@@ -21,6 +21,7 @@
  .toolbar .icon{padding:6px}
 }
 @media(max-width:480px){
+ .client-card .status .crop{white-space:normal;overflow-wrap:anywhere;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:left;text-wrap:balance}
  main .toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 4px;padding:5px 9px}
  .toolbar .spacer{display:none}
  .toolbar .release{grid-area:2/1;justify-self:end;margin-top:-8px}

@@ -8,6 +8,9 @@ include!("../../janusd/src/main.rs");
 #[cfg(target_os = "android")]
 mod mobile;
 
+#[cfg(any(test, target_os = "android"))]
+mod device;
+
 #[cfg(target_os = "android")]
 mod window;
 

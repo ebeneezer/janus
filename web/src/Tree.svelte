@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import ExclusionStatus from "./ExclusionStatus.svelte"
  import {editing} from './editing.svelte'
  import {Server,Settings} from '@lucide/svelte'
  import {tree} from './servers.svelte'
@@ -22,6 +23,7 @@
    <Settings size={16}/>
   </button>
  </div>
+ <ExclusionStatus {name}/>
  {#if tree.pending===name}<Switch {name}/>{/if}
 </div>
 <style>
