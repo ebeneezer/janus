@@ -14,21 +14,13 @@ pub(crate) struct Client {
 	pub identity: Identity,
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
+	#[cfg(any(target_os = "android", target_os = "ios", test))]
+	pub workspace: Option<crate::janus_hive::Layout>,
 }
+mod location;
 #[cfg(any(target_os = "android", target_os = "ios"))]
-pub(crate) static CONFIG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-fn path() -> PathBuf {
-	#[cfg(any(target_os = "android", target_os = "ios"))]
-	{
-		CONFIG.get().expect("mobile path").clone()
-	}
-	#[cfg(not(any(target_os = "android", target_os = "ios")))]
-	{
-		std::env::var_os("JANUSD_CONFIG")
-			.unwrap_or_else(|| "/etc/janusd.toml".into())
-			.into()
-	}
-}
+pub(crate) use location::CONFIG;
+use location::path;
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {
 		Ok(s) => toml::from_str(&s)
@@ -39,13 +31,14 @@ pub(crate) fn load() -> Result<Client, BoxError> {
 	}
 }
 pub(crate) fn store(old: &Client, new: &Client) -> Result<(), BoxError> {
-	use std::{io::Write, sync::Mutex};
-	static LOCK: Mutex<()> = Mutex::new(());
+	use std::io::Write;
+	static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 	let guard = LOCK.lock().map_err(|_| "client settings busy")?;
-	let mut file = path();
-	if file.try_exists()? {
-		file = file.canonicalize()?;
-	}
+	let file = if path().try_exists()? {
+		path().canonicalize()?
+	} else {
+		path()
+	};
 	let dir = file.parent().ok_or("missing directory")?;
 	let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
 	tmp.write_all(toml::to_string(new)?.as_bytes())?;
@@ -53,7 +46,7 @@ pub(crate) fn store(old: &Client, new: &Client) -> Result<(), BoxError> {
 	if load()? != *old {
 		return Err("configuration changed".into());
 	}
-	tmp.persist(&file)?;
+	tmp.persist(file.as_path())?;
 	fs::File::open(dir)?.sync_all()?;
 	drop(guard);
 	Ok(())

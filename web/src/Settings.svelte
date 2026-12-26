@@ -26,7 +26,7 @@
 				</button>
 			{/each}
 		</div>
-		<p>Column widths and appearance are saved in your Hive for this device.</p>
+		<p>{ui.client?.mobile?"Appearance and column widths are saved on this phone.":"Column widths and appearance are saved in your Hive for this device."}</p>
 		<button onclick={reset}>Reset layout and theme</button>
 		{#if ui.client?.android}<AndroidUpdate/>{:else if ui.client&&!ui.client.mobile}<InterfacePicker p={network}/>{/if}
 	</div>
