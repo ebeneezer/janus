@@ -8,7 +8,8 @@ You can also enter one absolute path per line. The client needs read access.}
 It shows whole bytes or decimal units such as MB and GB before compression and deduplication.}
 \ui{Catalog estimate} includes sizes from this client's entries in the selected
 repository's published catalog. The client counts only missing paths locally.
-Files can change, so Janus checks live sizes when each backup starts.
+Janus scans the live sources again when the backup starts. For changes during a backup,
+see \hyperlink{changes}{Review source changes on page 17}.
 \step{4}{Check the destination. Choose \ui{Now} or \ui{Date \& time}.
 Use \ui{Repeat} for recurring backups.}
 \step{5}{\ui{Start now} and \ui{Schedule backup} both save the task. Check the result and indexed files.}

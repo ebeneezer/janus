@@ -3,8 +3,7 @@
 \sub{Server grey or missing}
 Servers report missing or unsupported Borg immediately. Silent connections
 expire after 60 seconds and reconnect automatically. Check Borg, certificates,
-network and versions. Upgrade servers before clients. Older servers without
-event streams cannot report availability.
+network and versions. Upgrade servers before clients. Use matching versions for backups. The new transfer format requires both ends to be updated.
 \sub{Missing backup or empty tree}
 On stop, Janus asks Borg to roll back the unfinished import. The enabled
 indexer rechecks the repository when the import ends. At startup or on the

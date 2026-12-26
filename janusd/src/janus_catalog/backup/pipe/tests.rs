@@ -1,36 +1,44 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::frames::transfer;
+use aws_lc_rs::digest::{SHA256, digest};
 use std::io::Read;
-pub(super) fn frame(path: &[u8]) -> Vec<u8> {
-	let mut data = b"JNB1".to_vec();
-	data.extend(1u64.to_be_bytes());
-	data.extend(3u64.to_be_bytes());
-	for n in [path.len() as u32, 0o100644, 10, 20] {
+mod validation;
+
+fn item(data: &mut Vec<u8>, path: &[u8], mode: u32, size: u64) {
+	for n in [path.len() as u32, mode, 10, 20] {
 		data.extend(n.to_be_bytes());
 	}
 	data.extend(1234567890123456789i64.to_be_bytes());
-	data.extend(3u64.to_be_bytes());
+	data.extend(size.to_be_bytes());
 	data.extend(path);
-	data.extend(b"abcDONE");
+}
+
+fn finish(mut data: Vec<u8>, items: u64, total: u64) -> Vec<u8> {
+	data.extend(0u32.to_be_bytes());
+	let sum = digest(&SHA256, &data);
+	data.extend(items.to_be_bytes());
+	data.extend(total.to_be_bytes());
+	data.extend(sum.as_ref());
+	data.extend(b"DONE");
 	data
 }
-#[test]
-fn reject_partial_extra_and_unsafe_frames() {
-	let mut data = frame(b"hello");
-	for i in 0..data.len() {
-		assert!(transfer(&mut &data[..i], &mut Vec::new()).is_err());
-	}
-	data.push(0);
-	assert!(transfer(&mut data.as_slice(), &mut Vec::new()).is_err());
-	for path in [b"".as_slice(), b"/abs", b"../x", b"a//b", b"x/./y", b"n\0l"] {
-		assert!(transfer(&mut frame(path).as_slice(), &mut Vec::new()).is_err());
-	}
+
+/// Encode one regular file independently of the streaming sender.
+pub(super) fn frame(path: &[u8], body: &[u8]) -> Vec<u8> {
+	let mut data = b"JNB2".to_vec();
+	let size = body.len() as u64;
+	item(&mut data, path, 0o100644, size);
+	data.extend(body);
+	finish(data, 1, size)
 }
+
 #[test]
 fn raw_path_payload_and_identity() {
 	let mut out = Vec::new();
 	let name = b"dir/\xff";
-	assert_eq!(transfer(&mut frame(name).as_slice(), &mut out).unwrap(), (1, 3));
+	let data = frame(name, b"abc");
+	assert_eq!(transfer(&mut data.as_slice(), &mut out).unwrap(), (1, 3));
+	assert!(out.ends_with(&[0; 1024]));
 	let mut tar = tar::Archive::new(out.as_slice());
 	let mut items = tar.entries().unwrap();
 	let mut e = items.next().unwrap().unwrap();

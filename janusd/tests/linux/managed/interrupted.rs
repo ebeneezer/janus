@@ -5,7 +5,10 @@ use std::os::unix::fs::PermissionsExt;
 
 fn setup() -> (Lab, Node, Node, V) {
 	let paths: V = serde_json::from_str(&std::env::var("JANUS_TEST_BACKUP_PATHS").unwrap()).unwrap();
-	let l = Lab::new();
+	launch(Lab::new(), paths, 100_000_000_000)
+}
+
+fn launch(l: Lab, paths: V, minimum: u64) -> (Lab, Node, Node, V) {
 	l.identities();
 	fs::set_permissions(l.base(), fs::Permissions::from_mode(0o700)).unwrap();
 	let root = l.base();
@@ -27,7 +30,7 @@ fn setup() -> (Lab, Node, Node, V) {
 	);
 	let a = l.start("alice", "client.toml", port(), true);
 	let bytes = a.post("client/backup-size", &paths);
-	assert!(bytes.as_str().unwrap().parse::<u64>().unwrap() >= 100_000_000_000);
+	assert!(bytes.as_str().unwrap().parse::<u64>().unwrap() >= minimum);
 	let repo = json!({"name":"sample"});
 	assert_eq!(a.post(REPOS, &repo), repo);
 	until(30, || {
@@ -39,5 +42,6 @@ fn setup() -> (Lab, Node, Node, V) {
 fn generation(a: &Node) -> V {
 	a.catalog("repositories")["metrics"]["sample"]["generation"].take()
 }
+mod changes;
 mod restart;
 mod stop;

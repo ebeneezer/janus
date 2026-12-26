@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type {Header} from './tasks'
 import type {Run} from './runs.svelte'
+import {backupChanges} from './runStatus'
 import {files,amount,fileRate} from './amounts'
 
 const fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2})
@@ -14,7 +15,7 @@ export const perSecond=(r:Run)=>r.elapsed&&r.files!=null?r.files*1000/r.elapsed:
 export function caption(row:Header,r?:Run){
  const list=row.repos?.join(', ')||(row.kind==='backup'?row.destination:'')
  const tags=[row.server,list]
- const size=r?.total||row.planned
+ const size=backupChanges(row,r)?r?.bytes:r?.total||row.planned
  if(size!=null)tags.push(amount(size))
  else if(r?.bytes)tags.push(amount(r.bytes))
  else tags.push('— MB')

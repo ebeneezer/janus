@@ -27,6 +27,8 @@ pub(crate) use portable::{STATE_DDL, portable_idle};
 mod replication;
 mod routes;
 mod run;
+/// Leave room for progress and scheduling in every bounded task header.
+pub(crate) const CHANGE_BYTES: usize = 30_000;
 mod server;
 mod subscription;
 mod toggle;

@@ -5,6 +5,8 @@ pub(crate) use admission::writing;
 mod ingest;
 mod pipe;
 mod sizes;
+/// Shared integrity checks for streamed backups.
+pub(crate) mod wire;
 use super::devices::{Counter, Devices};
 use crate::configuration::Server;
 use axum::{
@@ -51,11 +53,11 @@ pub(super) fn attach(app: Router, c: &Server, d: Arc<Devices>) -> Router {
 			)),
 	)
 }
-async fn check(State(cfg): State<Config>, Path(name): Path<String>) -> Result<Json<bool>, Code> {
+async fn check(State(cfg): State<Config>, Path(name): Path<String>) -> Result<Json<&'static str>, Code> {
 	if !cfg.1.contains_key(&name) {
 		Err(Code::NOT_FOUND)
 	} else {
-		Ok(Json(true))
+		Ok(Json(wire::VERSION))
 	}
 }
 

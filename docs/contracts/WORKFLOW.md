@@ -127,6 +127,13 @@ Show progress, bytes, file count and a throughput chart on the task.
 **Stop task** requests cancellation. Show the final result and average
 speed after completion.
 
+Show **Completed with warnings** for a confirmed backup with source
+changes. For recurring tasks show **Last backup had warnings** next to
+the next run time. Only the expanded task shows **Source changes**.
+List affected paths, change type, available byte counts and any omitted
+count. Flag copies that changed during the read as potentially inconsistent.
+A clean run replaces the previous report.
+
 The task runner inside client `janusd` requests pinned files from server
 `janusd` and writes them locally.
 Validate access, containment and collisions before writes. Never substitute

@@ -1,61 +1,55 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Meter, Relaxed, Result, scan::Count, walk};
-use std::{
-	io::{BufWriter, Read, Write},
-	os::unix::{ffi::OsStrExt, fs::MetadataExt},
+//! Transfer complete entries and seal the observed totals at EOF.
+use super::{
+	Meter, Path, Result,
+	changes::Changes,
+	scan::Count,
+	snapshot::{Snapshot, Stamp},
+	walk,
 };
+use crate::janus_catalog::backup::wire::{Hashed, VERSION};
+use std::io::{BufWriter, Write};
+mod entry;
+#[cfg(test)]
+mod tests;
 
-pub(super) fn write(paths: Vec<String>, plan: Count, m: &Meter, stream: impl Write) -> Result<()> {
-	let mut out = BufWriter::with_capacity(131072, stream);
+pub(super) fn write(
+	paths: Vec<String>,
+	mut plan: Snapshot,
+	m: &Meter,
+	stream: impl Write,
+) -> Result<Option<serde_json::Value>> {
+	let mut out = Hashed::new(BufWriter::with_capacity(131072, stream));
 	let mut buf = vec![0; 131072];
 	let mut actual = Count::default();
-	out.write_all(b"JNB1")?;
-	out.write_all(&plan.items.to_be_bytes())?;
-	out.write_all(&plan.bytes.to_be_bytes())?;
-	walk::walk(&paths, m, |path, fd| {
-		let raw = path.as_os_str().as_bytes();
+	let mut report = Changes::default();
+	out.write_all(VERSION.as_bytes())?;
+	walk::walk(&paths, m, true, |path, fd| {
+		let old = plan.before(path, &mut report);
 		let s = fd.metadata()?;
 		let size = actual.add(&s)?;
-		for v in [u32::try_from(raw.len())?, s.mode(), s.uid(), s.gid()] {
-			out.write_all(&v.to_be_bytes())?;
-		}
-		let ns = s
-			.mtime()
-			.checked_mul(1000000000)
-			.and_then(|x| x.checked_add(s.mtime_nsec()))
-			.ok_or("Unsupported timestamp.")?;
-		out.write_all(&ns.to_be_bytes())?;
-		out.write_all(&size.to_be_bytes())?;
-		out.write_all(raw)?;
-		if s.is_symlink() {
-			let link = rustix::fs::readlinkat(&*fd, "", Vec::new())?;
-			let bytes = link.to_bytes();
-			out.write_all(&u32::try_from(bytes.len())?.to_be_bytes())?;
-			out.write_all(bytes)?;
-			m.files.fetch_add(1, Relaxed);
-		} else if s.is_file() {
-			let mut left = size;
-			while left > 0 {
-				m.check()?;
-				let len = left.min(buf.len() as u64) as usize;
-				fd.read_exact(&mut buf[..len])?;
-				out.write_all(&buf[..len])?;
-				left -= len as u64;
-				m.bytes.fetch_add(len as u64, Relaxed);
-			}
-			let end = fd.metadata()?;
-			if s.len() != end.len() || s.modified()? != end.modified()? {
-				return Err("Backup source changed.".into());
-			}
-			m.files.fetch_add(1, Relaxed);
-		}
+		let stamp = Stamp::new(&s, size);
+		entry::write(&mut out, path, &s, size)?;
+		let unstable = entry::copy(&mut out, fd, &mut buf, m, stamp, &s)?;
+		report.record(path, old, Some(stamp), unstable);
 		Ok(())
 	})?;
-	m.check()?;
-	if plan != actual {
-		return Err("Source tree changed during backup.".into());
+	while let Some((path, old)) = plan.current() {
+		m.check()?;
+		report.record(path, Some(old), None, false);
+		plan.next();
 	}
+	m.check()?;
+	if actual.items == 0 {
+		return Err("All backup sources disappeared.".into());
+	}
+	out.write_all(&0u32.to_be_bytes())?;
+	let (mut out, digest) = out.finish();
+	out.write_all(&actual.items.to_be_bytes())?;
+	out.write_all(&actual.bytes.to_be_bytes())?;
+	out.write_all(&digest)?;
 	out.write_all(b"DONE")?;
 	out.flush()?;
-	Ok(())
+	m.sent(actual.bytes);
+	Ok(report.finish(plan.count.bytes))
 }

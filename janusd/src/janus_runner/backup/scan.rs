@@ -27,14 +27,14 @@ pub(super) struct Count {
 }
 impl Count {
 	pub fn add(&mut self, stat: &Metadata) -> Result<u64> {
-		self.items += 1;
+		self.items = self.items.checked_add(1).ok_or("Too many entries.")?;
 		let n = if stat.is_file() { stat.size() } else { 0 };
 		self.bytes = self.bytes.checked_add(n).ok_or("Backup too large.")?;
 		Ok(n)
 	}
 	pub fn scan(paths: &[String], m: &Meter) -> Result<Self> {
 		let mut plan = Self::default();
-		walk::walk(paths, m, |_, file| {
+		walk::walk(paths, m, false, |_, file| {
 			plan.add(&file.metadata()?)?;
 			Ok(())
 		})?;

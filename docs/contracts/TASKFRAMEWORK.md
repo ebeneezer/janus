@@ -59,6 +59,15 @@ Flag the total as an estimate if it includes any catalog sizes. Never
 use this estimate as the run total. The client checks live source sizes
 when the backup starts.
 
+Compare the live scan to the entries actually sent. A changed tree alone
+must not cancel a backup. Include complete new or changed entries, identify
+paths that disappeared before opening and flag unstable reads. Require a
+nonempty stream, complete payloads, verified counts and digest, a clean end
+and confirmation of the archive. A failed transfer must never become a
+successful run with warnings. Store the observed totals and any source
+changes with the run. Keep the exact count even when the detail list is
+too large to store in full. Preserve the next scheduled time.
+
 The UI can query the client's task list at any time. The list spans all
 configured servers for this client, independent of the active repository.
 Identify a task by its server and stable task ID. Report its state, the

@@ -5,7 +5,11 @@
  import {address} from './taskCommands'
  import {ui} from './state.svelte'
  import Items from './Items.svelte'
- let {row}:{row:Header}=$props()
+ import type {Run} from './runs.svelte'
+ import {backupChanges} from './runStatus'
+ import BackupChanges from './BackupChanges.svelte'
+ let {row,run}:{row:Header,run?:Run}=$props()
+ let changes=$derived(backupChanges(row,run))
  let url=$derived(address(row))
  let task=$derived(request<Task>(url))
 </script>
@@ -23,4 +27,5 @@
   {/if}
   {#if task.calendar?.kind==='cron'}<code>Cron · {task.calendar.expression}</code>{/if}
  {:catch}<small role="alert">Could not open the definition.</small>{/await}
+ {#if changes}<BackupChanges {changes} bytes={run?.bytes}/>{/if}
 </div>

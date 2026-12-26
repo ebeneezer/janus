@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+//! Traverse in component order so both passes can be merged by raw path.
 use super::{File, Meter, Path, Result};
-use rustix::fs::{self, AtFlags, Dir, FileType, Mode, OFlags as F};
-use std::{ffi::OsStr, os::unix::ffi::OsStrExt, path::Component};
+use rustix::fs::Dir;
+use std::{ffi::OsString, os::unix::ffi::OsStringExt, path::Component};
+mod open;
+use open::entry;
 
-const FLAGS: F = F::RDONLY.union(F::CLOEXEC).union(F::NOFOLLOW).union(F::NONBLOCK);
-pub(super) fn walk(paths: &[String], m: &Meter, mut visit: impl FnMut(&Path, &mut File) -> Result<()>) -> Result<()> {
-	for path in paths {
+pub(super) fn walk(
+	paths: &[String],
+	m: &Meter,
+	transferring: bool,
+	mut visit: impl FnMut(&Path, &mut File) -> Result<()>,
+) -> Result<()> {
+	'root: for path in paths {
 		let mut fd = File::open("/")?;
 		let mut rel = Path::new("").to_owned();
 		for part in Path::new(path).strip_prefix("/")?.components() {
@@ -13,47 +20,40 @@ pub(super) fn walk(paths: &[String], m: &Meter, mut visit: impl FnMut(&Path, &mu
 				return Err("Invalid path".into());
 			};
 			rel.push(n);
-			fd = open(&fd, n)?;
+			match entry(&fd, n) {
+				Ok(f) => fd = f,
+				Err(e) if transferring && e.kind() == std::io::ErrorKind::NotFound => continue 'root,
+				Err(e) => return Err(e.into()),
+			}
 		}
 		tree(&rel, &mut fd, m, &mut visit)?;
 	}
 	Ok(())
 }
 
-fn open(dir: &File, n: &OsStr) -> Result<File> {
-	let s = fs::statat(dir, n, AtFlags::SYMLINK_NOFOLLOW)?;
-	let ty = FileType::from_raw_mode(s.st_mode);
-	#[cfg(target_os = "linux")]
-	if ty == FileType::Symlink {
-		let f = File::from(fs::openat(dir, n, F::PATH | F::CLOEXEC | F::NOFOLLOW, Mode::empty())?);
-		if !f.metadata()?.is_symlink() {
-			return Err("Source changed".into());
-		}
-		return Ok(f);
-	}
-	if !matches!(ty, FileType::Directory | FileType::RegularFile) {
-		return Err("Unsupported special file.".into());
-	}
-	let file = File::from(fs::openat(dir, n, FLAGS, Mode::empty())?);
-	if !file.metadata()?.is_dir() && !file.metadata()?.is_file() {
-		return Err("Source changed.".into());
-	}
-	Ok(file)
-}
 fn tree(path: &Path, fd: &mut File, m: &Meter, visit: &mut impl FnMut(&Path, &mut File) -> Result<()>) -> Result<()> {
 	m.check()?;
 	if !path.as_os_str().is_empty() {
-		visit(path, fd)?
+		visit(path, fd)?;
 	}
-	if fd.metadata()?.is_dir() {
-		for row in Dir::read_from(&*fd)? {
-			let row = row?;
-			let bytes = row.file_name().to_bytes();
-			if matches!(bytes, b"." | b"..") {
-				continue;
-			}
-			let n = OsStr::from_bytes(bytes);
-			tree(&path.join(n), &mut open(fd, n)?, m, visit)?;
+	if !fd.metadata()?.is_dir() {
+		return Ok(());
+	}
+	let mut names = Vec::new();
+	for row in Dir::read_from(&*fd)? {
+		m.check()?;
+		let row = row?;
+		let bytes = row.file_name().to_bytes();
+		if !matches!(bytes, b"." | b"..") {
+			names.push(OsString::from_vec(bytes.to_vec()));
+		}
+	}
+	names.sort_unstable();
+	for n in names {
+		match entry(fd, &n) {
+			Ok(mut child) => tree(&path.join(n), &mut child, m, visit)?,
+			Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+			Err(e) => return Err(e.into()),
 		}
 	}
 	Ok(())

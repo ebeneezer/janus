@@ -14,11 +14,10 @@ files. For enabled backups and restores, \ui{Save changes} applies the first sta
 and \ui{Repeat} settings. \ui{Now} starts the task immediately. \ui{Date \& time}
 schedules it for later. A disabled task stays disabled.}
 \ui{Repo Busy} means another backup holds the repository. Rates exclude this wait.
-ETA uses remaining bytes and average transfer speed. It excludes final saving time.
-A dash means no estimate is available.
+ETA uses average speed and excludes final saving time. A dash means no estimate.
+Expand \ui{Completed with warnings} to \hyperlink{changes}{review the affected paths}.
 
-Keep the client running. You can close the browser. On upgrade the server schedules
-enabled backup edits that lost their first run. Due backups can start immediately.
-It never infers a restore request. Reload open tabs before editing.
+Keep the client running after closing the browser. Reload open tabs after an upgrade.
+Missed backup edits can start immediately. Janus never infers a restore request.
 Overlapping restores wait. Final publication cannot be stopped. Check for partial
 files after a failure and verify a restored sample.
