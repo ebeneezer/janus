@@ -26,6 +26,7 @@ hides the QR code. Each issuer keeps one invitation in memory. The key contains
 an endpoint, public trust anchor and random one-use secret. It expires
 after ten minutes, on replacement or on server restart. It grants full
 membership. Transfer it privately and keep it out of URLs and logs.
+Removing a client cancels every unused admission ticket at each issuer when it applies the revocation, including during synchronization. The final invitation check and membership changes share one writer.
 
 Android starts the camera with **Scan QR code and join**. One valid invitation triggers enrollment automatically. For Linux, the [trusted installer](../../packaging/systemd/handoff.md) supplies an HTTPS link with a single-use local grant. After confirmation the client creates its own
 device key and certificate. During a pending invitation a separate handler

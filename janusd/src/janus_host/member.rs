@@ -15,10 +15,11 @@ mod identity;
 use identity::identity;
 
 /// Never let admission override an earlier revocation.
-pub(crate) async fn register(ip: IpAddr, pem: String, initial: Option<String>) -> Result<()> {
+pub(crate) async fn register(ip: IpAddr, pem: String, code: &str) -> Result<()> {
 	let id = identity(&pem)?;
 	let guard = save::WRITER.lock().await;
 	let file = File::load()?;
+	let initial = crate::janus_hive::invite::consume(code)?;
 	if let Some(raw) = &initial
 		&& (file.raw != *raw || file.cfg.hive_founded != Some(false))
 	{

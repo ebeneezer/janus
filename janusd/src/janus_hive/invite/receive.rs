@@ -35,8 +35,8 @@ async fn enroll(mut s: Socket) -> Result<()> {
 	if proof.get_ref().1.peer_certificates().and_then(|c| c.first()) != expected.first() {
 		return Err("identity mismatch".into());
 	}
-	let initial = pending::check(&code, true)?;
-	crate::janus_host::register(ip, cert, initial).await?;
+
+	crate::janus_host::register(ip, cert, &code).await?;
 	proof.write_u8(1).await?;
 	proof.shutdown().await?;
 	Ok(())

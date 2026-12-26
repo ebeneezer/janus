@@ -19,7 +19,17 @@ fn proof_deadline_and_one_winner() {
 	assert!(check("key", true).is_err());
 	assert!(gate().is_none());
 	grant();
-	invalidate();
+	invalidate(true);
+	assert!(gate().is_none());
+	grant();
+	invalidate(false);
+	assert!(gate().is_none());
+	// The first check may precede the exclusion, the final check must still fail.
+	set("ordinary".into(), Arc::new(tls.clone()).into(), None);
+	invalidate(false);
+	assert!(check("ordinary", false).is_ok());
+	invalidate(true);
+	assert!(check("ordinary", true).is_err());
 	assert!(gate().is_none());
 	grant();
 	let wait = Arc::new(std::sync::Barrier::new(4));

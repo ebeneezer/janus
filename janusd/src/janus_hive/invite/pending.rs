@@ -20,10 +20,10 @@ pub(super) fn set(code: String, tls: TlsAcceptor, initial: Option<String>) {
 	});
 }
 
-/// A configuration activation ends the installer's authority, even if the old settings return.
-pub(crate) fn invalidate() {
+/// Founding ends on reload. Every new exclusion also retires ordinary invitations.
+pub(crate) fn invalidate(excluded: bool) {
 	let mut current = CURRENT.lock().unwrap();
-	if current.as_ref().is_some_and(|p| p.initial.is_some()) {
+	if excluded || current.as_ref().is_some_and(|p| p.initial.is_some()) {
 		*current = None;
 	}
 }

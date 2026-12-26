@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### HTTPS enrollment
 
+- Excluding a client cancels every outstanding Hive invitation as each server applies the exclusion. An admission still waiting to be saved must pass the invitation check again.
 - Start a new Hive in a private installation session. Open the one-use link to connect the first Linux client and browser. Later browsers request approval from a connected device. Local recovery uses a separate link.
 - Linux serves the UI over HTTPS, supports explicitly selected private networks and reloads the site certificate automatically. Set up web trust before upgrading. Existing HTTP sessions require fresh approval.
 - Android loads the bundled interface on a local HTTPS origin and exchanges messages inside the app without a browser port.

@@ -26,11 +26,8 @@ use tokio::sync::watch;
 pub(crate) use proxy::client;
 type Result<T> = std::result::Result<T, &'static str>;
 static ACTIVE: LazyLock<watch::Sender<Option<Server>>> = LazyLock::new(|| watch::channel(None).0);
-pub(crate) fn activated(c: &Server) {
-	crate::janus_hive::invite::invalidate();
-	let old = ACTIVE.send_replace(Some(c.clone()));
-	crate::janus_hive::notice::activated(c, old.as_ref());
-}
+mod activation;
+pub(crate) use activation::{activated, publish_invitation};
 pub(crate) fn server(app: Router) -> Router {
 	settings(create::server(create::compact::server(check::server(app))))
 }
