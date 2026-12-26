@@ -29,7 +29,7 @@ fn dialog_and_restart() {
 	schedules::check(&client);
 }
 
-fn configured() -> Lab {
+pub(super) fn configured() -> Lab {
 	let l = Lab::new();
 	l.identities();
 	let path = l.p("catalog.sqlite3");

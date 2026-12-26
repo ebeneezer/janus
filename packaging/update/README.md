@@ -39,10 +39,10 @@ embedded UI and corresponding web sources. Only the executable is installed.
 Install the reviewed binary at `/opt/janusd/janusd` and public Ed25519 DER
 trust anchor at `/etc/janusd/release.der`. Both and their parent directories
 must be root-owned and protected against writes by the service account.
-Keep `/var/lib/janus-update` and its inbox root-controlled. Install the
+Create `/var/lib/janus-update` as root with mode 0700. Install the
 update service and timer and enable the timer. Its isolated, privileged
-process runs `janusd --update` once a minute. It reads client peers and
-TLS credentials from the existing TOML. The daemon remains unprivileged.
+process runs `janusd --update` once a minute. Only the updater needs the
+release verification key. The daemon remains unprivileged.
 
 On existing hosts, switch to the new unit only after installing a release
 that supports `--update`. Confirm the timer works before retiring the
@@ -82,10 +82,8 @@ depend() {
 
 Install the public key in /etc/janusd/release.der and the native application
 under /opt/janusd with root ownership. Install CA certificates and OpenSSL.
-Create /var/lib/janus-update and its inbox as root, mode 0700. For servers
-also create the relay directory. An empty relay directory identifies
-the server even with the HTTP relay disabled. Use root's existing crontab
-and enable crond. Do not add a separate updater executable.
+Create `/var/lib/janus-update` as root with mode 0700. Use the existing root
+crontab and enable crond. The same binary runs the scheduled check.
 
 ```cron
 */5 * * * * /opt/janusd/janusd --update 2>&1 | /usr/bin/logger -t janusd-update
@@ -93,13 +91,17 @@ and enable crond. Do not add a separate updater executable.
 
 ## Delivery and recovery
 
-On versions through 0.1.40, GitHub redirects may prevent downloads. If the installed version stays behind, place the matching signed package in the update inbox and run the updater once. Check the running version after activation. From 0.1.41, a failed online check returns an error unless a newer verified package was installed from another source.
+Each client and server fetches its own native package directly over HTTPS.
+Allow outbound requests to `github.com` and `release-assets.githubusercontent.com`.
+The updater needs system CA certificates and the public key. It uses no Git
+executable, Hive identity or peer connection. If GitHub is unreachable the
+check fails, the running version stays active and the scheduler retries.
 
-Place a signed package in `/var/lib/janus-update/inbox/` on a client.
-The client keeps one `latest.janus` in the parent directory. On servers
-set `storage.release_dir` to `/var/lib/janus-update/relay` and grant
-the daemon write access there. The server relays one signed package
-over mutual TLS. Disabled relays reject the release poll.
+After upgrading, the updater ignores old inbox and cached packages.
+The server accepts the retired `storage.release_dir` setting and removes it
+when settings are next saved. Update old systemd units before retiring the
+relay directory if the unit still lists it in `ReadWritePaths`. Keep the
+verification key at `/etc/janusd/release.der` for the updater.
 
 The updater checks the signature, target, size, version and executable,
 then atomically replaces the binary. Only activation and rollback restart

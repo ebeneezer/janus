@@ -55,7 +55,8 @@ with mode 0600. Manual edits by rename must target the real path.
 
 Use absolute paths in `[storage]`. To enable managed repositories on Borg
 1.4 or 2.0.0b25, merge these examples into the server's existing TOML.
-Keep existing paths, pins, `cache` and `release_dir` settings.
+Keep existing paths, pins and `cache` settings. Saving the server settings
+removes the retired `release_dir` key. The updater runs independently of the server.
 
 ```toml
 [storage]

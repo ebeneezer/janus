@@ -47,7 +47,8 @@ pub(crate) struct Storage {
 	pub repository_root: Option<PathBuf>,
 	pub existing_root: Option<PathBuf>,
 	pub key_exports: Option<PathBuf>,
-	pub release_dir: Option<PathBuf>,
+	#[serde(rename = "release_dir")]
+	retired: serde::de::IgnoredAny,
 	pub cache: Option<PathBuf>,
 }
 

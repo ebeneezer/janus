@@ -16,8 +16,10 @@ impl Host {
 		}
 		after.remove("borg_version");
 		doc.remove("borg_version");
-		if let Some(backup) = doc.get_mut("backup").and_then(toml_edit::Item::as_table_like_mut) {
-			backup.remove("quota_gb");
+		for (section, key) in [("backup", "quota_gb"), ("storage", "release_dir")] {
+			if let Some(table) = doc.get_mut(section).and_then(toml_edit::Item::as_table_like_mut) {
+				table.remove(key);
+			}
 		}
 		if self.backup.is_none() {
 			after["backup"] = before["backup"].clone();

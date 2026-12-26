@@ -12,7 +12,9 @@ Use the \href{https://github.com/ebeneezer/janus/releases}{release notes} to com
 \node at (13.8,1.12){In-app check};
 \end{map}
 \sub{On Linux}
-Plan activation between jobs. Updating restarts the service. The updater checks the signature, target and version of the executable and can roll back on startup failure. Reopen the web UI. Compare the toolbar version and each server's version under \ui{Repositories}. Check a known catalog and saved task.
+Each client and server checks GitHub directly over HTTPS. Updates are automatic and require neither Git nor a Hive connection. No member relays packages. If GitHub is unreachable, wait for the next check.
+
+Plan updates between jobs. Janus verifies the signature, target and version before restarting the service. If startup fails, it restores the previous version. Reopen the web UI. Compare the toolbar version and each server's version under \ui{Repositories}. Check a known catalog and saved task.
 \sub{On Android}
 Janus checks GitHub immediately at startup and whenever you return to the app. It checks every two minutes while visible and pauses in the background. If the release tag is unchanged, the automatic check skips the package download.
 
