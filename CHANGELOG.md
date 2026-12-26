@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.58 · Invite a phone with a QR code
+
+- Display a single-use QR code in the existing server settings. Janus on Android can read it from a photo. Desktop clients can copy the invitation without displaying the secret as text.
+
 ### 0.1.57 · Finish backups when source files change
 
 - Finish a backup when the source tree changes and every transmitted entry is complete. Expand the task to see the affected paths, change types and byte counts. Recurring tasks retain the next scheduled time.

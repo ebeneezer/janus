@@ -2,23 +2,19 @@
 \topic{join}{04 \quad / \quad MEMBERSHIP}{Invite a client and join a Hive}
 \begin{minipage}[t]{.47\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
 \sub{On an enrolled client}
-\pic{server}{\linewidth}{\pin{.66}{.65}{1}\pin{.162}{.294}{2}}
-\step{1}{Open the gear next to the intended server. Check the name at the top.}
-\step{2}{Choose \ui{Create invitation key}. Copy the key before closing
-the editor. Share it privately. A new key from this server replaces the
-previous unused one. You can close the editor without choosing \ui{Save host}.}
+\pic{server}{\linewidth}{\pin{.66}{.65}{1}\pin{.78}{.30}{2}}
+\step{1}{In \ui{Servers}, open the gear next to the intended server. Check the name at the top.}
+\step{2}{Choose \ui{Create invitation QR code}. Each new invitation replaces the previous unused one from this server.}
 \end{minipage}\hfill
 \begin{minipage}[t]{.47\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
-\sub{On the new client}
-\centering
-\pic{join}{.741\linewidth}{\pin{.84}{.38}{3}\pin{.82}{.18}{4}}
-\par\raggedright
-\step{3}{Under \ui{Servers}, paste the key into \ui{Invitation key}. It
-already contains the issuing server address.}
-\step{4}{Choose \ui{Join Hive} within ten minutes. The key works once.
-Check the server list. If the key expired, ask for a new one.}
+\sub{On Android}
+\pic{invitation}{\linewidth}{\pin{.95}{.83}{3}}
+\step{3}{Photograph the QR code on the computer. Include the white margin. The illustration above is an example only.}
+\step{4}{Open Janus on the phone. Tap \ui{Choose QR photo} and select the image. Check the server name and address. Tap \ui{Join Hive} and delete the photo.}
 \end{minipage}
-\hint{Membership grants full Janus access in this Hive. Only invite trusted
-devices. Use separate Hives for different trust boundaries.}
-Adding a server? Follow the \hyperlink{pairing}{pairing steps on page 14}.
-Enrolled clients receive the updated server list automatically.
+
+\sub{On another desktop}
+Choose \ui{Copy for desktop} in the QR dialog. Transfer the clipboard contents privately to the new client. Under \ui{Servers}, paste into \ui{Invitation key} and choose \ui{Join Hive}.
+
+\hint{The invitation works once for ten minutes and grants full Hive access. Keep the QR code and photo private. Only invite trusted devices.}
+The new client must be able to reach the issuing server. Check the server list after joining. To add a server, follow the \hyperlink{pairing}{pairing steps on page 14}.
