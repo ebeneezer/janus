@@ -1,0 +1,21 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{flow}{DATA FLOW}{Trace a backup and restore}
+Suppose a workstation protects \texttt{/data/Projects} in the Projects repository on alpha. The Janus browser can be open on another computer.
+
+\begin{map}
+\node[anchor=west,text=jade] at (0,8) {\textbf{BACKUP \quad / \quad from live files to an archive}};
+\tile{dark}{a}{(2.25,6.75)}{4.5}{Linux client}{Read allowed files}
+\tile{main}{b}{(8.15,6.75)}{4.5}{Server alpha}{Receive and verify}
+\tile{box}{c}{(14.05,6.75)}{4.5}{Borg}{Create archive}
+\draw[to] (a)--(b);\draw[to] (b)--(c);
+\tile{tip}{d}{(8.15,4.45)}{7.1}{Published catalog}{Paths, metadata and versions}
+\draw[to] (c.south)|-(d.east) node[note,near end]{Index};
+\node[anchor=west,text=jade] at (0,3) {\textbf{RESTORE \quad / \quad from an archive to a chosen folder}};
+\tile{dark}{e}{(2.25,1.65)}{4.5}{Linux client}{Stage and publish}
+\tile{main}{f}{(8.15,1.65)}{4.5}{Server alpha}{Resolve selection}
+\tile{box}{g}{(14.05,1.65)}{4.5}{Borg}{Read archive}
+\draw[to] (g)--(f);\draw[to] (f)--(e);
+\end{map}
+\stage{While browsing}{Janus queries the catalog. An entry describes a version. Recovery still needs the corresponding archive, Borg credentials and repository access.}
+\stage{During backup}{The client reads the source again. The two ends check entry count, payload size and SHA-256 before completing the import. Changed files can produce warnings. Inspect the reported paths.}
+\stage{During restore}{The client writes to its own allowed destination. Choose a new folder first and verify a sample there. Browser downloads are not part of this data path.}

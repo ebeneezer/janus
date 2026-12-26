@@ -4,6 +4,8 @@ use std::{env, fs, path::Path, process::Command};
 
 #[path = "bridge.rs"]
 mod janus_bridge;
+#[path = "../packaging/update/manual.rs"]
+mod manual;
 #[path = "src/ota.rs"]
 mod ota;
 mod sign;
@@ -25,6 +27,7 @@ fn main() -> Result<()> {
 	let dir = tempfile::tempdir()?;
 	let d = dir.path();
 	let repo = Path::new(env!("CARGO_MANIFEST_DIR")).parent().ok_or("no root")?;
+	manual::check(repo, Some(code))?;
 	let xml = repo.join("android");
 	fs::create_dir_all(d.join("res/drawable"))?;
 	fs::create_dir_all(d.join("res/xml"))?;

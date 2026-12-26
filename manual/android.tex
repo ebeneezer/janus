@@ -1,23 +1,18 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{android}{17 \quad / \quad ANDROID PREVIEW}{Join a Hive from your phone}
+\sect{android}{ANDROID}{Join a Hive from your phone}
 \begin{minipage}[t]{.39\linewidth}\vspace{0pt}
 \pic{android}{\linewidth}{\pin{.90}{.68}{3}\pin{.90}{.49}{4}\pin{.91}{.908}{5}}
 \end{minipage}\hfill
 \begin{minipage}[t]{.57\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{5pt}
-\step{1}{Install the signed Janus Preview APK on an ARM64 phone running Android 10 or later. Tap \ui{Open}.}
-
-\step{2}{On an enrolled computer, open the gear beside the server in \ui{Servers}. Choose \ui{Create invitation QR code}. Use the phone camera to photograph the entire QR code with its white border. Fill most of the frame.}
-
+\step{1}{Open the \href{https://github.com/ebeneezer/janus/releases/tag/v\JanusVersion}{Janus APK} on an ARM64 phone with Android 10 or later. Launch Janus. The app provides the client, interface and certificate generation. No separate terminal, OpenSSL or QR app is needed.}
+\step{2}{On an enrolled computer, open the gear beside the server. Choose \ui{Create invitation QR code}. Photograph the entire square with the white border.}
 \pic{invitation}{\linewidth}{\pin{.95}{.83}{2}}
-\small Example only. Use a fresh invitation on your own screen.
+\small Example only. Use a fresh code on your screen.
 \normalsize
-
-\step{3}{In Janus, tap \ui{Choose QR photo} and select the picture. Janus reads it locally. If the code is unclear, take another photo straight on.}
-
-\step{4}{Check the server name and address, then tap \ui{Join Hive}. The invitation works once for ten minutes. Your phone must be able to reach the server. Reopen Janus to confirm that the server list persists.}
+\step{3}{Tap \ui{Choose QR photo}. Select one image. Janus reads it locally. If it fails, move closer and hold the phone square to the screen.}
+\step{4}{Check the server name, IP and port. Tap \ui{Join Hive}. Check that the server list persists after reopening. Delete the photo.}
 \end{minipage}
-
-\hint{An invitation grants full Hive access. Keep the photo private and delete it after joining. If it may have been shared, replace the unused invitation.}
-
-\sub{Updates}
-\step{5}{Janus checks for updates on launch and hourly while in use. For a new release, tap \ui{Install Android update} and confirm in Android. Open the top gear to see the installed build or tap \ui{Check for updates}. Keep app data to preserve membership.}
+\step{5}{Use the top gear to check the build or request an \link{packages}{update}. The gear next to a server opens that server's settings.}
+\sub{What you can do on the phone}
+Browse the catalog and select versions. The phone does not run backup or restore tasks or transfer files in this release. Use a Linux client for those operations. Hive membership still grants full access.
+\hint{If the code is recognized but joining fails, check the route to the displayed server address. A phone that can download an update may still have no route to the Hive.}

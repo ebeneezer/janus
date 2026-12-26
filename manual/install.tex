@@ -1,36 +1,24 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{install}{01 \quad / \quad INSTALLATION}{Build and install the server}
-The server runs Borg and connects to a database backend. The client runs tasks and
-serves the browser. Both use one executable. See \hyperlink{alpine}{page 12}
-for Alpine or \hyperlink{packages}{page 13} for signed downloads.
-\sub{Build once on Linux}
-Install stable Rust with edition 2024 support, a C toolchain, CMake, curl,
-Node.js and npm. From the repository root run
-{\small\begin{verbatim}
-(cd web && npm ci && npm run build)
-(cd janusd && cargo build --release --locked)
-janusd/target/release/janusd --help
-\end{verbatim}}
-Builds check live registries. Resolve outdated pins or network
-errors first. For a download, use the verified binary for this host.
-\sub{Prepare a fresh Debian host}
-As root, install Borg and use a matching checkout. Preserve existing settings and keys.
-{\small\begin{verbatim}
-useradd --system --create-home --home-dir /var/lib/janusd janusd
-install -D -m755 janusd/target/release/janusd /opt/janusd/janusd
-install -d -m770 -o root -g janusd /etc/janusd.d
-install -d -m700 /etc/janusd
-install -m644 packaging/systemd/janusd.service \
-  /etc/systemd/system/janusd.service
-\end{verbatim}}
-\sub{Before first start}
-Check \verb|borg --version| as the service user. Supply the mounts, cache,
-relay directory and credentials listed in the unit. Allow parent directory
-traversal. Limit repository access to the service and trusted administrators.
+\sect{install}{SYSTEM SERVICES}{Check the system service}
+Desktop and server installations run as system services. Service management belongs to the operating system. Closing the browser leaves the service running. Use these read-only checks on the device that runs Janus.
 
-The unit uses \texttt{/data/janus-repositories}. For the example on
-\hyperlink{storage}{page 3}, adjust its
-\href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/systemd/configuration.md#storage-and-database-settings}{mount rules}.
-\hint{Complete page 3 first. Borg 1.4 supports the full restore workflow.
-Experimental Borg 2.0.0b25 supports managed repository creation, backups
-and indexing.}
+\begin{map}
+\tile{dark}{a}{(2.55,4)}{5.1}{Debian}{systemd}
+\tile{dark}{b}{(8.15,4)}{5.1}{Alpine}{OpenRC}
+\tile{dark}{c}{(13.75,4)}{5.1}{macOS}{launchd}
+\tile{main}{d}{(8.15,1.5)}{16.3}{Janus service}{Client or server profile}
+\foreach \x in {2.55,8.15,13.75}{\draw[to] (\x,3.27)--(\x,2.23);}
+\end{map}
+\sub{Debian \quad / \quad systemd}
+An active service has a running main process. Inspect the journal for startup failures, credential problems or missing mounts.
+{\small\begin{verbatim}
+systemctl status janusd
+journalctl -u janusd -n 30
+\end{verbatim}}
+\input{alpine}
+\sub{macOS \quad / \quad launchd}
+On Macs with the Janus LaunchDaemon, inspect the system job using \texttt{launchctl}. Check the process state and last exit status. macOS privacy controls can limit file access even when the service is running.
+{\small\begin{verbatim}
+launchctl print system/io.github.ebeneezer.janusd
+\end{verbatim}}
+\input{client}

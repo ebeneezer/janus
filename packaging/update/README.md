@@ -13,7 +13,9 @@ identifies GNU builds. The musl prefix is distinct.
 | Debian | janusd-linux-x86_64-gnu.janus | systemd |
 | Alpine | janusd-linux-x86_64-musl.janus | OpenRC |
 
-See the [user manual](../../manual/manual.pdf) for first installation.
+## Release manual
+
+From `janusd/` on Janus-Dev, run `cargo test --locked --test manual -- --include-ignored` before signing. This checks the version and compares a clean two-pass pdfLaTeX build with the tracked PDF byte for byte. Review the illustrations, UI labels, enrollment sequence and target list against the running clients. Compare the manual trees on the Linux and Android release commits and link the tagged PDF in the release notes. Both signers check the document version. Android also checks its build number.
 
 ## Signing host
 

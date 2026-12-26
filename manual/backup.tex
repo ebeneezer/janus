@@ -1,22 +1,10 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{backup}{06 \quad / \quad BACKUP}{Back up a folder}
-\pic{backup}{\linewidth}{\pin{.535}{.829}{1}\pin{.862}{.634}{2}\pin{.548}{.54}{3}\pin{.582}{.43}{4}\pin{.856}{.319}{5}}
-\step{1}{Select a Borg 1.4 or 2.0.0b25 repository, choose \ui{Backup} and name the task.}
-\step{2}{Choose \ui{Browse}, mark files or folders and choose \ui{Use selection}.
-You can also enter one absolute path per line. The client needs read access.}
-\step{3}{In the picker and editor, \ui{Backup size} counts regular files once across overlapping paths.
-It shows whole bytes or decimal units such as MB and GB before compression and deduplication.}
-\ui{Catalog estimate} includes sizes from this client's entries in the selected
-repository's published catalog. The client counts only missing paths locally.
-Janus scans the live sources again when the backup starts. For changes during a backup,
-see \hyperlink{changes}{Review source changes on page 17}.
-\step{4}{Check the destination. Choose \ui{Now} or \ui{Date \& time}.
-Use \ui{Repeat} for recurring backups.}
+\sect{backup}{BACKUP}{Back up a folder}
+\pic{backup}{\linewidth}{\panelbar\pin{.535}{.829}{1}\pin{.862}{.634}{2}\pin{.548}{.54}{3}\pin{.582}{.43}{4}\pin{.856}{.319}{5}}
+\step{1}{Select a Borg 1.4 or 2.0.0b25 repository. Choose \ui{Backup} and name the task.}
+\step{2}{Choose \ui{Browse}, mark files or folders and choose \ui{Use selection}. Alternatively, enter one absolute path per line. The client needs read access.}
+\step{3}{\ui{Backup size} counts regular files once across overlapping paths, before compression and deduplication. \ui{Catalog estimate} uses this client's indexed sizes in the selected repository and counts missing paths locally. Janus scans the live sources again when the task starts. See \link{changes}{Review source changes}.}
+\step{4}{Check the destination. Choose \ui{Now} or \ui{Date \& time}. Use \ui{Repeat} for recurring backups.}
 \step{5}{\ui{Start now} and \ui{Schedule backup} both save the task. Check the result and indexed files.}
-On Linux, Janus requests a 4,194,304-byte pipe to Borg, then tries 1,048,576
-bytes if needed. With a smaller pipe, a separate writer feeds Borg from up to
-4,194,304 bytes of memory per import. If setup fails, Janus writes directly.
-It never changes system limits or retries a partially sent stream.
-\hint{Keep an independent recovery key. Pause writers or use a consistent
-snapshot for changing data. Janus preserves symbolic links and reads hard links
-independently. Backups exclude ACLs, extended attributes and special files.}
+Janus preserves symbolic links and reads hard links independently. ACLs and extended attributes are lost. A socket, named pipe or device in a selected folder can fail the backup even if hidden in the picker. Select the data folders separately.
+\hint{Pause writers or use a consistent snapshot for changing data. Verify a restored sample before relying on an archive.}

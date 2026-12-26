@@ -1,0 +1,27 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{hive}{CONCEPTS}{What a Hive connects}
+A Hive is a group of Janus clients and servers that trust one another.
+A server owns repositories. A client connects the person, the local files and the servers.
+One server and one client are enough to begin.
+
+\begin{map}
+\tile{dark}{l}{(2.45,5.0)}{4.9}{Studio workstation}{Linux client}
+\tile{dark}{p}{(2.45,1.25)}{4.9}{Phone}{Android client}
+\tile{main}{a}{(10,5.0)}{3.8}{Server alpha}{Borg 1.4}
+\tile{main}{b}{(10,1.25)}{3.8}{Server beta}{Borg 2}
+\tile{box}{ar}{(14.55,5)}{3.8}{Projects}{Archives + index}
+\tile{box}{br}{(14.55,1.25)}{3.8}{Photos}{Archives + index}
+\draw[both] (l)--(a);\draw[both] (p)--(b);
+\draw[both] (p.east)--(a.west);
+\draw[both] (l.east)--(b.west);
+\draw[both] (a)--(b) node[note,midway]{Paired\\servers};
+\draw[to] (a)--(ar);\draw[to] (b)--(br);
+\node[note] at (2.45,3.1) {Each client can reach\\each server directly.};
+\end{map}
+
+\sub{Which machine does the work?}
+\stage{Choose the client}{Open the workstation's web UI to back up a folder on that workstation. Opening the same URL from a laptop still uses the workstation's files.}
+\stage{Choose the server}{Select alpha to see Projects. Select beta for Photos. The catalog lists archived versions. Borg keeps the file contents on the corresponding server.}
+\stage{Add a device}{An enrolled client can ask a server to invite a new client. Pairing a server is a separate operation. Neither action duplicates an archive.}
+
+\hint{All Hive members have full rights. A limited phone interface does not restrict the rights of its identity. Use separate Hives when devices must not trust one another.}

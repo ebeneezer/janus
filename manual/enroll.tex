@@ -1,0 +1,19 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{enroll}{MEMBERSHIP}{What happens during a join}
+The QR code carries the server name, IP address and port, a public trust certificate and a one-use secret. The old client never gives the new device its private key.
+\begin{map}
+\tile{dark}{a}{(2.15,8.5)}{4.3}{Enrolled client}{Workstation}
+\tile{main}{b}{(8.2,8.5)}{4.3}{Issuing server}{alpha}
+\tile{dark}{c}{(14.25,8.5)}{4.3}{New device}{Phone or Linux}
+\foreach \x in {2.15,8.2,14.25}{\draw[line] (\x,7.75)--(\x,.1);}
+\draw[to] (2.15,7.1)--(8.2,7.1) node[note,midway]{1. Request invitation};
+\draw[to] (8.2,5.9)--(2.15,5.9) node[note,midway]{2. Return ticket};
+\draw[to,draw=rust] (2.15,4.7)--(14.25,4.7) node[note,midway]{3. Private handoff by photo or clipboard};
+\draw[to] (14.25,3.5)--(8.2,3.5) node[note,midway]{4. TLS, secret + certificate};
+\draw[to] (8.2,2.3)--(14.25,2.3) node[note,midway]{5. Accept device};
+\draw[both] (8.2,1.1)--(14.25,1.1) node[note,midway]{6. Mutual TLS, directory};
+\end{map}
+
+\stage{At the device}{Janus creates its own key pair. Android does this inside the APK. Linux invokes OpenSSL. The client checks the server certificate against the trust information and IP from the invitation.}
+\stage{At the issuer}{The server consumes the code and registers the public certificate and source IP. An interrupted attempt can consume a code before setup completes. Use a new one if required.}
+\stage{After acceptance}{The device connects again using mutual TLS, checks the server name and saves its identity and the issuer. It verifies additional servers from the directory as they become reachable.}

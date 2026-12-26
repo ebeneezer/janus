@@ -1,41 +1,51 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \documentclass[11pt,a4paper]{article}
-\def\DoNotLoadEpstopdf{}% Screenshots use PNG only. No external EPS converter.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\def\DoNotLoadEpstopdf{}
+\newcommand{\JanusVersion}{0.1.58}
+\newcommand{\AndroidBuild}{3}
+\pdfinfo{/JanusVersion (\JanusVersion) /AndroidBuild (\AndroidBuild)}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,graphicx,tikz,fancyhdr}
 \usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
-\usepackage[bookmarksopen,colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={Janus User Manual}]{hyperref}
+\usepackage[bookmarksopen,colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={Janus User Manual \JanusVersion}]{hyperref}
 \renewcommand{\familydefault}{\sfdefault}
 \definecolor{ink}{HTML}{183636}
 \definecolor{jade}{HTML}{007766}
 \definecolor{rust}{HTML}{B74424}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\color{jade}\bfseries JANUS \quad / \quad USER MANUAL}
-\newcommand{\JanusVersion}{0.1.58}
-\fancyhead[R]{\small \JanusVersion \quad PRE-ALPHA}
+\fancyhead[R]{\small \JanusVersion}
 \fancyfoot[L]{\small\color{jade}\hyperlink{start}{Return to guide}}
 \fancyfoot[R]{\thepage}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 \raggedright
 \input{style}
+\input{diagram}
 \begin{document}\color{ink}
 \input{start}
+\input{hive}
+\input{roles}
+\input{bootstrap}
 \input{install}
-\input{storage}
-\input{client}
+\input{first}
 \input{join}
+\input{android}
+\input{enroll}
+\input{pairing}
 \input{workspace}
+\input{flow}
 \input{backup}
 \input{restore}
 \input{tasks}
+\input{changes}
 \input{maintenance}
 \input{trouble}
-\input{alpine}
-\input{packages}
-\input{pairing}
+\input{storage}
 \input{database}
 \input{adapters}
-\input{changes}
-\input{android}
+\input{packages}
 \end{document}

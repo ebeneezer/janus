@@ -1,0 +1,20 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{roles}{ARCHITECTURE}{Where the code runs}
+Rust runs on both sides of a Janus connection. Svelte renders the controls and sends requests to the client. The client checks paths and talks to the server.
+
+\begin{map}
+\tile{box}{web}{(3.85,8)}{7.7}{Desktop browser}{Svelte web interface}
+\tile{box}{view}{(12.5,8)}{7.7}{Android WebView}{Embedded Svelte interface}
+\tile{dark}{client}{(3.85,5.4)}{7.7}{Desktop client \quad / \quad Rust}{\texttt{janusd --client} \\ Local paths, schedules, transfers}
+\tile{dark}{app}{(12.5,5.4)}{7.7}{Android client \quad / \quad Rust}{Native library in the APK\\Photo import, identity, catalog, OTA}
+\draw[both] (web)--(client) node[note,midway]{HTTP, normally 8420};
+\draw[both] (view)--(app) node[note,midway]{Private loopback port};
+\tile{main}{host}{(8.18,2.75)}{16.35}{Server \quad / \quad Rust \quad / \quad \texttt{janusd}}{Device checks, repository operations, indexing, task state}
+\draw[both] (client.south)--(3.85,3.48) node[note,midway]{Mutual TLS};
+\draw[both] (app.south)--(12.5,3.48) node[note,midway]{Mutual TLS};
+\tile{box}{borg}{(3.85,.25)}{7.7}{Borg process}{Archive data and encryption}
+\tile{box}{db}{(12.5,.25)}{7.7}{Database adapter}{Catalog and task metadata}
+\draw[both] (3.85,2.025)--(borg);\draw[both] (12.5,2.025)--(db);
+\end{map}
+\stage{Linux}{The same executable runs one profile per process. Closing a browser tab leaves the service and scheduled tasks running. Only the server needs Borg or database access.}
+\stage{Android}{The app starts its own local client. It has no task runner. It can browse the Hive while open. Switching the phone off does not stop work on a separate Linux client.}

@@ -1,42 +1,16 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{adapters}{15 \quad / \quad ADMINISTRATION}{MariaDB, MySQL and SQLite}
+\sect{adapters}{ADMINISTRATION}{MariaDB, MySQL and SQLite}
 \sub{MariaDB and MySQL 8.4}
-Choose two unused database names. Use lowercase letters and digits.
-Restrict a single login to the Janus host and these two databases.
-Set a unique password in the database service and store it as \texttt{database}
-in the server identity. Grant rights before startup.
-{\small\begin{verbatim}
-GRANT ALL ON alphaindex.* TO 'janus_alpha'@'192.0.2.10';
-GRANT ALL ON alphastate.* TO 'janus_alpha'@'192.0.2.10';
-\end{verbatim}}
-For TCP use a DNS name whose
-certificate is trusted by the server OS. For a local connection, set
-\texttt{host} to the socket file. MySQL also needs TLS over a socket.
-{\small\begin{verbatim}
-[database]
-backend = "mariadb"  # use "mysql" for MySQL 8.4
-host = "db.example.org"
-port = 3306
-user = "janus_alpha"
-catalog = "alphaindex"
-state = "alphastate"
-\end{verbatim}}
+Use one technical login restricted to the Janus host. It needs full privileges on both named databases, including permission to create them. Choose distinct lowercase names, for example \texttt{alphaindex} and \texttt{alphastate}. For TCP, use a DNS name whose certificate is trusted by the server OS. For a local connection, use the socket file as host. MySQL also requires TLS over a socket.
 \sub{SQLite}
-Use a private local directory owned by the daemon with mode 0700.
-Keep it outside Borg repositories and cache directories. Choose this option for
-a single server with light write traffic. Indexing and task updates share a
-single writer. The daemon creates a private file for both stores.
+One private file holds both stores. Choose a local directory owned by the daemon with mode 0700, outside repositories and caches. No database service or password is required. Use this for light write traffic. Indexing and task updates share one writer. Leave room for the rollback journal and keep recovery files after a crash.
+\sub{Before changing targets}
+\stage{Credential}{The target login must accept the password stored under \texttt{database} in the server identity. When leaving SQLite, provision this credential first. After a credential change, restart the systemd service so it loads the new secret. Keep passwords out of TOML and the browser.}
+\stage{Approval}{The server checks the exact endpoint in \texttt{/etc/janusd.toml}. Checking the box in the dialog cannot add an endpoint to this list. Examples of allowed formats follow.}
 {\small\begin{verbatim}
-[database]
-backend = "sqlite"
-catalog = "/etc/janusd.d/store/alpha.sqlite3"
+DNS or IPv4       db.example.org:3306     192.0.2.31:5432
+IPv6              [2001:db8::31]:5432
+Local socket      /run/mysqld/mysqld.sock:3306
+SQLite            sqlite:/srv/janus/store/alpha.sqlite3
 \end{verbatim}}
-No database service or password is required. Allow space for the temporary
-rollback journal. Leave recovery files in place after a crash.
-To approve this target for the dialog on \hyperlink{database}{page 15},
-add the following line to the current \texttt{[database]} section first.
-{\small\begin{verbatim}
-trusted_endpoints = ["sqlite:/etc/janusd.d/store/alpha.sqlite3"]
-\end{verbatim}}
-\hint{Switching adapters leaves the old data in place. A fresh catalog can be
-reindexed. Saved tasks and preferences stay with the original database.}
+\hint{Switching adapters leaves the original data in place. Janus can reindex accessible archives. Saved tasks and preferences stay with the original database.}

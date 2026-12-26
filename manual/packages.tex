@@ -1,39 +1,18 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\topic{packages}{12 \quad / \quad SOFTWARE UPDATES}{Choose the native package}
-Each \href{https://github.com/ebeneezer/janus/releases/latest}{Janus release on GitHub}
-offers two signed packages. Both contain the client and server. Choose by
-the operating system of the machine where Janus will run. Public downloads
-require no GitHub login.
-\sub{First installation on Linux x86-64}
-\step{1}{Obtain the public verification key from your trusted administrator
-through an independent channel. Install it as \texttt{/etc/janusd/release.der},
-owned by root. Keep the signing key off the target host.}
-\step{2}{Download \texttt{janusd-linux-x86\_64-gnu.janus} for Debian or
-\texttt{janusd-linux-x86\_64-musl.janus} for Alpine. Save it as
-\texttt{release.janus} in an empty working directory. Install OpenSSL
-and unzip. Run each command separately and stop on any error.}
-{\small\begin{verbatim}
-head -c 64 release.janus > signature
-tail -c +65 release.janus > message
-openssl pkeyutl -verify -pubin -keyform DER -rawin \
-  -inkey /etc/janusd/release.der -sigfile signature -in message
-\end{verbatim}}
-\step{3}{Continue only after successful signature verification. Select one
-offset below. Extract the signed archive, then check the target and version
-against your chosen release.}
-{\small\begin{verbatim}
-# Debian only
-tail -c +32 message > payload.zip
-# Alpine only
-tail -c +37 message > payload.zip
-# Both
-unzip payload.zip janusd
-chmod 755 janusd
-./janusd --release-target
-./janusd --help
-\end{verbatim}}
-\hint{Expect \texttt{gnu} on Debian or \texttt{musl} on Alpine. Return to
-\hyperlink{install}{page 2} or \hyperlink{alpine}{page 12}. Follow the
-\href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/update/README.md}{updater guide}
-to enable the systemd timer or Alpine cron entry. Updates select the
-native package automatically and roll back if startup fails. On failure, check the updater log and the running version.}
+\sect{packages}{UPDATES}{Verify a Janus update}
+Use the \href{https://github.com/ebeneezer/janus/releases/tag/v\JanusVersion}{release for this manual} to compare versions. Janus uses signed packages specific to each target. The APK and the Android update contain the same application build.
+\begin{map}
+\tile{dark}{src}{(8.2,5.1)}{16.3}{GitHub release \quad / \quad v\JanusVersion}{Four assets for Linux x86-64 and Android ARM64}
+\tile{main}{d}{(2.6,2.5)}{5.2}{Debian}{GNU package}
+\tile{main}{a}{(8.2,2.5)}{5.2}{Alpine}{musl package}
+\tile{main}{p}{(13.8,2.5)}{5.2}{Android}{APK and OTA}
+\foreach \x in {2.6,8.2,13.8}{\draw[to] (\x,4.38)--(\x,3.23);}
+\node at (2.6,1.12){systemd timer};
+\node at (8.2,1.12){Scheduled check};
+\node at (13.8,1.12){In-app check};
+\end{map}
+\sub{On Linux}
+Plan activation between jobs. Updating restarts the service. The updater checks the signature, target and version of the executable and can roll back on startup failure. Reopen the web UI. Compare the toolbar version and each server's version under \ui{Repositories}. Check a known catalog and saved task.
+\sub{On Android}
+Open the top gear. This release is \JanusVersion{}, build \AndroidBuild{}. Previous builds can request it with \ui{Check for updates}. Starting with build 3, Janus checks on opening and hourly while in use. It downloads and checks a new release before offering \ui{Install Android update}. Confirm in Android. Keep the app and its data.
+\hint{Two Android builds can share a version number. A manual check also checks the build number when the release tag is unchanged. If Android refuses the update, preserve the app and check the installed build first.}
