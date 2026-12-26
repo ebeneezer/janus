@@ -6,12 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Hive exclusions and Android device names
+### 0.1.66 · Direct updates and HTTPS enrollment
+
+- Each Linux client and server downloads its own signed update from GitHub over HTTPS. No Git installation is required. Hive package forwarding, cached updates and the offline inbox are retired. Allow outbound HTTPS to `github.com` and `release-assets.githubusercontent.com`.
+- Open the Linux client over HTTPS after updating. See the [installation guide](manual/manual.pdf) for certificate trust and browser approval.
+
+#### Hive exclusions and Android device names
 
 - After excluding a client, check the amber notice below the server or in **Host settings** under **Network members**. It clears when every configured replica reports all exclusions. Update all servers to enable confirmation.
 - The Android toolbar shows the phone name from Android settings. It refreshes on return to Janus and falls back to the model if no name is available. Renaming a device does not change its membership.
 
-### HTTPS enrollment
+#### HTTPS enrollment
 
 - Start a new Hive in a private installation session. Open the one-use link to connect the first Linux client and browser. Later browsers request approval from a connected device. Local recovery uses a separate link.
 - Linux serves the UI over HTTPS, supports explicitly selected private networks and reloads the site certificate automatically. Set up web trust before upgrading. Existing HTTP sessions require fresh approval.
