@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.62 · Show the remaining lifetime of a Hive invitation
+
+- A green border recedes counterclockwise around the original black and white invitation code. A countdown shows the remaining minutes and seconds. Both follow the ten-minute window and update when the page becomes visible again.
+- Android build 7 uses an adaptive launcher icon with a transparent Janus foreground and a dark green background. It reuses the existing artwork.
+
 ### 0.1.61 · Signal verified Android updates on the settings gear
 
 - Android build 6 checks GitHub on startup, on every return to the foreground and every two minutes while visible. A pulsing gear indicates an installable update. Open Settings to install it. Manual checks remain available when no update is staged.
