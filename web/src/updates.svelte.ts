@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {flush} from './layout.svelte'
 import {request} from './api'
 
 const path='android/update'
@@ -24,6 +25,7 @@ export async function install(){
  if(!update.ready||update.busy)return
  update.busy=true
  try{
+  await flush()
   await request<number>(path,'POST',{install:update.ready},90000)
   update.message='Confirm installation in Android. If needed, open the verified APK in Downloads.'
  }catch{update.message='Could not open the installer. Check for updates and try again.'}

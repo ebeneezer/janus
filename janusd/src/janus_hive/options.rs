@@ -2,22 +2,40 @@
 use super::{Call, Code, Hub, Json, Layout, Row, State, Value};
 use axum::extract::Query;
 use serde::Deserialize;
+#[cfg(any(target_os = "android", test))]
+mod device;
 
 pub(super) async fn load(h: &Hub) -> Result<Option<Row>, Code> {
 	let value = h.query(&h.primary(), Call::Preferences).await?;
 	serde_json::from_value(value.0).map_err(|_| Code::BAD_GATEWAY)
 }
 pub(super) async fn workspace(State(h): State<Hub>) -> Result<Json<Option<Layout>>, Code> {
+	#[cfg(target_os = "android")]
+	if let Some(view) = device::local()? {
+		return Ok(Json(Some(view)));
+	}
 	if h.names().is_empty() {
 		return Ok(Json(None));
 	}
-	Ok(Json(load(&h).await?.map(|r| r.layout)))
+	let saved = load(&h).await?.map(|r| r.layout);
+	#[cfg(target_os = "android")]
+	if let Some(view) = &saved {
+		device::save(view, true)?;
+	}
+	Ok(Json(saved))
 }
 pub(super) async fn save(State(h): State<Hub>, Json(layout): Json<Layout>) -> Result<Code, Code> {
 	if !layout.valid() {
 		return Err(Code::BAD_REQUEST);
 	}
 
+	#[cfg(target_os = "android")]
+	{
+		device::save(&layout, false)?;
+		if h.names().is_empty() {
+			return Ok(Code::NO_CONTENT);
+		}
+	}
 	let base = load(&h).await?.map_or(0, |v| v.revision);
 	let _ = h.query(&h.primary(), Call::Update { layout, base }).await?;
 	Ok(Code::NO_CONTENT)

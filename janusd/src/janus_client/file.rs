@@ -14,19 +14,13 @@ pub(crate) struct Client {
 	pub identity: Identity,
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
+	#[cfg(any(target_os = "android", test))]
+	pub workspace: Option<crate::janus_hive::Layout>,
 }
-#[cfg(not(target_os = "android"))]
-fn path() -> PathBuf {
-	std::env::var_os("JANUSD_CONFIG")
-		.unwrap_or_else(|| "/etc/janusd.toml".into())
-		.into()
-}
+mod location;
 #[cfg(target_os = "android")]
-fn path() -> PathBuf {
-	CONFIG.get().cloned().expect("private app path initialized")
-}
-#[cfg(target_os = "android")]
-pub(crate) static CONFIG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+pub(crate) use location::CONFIG;
+use location::path;
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {
 		Ok(s) => toml::from_str(&s)
