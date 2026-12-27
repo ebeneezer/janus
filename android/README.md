@@ -67,9 +67,6 @@ its password file password and an independent PKCS#8 Ed25519 preview.der.
 JANUS_ANDROID_PUBLIC_KEY is the absolute path of the matching 32-byte raw
 public key. Keep both signing identities stable across preview updates.
 
-Android build 14 is reserved for the private device-name test on 0.1.68.
-Use build 15 or higher for the next OTA so the test installation can update.
-
 Run npm ci and npm run build in web/. From janusd/ run the following
 commands. Replace CODE with a strictly increasing integer for this package.
 

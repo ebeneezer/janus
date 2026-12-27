@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.69 · Android device name
+
 - On Xiaomi, Redmi and POCO phones, Janus tries the locally readable phone name before the Android name and model. This affects the toolbar only. No additional permission is required.
 
 ### 0.1.68 · First browser access
