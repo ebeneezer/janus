@@ -1,10 +1,14 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# Private installer handoff
+# Installer handoff
 
-Run the Linux client normally. Use the service UID on each host,
+Use the service UID,
 private anonymous pipes and encrypted, authenticated transport.
 Keep stderr separate. Never persist invitations or grants, log them
 or pass them in arguments.
+
+**CRITICAL** Restrict access before startup. With no clients or replicas,
+any visitor to HTTPS / on the server port can use the first invitation
+for full access. Removing the last peer reopens it with repositories intact.
 
 ## Issue one invitation
 
@@ -12,9 +16,9 @@ or pass them in arguments.
   server. Set JANUSD_CONFIG to an absent absolute path in a private
   directory and CREDENTIALS_DIRECTORY to an empty directory (0700).
   Use service ownership. Read one stdout line and keep the server
-  running. A restart or settings activation cancels unused invitations.
+  running. Restart cancels the invitation.
   Preserve settings and secure the identity in the platform credential
-  store before normal startup. Use an encrypted identity credential on
+  store before normal startup. Encrypt it on
   systemd. Never create from a unit or reuse a current
   or former server. Recover interrupted installations explicitly.
 - **Existing Hive**. After database setup, run
@@ -29,9 +33,6 @@ enrolled client with no browser paired yet, use
 `janusd --web-bootstrap --first [PORT]` without an invitation.
 PORT is the client web port (default 8420). Both return a private
 [installer page](enrollment.md) through a private stdout pipe only.
-Clients through 0.1.67 kept no pairing history. On upgrade, use
-`--first` only for an unpaired client.
-Administrative use of `--web-code` does not count as a browser pairing.
 
 For a new client with HTTPS already trusted, the installer can instead
 pipe the invitation to `janusd --setup-client [PORT]`. A private terminal

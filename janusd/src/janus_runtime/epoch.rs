@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Build a new listener and routes before retiring the previous ones.
+//! Replace the listener on activation.
 use super::{Profile, Result, Server};
 use crate::janus_catalog::{
 	self,
@@ -38,11 +38,12 @@ pub(super) async fn start(
 	let listener = tokio::net::TcpListener::from_std(socket.try_clone()?)?;
 	let secure = !listener.local_addr()?.ip().is_loopback()
 		|| c.hive_founded.is_some()
+		|| janus_catalog::secret::provisioned()
 		|| !devices.is_empty()
 		|| !c.revoked.is_empty()
 		|| old.is_some_and(|e| e.secure);
 	let tls = secure
-		.then(|| janus_catalog::tls::server(&c.members, false))
+		.then(|| janus_catalog::tls::server(&c.members, devices.is_empty()))
 		.transpose()?;
 	let mut workers = JoinSet::new();
 	let app = Router::new().route("/api/health", get(async || Json(serde_json::json!({"status":"ok"}))));

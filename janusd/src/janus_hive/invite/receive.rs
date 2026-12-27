@@ -9,15 +9,18 @@ use tokio::{
 use tokio_rustls::server::TlsStream;
 type Socket = TlsStream<TcpStream>;
 
-pub(crate) fn accept(stream: Socket, permit: OwnedSemaphorePermit) {
+pub(crate) fn accept(stream: Socket, vacant: bool, permit: OwnedSemaphorePermit) {
 	tokio::spawn(async move {
-		let _ = tokio::time::timeout(super::Duration::from_secs(10), enroll(stream)).await;
+		let _ = tokio::time::timeout(super::Duration::from_secs(10), enroll(stream, vacant)).await;
 		drop(permit);
 	});
 }
-async fn enroll(mut s: Socket) -> Result<()> {
+async fn enroll(mut s: Socket, vacant: bool) -> Result<()> {
 	let ip = s.get_ref().0.peer_addr()?.ip();
 	let n = s.read_u16().await? as usize;
+	if vacant && n == usize::from(u16::from_be_bytes(*b"GE")) {
+		return super::web::serve(s).await;
+	}
 	if n > 8192 {
 		return Err("invalid registration".into());
 	}

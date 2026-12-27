@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+use super::View;
 use super::{Duration, Result};
-use std::{sync::Mutex, time::Instant};
+use std::{
+	sync::{Arc, Mutex},
+	time::Instant,
+};
+type First = (String, Arc<View>);
 use tokio_rustls::TlsAcceptor;
 
 struct Pending {
 	code: String,
 	end: Instant,
 	tls: TlsAcceptor,
-	initial: Option<String>,
+	initial: Option<First>,
 }
 static CURRENT: Mutex<Option<Pending>> = Mutex::new(None);
 
-pub(super) fn set(code: String, tls: TlsAcceptor, initial: Option<String>) {
+pub(super) fn set(code: String, tls: TlsAcceptor, initial: Option<First>) {
 	*CURRENT.lock().unwrap() = Some(Pending {
 		code,
 		end: Instant::now() + Duration::from_secs(600),
@@ -20,7 +25,7 @@ pub(super) fn set(code: String, tls: TlsAcceptor, initial: Option<String>) {
 	});
 }
 
-/// Founding ends on reload. Every new exclusion also retires ordinary invitations.
+/// A changed setup ends founding. Returning to zero peers also clears ordinary grants.
 pub(crate) fn invalidate(excluded: bool) {
 	let mut current = CURRENT.lock().unwrap();
 	if excluded || current.as_ref().is_some_and(|p| p.initial.is_some()) {
@@ -46,10 +51,18 @@ pub(super) fn check(code: &str, consume: bool) -> Result<Option<String>> {
 		return Err("invalid invitation".into());
 	}
 	Ok(if consume {
-		lock.take().and_then(|p| p.initial)
+		lock.take().and_then(|p| p.initial.map(|i| i.0))
 	} else {
 		None
 	})
+}
+
+/// A settings replacement or expiry retires its founding page.
+pub(crate) fn visible(raw: &str) -> Option<Arc<View>> {
+	let lock = CURRENT.lock().ok()?;
+	let p = lock.as_ref()?;
+	let (settings, view) = p.initial.as_ref()?;
+	(settings == raw && p.end > Instant::now()).then(|| view.clone())
 }
 
 #[cfg(test)]

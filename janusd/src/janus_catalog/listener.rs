@@ -14,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 type Session = (TlsStream<TcpStream>, Counter, CancellationToken);
 static ENROLL: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(8)));
 
-/// The invitation channel can never reach the HTTP service.
+/// Anonymous handshakes never reach the authenticated API.
 pub(crate) async fn handshake(socket: TcpStream, tls: TlsAcceptor, devices: Arc<Devices>) -> Option<Session> {
 	let ip = socket.peer_addr().ok()?.ip();
 	let gate = invite::gate();
@@ -23,8 +23,11 @@ pub(crate) async fn handshake(socket: TcpStream, tls: TlsAcceptor, devices: Arc<
 		.ok()?
 		.ok()?;
 	let Some(cert) = stream.get_ref().1.peer_certificates().and_then(|x| x.first()) else {
-		gate?;
-		invite::accept(stream, ENROLL.clone().try_acquire_owned().ok()?);
+		let vacant = devices.is_empty();
+		if !vacant {
+			gate?;
+		}
+		invite::accept(stream, vacant, ENROLL.clone().try_acquire_owned().ok()?);
 		return None;
 	};
 	let p = devices

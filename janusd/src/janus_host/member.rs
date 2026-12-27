@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! One settings writer for admission and replication.
 use super::{Server, disk::File, save};
 use crate::{
 	BoxError,
@@ -11,17 +10,19 @@ mod revoke;
 pub(crate) use revoke::reconcile;
 type Result<T> = std::result::Result<T, BoxError>;
 
+mod founding;
+pub(crate) use founding::page;
 mod identity;
 use identity::identity;
 
-/// Never let admission override an earlier revocation.
+/// Check revocations under the writer lock.
 pub(crate) async fn register(ip: IpAddr, pem: String, code: &str) -> Result<()> {
 	let id = identity(&pem)?;
 	let guard = save::WRITER.lock().await;
 	let file = File::load()?;
 	let initial = crate::janus_hive::invite::consume(code)?;
-	if let Some(raw) = &initial
-		&& (file.raw != *raw || file.cfg.hive_founded != Some(false))
+	if initial.is_some() != (file.cfg.clients.is_empty() && file.cfg.replicas.is_empty())
+		|| initial.as_ref().is_some_and(|s| s != &file.raw)
 	{
 		return Err("initial settings changed".into());
 	}

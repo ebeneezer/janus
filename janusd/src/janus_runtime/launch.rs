@@ -36,7 +36,7 @@ pub(super) async fn settings(stats: &Telemetry, log: &Log, initial: Option<&str>
 pub(super) fn publish(initial: Option<String>, cfg: &Server) -> Result<()> {
 	use std::io::{Write, stdout};
 	if let Some(raw) = initial {
-		let key = crate::janus_hive::invite::make(cfg.clone(), Some(raw))?;
+		let key = crate::janus_hive::invite::make(cfg.clone(), Some(raw), None)?;
 		let mut pipe = stdout().lock();
 		writeln!(pipe, "{key}")?;
 		pipe.flush()?;

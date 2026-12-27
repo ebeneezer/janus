@@ -23,3 +23,10 @@ pub(crate) fn get(name: &str) -> Result<Option<Vec<u8>>> {
 pub(crate) fn read(name: &str) -> Result<Vec<u8>> {
 	get(name)?.ok_or_else(|| "missing device credential".into())
 }
+
+/// A credentialled loopback server must retain TLS after its final peer leaves.
+pub(crate) fn provisioned() -> bool {
+	["identity", "cert.pem"]
+		.iter()
+		.any(|name| super::tls::credential(name).is_ok_and(|p| p.exists()))
+}

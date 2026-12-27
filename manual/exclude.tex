@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sub{Exclude a client from the Hive}
-\critical{Before removing the last peer}{On servers with automatic QR enrollment, removing the last peer reopens the QR page. The repositories remain intact. Whoever joins first gains access to them. Offline clients and replicas still count as peers. See \pg{bootstrap}.\par\smallskip\textbf{Janus 0.1.69} uses a private first invitation. Removing the last peer in this release does not open a QR page.}
+\critical{Before removing the last peer}{Removing the last client or replica immediately reopens the first invitation at the server HTTPS address. Offline peers still count. Repositories stay intact. Anyone who can reach the page can join first and gain full access. Restrict network access before removing the last peer. See \pg{bootstrap}.}
 \step{1}{On another enrolled client, open the gear beside the server. In \ui{Host settings}, expand \ui{Network members}.}
 \step{2}{Under \ui{Clients}, verify the device name. The IP can change. Select the \ui{X} beside the client, tick \ui{Apply network changes} and select \ui{Save host}.}
 \step{3}{Check the amber notice below the server name or under \ui{Network members}.}

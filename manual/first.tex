@@ -9,7 +9,7 @@ Start the Linux client service. The trusted installer runs each command as the l
 \draw[to] (s)--(c);\draw[to] (c)--(b);
 \end{map}
 \sub{Choose the issuer}
-\stage{New Hive}{On a fresh server, the installer runs the command below with the server's reachable address. It reads one invitation line and keeps the server running. A restart or settings change cancels an unused invitation.}
+\stage{New Hive}{The installer reads one invitation line and keeps the server running. The server QR page shares this invitation. Restrict access first (\pg{bootstrap}). Restarting cancels the invitation.}
 \begin{verbatim}
 janusd --create-hive alpha 192.0.2.10:8421
 \end{verbatim}

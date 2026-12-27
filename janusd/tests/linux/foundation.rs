@@ -8,6 +8,7 @@ mod admission;
 mod browser;
 mod fence;
 mod lifecycle;
+mod qr;
 mod race;
 mod web_ca;
 const SETTINGS: &str = "server.toml";

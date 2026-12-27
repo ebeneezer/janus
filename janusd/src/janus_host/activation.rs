@@ -7,7 +7,10 @@ pub(crate) fn activated(c: &Server) {
 	let mut old = None;
 	ACTIVE.send_modify(|current| {
 		old = current.replace(c.clone());
-		invite::invalidate(old.as_ref().is_some_and(|o| o.revoked != c.revoked));
+		if old.as_ref() != Some(c) {
+			let vacant = c.clients.is_empty() && c.replicas.is_empty();
+			invite::invalidate(vacant || old.as_ref().is_some_and(|o| o.revoked != c.revoked));
+		}
 	});
 	notice::activated(c, old.as_ref());
 }

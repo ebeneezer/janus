@@ -11,7 +11,13 @@ fn proof_deadline_and_one_winner() {
 		.unwrap()
 		.with_no_client_auth()
 		.with_cert_resolver(Arc::new(ResolvesServerCertUsingSni::new()));
-	let grant = || set("key".into(), Arc::new(tls.clone()).into(), Some("snapshot".into()));
+	let grant = || {
+		set(
+			"key".into(),
+			Arc::new(tls.clone()).into(),
+			Some(("snapshot".into(), Arc::new(View::new("ticket".into())))),
+		)
+	};
 	grant();
 	assert!(check("wrong", true).is_err());
 	assert!(check("key", false).is_ok());

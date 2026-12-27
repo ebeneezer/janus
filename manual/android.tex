@@ -1,20 +1,20 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{android}{ANDROID}{Scan and join a Hive}
 \begin{minipage}[t]{.45\linewidth}\centering
-\pic{android}{.82\linewidth}{\pin{.91}{.75}{2}\pin{.91}{.91}{4}}
+\pic{android}{.66\linewidth}{\pin{.89}{.72}{2}\pin{.90}{.90}{4}}
 \end{minipage}\hfill
 \begin{minipage}[t]{.45\linewidth}\centering
-\pic{scanner}{.82\linewidth}{
+\pic{scanner}{.66\linewidth}{
 \foreach \x/\y/\dx/\dy in {.277/.662/.20/.70,.723/.662/.80/.70,.277/.438/.20/.40}{
  \draw[rust,line width=.9pt,->] (\dx,\dy)--(\x,\y);}
 \pin{.91}{.55}{3}}
 \end{minipage}
 
-\step{1}{Install the \href{https://github.com/ebeneezer/janus/releases}{Janus APK} on an ARM64 phone with Android 10 or later. On an enrolled computer, create a fresh invitation using the server's gear. See \pg{join}.}
-\step{2}{Open Janus. Tap \ui{Scan QR code and join}. Allow camera access when Android asks. Only scan a trusted invitation. Janus joins automatically as soon as it reads a valid code.}
-\step{3}{Keep one whole code and its white margin inside the square. The arrows mark the three large corner patterns. Any rotation works. Hold the phone parallel to the display. Move closer if the patterns look small.}
-\step{4}{The camera closes automatically. The server list appears after admission. The gear opens preferences and \link{packages}{updates}. Janus saves your theme and column widths on the phone.}
-\hint{If the scanner stays open, reduce glare or widen the left column on the computer. If joining fails after the camera closes, check that the phone can reach the issuer and try a fresh invitation.}
-The toolbar shows the phone name (here, \ui{Office phone}). On Xiaomi, Redmi and POCO, Janus tries the local name first. If unavailable, it uses the Android name or model. The name stays on the phone and does not affect Hive membership.
+\input{phone-first}
+\step{2}{In Janus, tap \ui{Scan QR code and join} and allow camera access. If the code is on this phone, take a screenshot, then tap \ui{Choose QR photo} and select it. Janus reads one image locally and joins automatically. Use only a trusted code.}
+\step{3}{Include one complete code and its white margin. Any rotation works. The arrows mark the three corner patterns. Hold the phone parallel to the screen.}
+\step{4}{After admission the server list appears. Delete any screenshot. The gear opens preferences and \link{packages}{updates}. Theme and column widths stay on the phone.}
+\hint{Reduce glare or enlarge the code. For import, select one photo or screenshot up to 20 MiB. If joining fails, check the route to the issuer and try a fresh code.}
+\small The toolbar uses the phone name. On Xiaomi, Redmi and POCO, Janus tries the local name first, then the Android name or model. The name stays local and does not affect membership.
 
-Camera frames stay on the phone. Janus saves no photos. Android supports catalog access. Run backup and restore jobs on Linux. After a network change Janus reconnects automatically. Sign in to public Wi-Fi first if required.
+Janus saves no photos. Browse catalogs on Android and run backups and restores on Linux. Janus reconnects after network changes. On public Wi-Fi, sign in first if required.
