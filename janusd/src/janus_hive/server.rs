@@ -4,8 +4,8 @@ use crate::{configuration::Server, janus_catalog::devices::Counter};
 use axum::{extract::ConnectInfo, routing::post};
 mod web;
 
-/// Hive routes.
 pub(crate) fn attach(app: Router, cfg: &Server, workers: &mut tokio::task::JoinSet<()>) -> Result<Router> {
+	let app = crate::janus_host::pairing::attach(app);
 	let app = super::members::share(cfg, super::feed::attach(app));
 	let app = super::directory::share(cfg, web::attach(app));
 	if cfg.database.backend.is_none() {

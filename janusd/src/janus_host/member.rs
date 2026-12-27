@@ -51,6 +51,8 @@ fn add(doc: &mut DocumentMut, c: &Server, id: &str, ip: IpAddr, pem: String) -> 
 	doc["members"][&name] = value(pem);
 	Ok(())
 }
+mod seed;
+pub(super) use seed::seed;
 mod sync;
 pub(crate) use sync::{merge, removed};
 async fn store(file: &File, doc: DocumentMut) -> Result<()> {

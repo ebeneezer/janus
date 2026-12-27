@@ -2,6 +2,8 @@
 <script lang="ts">
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
+	import AddServer from './AddServer.svelte'
+	import {tree} from './servers.svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
 	import HttpsSettings from './HttpsSettings.svelte'
 	import BrowserRequest from './BrowserRequest.svelte'
@@ -20,6 +22,7 @@
 	</h2>
 	<div class="pad stack">
 		{#each ui.browsers as entry (entry.id)}<BrowserRequest {entry}/>{/each}
+		{#if ui.client&&tree.all.length}<AddServer/>{/if}
 		<h3>Appearance</h3>
 		<div class="line">
 			{#each ['auto','light','dark'] as mode}

@@ -42,7 +42,7 @@ pub(crate) fn gate() -> Option<TlsAcceptor> {
 	p.as_ref().map(|p| p.tls.clone())
 }
 
-pub(super) fn check(code: &str, consume: bool) -> Result<Option<String>> {
+pub(crate) fn check(code: &str, consume: bool) -> Result<Option<String>> {
 	let mut lock = CURRENT.lock().unwrap();
 	let p = lock.as_ref().ok_or("no invitation")?;
 	if p.end <= Instant::now()

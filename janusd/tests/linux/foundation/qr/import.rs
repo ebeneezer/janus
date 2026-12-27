@@ -2,7 +2,8 @@
 use super::*;
 mod web;
 
-fn pixels(key: &V) -> (usize, Vec<u8>) {
+/// Render a compact invitation for the loopback issuer named one.
+pub(super) fn pixels(key: &V) -> (usize, Vec<u8>) {
 	let ticket = https::matrix::expected(key.as_str().unwrap());
 	let qr = qrcode::QrCode::new(ticket).unwrap();
 	let w = (qr.width() + 8) * 5;

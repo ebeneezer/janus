@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.73 · Add a server by QR
+
+- On an enrolled Android or Linux client, open **Client settings → Add server by QR** to scan or import the first QR of a server without peers. Android build 18 reuses the same photo picker for initial enrollment and server pairing. Desktop browsers also accept pasted images. Janus verifies both servers and shares the new server with enrolled clients, including Android. Existing browser sessions, jobs and repositories stay in place. See the [illustrated procedure](manual/manual.pdf), page 16.
+- A client invitation cannot link two Hives. Use a verified first QR only. Control access to the new server until the first admission completes.
+
 ### 0.1.72 · Join a Hive from a Linux browser
 
 - An authorized browser on a new Linux client can scan an invitation, select a PNG, JPEG or WebP image, or paste a screenshot. The client accepts the first server QR and invitations issued through an enrolled device. A single valid scan starts admission immediately.

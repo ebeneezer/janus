@@ -25,17 +25,25 @@ fn lab() -> Lab {
 }
 
 fn command(l: &Lab, addr: &str) -> Command {
+	create(l, "one", addr)
+}
+
+fn create(l: &Lab, name: &str, addr: &str) -> Command {
 	let mut cmd = l.daemon("one", SETTINGS);
-	cmd.args(["--create-hive", "one", addr])
+	cmd.args(["--create-hive", name, addr])
 		.stdout(Stdio::piped())
 		.stderr(Stdio::piped());
 	cmd
 }
 
 fn launch(l: &Lab) -> (Node, V) {
+	launch_as(l, "one")
+}
+
+fn launch_as(l: &Lab, name: &str) -> (Node, V) {
 	let addr = port();
 	let mut server = Node {
-		child: command(l, &addr).spawn().unwrap(),
+		child: create(l, name, &addr).spawn().unwrap(),
 		cookie: None,
 		ca: None,
 		addr,

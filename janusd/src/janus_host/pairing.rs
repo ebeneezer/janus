@@ -8,10 +8,13 @@ use serde::{Deserialize, Serialize};
 use std::{io::Read, net::SocketAddr};
 use toml_edit::{DocumentMut, value};
 mod accept;
+mod card;
+mod link;
+pub(crate) use link::{attach, receive, resume};
 mod issue;
 type Result<T> = std::result::Result<T, BoxError>;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
 #[serde(deny_unknown_fields)]
 struct Card {
 	name: String,

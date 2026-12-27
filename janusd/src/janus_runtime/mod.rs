@@ -4,9 +4,8 @@ mod launch;
 use crate::{janus_database::prepare, janus_host};
 #[cfg(target_os = "linux")]
 pub(crate) use launch::create;
-pub(crate) use launch::run;
+pub(crate) use {file::check, launch::run};
 mod file;
-pub(crate) use file::check;
 mod serve;
 use crate::{Telemetry, configuration::Server, janus_index::Control, janus_log::Log, profile::Profile};
 type Result<T> = std::result::Result<T, crate::BoxError>;
@@ -30,10 +29,13 @@ async fn serve(cli: Option<String>, stats: Telemetry, log: Log, initial: Option<
 		let update: Result<()> = async {
 			let c = janus_host::member::reconcile(&cfg, next?, &epoch.devices)?;
 			prepare(Some(&cfg), &c).await?;
-			let mut same = cfg.clone();
-			same.loglevel = c.loglevel;
-			same.indexer = c.indexer.clone();
-			same.web_ca.clone_from(&c.web_ca);
+			let same = Server {
+				loglevel: c.loglevel,
+				indexer: c.indexer.clone(),
+				web_ca: c.web_ca.clone(),
+				pairing: c.pairing.clone(),
+				..cfg.clone()
+			};
 			if same != c {
 				epoch = epoch::start(&c, bind(&c), &profile, Some(&epoch), None).await?;
 			}

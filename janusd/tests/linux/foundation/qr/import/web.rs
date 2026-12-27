@@ -1,44 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 
-fn submit(n: &Node, pixels: &[u8], width: usize, authenticated: bool, jar: &std::path::Path, expected: u16) {
-	let mut curl = if authenticated {
-		n.curl()
-	} else {
-		let mut c = n.anonymous();
-		c.args(["-H", &format!("Origin: https://{}", n.addr)]);
-		c
-	};
-	let url = format!("https://{}/api/client/join/qr?width={width}&height={width}", n.addr);
-	let mut child = curl
-		.arg("--cookie-jar")
-		.arg(jar)
-		.args([
-			"-sS",
-			"--noproxy",
-			"*",
-			"-m",
-			"30",
-			"-o",
-			"/dev/null",
-			"-w",
-			"%{http_code}",
-			"-H",
-			"Content-Type: application/octet-stream",
-			"-H",
-			"Expect: 100-continue",
-			"--data-binary",
-			"@-",
-			&url,
-		])
-		.stdin(Stdio::piped())
-		.stdout(Stdio::piped())
-		.spawn()
-		.unwrap();
-	child.stdin.take().unwrap().write_all(pixels).unwrap();
-	let out = child.wait_with_output().unwrap();
-	assert!(out.status.success());
-	assert_eq!(out.stdout, expected.to_string().as_bytes());
+fn submit(n: &Node, pixels: &[u8], width: usize, authenticated: bool, jar: &Path, expected: u16) {
+	assert_eq!(scan::post(n, "join", pixels, width, authenticated, Some(jar)), expected);
 }
 
 #[test]

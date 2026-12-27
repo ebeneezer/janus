@@ -34,7 +34,8 @@ impl Lab {
 	pub(super) fn unpaired(&self, cfg: &str) -> Node {
 		self.spawn("", cfg, port(), true)
 	}
-	fn spawn(&self, who: &str, cfg: &str, addr: String, client: bool) -> Node {
+	/// Start without a new browser grant so a saved session can be tested.
+	pub(super) fn spawn(&self, who: &str, cfg: &str, addr: String, client: bool) -> Node {
 		let mut cmd = self.daemon(who, cfg);
 		cmd.args(["--bind", &addr]);
 		if client {

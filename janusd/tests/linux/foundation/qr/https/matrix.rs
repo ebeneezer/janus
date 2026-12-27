@@ -13,16 +13,20 @@ pub(in super::super) fn matches_ticket(svg: &str, key: &str) {
 		.into_iter()
 		.enumerate()
 		.filter_map(|(i, color)| (color == Color::Dark).then_some(i));
+	assert!(cells(svg, width).eq(expected));
+}
+
+/// Read dark modules in the order painted by the bootstrap page.
+pub(in super::super) fn cells(svg: &str, width: usize) -> impl Iterator<Item = usize> + '_ {
 	let path = svg.split_once(" d=\"").unwrap().1.split_once('"').unwrap().0;
-	let cells = path.split('M').skip(1).flat_map(|run| {
+	path.split('M').skip(1).flat_map(move |run| {
 		let (x, rest) = run.split_once(' ').unwrap();
 		let (y, rest) = rest.split_once('h').unwrap();
 		let (n, end) = rest.split_once("v1H").unwrap();
 		assert!(end == format!("{x}z"));
 		let first = y.parse::<usize>().unwrap() * width + x.parse::<usize>().unwrap();
 		first..first + n.parse::<usize>().unwrap()
-	});
-	assert!(cells.eq(expected));
+	})
 }
 
 pub(in super::super) fn expected(key: &str) -> Vec<u8> {

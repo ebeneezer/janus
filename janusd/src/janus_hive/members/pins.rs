@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Members, Server};
-pub(super) fn all(cfg: &Server) -> Members {
+pub(crate) fn all(cfg: &Server) -> Members {
 	cfg.clients
 		.iter()
 		.filter_map(|(name, ip)| {

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {noCode,upload} from './joinUpload'
+import {noCode,upload,type QrRequest} from './joinUpload'
 
 // Send exactly the square visible in the preview, or the entire selected image.
-export function submit(canvas:HTMLCanvasElement,source:ImageBitmap|HTMLVideoElement,signal:AbortSignal){
+export function submit(canvas:HTMLCanvasElement,source:ImageBitmap|HTMLVideoElement,request:QrRequest){
  const live=source instanceof HTMLVideoElement
  const w=live?source.videoWidth:source.width
  const h=live?source.videoHeight:source.height
@@ -10,7 +10,7 @@ export function submit(canvas:HTMLCanvasElement,source:ImageBitmap|HTMLVideoElem
  const scale=Math.min(1,live?1280/crop:2400/Math.max(w,h))
  const width=Math.round((live?crop:w)*scale)
  const height=Math.round((live?crop:h)*scale)
- if(Math.min(width,height)<40)throw noCode()
+ if(Math.min(width,height)<40)throw noCode(request)
  if(canvas.width!==width)canvas.width=width
  if(canvas.height!==height)canvas.height=height
  const ctx=canvas.getContext('2d',{willReadFrequently:true})
@@ -25,5 +25,5 @@ export function submit(canvas:HTMLCanvasElement,source:ImageBitmap|HTMLVideoElem
  const gray=new Uint8Array(width*height)
  for(let i=0,p=0;i<gray.length;i++,p+=4)
   gray[i]=(rgba[p]+2*rgba[p+1]+rgba[p+2])>>2
- return upload(canvas,gray,signal)
+ return upload(canvas,gray,request)
 }

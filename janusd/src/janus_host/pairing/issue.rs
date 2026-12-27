@@ -1,71 +1,45 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-use std::{
-	io::Write,
-	process::{Command, Stdio},
-};
+use crate::configuration::Server;
+use rcgen::{CertificateParams, DnType, ExtendedKeyUsagePurpose, IsCa, KeyPair};
 
-// Some server credentials lack clientAuth. Never export the private key.
 fn outbound() -> Result<String> {
-	let mut child = Command::new("/usr/bin/openssl")
-		.args([
-			"req",
-			"-x509",
-			"-new",
-			"-key",
-			"/dev/stdin",
-			"-days",
-			"3650",
-			"-subj",
-			"/CN=Janus-replica",
-			"-addext",
-			"basicConstraints=critical,CA:FALSE",
-			"-addext",
-			"extendedKeyUsage=clientAuth",
-		])
-		.stdin(Stdio::piped())
-		.stdout(Stdio::piped())
-		.spawn()?;
-	child
-		.stdin
-		.take()
-		.ok_or("missing pipe")?
-		.write_all(&secret::read("key.pem")?)?;
-	let out = child.wait_with_output()?;
-	if !out.status.success() {
-		return Err("replica certificate failed".into());
-	}
-	Ok(String::from_utf8(out.stdout)?)
+	let pem = String::from_utf8(secret::read("key.pem")?)?;
+	let key = KeyPair::from_pem(&pem)?;
+	let mut params = CertificateParams::default();
+	params.distinguished_name.push(DnType::CommonName, "Janus-replica");
+	params.is_ca = IsCa::ExplicitNoCa;
+	params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ClientAuth];
+	params.not_before = time::OffsetDateTime::now_utc() - time::Duration::minutes(5);
+	params.not_after = params.not_before + time::Duration::days(3650);
+	Ok(params.self_signed(&key)?.pem())
 }
-pub(super) fn export() -> Result<()> {
-	let file = File::local()?;
-	let c = &file.cfg;
+
+pub(super) fn card(c: &Server) -> Result<Card> {
 	let address = c.bind.as_deref().ok_or("missing listener")?.parse()?;
 	let ca = String::from_utf8(secret::read("ca.pem")?)?;
-	if ca.contains("PRIVATE KEY") || !ca.starts_with("-----BEGIN CERTIFICATE-----") {
-		return Err("invalid root".into());
-	}
 	let certificate = match &c.outbound_cert {
 		Some(pem) => pem.clone(),
-		None => {
-			let pem = outbound()?;
-			let mut doc = file.raw.parse::<DocumentMut>()?;
-			doc["outbound_cert"] = value(&pem);
-			save(&file, doc)?;
-			pem
-		}
+		None => outbound()?,
 	};
-	if certificate.contains("PRIVATE KEY") {
-		return Err("invalid peer certificate".into());
+	let card = Card {
+		name: c.name.clone(),
+		address,
+		ca,
+		certificate,
+	};
+	card.validate()?;
+	Ok(card)
+}
+
+pub(super) fn export() -> Result<()> {
+	let file = File::local()?;
+	let card = card(&file.cfg)?;
+	if file.cfg.outbound_cert.is_none() {
+		let mut doc = file.raw.parse::<DocumentMut>()?;
+		doc["outbound_cert"] = value(&card.certificate);
+		save(&file, doc)?;
 	}
-	println!(
-		"{}",
-		serde_json::to_string(&Card {
-			name: c.name.clone(),
-			address,
-			ca,
-			certificate
-		})?
-	);
+	println!("{}", serde_json::to_string(&card)?);
 	Ok(())
 }

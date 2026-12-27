@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use std::time::Duration;
 mod pending;
+pub(crate) use pending::check as verify_code;
 pub(crate) use pending::{gate, invalidate};
 mod receive;
 mod ticket;

@@ -11,7 +11,7 @@ type Socket = TlsStream<TcpStream>;
 
 pub(crate) fn accept(stream: Socket, vacant: bool, permit: OwnedSemaphorePermit) {
 	tokio::spawn(async move {
-		let _ = tokio::time::timeout(super::Duration::from_secs(10), enroll(stream, vacant)).await;
+		let _ = tokio::time::timeout(super::Duration::from_secs(18), enroll(stream, vacant)).await;
 		drop(permit);
 	});
 }
@@ -20,6 +20,9 @@ async fn enroll(mut s: Socket, vacant: bool) -> Result<()> {
 	let n = s.read_u16().await? as usize;
 	if vacant && n == usize::from(u16::from_be_bytes(*b"GE")) {
 		return super::web::serve(s).await;
+	}
+	if vacant && n == usize::from(u16::from_be_bytes(*b"SR")) {
+		return crate::janus_host::pairing::receive(s).await;
 	}
 	if n > 8192 {
 		return Err("invalid registration".into());

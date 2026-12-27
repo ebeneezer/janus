@@ -34,6 +34,7 @@ pub(super) async fn settings(stats: &Telemetry, log: &Log, initial: Option<&str>
 }
 
 pub(super) fn publish(initial: Option<String>, cfg: &Server) -> Result<()> {
+	janus_host::pairing::resume(cfg);
 	use std::io::{Write, stdout};
 	if let Some(raw) = initial {
 		let key = crate::janus_hive::invite::make(cfg.clone(), Some(raw), None)?;

@@ -31,6 +31,7 @@ pub(crate) struct Server {
 	#[serde(default)]
 	pub replica_ca: crate::janus_client::file::Identity,
 	pub outbound_cert: Option<String>,
+	pub pairing: Option<String>,
 	#[serde(default)]
 	pub repositories: BTreeMap<String, PathBuf>,
 	#[serde(default)]

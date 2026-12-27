@@ -5,6 +5,7 @@ use axum::extract::{ConnectInfo, Query};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, net::IpAddr};
 mod pins;
+pub(crate) use pins::all as client_pins;
 type Members = Vec<(IpAddr, String)>;
 
 #[derive(Clone, Serialize, Deserialize)]

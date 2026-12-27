@@ -3,6 +3,8 @@ import {scan} from './joinCamera'
 import {clipboard,photo} from './joinImage'
 import {JoinError} from './joinUpload'
 
+export type Source=HTMLVideoElement|Blob|'clipboard'|undefined
+
 export class JoinSession {
  busy=$state(false)
  scanning=$state(false)
@@ -15,21 +17,24 @@ export class JoinSession {
   this.busy=this.scanning=false
  }
 
- async start(source:HTMLVideoElement|Blob|'clipboard'|undefined){
+ async start(source:Source,added?:()=>void){
   if(this.busy||document.hidden)return
   const controller=this.current=new AbortController()
   const {signal}=controller
+  const request={signal,add:!!added}
   this.busy=true
   this.error=''
   this.scanning=source instanceof HTMLVideoElement
   try{
-   if(source instanceof HTMLVideoElement)await scan(source,signal)
+   if(source instanceof HTMLVideoElement)await scan(source,request)
    else{
     const blob=source==='clipboard'?await clipboard():source
     signal.throwIfAborted()
-    await photo(blob,signal)
+    await photo(blob,request)
    }
-   if(!signal.aborted)location.reload()
+   if(signal.aborted)return
+   if(added){this.cancel();added()}
+   else location.reload()
   }catch(error){
    if(signal.aborted)return
    this.error=error instanceof JoinError?error.message:this.scanning?

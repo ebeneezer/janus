@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {checkHeader,checkSize} from './joinSize'
 import {submit} from './joinPixels'
-import {JoinError,noCode} from './joinUpload'
+import {JoinError,noCode,type QrRequest} from './joinUpload'
 
 export const formats=['image/png','image/jpeg','image/webp']
 
@@ -17,7 +17,8 @@ export async function clipboard(){
  throw new JoinError('Copy a PNG, JPEG or WebP image first.')
 }
 
-export async function photo(file:Blob|undefined,signal:AbortSignal){
+export async function photo(file:Blob|undefined,request:QrRequest){
+ const {signal}=request
  if(!file||!formats.includes(file.type))throw new JoinError('Use a PNG, JPEG or WebP image.')
  if(file.size>20*1024*1024)throw new JoinError('File too large. Crop the image to the QR code.')
  await checkHeader(file)
@@ -27,7 +28,7 @@ export async function photo(file:Blob|undefined,signal:AbortSignal){
  try{
   signal.throwIfAborted()
   checkSize(bitmap.width,bitmap.height)
-  result=submit(document.createElement('canvas'),bitmap,signal)
+  result=submit(document.createElement('canvas'),bitmap,request)
  }finally{bitmap.close()}
- if(!await result)throw noCode()
+ if(!await result)throw noCode(request)
 }

@@ -13,7 +13,7 @@ Bootstrap means establishing enough trust for two devices to communicate. Choose
 \tile{box}{h}{(9.05,2.7)}{5.25}{Import invitation QR}{From a Hive member}
 \tile{box}{i}{(14.5,2.7)}{3.9}{Linux client}{\pg{first}}
 \tile{dark}{j}{(2.7,.3)}{5.4}{Existing Hive}{Add a Borg server}
-\tile{box}{k}{(9.05,.3)}{5.25}{Exchange server cards}{Approve both directions}
+\tile{box}{k}{(9.05,.3)}{5.25}{Add server by QR}{Android or Linux}
 \tile{box}{l}{(14.5,.3)}{3.9}{Pair servers}{\pg{pairing}}
 \foreach \x/\y in {a/b,b/c,d/e,e/f,g/h,h/i,j/k,k/l}{\draw[to] (\x)--(\y);}
 \end{map}
@@ -22,4 +22,4 @@ Bootstrap means establishing enough trust for two devices to communicate. Choose
 \step{1}{Confirm the issuing server is online in \ui{Servers}. On a new installation, finish the database setup first.}
 \step{2}{Check the route from the new client to the issuing server, for example \texttt{192.0.2.10:8421}. Opening the web UI on 8420 tests a different connection.}
 \step{3}{Use a client and issuer with the current join protocol. The device certificate stays valid across client IP changes. Check the \link{network}{server route}.}
-\hint{Already joined? Preserve the local identity. To add another server, pair it with an existing server.}
+\hint{Already joined? Preserve the local identity. Use the client gear to \link{pairing}{add a server by QR}.}

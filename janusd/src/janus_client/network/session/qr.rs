@@ -15,12 +15,14 @@ use tokio::time::timeout;
 mod frame;
 mod image;
 mod reader;
+mod server;
 pub(super) use image::read;
 const FAILED: Code = Code::SERVICE_UNAVAILABLE;
 const INVALID: Code = Code::UNPROCESSABLE_ENTITY;
 
 pub(super) fn attach(app: Router<Hub>) -> Router<Hub> {
 	app.route("/api/client/join/qr", post(join))
+		.route("/api/client/servers/qr", post(server::add))
 }
 async fn join(
 	State(h): State<Hub>,

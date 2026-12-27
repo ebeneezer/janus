@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod attach;
 mod https;
 mod import;
 mod recovery;
+mod scan;
 use https::{closed, page};
 
 fn install(l: &Lab) -> (Node, V) {

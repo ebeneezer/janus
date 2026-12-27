@@ -17,6 +17,7 @@ pub(crate) mod invite;
 mod join;
 pub(crate) mod maintenance;
 mod members;
+pub(crate) use members::client_pins;
 mod mutate;
 pub(crate) mod notice;
 mod options;
