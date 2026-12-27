@@ -15,7 +15,7 @@ fn proof_deadline_and_one_winner() {
 		set(
 			"key".into(),
 			Arc::new(tls.clone()).into(),
-			Some(("snapshot".into(), Arc::new(View::new("ticket".into())))),
+			Some(("snapshot".into(), Arc::new(View::new(b"ticket".to_vec())))),
 		)
 	};
 	grant();

@@ -6,7 +6,7 @@ use std::fmt::Write;
 mod tests;
 
 /// Paint only the invitation modules, leaving five white modules on every edge.
-pub(super) fn page(ticket: &str, seconds: u64) -> Option<String> {
+pub(super) fn page(ticket: &[u8], seconds: u64) -> Option<String> {
 	if ticket.is_empty() || seconds == 0 {
 		return None;
 	}

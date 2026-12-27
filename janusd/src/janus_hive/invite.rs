@@ -38,6 +38,7 @@ pub(super) async fn issue(ConnectInfo(peer): ConnectInfo<Counter>) -> std::resul
 pub(crate) fn consume(code: &str) -> Result<Option<String>> {
 	pending::check(code, true)
 }
+mod compact;
 mod make;
 mod symbol;
 mod web;

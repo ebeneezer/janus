@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.71 · Compact invitation QR codes
+
+- Update Android to build 16 before scanning new QR codes. The camera and photo picker also read earlier invitations. When no code is detected, Janus makes one more attempt on a locally sharpened frame.
+- The first server page and an enrolled client's invitation panel display the same compact format. Each QR retains the full certificate, address, optional DNS name and one-time key. Installer pipes and the Hive admission protocol stay unchanged.
+- **Critical** An unpaired server still grants the first visitor who redeems the invitation access to existing repositories. Restrict network access before removing the last peer. See the [manual](manual/manual.pdf), pages 4 and 11–14.
+
 ### 0.1.70 · First client by QR
 
 - **CRITICAL** Restrict access to the server port before installing, upgrading or removing the last peer. With no configured clients or replicas, anyone who reaches the HTTPS root can join first and gain full access to existing repositories. The administrator must supervise enrollment. Use a trusted LAN, ZeroTier or a VPN mesh and block other routes.

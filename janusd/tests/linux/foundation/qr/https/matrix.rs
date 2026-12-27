@@ -4,7 +4,9 @@ use qrcode::{Color, QrCode};
 /// Compare every dark cell with the installer ticket without printing either on failure.
 pub(in super::super) fn matches_ticket(svg: &str, key: &str) {
 	assert!(!svg.contains(key));
-	let qr = QrCode::new(key).unwrap();
+	let bytes = expected(key);
+	let qr = QrCode::new(&bytes).unwrap();
+	assert!(qr.width() < QrCode::new(key).unwrap().width());
 	let width = qr.width();
 	let expected = qr
 		.into_colors()
@@ -21,4 +23,19 @@ pub(in super::super) fn matches_ticket(svg: &str, key: &str) {
 		first..first + n.parse::<usize>().unwrap()
 	});
 	assert!(cells.eq(expected));
+}
+
+fn expected(key: &str) -> Vec<u8> {
+	use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as b64};
+	let t: serde_json::Value = serde_json::from_slice(&b64.decode(key).unwrap()).unwrap();
+	let mut bytes = b"JQR1\x03one\0\x04\x7f\0\0\x01".to_vec();
+	let addr: std::net::SocketAddr = t["addr"].as_str().unwrap().parse().unwrap();
+	bytes.extend(addr.port().to_be_bytes());
+	bytes.extend(b64.decode(t["code"].as_str().unwrap()).unwrap());
+	let cert = rustls_pemfile::certs(&mut t["ca"].as_str().unwrap().as_bytes())
+		.next()
+		.unwrap()
+		.unwrap();
+	bytes.extend_from_slice(cert.as_ref());
+	bytes
 }

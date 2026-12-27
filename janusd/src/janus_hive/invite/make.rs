@@ -25,7 +25,10 @@ pub(crate) fn make(c: Server, initial: Option<String>, local: Option<std::net::S
 	};
 	let key = B64.encode(serde_json::to_vec(&ticket)?);
 	let tls = tls::server(&c.members, true)?;
-	let initial = initial.map(|raw| (raw, Arc::new(super::View::new(key.clone()))));
+	let initial = initial.map(|raw| {
+		let qr = super::compact::pack(&ticket).unwrap_or_else(|| key.as_bytes().to_vec());
+		(raw, Arc::new(super::View::new(qr)))
+	});
 	crate::janus_host::publish_invitation(&c, || pending::set(code, tls, initial))?;
 	Ok(key)
 }

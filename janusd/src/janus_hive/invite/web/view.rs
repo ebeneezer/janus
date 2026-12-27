@@ -5,11 +5,11 @@ use std::sync::OnceLock;
 
 /// At most one rendered QR per live founding invitation.
 pub(crate) struct View {
-	ticket: String,
+	ticket: Vec<u8>,
 	html: OnceLock<Option<Bytes>>,
 }
 impl View {
-	pub(crate) fn new(ticket: String) -> Self {
+	pub(crate) fn new(ticket: Vec<u8>) -> Self {
 		Self {
 			ticket,
 			html: OnceLock::new(),

@@ -4,7 +4,7 @@ use super::{Color, QrCode, page};
 #[test]
 fn svg_reproduces_every_module_without_exposing_plaintext() {
 	let ticket = "Janus-fixture_12".repeat(75);
-	let html = page(&ticket, 37).unwrap();
+	let html = page(ticket.as_bytes(), 37).unwrap();
 	assert!(!html.contains(&ticket));
 	assert!(!html.contains("<script"));
 	assert!(html.contains(r#"http-equiv="refresh" content="4""#));
@@ -39,13 +39,13 @@ fn svg_reproduces_every_module_without_exposing_plaintext() {
 #[test]
 fn refresh_at_expiry_and_reject_invalid_invitations() {
 	assert!(
-		page("ticket", 2)
+		page(b"ticket", 2)
 			.unwrap()
 			.contains(r#"http-equiv="refresh" content="2""#)
 	);
-	assert!(page("ticket", 2).unwrap().contains("animation:expire 0s 2s forwards"));
-	assert!(page(&"x".repeat(2400), 3).is_some());
-	assert!(page("ticket", 0).is_none());
-	assert!(page("", 3).is_none());
-	assert!(page(&"x".repeat(3000), 3).is_none());
+	assert!(page(b"ticket", 2).unwrap().contains("animation:expire 0s 2s forwards"));
+	assert!(page(&[b'x'; 2400], 3).is_some());
+	assert!(page(b"ticket", 0).is_none());
+	assert!(page(b"", 3).is_none());
+	assert!(page(&[b'x'; 3000], 3).is_none());
 }

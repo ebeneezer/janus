@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import {encode} from 'uqr'
+ import {inviteBytes} from './inviteBytes'
  let {ticket,fraction}:{ticket:string,fraction:number}=$props()
  let qr=$derived.by(()=>{
   try{
-   const {size,data}=encode(ticket,{border:4,ecc:'M'})
+   const {size,data}=encode(inviteBytes(ticket),{border:4,ecc:'M'})
    const path=data.map((row,y)=>row.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'').join('')).join('')
    return {size,path}
   }catch{return null}
