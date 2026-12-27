@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.76 · HTTP browser access
+
+- The Linux web interface temporarily uses HTTP on the existing port. Use a trusted private network only. Browser sessions and data travel in cleartext. Reauthorize the browser after updating. Hive transport and update downloads remain encrypted.
+- Android build 22 retains the separate app identity introduced in build 20.
+
 ### 0.1.75 · Separate Android installation and HTTPS names
 
 - Android build 21 uses `io.github.ebeneezer.janus`. If you have build 19 or earlier, keep the old app and its Hive entry. Install the signed APK separately, open it from the installer and join with a fresh invitation. The two apps have separate data and update channels. The original app does not receive this release.
