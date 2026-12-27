@@ -21,7 +21,8 @@ pub(super) fn walk(
 			};
 			rel.push(n);
 			match entry(&fd, n) {
-				Ok(f) => fd = f,
+				Ok(Some(f)) => fd = f,
+				Ok(None) => continue 'root,
 				Err(e) if transferring && e.kind() == std::io::ErrorKind::NotFound => continue 'root,
 				Err(e) => return Err(e.into()),
 			}
@@ -51,7 +52,8 @@ fn tree(path: &Path, fd: &mut File, m: &Meter, visit: &mut impl FnMut(&Path, &mu
 	names.sort_unstable();
 	for n in names {
 		match entry(fd, &n) {
-			Ok(mut child) => tree(&path.join(n), &mut child, m, visit)?,
+			Ok(None) => continue,
+			Ok(Some(mut child)) => tree(&path.join(n), &mut child, m, visit)?,
 			Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
 			Err(e) => return Err(e.into()),
 		}

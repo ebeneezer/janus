@@ -51,3 +51,4 @@ fn bounded_report_keeps_exact_count() -> Result<()> {
 	assert_eq!(report["count"], 1000);
 	Ok(())
 }
+mod special;

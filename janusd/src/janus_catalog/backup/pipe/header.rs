@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, frames::text};
 use std::io::{Read, Write};
-use tar::{Builder, EntryType, Header};
+use tar::{Builder, Header};
+mod kind;
 
 pub(super) fn emit(
 	w: &mut impl Write,
@@ -12,12 +13,7 @@ pub(super) fn emit(
 	size: u64,
 ) -> Result<u64> {
 	let mut h = Header::new_gnu();
-	let kind = match mode & 0o170000 {
-		0o100000 => EntryType::Regular,
-		0o040000 if size == 0 => EntryType::Directory,
-		0o120000 if size == 0 => EntryType::Symlink,
-		_ => return Err("invalid entry".into()),
-	};
+	let kind = kind::decode(&mut h, r, mode, size)?;
 	let mut extra = Builder::new(Vec::new());
 	let stamp = format!(
 		"{}{}.{:09}",

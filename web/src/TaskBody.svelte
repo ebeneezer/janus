@@ -6,10 +6,10 @@
  import {ui} from './state.svelte'
  import Items from './Items.svelte'
  import type {Run} from './runs.svelte'
- import {backupChanges} from './runStatus'
+ import {runChanges} from './runStatus'
  import BackupChanges from './BackupChanges.svelte'
  let {row,run}:{row:Header,run?:Run}=$props()
- let changes=$derived(backupChanges(row,run))
+ let changes=$derived(runChanges(row,run))
  let url=$derived(address(row))
  let task=$derived(request<Task>(url))
 </script>

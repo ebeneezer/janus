@@ -36,7 +36,7 @@ pub(super) async fn execute(
 		504 => return Err("Timed out while looking up files in the catalog.".into()),
 		_ => return Err("Cannot prepare the restore on the server.".into()),
 	}
-	super::receive::restore(stream, m, stats, target.clone()).await?;
+	let changes = super::receive::restore(stream, m, stats, target.clone()).await?;
 	drop(claim);
-	Ok((super::schedule::next(&d, anchor, now())?, None))
+	Ok((super::schedule::next(&d, anchor, now())?, changes))
 }

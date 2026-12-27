@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod leaf;
 use super::{Meter, Result, target};
+pub(super) use leaf::Leaf;
 use rustix::fs::{CWD, renameat};
 #[cfg(target_os = "linux")]
 use std::os::fd::AsRawFd;
@@ -12,7 +14,7 @@ use std::{
 pub(super) struct Output {
 	pub dir: tempfile::TempDir,
 	root: OwnedFd,
-	pub files: BTreeMap<PathBuf, PathBuf>,
+	pub files: BTreeMap<PathBuf, Leaf>,
 	pub folders: BTreeSet<PathBuf>,
 }
 impl Output {
@@ -41,17 +43,21 @@ impl Output {
 		for d in &self.folders {
 			target::directory(&self.root, d)?;
 		}
-		for f in self.files.keys() {
-			let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
-			target::replaceable(&d, Path::new(f.file_name().ok_or("no file name")?))?;
-		}
-		m.check()?;
-		for (f, staged) in &self.files {
-			let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
-			let name = f.file_name().ok_or("Invalid name")?;
-			target::replaceable(&d, Path::new(name))?;
-			renameat(CWD, staged, &d, name).map_err(|_| "Publication stopped. Some files may have been replaced.")?;
+		for commit in [false, true] {
+			m.check()?;
+			for (f, leaf) in &self.files {
+				let Leaf::Staged(staged, pipe) = leaf else { continue };
+				let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
+				let name = f.file_name().ok_or("Invalid name")?;
+				target::replaceable(&d, Path::new(name), *pipe)?;
+				if commit {
+					renameat(CWD, staged, &d, name)
+						.map_err(|_| "Publication stopped. Some files may have been replaced.")?;
+				}
+			}
 		}
 		Ok(())
 	}
 }
+#[cfg(test)]
+mod tests;

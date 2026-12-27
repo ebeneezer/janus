@@ -46,7 +46,7 @@ impl Criteria {
 				.archive
 				.as_ref()
 				.is_none_or(|v| v.len() == 64 && v.bytes().all(|b| b.is_ascii_hexdigit()))
-			&& self.kind.is_none_or(|v| matches!(v, 4 | 8 | 10))
+			&& self.kind.is_none_or(|v| matches!(v, 1 | 2 | 4 | 6 | 8 | 10))
 			&& self.min.unwrap_or_default() >= 0
 			&& self.min.unwrap_or_default() <= self.max.unwrap_or(i64::MAX)
 			&& self.modified.zip(self.until).is_none_or(|(a, b)| a < b)

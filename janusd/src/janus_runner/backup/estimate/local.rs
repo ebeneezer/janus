@@ -11,7 +11,7 @@ use std::{
 #[derive(Default)]
 pub(super) struct Size {
 	pub bytes: u64,
-	pub special: u64,
+	pub sockets: u64,
 }
 const DIR: F = F::DIRECTORY.union(F::NOFOLLOW).union(F::CLOEXEC).union(F::RDONLY);
 
@@ -43,7 +43,7 @@ impl Size {
 					.checked_add(s.st_size.try_into()?)
 					.ok_or("Backup too large.")?
 			}
-			T::Symlink => (),
+			T::Symlink | T::Fifo | T::CharacterDevice | T::BlockDevice => (),
 			T::Directory => {
 				let child = match fs::openat(fd, name, DIR, Mode::empty()) {
 					Err(rustix::io::Errno::NOENT) if !root => return Ok(()),
@@ -58,8 +58,8 @@ impl Size {
 					}
 				}
 			}
-			_ if root => return Err("Unsupported special file.".into()),
-			_ => self.special += 1,
+			T::Socket if !root => self.sockets += 1,
+			_ => return Err("Unsupported file.".into()),
 		}
 		Ok(())
 	}

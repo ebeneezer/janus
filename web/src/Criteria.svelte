@@ -19,7 +19,7 @@
 	<label>Name starts with<input name="name" maxlength="255" placeholder="File or folder name"/></label>
 	<label>Path starts with<input name="path" maxlength="255" placeholder="home/"/></label>
 	<label>Type<select name="kind"><option value="">All types</option><option value="8">File</option>
-		<option value="4">Folder</option><option value="10">Symbolic link</option></select></label>
+		<option value="4">Folder</option><option value="10">Symbolic link</option><option value="1">FIFO</option><option value="2">Character device</option><option value="6">Block device</option></select></label>
 	<ArchiveList {ctx}/>
 	{#each ['min','max'] as key}
 		<label>Size {key==='min'?'from':'to'}

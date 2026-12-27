@@ -19,6 +19,7 @@ fn size_counts_overlaps_once() {
 		"5"
 	);
 	drop(listener);
+	assert_eq!(a.post(url, &json!([l.p("source/pipe")])), "0");
 	a.expect("POST", url, &json!([socket]), 422);
 	a.expect("POST", url, &json!([l.p("source/link/child")]), 422);
 	a.expect("POST", url, &json!(["/etc"]), 422);

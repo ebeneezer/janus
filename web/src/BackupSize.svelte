@@ -15,12 +15,12 @@
   if(!list.length){total='';return}
   const query=new URLSearchParams(destination())
   const ac=new AbortController()
-  let blocked=""
+  let ignored=""
   async function read(paths:string[],suffix=''){
    const r=await send('/api/client/backup-size'+suffix,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(paths),signal:ac.signal})
    if(!r.ok)throw Error(r.status>=500&&suffix?'Catalog unavailable':'Unavailable · check source paths and permissions')
-   const count=r.headers.get("x-janus-unsupported")
-   if(count&&count!=="0")blocked=" · Backup blocked by "+count+" unsupported "+(count==="1"?"entry":"entries")
+   const count=r.headers.get("x-janus-sockets")
+   if(count&&count!=="0")ignored=" · "+count+(count==="1"?" socket ignored":" sockets ignored")
    return r.json()
   }
   total='Calculating…'
@@ -34,7 +34,7 @@
     if(hint)total=amount(n)+hint+' + calculating…'
     n+=BigInt(await read(missing))
    }
-   if(!ac.signal.aborted)total=amount(n)+hint+blocked
+   if(!ac.signal.aborted)total=amount(n)+hint+ignored
   }
   preview().catch(e=>{if(!ac.signal.aborted)total=e.message})
   return ()=>ac.abort()

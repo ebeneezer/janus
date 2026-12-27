@@ -30,6 +30,11 @@ pub(super) fn write(
 		let size = actual.add(&s)?;
 		let stamp = Stamp::new(&s, size);
 		entry::write(&mut out, path, &s, size)?;
+		#[cfg(any(target_os = "linux", target_os = "android"))]
+		if s.is_file() && size > 0 {
+			use std::os::fd::AsRawFd;
+			*fd = std::fs::File::open(format!("/proc/self/fd/{}", fd.as_raw_fd()))?;
+		}
 		let unstable = entry::copy(&mut out, fd, &mut buf, m, stamp, &s)?;
 		report.record(path, old, Some(stamp), unstable);
 		Ok(())

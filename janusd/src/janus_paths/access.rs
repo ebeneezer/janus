@@ -41,13 +41,13 @@ pub(super) fn allowed(fd: BorrowedFd<'_>, name: &str, file: bool, write: bool) -
 pub(super) fn file(fd: BorrowedFd<'_>, e: &Entry) -> Option<bool> {
 	match e.file_type() {
 		Some(Type::Directory) => Some(false),
-		Some(Type::File | Type::Symlink) => Some(true),
+		Some(Type::File | Type::Symlink | Type::Fifo | Type::CharacterDevice | Type::BlockDevice) => Some(true),
 		Some(_) => None,
 		None => {
 			let m = fstatat(fd, e.file_name(), NO_LINK).ok()?.st_mode;
 			match SFlag::from_bits_truncate(m) & SFlag::S_IFMT {
 				SFlag::S_IFDIR => Some(false),
-				SFlag::S_IFREG | SFlag::S_IFLNK => Some(true),
+				SFlag::S_IFREG | SFlag::S_IFLNK | SFlag::S_IFIFO | SFlag::S_IFCHR | SFlag::S_IFBLK => Some(true),
 				_ => None,
 			}
 		}

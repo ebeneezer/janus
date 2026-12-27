@@ -1,30 +1,46 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Do not follow a symlink substituted during the walk.
-use rustix::fs::{self, AtFlags, FileType, Mode, OFlags as F};
+//! Pin entries before deciding whether it is safe to open them for reading.
+use rustix::fs::{self, FileType as T, Mode, OFlags as F};
 use std::{
 	ffi::OsStr,
 	fs::File,
 	io::{Error, Result},
+	os::unix::fs::MetadataExt,
 };
-const FLAGS: F = F::RDONLY.union(F::CLOEXEC).union(F::NOFOLLOW).union(F::NONBLOCK);
-pub(super) fn entry(dir: &File, n: &OsStr) -> Result<File> {
-	let s = fs::statat(dir, n, AtFlags::SYMLINK_NOFOLLOW)?;
-	let ty = FileType::from_raw_mode(s.st_mode);
-	#[cfg(target_os = "linux")]
-	if ty == FileType::Symlink {
-		let f = File::from(fs::openat(dir, n, F::PATH | F::CLOEXEC | F::NOFOLLOW, Mode::empty())?);
-		if !f.metadata()?.is_symlink() {
-			return Err(Error::other("Source changed."));
-		}
-		return Ok(f);
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+pub(super) fn entry(dir: &File, n: &OsStr) -> Result<Option<File>> {
+	let pin = File::from(fs::openat(dir, n, F::PATH | F::NOFOLLOW | F::CLOEXEC, Mode::empty())?);
+	let kind = T::from_raw_mode(pin.metadata()?.mode());
+	match kind {
+		T::Socket => Ok(None),
+		T::Directory => Ok(Some(File::from(fs::openat(
+			&pin,
+			".",
+			F::DIRECTORY | F::RDONLY | F::CLOEXEC,
+			Mode::empty(),
+		)?))),
+		T::RegularFile | T::Symlink | T::Fifo | T::BlockDevice | T::CharacterDevice => Ok(Some(pin)),
+		_ => Err(Error::other("Unsupported special file.")),
 	}
-	if !matches!(ty, FileType::Directory | FileType::RegularFile) {
-		return Err(Error::other("Unsupported special file."));
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+pub(super) fn entry(dir: &File, n: &OsStr) -> Result<Option<File>> {
+	let mode = fs::statat(dir, n, fs::AtFlags::SYMLINK_NOFOLLOW)?.st_mode;
+	match T::from_raw_mode(mode) {
+		T::Socket => return Ok(None),
+		T::Directory | T::RegularFile => (),
+		_ => return Err(Error::other("Unsupported special file.")),
 	}
-	let file = File::from(fs::openat(dir, n, FLAGS, Mode::empty())?);
-	let meta = file.metadata()?;
-	if !(meta.is_dir() || meta.is_file()) {
+	let f = File::from(fs::openat(
+		dir,
+		n,
+		F::RDONLY | F::CLOEXEC | F::NOFOLLOW | F::NONBLOCK,
+		Mode::empty(),
+	)?);
+	if f.metadata()?.mode() & 0o170000 != u32::from(mode) & 0o170000 {
 		return Err(Error::other("Source changed."));
 	}
-	Ok(file)
+	Ok(Some(f))
 }

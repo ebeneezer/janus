@@ -38,7 +38,7 @@ pub(crate) async fn read(Json(paths): Json<Vec<String>>) -> Result<impl axum::re
 	.map_err(|_| Code::INTERNAL_SERVER_ERROR)?
 	.map_err(|_| Code::UNPROCESSABLE_ENTITY)?;
 	Ok((
-		[("x-janus-unsupported", count.special.to_string())],
+		[("x-janus-sockets", count.sockets.to_string())],
 		Json(count.bytes.to_string()),
 	))
 }

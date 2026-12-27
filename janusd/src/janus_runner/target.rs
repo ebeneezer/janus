@@ -30,17 +30,19 @@ pub fn base(path: &Path) -> Result<OwnedFd> {
 	let root = fs::open("/", F::RDONLY | F::DIRECTORY | F::CLOEXEC, Mode::empty())?;
 	directory(&root, path.strip_prefix("/")?)
 }
-pub fn replaceable(d: &OwnedFd, p: &Path) -> Result<()> {
+pub fn replaceable(d: &OwnedFd, p: &Path, pipe: bool) -> Result<()> {
 	match fs::statat(d, p, AtFlags::SYMLINK_NOFOLLOW) {
 		Err(Errno::NOENT) => Ok(()),
+		Ok(st) if pipe && FileType::from_raw_mode(st.st_mode) == FileType::Fifo => Ok(()),
 		Ok(st)
-			if matches!(
-				FileType::from_raw_mode(st.st_mode),
-				FileType::RegularFile | FileType::Symlink
-			) =>
+			if !pipe
+				&& matches!(
+					FileType::from_raw_mode(st.st_mode),
+					FileType::RegularFile | FileType::Symlink
+				) =>
 		{
 			Ok(())
 		}
-		_ => Err("Only files and links can be replaced.".into()),
+		_ => Err("Cannot replace this file type.".into()),
 	}
 }
