@@ -48,3 +48,6 @@ fn rejects_invalid_or_ambiguous_frames() {
 
 #[path = "screenshot.rs"]
 mod screenshot;
+
+#[path = "blur.rs"]
+mod blur;

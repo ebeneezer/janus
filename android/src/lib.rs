@@ -36,3 +36,7 @@ mod decode;
 #[cfg(all(test, not(target_os = "android")))]
 #[path = "photo/permission/policy.rs"]
 mod camera_policy;
+
+#[cfg(all(test, not(target_os = "android")))]
+#[path = "photo/compact.rs"]
+mod compact;

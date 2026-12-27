@@ -55,6 +55,17 @@ No image is saved. A single valid invitation stops the camera and starts
 normal enrollment immediately. Cancel or background the app to stop scanning.
 Test denial, cancellation, late results, multiple codes, rotation and expiry.
 
+## Compact invitations
+
+Build 16 accepts the first server QR and invitations from enrolled clients.
+The old text format remains readable. Use raw QR bytes for JQR1. Each name
+uses a one-byte UTF-8 byte count. An empty host means no DNS alias. The
+address family (4 or 6) precedes the address and two-byte port in network
+order. The final fields are the 32-byte nonce and the complete DER trust
+anchor. Janus restores the usual invitation and runs the same validation
+before joining. A single sharpening pass is allowed only after zero QR
+detections. Multiple decoded symbols are rejected.
+
 ## Rebuild on Janus-Dev
 
 Use the ARM64 Rust target aarch64-linux-android, NDK r30, Android SDK 36,

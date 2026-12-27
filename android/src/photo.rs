@@ -3,6 +3,7 @@
 use android_activity::AndroidApp;
 use axum::{Json, Router, body::Bytes, http::StatusCode, routing::put};
 
+mod compact;
 mod decode;
 pub(crate) mod import;
 mod permission;
