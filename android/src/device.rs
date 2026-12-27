@@ -1,58 +1,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Local title only. Enrollment continues to use the device certificate.
+#[cfg(target_os = "android")]
+mod android;
+mod native;
+#[cfg(test)]
+mod tests;
 
-fn label(name: Option<String>, model: impl FnOnce() -> Option<String>) -> String {
+fn label(
+	native: Option<String>,
+	global: impl FnOnce() -> Option<String>,
+	model: impl FnOnce() -> Option<String>,
+) -> String {
 	let present = |value: &String| !value.trim().is_empty();
-	name
+	native
 		.filter(present)
+		.or_else(|| global().filter(present))
 		.or_else(|| model().filter(present))
 		.map(|s| s.trim().to_owned())
 		.unwrap_or_else(|| "Device".into())
 }
 
-#[cfg(target_os = "android")]
-/// Read Settings.Global.DEVICE_NAME or the model if the setting is empty or unavailable.
-pub(super) fn read(app: &android_activity::AndroidApp) -> String {
-	use crate::window::with_owner;
-	use jni::{JValue::Object, jni_sig, jni_str, objects::JString};
-
-	let name = with_owner(app, |env, owner| {
-		let resolver = env
-			.call_method(
-				owner,
-				jni_str!("getContentResolver"),
-				jni_sig!("()Landroid/content/ContentResolver;"),
-				&[],
-			)?
-			.l()?;
-		let key = env.new_string("device_name")?;
-		let value = env
-			.call_static_method(
-				jni_str!("android/provider/Settings$Global"),
-				jni_str!("getString"),
-				jni_sig!("(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;"),
-				&[Object(&resolver), Object(&key)],
-			)?
-			.l()?;
-		if value.is_null() {
-			return Ok(String::new());
-		}
-		env.cast_local::<JString>(value)?.try_to_string(env)
-	});
-	label(name.ok(), || {
-		with_owner(app, |env, _| {
-			let model = env
-				.get_static_field(
-					jni_str!("android/os/Build"),
-					jni_str!("MODEL"),
-					jni_sig!("Ljava/lang/String;"),
-				)?
-				.l()?;
-			env.cast_local::<JString>(model)?.try_to_string(env)
-		})
-		.ok()
+fn xiaomi(value: Option<String>) -> bool {
+	value.is_some_and(|s| {
+		["Xiaomi", "Redmi", "POCO"]
+			.iter()
+			.any(|id| id.eq_ignore_ascii_case(s.trim()))
 	})
 }
 
-#[cfg(test)]
-mod tests;
+/// Xiaomi may expose a local name while Android reports the product name.
+#[cfg(target_os = "android")]
+pub(super) fn read(app: &android_activity::AndroidApp) -> String {
+	use android::field;
+	use jni::jni_str;
+	let supported = xiaomi(field(app, jni_str!("MANUFACTURER"))) || xiaomi(field(app, jni_str!("BRAND")));
+	let name = if supported { native::read() } else { None };
+	label(name, || android::global(app), || field(app, jni_str!("MODEL")))
+}
+
+#[test]
+fn only_xiaomi_devices() {
+	for brand in ["POCO", "Xiaomi", "Redmi", "poco"] {
+		assert!(xiaomi(Some(brand.into())));
+	}
+	assert!(!xiaomi(None));
+	assert!(!xiaomi(Some("Other".into())));
+}

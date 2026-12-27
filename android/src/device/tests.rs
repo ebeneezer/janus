@@ -10,28 +10,36 @@ use std::sync::{Arc, Mutex};
 use tower::ServiceExt;
 
 #[test]
-fn prefer_settings_then_model() {
-	assert_eq!(label(Some(" Phone ".into()), || panic!()), "Phone");
-	for name in [None, Some(" \t".into())] {
-		assert_eq!(label(name, || Some(" Pixel 9 ".into())), "Pixel 9");
+fn prefer_native_then_settings_then_model() {
+	let unused = || -> Option<String> { panic!("unexpected fallback") };
+	assert_eq!(label(Some(" Küche 📱 ".into()), unused, unused), "Küche 📱");
+	for native in [None, Some(" \t".into())] {
+		assert_eq!(label(native, || Some(" Phone ".into()), unused), "Phone");
 	}
-	assert_eq!(label(None, || None), "Device");
-	assert_eq!(label(None, || Some(" ".into())), "Device");
+	for name in [None, Some(" \t".into())] {
+		assert_eq!(label(None, || name, || Some(" Pixel 9 ".into())), "Pixel 9");
+	}
+	assert_eq!(label(None, || None, || None), "Device");
+	assert_eq!(label(None, || None, || Some(" ".into())), "Device");
 }
 
 #[tokio::test]
 async fn client_title_tracks_renames() {
-	let setting = Arc::new(Mutex::new(None));
+	let setting = Arc::new(Mutex::new((None, None)));
 	let source = setting.clone();
 	let app = web::mount_named(Router::new(), Bytes::new(), Bytes::new(), move || {
-		Some(label(source.lock().unwrap().clone(), || Some("POCO".into())))
+		let (native, global) = source.lock().unwrap().clone();
+		Some(label(native, || global, || Some("POCO".into())))
 	});
-	for (value, expected) in [
-		(Some("Office phone"), "Office phone"),
-		(Some("  Küche & 📱  "), "Küche & 📱"),
-		(None, "POCO"),
+	for (native, global, expected) in [
+		(None, Some("Office phone"), "Office phone"),
+		(None, Some("  Küche & 📱  "), "Küche & 📱"),
+		(None, None, "POCO"),
+		(Some("Office phone"), Some("POCO F6"), "Office phone"),
+		(Some("  Küche & 📱  "), Some("POCO F6"), "Küche & 📱"),
+		(Some(" "), Some("POCO F6"), "POCO F6"),
 	] {
-		*setting.lock().unwrap() = value.map(str::to_owned);
+		*setting.lock().unwrap() = (native.map(str::to_owned), global.map(str::to_owned));
 		let request = Request::get("/api/client").body(Body::empty()).unwrap();
 		let response = app.clone().oneshot(request).await.unwrap();
 		assert_eq!(response.status(), 200);

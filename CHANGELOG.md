@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- On Xiaomi, Redmi and POCO phones, Janus tries the locally readable phone name before the Android name and model. This affects the toolbar only. No additional permission is required.
+
 ### 0.1.68 · First browser access
 
 - The private installer page opens Janus after certificate trust without a second device or a separate approval. Use `--enroll-client --first` for a new client or `--web-bootstrap --first` on an enrolled client with no paired browser.
