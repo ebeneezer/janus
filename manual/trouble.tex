@@ -1,6 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{trouble}{DIAGNOSTICS}{Find the point of failure}
 \stage{The page will not open}{Check the \link{https}{certificate and address}. If the first page expired after enrollment, use the \link{first}{installer} again. For a previously paired client, use \link{browser}{browser recovery}.}
+\stage{QR image unreadable}{If a full screenshot fails, crop the original to one code with its entire white border. If Janus confirmed the import, wait for the server in \ui{Servers}.}
 \stage{The server is grey}{Check the route from the client to the server, the server name, certificates, Borg version and running versions. The browser reaching the client proves only the first connection.}
 \stage{An archive is missing}{Refresh the catalog. Check indexer status, repository ID, credentials and available space. An interrupted import may have rolled back. Never force a repository lock open.}
 \stage{A restore differs}{Check the version and destination. Links may point outside the tree. Ownership, modes, ACLs and extended attributes are not restored. Compare a sample before replacing working files.}
