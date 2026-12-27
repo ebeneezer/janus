@@ -1,0 +1,8 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sub{Installer handoff}
+The installer runs as the local Janus service account. For a trusted HTTPS endpoint, \texttt{janusd -{}-web-bootstrap -{}-first} returns the private browser page before enrollment.
+
+With only the temporary certificate, supply the QR image or invitation line through the private input pipe of \texttt{janusd -{}-enroll-client -{}-first}. Close the input after the image. Open the returned \link{https}{private page} securely. Append the client port to either command if it differs from 8420.
+
+For automated provisioning, \texttt{janusd -{}-create-hive alpha 192.0.2.10:8421} starts a new server and emits the invitation shared by its QR page. An enrolled Linux client can request a replacement with \texttt{janusd -{}-issue-client alpha}. Pass that line privately to the installer.
+\critical{Full Hive access}{Use a trusted invitation within ten minutes. Protect the private page and QR image. Keep both out of logs and shared clipboards. Clear the clipboard and delete the screenshot after use.}

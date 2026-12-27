@@ -1,23 +1,19 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{first}{LINUX INSTALLATION}{Enroll the client and open Janus}
-Start the Linux client service. The trusted installer runs each command as the local Janus service account. For client commands, append the web port if it differs from 8420.
+\sect{first}{LINUX CLIENT}{Join a Hive by QR code}
+\stage{First client}{Restrict access first (\pg{bootstrap}). Open the server's verified HTTPS page on another screen. It shows one QR code. The first admission closes the page. Configure the \link{database}{database backend} before inviting another client.}
+\stage{Existing Hive}{On an enrolled device, open the gear beside the intended server and choose \ui{Create invitation QR code} (\pg{join}).}
 
-\begin{map}
-\tile{dark}{s}{(2.45,1.6)}{4.9}{Hive server}{Issue an invitation}
-\tile{main}{c}{(8.2,1.6)}{4.9}{Linux client}{Join over TLS}
-\tile{box}{b}{(13.95,1.6)}{4.9}{First browser}{Trust CA and open Janus}
-\draw[to] (s)--(c);\draw[to] (c)--(b);
-\end{map}
-\sub{Choose the issuer}
-\stage{New Hive}{The installer reads one invitation line and keeps the server running. The server QR page shares this invitation. Restrict access first (\pg{bootstrap}). Restarting cancels the invitation.}
-\begin{verbatim}
-janusd --create-hive alpha 192.0.2.10:8421
-\end{verbatim}
-\stage{Existing Hive}{On an enrolled Linux client, the installer requests an invitation from alpha with \texttt{janusd -{}-issue-client alpha}.}
+\sub{On the new Linux client}
+Open the installer's private page on a browser that trusts the client HTTPS certificate. An authorized browser shows \ui{Join a Hive} when the client has no servers. Use one of the following methods.
 
-\sub{Connect the first browser}
-\step{1}{Within ten minutes, send the invitation line over authenticated transport to the private input pipe of \texttt{janusd -{}-enroll-client -{}-first} on the new client.}
-\step{2}{Read the private HTML page from the private output pipe and follow the \link{https}{certificate steps}. If already enrolled and no browser has been paired, obtain a fresh page with \texttt{janusd -{}-web-bootstrap -{}-first}.}
-\step{3}{Check for alpha in \ui{Servers}. For a new Hive, open its gear. Configure the \link{database}{database backend} in \ui{Host settings} before inviting other clients.}
+\begin{minipage}[c]{.49\linewidth}
+\pic{join-linux}{\linewidth}{\pin{.924}{.553}{1}\pin{.924}{.38}{2}\pin{.924}{.21}{3}}
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\raggedright\setlength{\parskip}{7pt}
+\step{1}{Allow the browser to use its camera. Fit one code with its white margin inside the square.}
+\step{2}{Select a photo or screenshot on the browser device. Use PNG, JPEG or WebP up to 20 MiB.}
+\step{3}{Copy the image. Choose \ui{Paste QR image} or press Ctrl+V (Command+V on Mac).}
+\end{minipage}
 
-\critical{Protect the first invitation}{Both the invitation and the private page grant full Hive access. Keep them out of logs and command arguments. Never save the invitation. Delete the private page after use. Verify the first device before admitting others. Preserve the server identity and settings.}
+The browser sends grayscale pixels over HTTPS to the Linux client. Janus reads the code and joins automatically. Check the server in \ui{Servers}. If the client already lists servers, even offline ones, importing a code cannot replace its membership.
+\input{linux-pipe}
