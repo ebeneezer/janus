@@ -21,7 +21,7 @@ async fn resolves(name: &str, local: SocketAddr) -> bool {
 }
 
 /// Accept DNS only for a reachable listener at the requested address and port.
-pub(in super::super) async fn name<'a>(link: super::Link, h: &'a super::HeaderMap) -> Option<&'a str> {
+pub(in super::super) async fn name(link: super::Link, h: &super::HeaderMap) -> Option<&str> {
 	if !link.allowed() || h.get_all("host").iter().count() != 1 {
 		return None;
 	}

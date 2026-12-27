@@ -7,7 +7,6 @@ license = "GPL-3.0-or-later"
 [dependencies]
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 rxing = { version = "0.9.4", default-features = false, features = ["qrcode", "multi_barcode_readers", "encoding_rs"] }
-instant-acme = { version = "0.8.6", default-features = false, features = ["aws-lc-rs", "rcgen", "x509-parser", "time"] }
 base64="0.23"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"] }
 qrcode = { version = "0.15.0", default-features = false }
