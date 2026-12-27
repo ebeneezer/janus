@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.77 · Direct QR enrollment for new Linux clients
+
+- An unenrolled client opens Join a Hive directly. Without a private setup link, authorize the browser once on the client using the displayed command as the Janus service user. The QR image stays in the browser until authorization. No existing Hive browser is required.
+- Enrolled clients retain browser approval and recovery. Use HTTP only on trusted private networks.
+- Android build 23 and Linux now build the web interface from the active workspace when reusing compiler caches.
+
 ### 0.1.76 · HTTP browser access
 
 - The Linux web interface temporarily uses HTTP on the existing port. Use a trusted private network only. Browser sessions and data travel in cleartext. Reauthorize the browser after updating. Hive transport and update downloads remain encrypted.
