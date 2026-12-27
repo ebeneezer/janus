@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import Added from './Added.svelte'
 	import {RefreshCw} from '@lucide/svelte'
 	import ClientCard from './ClientCard.svelte'
 	import UpdateGear from "./UpdateGear.svelte"
@@ -27,6 +28,7 @@
 		onclick={()=>refresh()}><RefreshCw size={16}/></button>
 	<UpdateGear/>
 </header>
+<Added/>
 <style>
 	.signet{display:block;width:56px;height:56px;margin:-9px -5px -9px -6px;flex:none}
 	.signet img{display:block;width:100%;height:100%}

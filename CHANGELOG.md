@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.74 · Confirm QR server admission
+
+- Linux and Android (build 19) close the QR dialog when the Hive confirms admission. A persistent notice names the server, distinguishes discovery from completion and keeps the new server visible even with an active search. Your selected server stays selected.
+- If the Linux browser loses the response during admission, it checks that import's result through the authorized client session. It never uploads the QR again automatically. The client keeps up to 64 results in memory for two minutes. It stores no images or invitations in these receipts.
+- See the [illustrated procedure](manual/manual.pdf), page 16.
+
 ### 0.1.73 · Add a server by QR
 
 - On an enrolled Android or Linux client, open **Client settings → Add server by QR** to scan or import the first QR of a server without peers. Android build 18 reuses the same photo picker for initial enrollment and server pairing. Desktop browsers also accept pasted images. Janus verifies both servers and shares the new server with enrolled clients, including Android. Existing browser sessions, jobs and repositories stay in place. See the [illustrated procedure](manual/manual.pdf), page 16.

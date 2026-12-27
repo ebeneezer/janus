@@ -17,5 +17,6 @@ Under \ui{Add server by QR}, choose one method. On Linux, expand the section fir
 \step{2}{For a screenshot, use \ui{Choose QR photo} on Android or \ui{Choose QR image} on Linux. Include the white margin. Delete the screenshot afterwards.}
 \step{3}{In a Linux client's browser you can also paste an image with Ctrl+V or Command+V.}
 \sub{Check the result}
-The servers verify each other's identities and exchange public certificates. Private keys stay on their hosts. After \ui{Server added to the Hive}, close settings. Beta appears in \ui{Servers} on enrolled clients. Your current selection stays in place. Check the list before retrying after an interruption.
+The servers exchange public certificates. Private keys stay on their hosts. Once the Hive accepts the QR, settings close. Wait for beta to appear in \ui{Servers}. Your selection stays in place. If the browser loses the reply, it checks the result automatically. Do not scan again.
+\par\smallskip\centering\includegraphics[width=.73\linewidth]{shots/added.png}\par\raggedright
 \hint{A client invitation cannot merge two Hives. Beta must have no clients or replicas. Use unique names and direct routes between the configured server IPs and ports. Clients also need a direct route to beta (\pg{network}).}

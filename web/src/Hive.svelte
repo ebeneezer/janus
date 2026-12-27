@@ -4,6 +4,7 @@
  import {ui} from './state.svelte'
  import {tree} from './servers.svelte'
  import Join from './Join.svelte'
+ import {notice} from './added.svelte'
  import Tree from './Tree.svelte'
  import HostEditor from './HostEditor.svelte'
  import './turn.css'
@@ -20,7 +21,7 @@
      <div class="pad stack">
       {#if hosts.length}
        <label class="search"><Search size={15}/><input type="search" placeholder="Filter hosts" bind:value={ui.query}/></label>
-       {#each hosts.filter(n=>n.toLowerCase().includes(ui.query.toLowerCase())) as name (name)}
+       {#each hosts.filter(n=>n===notice.name||n.toLowerCase().includes(ui.query.toLowerCase())) as name (name)}
         <Tree {name}/>
        {:else}<small>No matches</small>{/each}
       {:else}

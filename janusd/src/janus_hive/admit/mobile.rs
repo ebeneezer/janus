@@ -10,7 +10,13 @@ async fn post(app: &Router, kind: &str, key: &str) -> Code {
 		.header("Content-Type", "application/json")
 		.body(Body::from(serde_json::to_vec(key).unwrap()))
 		.unwrap();
-	app.clone().oneshot(req).await.unwrap().status()
+	let response = app.clone().oneshot(req).await.unwrap();
+	let status = response.status();
+	if status == Code::OK {
+		let data = axum::body::to_bytes(response.into_body(), 1024).await.unwrap();
+		assert_eq!(data.as_ref(), b"\"beta\"");
+	}
+	status
 }
 
 #[tokio::test]
@@ -28,7 +34,7 @@ async fn mobile_server_pair() {
 	assert_eq!(post(&app, "join", &first).await, 204);
 	let id = file::load().unwrap().identity;
 	assert_eq!(post(&app, "servers", &first).await, 409);
-	assert_eq!(post(&app, "servers", &next).await, 204);
+	assert_eq!(post(&app, "servers", &next).await, 200);
 	let mut seen = h.revision.subscribe();
 	timeout(Duration::from_secs(20), async {
 		while h.names().len() != 2 {

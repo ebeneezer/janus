@@ -17,16 +17,16 @@ export async function exercise(group:Element,{read,expect}:Awaited<ReturnType<ty
  photo.click()
  await (await expect('android/photo'))(null)
  if(group.querySelector('small')||photo.disabled)throw Error('Picker cancellation')
- for(const [status,message] of [[409,'already'],[429,'busy'],[503,'fresh'],[204,'added']] as const){
+ for(const [status,message] of [[409,'already'],[429,'busy'],[503,'fresh'],[200,'QR code accepted']] as const){
   photo.click()
   camera.click()
   await (await expect('android/photo'))('ticket')
   const respond=await expect('client/servers','POST','"ticket"')
   if(!camera.disabled||!photo.disabled)throw Error('Input still active')
   photo.click()
-  await respond({error:'ticket'},status)
-  const role=status===204?'status':'alert'
-  if(photo.disabled||camera.disabled||group.textContent.includes('ticket')||
+  await respond(status===200?'New':{error:'ticket'},status)
+  const role=status===200?'status':'alert'
+  if(status!==200&&(photo.disabled||camera.disabled)||group.textContent.includes('ticket')||
    !group.querySelector('[role='+role+']')?.textContent.includes(message))
    throw Error('Unexpected result '+status)
  }

@@ -36,8 +36,8 @@ async fn join(State(h): State<Hub>, Json(key): Json<String>) -> Result<Code, Cod
 	Ok(Code::NO_CONTENT)
 }
 #[cfg(any(target_os = "android", test))]
-async fn add_server(State(h): State<Hub>, Json(key): Json<String>) -> Result<Code, Code> {
-	expand::server(h, key).await
+async fn add_server(State(h): State<Hub>, Json(key): Json<String>) -> Result<Json<String>, Code> {
+	expand::server(h, key).await.map(Json)
 }
 
 #[cfg(all(test, target_os = "linux"))]
