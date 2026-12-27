@@ -17,7 +17,6 @@ static INSTALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
 					| "--issue-client"
 					| "--setup-client"
 					| "--web-code"
-					| "--approve-join"
 					| "--recover-browser"
 			)
 		)

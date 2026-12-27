@@ -26,8 +26,8 @@
 <svelte:document onvisibilitychange={()=>{if(document.hidden&&join.scanning)join.cancel()}}/>
 
 <video bind:this={video} hidden={!join.scanning} autoplay muted playsinline aria-label="Live camera"></video>
-{#if join.busy}
- <p role="status">{join.scanning?'Fit the QR code and white border inside.':added?'Adding server…':'Preparing invitation…'}</p>
+{#if join.status}
+ <p role="status">{join.status}</p>
  <button onclick={join.cancel}>Cancel</button>
 {:else}
  {#if !added}<p>Use a trusted invitation.</p>{/if}

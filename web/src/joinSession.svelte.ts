@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import {permission} from './joinConsent.svelte'
 import {scan} from './joinCamera'
 import {clipboard,photo} from './joinImage'
 import {JoinError} from './joinUpload'
@@ -7,7 +6,7 @@ import {JoinError} from './joinUpload'
 export type Source=HTMLVideoElement|Blob|'clipboard'|undefined
 
 export class JoinSession {
- busy=$state(false)
+ status=$state('')
  scanning=$state(false)
  error=$state('')
  private current?:AbortController
@@ -15,32 +14,28 @@ export class JoinSession {
  cancel=()=>{
   this.current?.abort()
   this.current=undefined
-  this.busy=this.scanning=false
+  this.status=''
+  this.scanning=false
  }
 
  async start(source:Source,added?:(name:string)=>void){
-  if(this.busy||document.hidden)return
+  if(this.status||document.hidden)return
   const controller=this.current=new AbortController()
   const {signal}=controller
-  const request={signal,add:!!added,name:'',proof:''}
-  this.busy=true
+  const request={signal,add:!!added,name:'',sending:()=>{
+   if(!this.scanning&&!added)this.status='Joining the Hive…'
+  }}
+  this.status=added?'Adding server…':'Reading QR image…'
   this.error=''
   try{
    if(source==='clipboard')source=await clipboard()
    signal.throwIfAborted()
-   if(!added){
-    const proof=await permission(signal).catch(()=>null)
-    if(proof===null)throw new JoinError('Confirmation unavailable or timed out. Select the invitation again.')
-    request.proof=proof
-    signal.throwIfAborted()
-   }
-   this.scanning=source instanceof HTMLVideoElement
-   if(source instanceof HTMLVideoElement)await scan(source,request)
-   else{
-    const blob=source
-    signal.throwIfAborted()
-    await photo(blob,request)
-   }
+   if(source instanceof HTMLVideoElement){
+    this.scanning=true
+    this.status=added?'Fit the QR code and white border inside.':
+     'Fit the QR code and white border inside to join the Hive.'
+    await scan(source,request)
+   }else await photo(source,request)
    if(signal.aborted)return
    if(added){this.cancel();added(request.name)}
    else location.reload()

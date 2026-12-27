@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.78 · Join a Hive from a QR image
+
+- On a new Linux client, select or paste an invitation QR image. Janus reads it immediately and pairs the browser after a successful join. No console command or waiting for local approval.
+- Restrict access to the web port before first use. Anyone who can reach an unclaimed client can enroll it in a Hive using a valid invitation. The web interface uses HTTP. Use a trusted private network or a protected tunnel.
+- Existing members retain browser approval. Interrupted first joins can retry. Android ARM64 build 24 retains its application ID and signing identity.
+
 ### 0.1.77 · Direct QR enrollment for new Linux clients
 
 - An unenrolled client opens Join a Hive directly. Without a private setup link, authorize the browser once on the client using the displayed command as the Janus service user. The QR image stays in the browser until authorization. No existing Hive browser is required.

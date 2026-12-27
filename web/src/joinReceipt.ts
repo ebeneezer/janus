@@ -22,11 +22,10 @@ async function receipt(id:string,signal:AbortSignal){
  }
 }
 
-export async function send(path:string,body:Uint8Array<ArrayBuffer>,signal:AbortSignal,add:boolean,proof?:string){
+export async function send(path:string,body:Uint8Array<ArrayBuffer>,signal:AbortSignal,add:boolean){
  const id=add?Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''):''
  const headers=new Headers({'Content-Type':'application/octet-stream'})
  if(id)headers.set('Janus-Import',id)
- if(!add&&proof)headers.set("Janus-Join",proof)
  try{
   // Upload, QR decoding and the authenticated exchange have separate server deadlines.
   const response=await fetch(path,{...common,method:'POST',headers,body,

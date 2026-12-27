@@ -35,7 +35,8 @@ async fn check(
 	match req.uri().path() {
 		"/" | "/index.html" | "/assets/janus-app-icon-256.png" => {}
 		PATH
-		| super::consent::PATH
+		| super::qr::READY
+		| super::qr::JOIN
 		| super::first::PATH
 		| super::setup::PATH
 		| super::approval::REQUEST
@@ -47,7 +48,7 @@ async fn check(
 			req.extensions_mut().insert(auth.clone());
 			req.extensions_mut().insert(scope.clone());
 			expiry = auth.check(req.headers(), &scope, link.local.port(), cookie::now());
-			if expiry.is_none() && !auth.permitted(&scope, &req) {
+			if expiry.is_none() {
 				return (
 					Status::UNAUTHORIZED,
 					[(header::WWW_AUTHENTICATE, "Janus"), (header::CACHE_CONTROL, "no-store")],

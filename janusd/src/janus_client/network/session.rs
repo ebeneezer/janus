@@ -8,7 +8,6 @@ use std::{
 };
 mod approval;
 mod cli;
-mod consent;
 mod cookie;
 mod first;
 mod qr;
@@ -28,7 +27,6 @@ pub(super) struct Sessions {
 	key: Arc<std::sync::RwLock<hmac::Key>>,
 	setup: setup::Slot,
 	requests: approval::Requests,
-	consent: consent::Slot,
 	ticket: Arc<Mutex<Option<(Instant, String, bool)>>>,
 	first: Arc<Mutex<Option<first::Grant>>>,
 }
@@ -50,7 +48,6 @@ impl Sessions {
 			key: Arc::new(std::sync::RwLock::new(key)),
 			setup: Default::default(),
 			requests: Default::default(),
-			consent: Default::default(),
 			ticket: Arc::default(),
 			first: Default::default(),
 		})

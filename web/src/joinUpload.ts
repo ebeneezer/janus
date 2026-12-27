@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {send} from './joinReceipt'
 export class JoinError extends Error {}
-export type QrRequest={signal:AbortSignal,add:boolean,name?:string,proof?:string}
+export type QrRequest={signal:AbortSignal,add:boolean,name?:string,sending:()=>void}
 
 const joinErrors:Record<number,string>={
  422:'Use one complete Janus invitation QR code with its white border.',
@@ -26,7 +26,8 @@ export async function upload(canvas:HTMLCanvasElement,body:Uint8Array<ArrayBuffe
  signal.throwIfAborted()
  const {width,height}=canvas
  const path='/api/client/'+(add?'servers':'join')+'/qr?width='+width+'&height='+height
- const reply=await send(path,body,signal,add,request.proof)
+ request.sending()
+ const reply=await send(path,body,signal,add)
  if(!reply)throw new JoinError(add?'No confirmation received. Check the server list before trying again.':
   'Connection lost. Reload Janus to check membership.')
  signal.throwIfAborted()
@@ -36,7 +37,7 @@ export async function upload(canvas:HTMLCanvasElement,body:Uint8Array<ArrayBuffe
   if(typeof name==='string'&&name){request.name=name;return true}
  }
  if(!add&&[204,409].includes(status))return true
- if(!add&&[401,403].includes(status))throw new JoinError("Browser approval expired. Reload Janus.")
+ if(!add&&[401,403].includes(status))throw new JoinError("Join request denied. Reload Janus.")
  if(status===422)return false
  throw new JoinError(add?addErrors[status]??'Could not add the server.':
   joinErrors[status]??'Could not read the invitation. Try another image.')
