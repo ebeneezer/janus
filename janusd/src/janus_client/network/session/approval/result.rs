@@ -28,6 +28,7 @@ pub(super) async fn finish(
 	if answer != "allow" || item.expires <= Instant::now() || item.id != pending.id || item.scope != scope {
 		return Err(Code::GONE);
 	}
+	auth.paired(None)?;
 	let cookie = auth.cookie(&scope, link.local.port(), cookie::now());
 	Ok((Code::NO_CONTENT, [(header::SET_COOKIE, cookie)]).into_response())
 }

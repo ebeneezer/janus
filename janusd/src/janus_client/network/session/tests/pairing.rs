@@ -30,9 +30,13 @@ async fn all_routes_require_a_session() {
 	let pair = || send("POST", PATH, origin, "");
 	let status = |origin: &str, cookie: &str| send("GET", url, origin, cookie);
 	assert_eq!(status(origin, "").await.unwrap().status(), 401);
-	*auth.ticket.lock().unwrap() = Some((Instant::now() - std::time::Duration::from_secs(121), "code".into()));
+	*auth.ticket.lock().unwrap() = Some((
+		Instant::now() - std::time::Duration::from_secs(121),
+		"code".into(),
+		false,
+	));
 	assert_eq!(pair().await.unwrap().status(), 401);
-	*auth.ticket.lock().unwrap() = Some((Instant::now(), "code".into()));
+	*auth.ticket.lock().unwrap() = Some((Instant::now(), "code".into(), false));
 	assert_eq!(send("POST", PATH, "http://bad", "").await.unwrap().status(), 403);
 	let r = pair().await.unwrap();
 	assert_eq!(r.status(), 204);

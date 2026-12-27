@@ -1,23 +1,22 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{https}{WEB SECURITY}{Trust the Janus certificate}
-After \link{first}{Linux enrollment}, a new installation normally uses the private Janus Hive certificate authority (CA). If your site uses a \link{webtrust}{different provider} and your browser already trusts it, proceed to \link{browser}{pairing}. The Android app needs no browser certificate.
+\sect{https}{WEB SECURITY}{Open Janus in the first browser}
+The \link{first}{trusted installer} opens a private page for the administrator. It grants access once within ten minutes. A replacement page or a client service restart cancels unused access.
 
-\sub{Before the first browser visit}
-On the enrolled client, run this command as the Janus service account. If the port differs from 8420, append it before the redirection.
-\begin{verbatim}
-janusd --web-bootstrap > Janus.html
-\end{verbatim}
+\sub{Check the certificate}
 \begin{minipage}[c]{.48\linewidth}\centering
 \includegraphics[width=\linewidth,height=10cm,keepaspectratio]{shots/bootstrap.png}
 \end{minipage}\hfill
 \begin{minipage}[c]{.48\linewidth}
 \raggedright\setlength{\parskip}{6pt}
-\step{1}{Deliver \texttt{Janus.html} through an authenticated channel to the administrator of the browser device. Open this file offline.}
-\step{2}{Select \ui{Download Janus Certificate}. Compare the SHA-256 fingerprint of \texttt{Janus-CA.cer} with the value from the trusted installation session.}
-\step{3}{If they match, import the certificate as a trusted website CA in the store used by your browser. Downloading alone does not grant trust.}
+\step{1}{If your browser already trusts the active site certificate, skip to step 3. For the private Janus Hive certificate authority (CA), select \ui{Download Janus Certificate}. Check the SHA-256 fingerprint of \texttt{Janus-CA.cer} against the value from the installer.}
+\step{2}{If they match, import the certificate as a trusted website CA in your browser's trust store. Do this once per store.}
+\step{3}{Janus opens automatically where supported. Otherwise return to the private page and select \ui{Open Janus}. No separate approval or second device is needed.}
 \end{minipage}
 
-\sub{Check the connection}
-Use the exact HTTPS address supplied by Janus. Stop at any certificate warning. Check the address, issuer, clock and trust store. Pairing grants browser access separately. Renewing the web certificate under the same CA requires no further import.
+\sub{Keep the page private}
+Never forward this page. If the installer needs a temporary copy, restrict it to your account on the browser computer and delete it immediately after use. Stop at any certificate warning. Check the address, issuer, clock and trust store.
 
-\hint{Admit only trusted devices. The Hive CA can sign private IP addresses for registered clients. With NAT or roaming, the same address can identify another device. A signature cannot establish exclusive ownership of an address.}
+\sub{For another browser}
+With Janus Hive, run \texttt{janusd -{}-web-bootstrap} without \texttt{-{}-first} on the client as the service account. Append the port if it differs from 8420. This page contains only the public CA and instructions. Deliver this public page over an authenticated channel. After import, \link{browser}{request access}.
+
+\hint{Admit only trusted devices. The Hive CA can sign private IP addresses for registered clients. With NAT or roaming, the same address can identify another device.}

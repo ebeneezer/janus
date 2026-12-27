@@ -1,32 +1,40 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Private installer handoff
 
-These operations are for a trusted installer. Use the service UID on
-each machine. Only the setup link is shown in the operator's session.
-Run the target client normally and establish [web trust](enrollment.md)
-first. Provide two choices in the installation process.
+Run the Linux client normally. Use the service UID on each host,
+private anonymous pipes and encrypted, authenticated transport.
+Keep stderr separate. Never persist invitations or grants, log them
+or pass them in arguments.
 
-1. **Create a Hive** starts `janusd --create-hive NAME IP:PORT` on a new
-   server. Supply an absent absolute JANUSD_CONFIG in a private settings
-   directory and an empty private CREDENTIALS_DIRECTORY (0700), owned by
-   the service account. Read one stdout line. The process keeps serving.
-   Preserve its settings and protect its identity with the platform's
-   credential store before switching to normal service startup. On systemd
-   wrap the identity as the encrypted identity credential. Never start
-   creation from a service unit. Activation of new settings or a restart
-   cancels an unused invitation. Recover an interrupted installation
-   explicitly. Existing or formerly populated servers cannot self-enroll.
-2. **Join a Hive** calls `janusd --issue-client NAME [PORT]` on an enrolled
-   Linux client. NAME identifies the issuing server. Finish its database
-   setup before issuing ordinary invitations.
+## Issue one invitation
 
-Carry the one-line reply through private anonymous pipes and authenticated
-management transport to `janusd --setup-client [PORT]` on the new client.
-Keep stderr separate. Never log the handoff, put it in argv or persist it.
-The private terminal shows a QR and link. A private pipe returns the link
-alone. Enrollment needs a reachable server and the operator's click within
-ten minutes of issue. No extra listener is used.
+- **New Hive**. Run `janusd --create-hive NAME IP:PORT` on a fresh
+  server. Set JANUSD_CONFIG to an absent absolute path in a private
+  directory and CREDENTIALS_DIRECTORY to an empty directory (0700).
+  Use service ownership. Read one stdout line and keep the server
+  running. A restart or settings activation cancels unused invitations.
+  Preserve settings and secure the identity in the platform credential
+  store before normal startup. Use an encrypted identity credential on
+  systemd. Never create from a unit or reuse a current
+  or former server. Recover interrupted installations explicitly.
+- **Existing Hive**. After database setup, run
+  `janusd --issue-client NAME [PORT]` on an enrolled Linux client.
+  NAME identifies the issuing server.
 
-Prefer **Request access** on enrolled devices. For local recovery only,
-`janusd --recover-browser [PORT]` supplies a single-use link for two minutes.
-A replacement invalidates its predecessor. Recovery preserves membership.
+## Connect the first browser
+
+Within ten minutes, pipe the invitation line to stdin of
+`janusd --enroll-client --first [PORT]` on the new client. On an
+enrolled client with no browser paired yet, use
+`janusd --web-bootstrap --first [PORT]` without an invitation.
+PORT is the client web port (default 8420). Both return a private
+[installer page](enrollment.md) through a private stdout pipe only.
+Clients through 0.1.67 kept no pairing history. On upgrade, use
+`--first` only for an unpaired client.
+Administrative use of `--web-code` does not count as a browser pairing.
+
+For a new client with HTTPS already trusted, the installer can instead
+pipe the invitation to `janusd --setup-client [PORT]`. A private terminal
+shows a QR code and link. A private pipe returns only the link. Verify
+the address and choose **Connect this browser** within ten minutes of
+issue. The server must remain reachable.

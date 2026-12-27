@@ -36,6 +36,7 @@ impl Certificate {
 			accept: TlsAcceptor::from(Arc::new(config)),
 			until,
 			public,
+			temporary: self.local && root.is_none(),
 			root,
 		})
 	}

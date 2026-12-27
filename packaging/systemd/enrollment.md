@@ -1,40 +1,41 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # HTTPS and first access
 
-New Linux clients bind to loopback on 8420. A private LAN also works.
-Bind a specific private address, or select a private interface under
-**Client settings**. Keep the UI port private. An unqualified wildcard
-listener grants no remote LAN access. A requesting browser needs no DNS
-entry. Tailscale is optional.
+Linux clients default to loopback on 8420. For LAN access bind a
+private address or select a private interface in **Client settings**.
+Keep the port private.
 
-## Certificates
+## First browser
 
-The client discovers a Certbot lineage named for the local FQDN in
-`/etc/letsencrypt/live/`. The name comes from the system hostname or
-a matching local hosts entry. For another ACME manager or an internal CA,
-provision the existing `/etc/janusd.toml` on the client. Example values follow.
+Use the [trusted installer](handoff.md). Its private HTML page grants
+full Hive access once within ten minutes. Replacing it or restarting
+the client daemon cancels unused access. Show it only to the installing
+administrator. If needed, create a temporary copy on the browser host
+with owner-only permissions (0600) and delete it immediately after use.
+Never distribute this page with the public CA.
 
-```toml
-bind = "192.168.20.5:8420"
+Skip import if the site certificate is already trusted.
+With **Janus Hive**, select **Download Janus Certificate**. Verify the
+SHA-256 fingerprint against the trusted installer and import the root
+once per browser trust store for websites. Janus opens automatically
+where supported. Otherwise select **Open Janus** on the private page.
+No further approval is needed. Stop at any certificate warning.
 
-[acme]
-host = "client.example.org"
-fullchain = "/etc/site/tls/fullchain.pem"
-privkey = "/etc/site/tls/privkey.pem"
-```
+## Additional browsers
 
-Use a dedicated host and certificate with the leaf first. Root or the
-service account owns the files. Grant the service read access. Use 0644
-for the chain, 0600 for the key or 0640 with a dedicated service group.
-The client validates the chain against its system roots. Browsers must
-trust the CA too. The site's existing certificate manager controls issuance
-and renewal. Janus reads only the two PEM files. It checks for replacements
-every minute. A broken pair cannot replace a valid one.
+For Janus Hive, run `janusd --web-bootstrap [PORT]` as
+the service user without `--first` for a public CA page with no secret.
+Deliver it over an authenticated channel. After import choose **Request access** and
+approve on a trusted device. For local recovery only, use
+`janusd --recover-browser [PORT]`. Its private link works once within
+two minutes. A new link cancels the last one.
 
-Without a managed source Janus creates a separate 90-day leaf in the
-protected client settings. A trusted installer can export the public leaf
-using `janusd --web-certificate [PORT]` as the service user. Provision trust
-through site policy. Plan for rotation seven days before expiry. Never
-accept a browser warning or distribute the settings file.
+## Managed certificates
 
-See [installer handoff](handoff.md) and the [illustrated guide](../../manual/manual.pdf).
+Janus detects a matching Certbot lineage in `/etc/letsencrypt/live/`.
+For another issuer, set `host`, `fullchain` and `privkey` under `[acme]`
+in `/etc/janusd.toml`. Use a dedicated hostname and absolute PEM paths.
+Put the leaf first. The service or root must own the files. Use 0644
+for the chain and 0600 for the key (0640 with a dedicated service group).
+Trust the CA on client and browser. Janus reloads valid replacements.
+See the [illustrated guide](../../manual/manual.pdf).

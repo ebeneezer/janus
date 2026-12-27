@@ -36,5 +36,6 @@ pub(super) struct Endpoint {
 	pub accept: TlsAcceptor,
 	pub until: i64,
 	pub public: Arc<str>,
+	pub temporary: bool,
 	pub root: Option<Arc<str>>,
 }

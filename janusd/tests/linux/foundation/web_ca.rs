@@ -2,6 +2,7 @@
 //! A new Hive bootstraps two different clients without an existing browser.
 use super::*;
 mod download;
+mod first;
 mod isolation;
 mod renewal;
 mod upgrade;

@@ -1,19 +1,19 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{browser}{LINUX CLIENT}{Pair a browser}
-A browser controls one Linux client. A paired browser has full access to its Hive. A computer running only the browser needs no Janus installation, registered name or public DNS entry.
+\sect{browser}{LINUX CLIENT}{Connect another browser}
+A connected browser controls one Linux client and has full access to its Hive. A computer running only the browser needs no Janus installation or public DNS entry.
+
+\sub{First browser on this client?}
+Use the \link{first}{installer} and its \link{https}{private page}. Once the browser trusts the certificate, Janus can open directly. A loopback address works only on the client itself. If the site already has a trusted certificate, the installer can instead provide a private setup link. Verify the address and choose \ui{Connect this browser} to join and connect.
 
 \sub{Another device already has access}
 \begin{minipage}[c]{.50\linewidth}
-\pic{browser}{\linewidth}{}
+\pic{browser}{\linewidth}{\pin{.2}{.32}{1}}
 \end{minipage}\hfill
 \begin{minipage}[c]{.46\linewidth}
 \raggedright\setlength{\parskip}{5pt}
 \step{1}{Open the client's trusted HTTPS address. Select \ui{Request access}. Keep the tab open.}
 \step{2}{On a connected Hive member, check the reference and \link{approve}{approve the request}. The waiting browser opens automatically.}
 \end{minipage}
-
-\sub{A new Linux client}
-Follow the \link{first}{installer steps} and establish \link{https}{HTTPS trust}. If the browser already trusts the site certificate, the installer can also provide a one-use setup link to join and pair together. Check the address and choose \ui{Connect this browser}. A loopback link works only on the client itself.
 
 \sub{No trusted device is available}
 \begin{minipage}[c]{.50\linewidth}
@@ -24,4 +24,4 @@ Follow the \link{first}{installer steps} and establish \link{https}{HTTPS trust}
 In a private terminal on the enrolled client, run \texttt{janusd -{}-recover-browser} as the Janus service account. Append the port number if it differs from 8420. Open its private recovery link, check the address and choose \ui{Connect this browser} within two minutes. A new link replaces the old one.
 \end{minipage}
 
-\hint{Setup and recovery links grant access once. Keep them private. The page clears the secret from the address bar. Save only the plain HTTPS address as a bookmark.}
+\hint{Recovery links grant access once. Keep them private. The page clears the secret from the address bar. Save only the plain HTTPS address as a bookmark.}

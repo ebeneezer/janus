@@ -9,6 +9,7 @@ use std::{
 mod approval;
 mod cli;
 mod cookie;
+mod first;
 pub(crate) use approval::web_grants;
 mod guard;
 mod origin;
@@ -25,7 +26,8 @@ pub(super) struct Sessions {
 	key: Arc<std::sync::RwLock<hmac::Key>>,
 	setup: setup::Slot,
 	requests: approval::Requests,
-	ticket: Arc<Mutex<Option<(Instant, String)>>>,
+	ticket: Arc<Mutex<Option<(Instant, String, bool)>>>,
+	first: Arc<Mutex<Option<first::Grant>>>,
 }
 
 impl Sessions {
@@ -46,6 +48,7 @@ impl Sessions {
 			setup: Default::default(),
 			requests: Default::default(),
 			ticket: Arc::default(),
+			first: Default::default(),
 		})
 	}
 

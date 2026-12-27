@@ -6,6 +6,14 @@ export async function access(){
  const target=document.createElement('div')
  document.body.append(target)
  const previous=window.fetch
+ let attempts=0
+ const offer={first:true,recovery:false,connect:async()=>{attempts++;return 401}}
+ const first=mount(Pair,{target,props:{offer}})
+ await tick()
+ await new Promise(resolve=>setTimeout(resolve,0))
+ if(attempts!==1||target.querySelector("button")||!target.querySelector("[role=alert]"))
+  throw Error("Expected one automatic first access without approval")
+ await unmount(first)
  const form=mount(Pair,{target})
  try{
   await tick()
@@ -14,7 +22,7 @@ export async function access(){
    if(/Android/i.test(text)||required.some(word=>!text.includes(word)))
     throw Error('Incorrect access guidance '+required.join(', '))
   }
-  check(['setup link','recovery link','Request access'])
+  check(['First browser','private page','recovery link','Request access'])
   let requests=0
   window.fetch=async path=>{
    if(path!=='/api/client/browser/request')throw Error('Unexpected request')

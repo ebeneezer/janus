@@ -21,7 +21,8 @@ async fn check(
 	mut req: Request,
 	next: Next,
 ) -> Response {
-	let page = super::origin::entry::page(req.headers(), req.method(), req.uri().path());
+	let page =
+		super::origin::entry::page(req.headers(), req.method(), req.uri().path()) || super::origin::entry::icon(&req);
 	let Some(scope) = link.scope(
 		req.headers(),
 		req.method(),
@@ -38,7 +39,7 @@ async fn check(
 	};
 	match req.uri().path() {
 		"/" | "/index.html" | "/assets/janus-app-icon-256.png" => {}
-		PATH | super::setup::PATH | super::approval::REQUEST | super::approval::RESULT => {
+		PATH | super::first::PATH | super::setup::PATH | super::approval::REQUEST | super::approval::RESULT => {
 			req.extensions_mut().insert(auth.clone());
 			req.extensions_mut().insert(scope);
 		}
