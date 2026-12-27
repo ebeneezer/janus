@@ -2,7 +2,7 @@
 <script lang="ts">
  import {onMount} from 'svelte'
  import {scan} from './scan'
- let {finish}:{finish:(code?:string,message?:string)=>void}=$props()
+ let {label,finish}:{label:string,finish:(code?:string,message?:string)=>void}=$props()
  let dialog:HTMLDialogElement,video:HTMLVideoElement
  let hint=$state('Fit one QR code and its white border in the square.')
  const controller=new AbortController()
@@ -24,7 +24,7 @@
   return ()=>{controller.abort();clearTimeout(timer);dialog.close()}
  })
 </script>
-<dialog bind:this={dialog} aria-label="Scan QR code and join" oncancel={cancel}>
+<dialog bind:this={dialog} aria-label={label} oncancel={cancel}>
  <video bind:this={video} autoplay muted playsinline aria-label="Live camera"></video>
  <small role="status">{hint}</small>
  <button type="button" onclick={cancel}>Cancel</button>

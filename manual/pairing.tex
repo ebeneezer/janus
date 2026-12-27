@@ -1,21 +1,21 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{pairing}{MEMBERSHIP}{Add another server}
-A QR invitation admits a client. Adding a server requires an administrator to exchange public server cards. Alpha is already in the Hive. Beta has its own name, address, storage, database and TLS identity.
-\begin{map}
-\tile{main}{a}{(2.4,2.2)}{4.8}{Server alpha}{Existing member}
-\tile{dark}{b}{(13.9,2.2)}{4.8}{Server beta}{New server}
-\draw[to] (4.8,2.62)--(11.5,2.62)node[note,midway]{1. Alpha's public card};
-\draw[to] (11.5,1.79)--(4.8,1.79)node[note,midway]{2. Beta's public card};
-\end{map}
-\step{1}{Use authenticated administrative sessions. On both servers, use the Janus service identity with read access to the loaded credentials and write access to its settings directory. Confirm that the server certificate covers the advertised IP. Server replicas still require their configured source IP.}
-\step{2}{On both hosts run the command below. It prints a JSON card containing the server name, address, CA and certificate. The first export can record an outbound certificate.}
-{\small\begin{verbatim}
-/opt/janusd/janusd --server-card
-\end{verbatim}}
-\step{3}{On beta run the next command. Provide alpha's complete JSON card on standard input. Press Enter, then Ctrl+D on an empty line. Wait for success. Repeat on alpha with beta's card.}
-{\small\begin{verbatim}
-/opt/janusd/janusd --accept-server
-\end{verbatim}}
-\sub{Check from an enrolled client}
-After the peers exchange membership information, verify that beta appears in \ui{Servers} and opens without losing your current selection. Clients must reach beta directly. Check routes and certificate addresses if discovery stalls.
-\hint{Verify card ownership before accepting it. Exchange only public cards. Never transfer a server's private key or its credential bundle to the other host.}
+\sect{pairing}{MEMBERSHIP}{Add a server by QR}
+Alpha already serves your Hive. Beta is the new server. Update both servers and the client. Keep your client connected to alpha.
+\critical{Verify beta first}{Use the first QR on beta's verified HTTPS page. Anyone who can reach the page can claim beta while it has no peers. Protect it until pairing finishes. Scanning starts pairing immediately and grants full Hive access, including existing repositories.}
+\sub{Open the client gear in the toolbar}
+\begin{minipage}[t]{.46\linewidth}\centering
+\textbf{Android}\par\smallskip
+\pic{add-mobile}{.78\linewidth}{\pin{.88}{.76}{1}\pin{.88}{.66}{2}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.51\linewidth}\centering
+\textbf{Linux}\par\smallskip
+\pic{add-server}{\linewidth}{\pin{.90}{.46}{1}\pin{.90}{.31}{2}\pin{.90}{.17}{3}}
+\end{minipage}
+\par\vspace{3mm}\small
+Under \ui{Add server by QR}, choose one method. On Linux, expand the section first.
+\step{1}{Choose \ui{Scan QR code} and show beta's code to the camera.}
+\step{2}{For a screenshot, use \ui{Choose QR photo} on Android or \ui{Choose QR image} on Linux. Include the white margin. Delete the screenshot afterwards.}
+\step{3}{In a Linux client's browser you can also paste an image with Ctrl+V or Command+V.}
+\sub{Check the result}
+The servers verify each other's identities and exchange public certificates. Private keys stay on their hosts. After \ui{Server added to the Hive}, close settings. Beta appears in \ui{Servers} on enrolled clients. Your current selection stays in place. Check the list before retrying after an interruption.
+\hint{A client invitation cannot merge two Hives. Beta must have no clients or replicas. Use unique names and direct routes between the configured server IPs and ports. Clients also need a direct route to beta (\pg{network}).}

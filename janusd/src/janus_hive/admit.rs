@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#[cfg(any(target_os = "android", test))]
+mod expand;
 use super::{Code, Hub, Json, Router, State};
 use axum::routing::post;
 use tokio::time::{Duration, timeout};
 pub(super) fn attach(app: Router<Hub>) -> Router<Hub> {
+	#[cfg(any(target_os = "android", test))]
+	let app = app.route(
+		"/api/client/servers",
+		post(add_server).layer(axum::extract::DefaultBodyLimit::max(16384)),
+	);
 	let app = app.route("/api/client/browser/decide", post(super::browser::decide));
 	app.route("/api/client/join", post(join))
 		.route("/api/client/invite", post(invite))
@@ -28,3 +35,10 @@ async fn join(State(h): State<Hub>, Json(key): Json<String>) -> Result<Code, Cod
 		.map_err(|_| Code::BAD_REQUEST)?;
 	Ok(Code::NO_CONTENT)
 }
+#[cfg(any(target_os = "android", test))]
+async fn add_server(State(h): State<Hub>, Json(key): Json<String>) -> Result<Code, Code> {
+	expand::server(h, key).await
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod mobile;

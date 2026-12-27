@@ -5,6 +5,7 @@
 	import InterfacePicker from './InterfacePicker.svelte'
 	import BrowserRequest from './BrowserRequest.svelte'
 	import AndroidUpdate from './AndroidUpdate.svelte'
+	import AddServer from './AddServer.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
 	import {layout,persist,reset} from './layout.svelte'
@@ -20,6 +21,7 @@
 	</h2>
 	<div class="pad stack">
 		{#each ui.browsers as entry (entry.id)}<BrowserRequest {entry}/>{/each}
+		{#if ui.client?.android}<AddServer/>{/if}
 		<h3>Appearance</h3>
 		<div class="line">
 			{#each ['auto','light','dark'] as mode}
