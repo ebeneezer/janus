@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.70 · First client by QR
+
+- **CRITICAL** Restrict access to the server port before installing, upgrading or removing the last peer. With no configured clients or replicas, anyone who reaches the HTTPS root can join first and gain full access to existing repositories. The administrator must supervise enrollment. Use a trusted LAN, ZeroTier or a VPN mesh and block other routes.
+- Scan the server QR directly in Janus for Android. The installer and QR page share one invitation. The first admission closes anonymous access. Offline peers still count. Removing the last peer reopens enrollment without deleting repositories.
+- Android build 15 adds **Choose QR photo** alongside the live scanner. Select a screenshot or photo to join automatically. No new permissions. See the [manual](manual/manual.pdf), pages 4, 11 and 14.
+
 ### 0.1.69 · Android device name
 
 - On Xiaomi, Redmi and POCO phones, Janus tries the locally readable phone name before the Android name and model. This affects the toolbar only. No additional permission is required.

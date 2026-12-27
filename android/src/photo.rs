@@ -4,12 +4,13 @@ use android_activity::AndroidApp;
 use axum::{Json, Router, body::Bytes, http::StatusCode, routing::put};
 
 mod decode;
+pub(crate) mod import;
 mod permission;
 mod ticket;
 pub(crate) use permission::{install, register};
 
 pub(super) fn attach(web: Router, app: AndroidApp) -> Router {
-	web.route(
+	import::attach(web, app.clone()).route(
 		"/api/android/invitation",
 		put(move || async move { Json(permission::request(app).await) }).post(scan),
 	)

@@ -45,3 +45,6 @@ fn rejects_invalid_or_ambiguous_frames() {
 	assert!(decode(2401, 100, vec![0; 240100]).is_none());
 	assert!(decode(usize::MAX, 2, vec![]).is_none());
 }
+
+#[path = "screenshot.rs"]
+mod screenshot;

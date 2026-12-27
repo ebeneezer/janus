@@ -7,5 +7,9 @@ fn callbacks() -> Result<()> {
 	let dir = tempfile::tempdir()?;
 	compile(dir.path())?;
 	assert!(dir.path().join("classes.dex").is_file());
+	let dex = fs::read(dir.path().join("classes.dex"))?;
+	for callback in ["onActivityResult", "onRequestPermissionsResult", "onPermissionRequest"] {
+		assert!(dex.windows(callback.len()).any(|name| name == callback.as_bytes()));
+	}
 	Ok(())
 }

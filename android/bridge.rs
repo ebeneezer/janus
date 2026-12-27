@@ -10,7 +10,10 @@ pub(super) fn compile(dir: &Path) -> Result<()> {
 		dir,
 		"JanusActivity",
 		"android/app/NativeActivity",
-		&[("onRequestPermissionsResult", "(I[Ljava/lang/String;[I)V")],
+		&[
+			("onRequestPermissionsResult", "(I[Ljava/lang/String;[I)V"),
+			("onActivityResult", "(IILandroid/content/Intent;)V"),
+		],
 		&[],
 	)?;
 	class::write(

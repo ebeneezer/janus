@@ -3,6 +3,11 @@
 
 Install the signed APK. Choose **Scan QR code and join** and allow camera access.
 Point the camera at one trusted invitation. Janus joins automatically.
+Alternatively, use **Choose QR photo** to select one photo or screenshot
+(up to 20 MiB). Janus uses Android’s image picker or document picker and
+reads only the selected content URI. No library permission is required.
+The same decoder and invitation checks apply. Admission starts automatically.
+Keep screenshots private and delete them after use.
 The device needs network access to the issuing server.
 The server identifies the enrolled device by its certificate. Membership
 grants the same Hive rights as any other client.

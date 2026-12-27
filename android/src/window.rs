@@ -18,6 +18,7 @@ fn android_on_create(state: &OnCreateState) {
 		// SAFETY: the borrowed Activity never escapes onCreate.
 		let owner = unsafe { env.as_cast_raw::<JObject>(&raw)? };
 		crate::photo::register(env, &owner)?;
+		crate::photo::import::register(env, &owner)?;
 		let w = env
 			.call_method(&owner, jni_str!("getWindow"), jni_sig!("()Landroid/view/Window;"), &[])?
 			.l()?;
