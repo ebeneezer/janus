@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.75 · Separate Android installation and HTTPS names
+
+- Android build 21 uses `io.github.ebeneezer.janus`. If you have build 19 or earlier, keep the old app and its Hive entry. Install the signed APK separately, open it from the installer and join with a fresh invitation. The two apps have separate data and update channels. The original app does not receive this release.
+- Linux clients can detect existing site certificates, including wildcards. The requested name must be covered by the certificate and resolve on the client to the receiving address. The browser still needs to trust the issuer. Automatic mode requires consent before publishing a new Tailscale name.
+- See the [manual](manual/manual.pdf), pages 14 and 28, for Android enrollment and updates.
+
 ### 0.1.74 · Confirm QR server admission
 
 - Linux and Android (build 19) close the QR dialog when the Hive confirms admission. A persistent notice names the server, distinguishes discovery from completion and keeps the new server visible even with an active search. Your selected server stays selected.

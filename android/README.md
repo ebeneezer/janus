@@ -14,7 +14,7 @@ grants the same Hive rights as any other client.
 
 ## Package transition
 
-Build 20 uses `io.github.ebeneezer.janus`. The manifest supplies the ID for
+Builds from 20 onward use `io.github.ebeneezer.janus`. The manifest supplies the ID for
 DEX classes, native lookups, installer checks and the signed update target.
 Use the new OTA asset name only. Never publish a copy under the previous
 name. Builds through 19 have their own storage and update channel.
