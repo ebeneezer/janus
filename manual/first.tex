@@ -20,4 +20,4 @@ janusd --create-hive alpha 192.0.2.10:8421
 \step{2}{Read the private HTML page from the private output pipe and follow the \link{https}{certificate steps}. If already enrolled and no browser has been paired, obtain a fresh page with \texttt{janusd -{}-web-bootstrap -{}-first}.}
 \step{3}{Check for alpha in \ui{Servers}. For a new Hive, open its gear. Configure the \link{database}{database backend} in \ui{Host settings} before inviting other clients.}
 
-\hint{Both the invitation and the private page grant full Hive access. Never save the invitation. Keep both out of logs and command arguments. Preserve the server identity and settings after admission.}
+\critical{Protect the first invitation}{Both the invitation and the private page grant full Hive access. Keep them out of logs and command arguments. Never save the invitation. Delete the private page after use. Verify the first device before admitting others. Preserve the server identity and settings.}

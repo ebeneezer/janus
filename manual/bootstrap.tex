@@ -17,6 +17,7 @@ Bootstrap means establishing enough trust for two devices to communicate. Choose
 \tile{box}{l}{(14.5,.3)}{3.9}{Pair servers}{\pg{pairing}}
 \foreach \x/\y in {a/b,b/c,d/e,e/f,g/h,h/i,j/k,k/l}{\draw[to] (\x)--(\y);}
 \end{map}
+\input{bootstrap-risk}
 \sub{Before adding another device}
 \step{1}{Confirm the issuing server is online in \ui{Servers}. On a new installation, finish the database setup first.}
 \step{2}{Check the route from the new client to the issuing server, for example \texttt{192.0.2.10:8421}. Opening the web UI on 8420 tests a different connection.}
