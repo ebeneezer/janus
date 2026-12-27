@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.79 · Backup size for folders with special files
+
+- Selecting a directory now counts regular file bytes without opening file contents, devices, sockets or pipes. The size preview flags unsupported entries that would block a backup. Archive rules and source permissions are unchanged.
+- Android ARM64 build 25 retains its application ID and signing identity.
+
 ### 0.1.78 · Join a Hive from a QR image
 
 - On a new Linux client, select or paste an invitation QR image. Janus reads it immediately and pairs the browser after a successful join. No console command or waiting for local approval.

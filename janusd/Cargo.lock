@@ -1170,7 +1170,7 @@ dependencies = [
 
 [[package]]
 name = "janusd"
-version = "0.1.78"
+version = "0.1.79"
 dependencies = [
  "async-trait",
  "aws-lc-rs",
