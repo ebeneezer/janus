@@ -1,14 +1,16 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{acme}{CLIENT SETTINGS}{Configure a DNS certificate}
-In \link{webtrust}{Certificate source}, choose the service that manages this client's web certificate. Enter a fully qualified lowercase \ui{Hostname} such as \texttt{client.example.org}. Point that name at a reachable client interface.
+In \link{webtrust}{Certificate source}, enter a lowercase \ui{Hostname} such as \texttt{client.example.test}. Use your own domain. The browser and Janus must trust the chain.
+
+\sub{Use a site certificate before joining}
+\stage{DNS check}{Janus resolves each covered name or alias on the client. One result must match the local address that accepted the connection. For HTTP 421, check the certificate, DNS and the selected interface.}
+\stage{Wildcard}{A certificate for \texttt{*.example.test} covers \texttt{client.example.test} but excludes \texttt{lab.client.example.test}. Enter the full web name. Keep the key on authorized systems only.}
+\stage{Existing certificate}{If automatic detection fails, supply absolute PEM paths for the full chain and matching key. Root or the service account must own both files. Limit key access to the owner and an optional trusted read-only group. Janus reloads valid replacements.}
 
 \sub{Janus manages renewal}
-\step{1}{Select \ui{Let's Encrypt} for the public service. For \ui{Custom ACME}, enter the CA's HTTPS directory URL without credentials, query or fragment. The Linux client must trust that service. Both client and browser must trust the issued chain.}
-\step{2}{Choose how the CA verifies control of the name. Keep the chosen method available for renewals.}
-\stage{HTTP-01}{By default Janus temporarily serves the challenge on TCP port 80. The service must be able to bind that port and the CA must reach it. This port serves no Janus controls.}
-\stage{DNS-01}{For a Cloudflare zone, select \ui{Use Cloudflare DNS-01}. Enter the 32-digit hexadecimal zone ID and an API token limited to DNS edits in that zone. Leave the token blank to keep a saved token for the same zone. Janus creates a temporary TXT record and requests its removal after verification. No inbound port 80 is needed.}
-\step{3}{Review and accept the CA's terms. Select \ui{Apply}, then \ui{Refresh status}. If issuance fails, check the selected challenge, DNS and trust chain.}
-
-\sub{A site administrator manages renewal}
-Choose \ui{Existing certificate}. Enter absolute paths on the Linux client to the full PEM chain and matching private key. Use regular files owned by root or the service account. Restrict key access to its owner and, if needed, a trusted read-only group. Janus checks for replacements automatically.
-\hint{Protect the client's settings and any backup copies. They may contain DNS tokens, account credentials and private keys. Keep these out of logs and support requests.}
+\step{1}{Choose \ui{Let's Encrypt} or \ui{Custom ACME}. For a custom CA, supply its trusted HTTPS directory URL without credentials, query or fragment. Public certificates disclose the requested name.}
+\step{2}{Keep the chosen verification method available for renewals.}
+\stage{HTTP-01}{Janus must be able to bind TCP port 80. The CA must reach the temporary challenge listener. It exposes no Janus controls.}
+\stage{DNS-01}{Select \ui{Use Cloudflare DNS-01}. Enter the 32-digit hexadecimal zone ID and a token limited to DNS edits in that zone. A blank token keeps a saved token for the same zone. Janus requests removal of the temporary TXT record after verification.}
+\step{3}{Review and accept the CA's terms. Select \ui{Apply}, then \ui{Refresh status}.}
+\hint{Protect settings and backups. Keep keys, tokens and account credentials out of support requests.}
