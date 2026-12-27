@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 
-/// Send a square camera frame through the authenticated browser API or its anonymous equivalent.
 pub(super) fn post(n: &Node, path: &str, pixels: &[u8], width: usize, authenticated: bool, jar: Option<&Path>) -> u16 {
+	with_id(n, path, pixels, width, authenticated, jar, None)
+}
+pub(super) fn with_id(
+	n: &Node,
+	path: &str,
+	pixels: &[u8],
+	width: usize,
+	authenticated: bool,
+	jar: Option<&Path>,
+	id: Option<&str>,
+) -> u16 {
 	let mut curl = if authenticated {
 		n.curl()
 	} else {
@@ -13,6 +23,9 @@ pub(super) fn post(n: &Node, path: &str, pixels: &[u8], width: usize, authentica
 	let url = format!("https://{}/api/client/{path}/qr?width={width}&height={width}", n.addr);
 	if let Some(file) = jar {
 		curl.arg("--cookie-jar").arg(file);
+	}
+	if let Some(id) = id {
+		curl.args(["-H", &format!("Janus-Import: {id}")]);
 	}
 	let mut child = curl
 		.args([

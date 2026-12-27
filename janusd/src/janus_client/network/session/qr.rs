@@ -21,8 +21,12 @@ const FAILED: Code = Code::SERVICE_UNAVAILABLE;
 const INVALID: Code = Code::UNPROCESSABLE_ENTITY;
 
 pub(super) fn attach(app: Router<Hub>) -> Router<Hub> {
-	app.route("/api/client/join/qr", post(join))
-		.route("/api/client/servers/qr", post(server::add))
+	app.route("/api/client/join/qr", post(join)).route(
+		"/api/client/servers/qr",
+		post(server::add)
+			.get(server::status)
+			.layer(Extension(server::Receipts::default())),
+	)
 }
 async fn join(
 	State(h): State<Hub>,

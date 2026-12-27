@@ -2,26 +2,23 @@
 <script lang="ts">
  import {QrCode,ChevronDown,ChevronUp} from '@lucide/svelte'
  import QrInput from './QrInput.svelte'
- let open=$state(false),success=$state(false)
- let button:HTMLButtonElement
- function added(){
-  open=false
-  success=true
-  button.focus()
- }
+ import {notice,listed,added} from './added.svelte'
+ let open=$state(false)
 </script>
 <div class="stack">
- <button bind:this={button} aria-expanded={open} onclick={()=>{success=false;open=!open}}>
+ {#if notice.name}
+  <p role="status">QR code accepted. <strong>{notice.name}</strong>
+   {listed()?'is in Servers.':'will appear in Servers. No need to scan again.'}</p>
+ {/if}
+ <button aria-expanded={open} disabled={!!notice.name&&!listed()} onclick={()=>{notice.name='';open=!open}}>
   <QrCode size={17}/> Add server by QR <span class="spacer"></span>
   {#if open}<ChevronUp size={16}/>{:else}<ChevronDown size={16}/>{/if}
  </button>
  {#if open}
   <div class="join stack">
    <p>Use only the first QR code from a trusted new server. Scanning or importing it grants the server full access to this Hive.</p>
-   <QrInput {added}/>
+   <QrInput added={name=>{open=false;added(name)}}/>
   </div>
- {:else if success}
-  <p role="status">Server added to the Hive.</p>
  {/if}
 </div>
 <style>

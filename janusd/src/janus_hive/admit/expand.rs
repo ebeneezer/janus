@@ -3,7 +3,7 @@
 use super::{Code, Duration, Hub, timeout};
 use crate::janus_hive::invite::Ticket;
 const FAILED: Code = Code::SERVICE_UNAVAILABLE;
-pub(crate) async fn server(h: Hub, key: String) -> Result<Code, Code> {
+pub(crate) async fn server(h: Hub, key: String) -> Result<String, Code> {
 	if key.len() > 16384 {
 		return Err(Code::BAD_REQUEST);
 	}
@@ -26,7 +26,7 @@ pub(crate) async fn server(h: Hub, key: String) -> Result<Code, Code> {
 		.map_err(|_| FAILED)?
 		.map_err(|_| FAILED)?;
 	match reply.status() {
-		Code::NO_CONTENT => Ok(Code::NO_CONTENT),
+		Code::NO_CONTENT => Ok(ticket.server),
 		Code::CONFLICT | Code::TOO_MANY_REQUESTS => Err(reply.status()),
 		_ => Err(FAILED),
 	}

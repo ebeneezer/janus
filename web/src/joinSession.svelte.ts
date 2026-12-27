@@ -17,11 +17,11 @@ export class JoinSession {
   this.busy=this.scanning=false
  }
 
- async start(source:Source,added?:()=>void){
+ async start(source:Source,added?:(name:string)=>void){
   if(this.busy||document.hidden)return
   const controller=this.current=new AbortController()
   const {signal}=controller
-  const request={signal,add:!!added}
+  const request={signal,add:!!added,name:''}
   this.busy=true
   this.error=''
   this.scanning=source instanceof HTMLVideoElement
@@ -33,7 +33,7 @@ export class JoinSession {
     await photo(blob,request)
    }
    if(signal.aborted)return
-   if(added){this.cancel();added()}
+   if(added){this.cancel();added(request.name)}
    else location.reload()
   }catch(error){
    if(signal.aborted)return

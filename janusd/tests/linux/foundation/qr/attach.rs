@@ -3,6 +3,7 @@ use super::*;
 mod existing;
 mod interrupted;
 mod persistence;
+mod receipt;
 mod rejection;
 use existing::{ALICE, BOB, established};
 const PEERS: &str = "client/peers";

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {send} from './joinReceipt'
 export class JoinError extends Error {}
-export type QrRequest={signal:AbortSignal,add:boolean}
+export type QrRequest={signal:AbortSignal,add:boolean,name?:string}
 
 const joinErrors:Record<number,string>={
  422:'Use one complete Janus invitation QR code with its white border.',
@@ -20,18 +21,21 @@ export function noCode({add}:QrRequest){
  return new JoinError((add?addErrors:joinErrors)[422])
 }
 
-export async function upload(canvas:HTMLCanvasElement,body:Uint8Array<ArrayBuffer>,{signal,add}:QrRequest){
+export async function upload(canvas:HTMLCanvasElement,body:Uint8Array<ArrayBuffer>,request:QrRequest){
+ const {signal,add}=request
  signal.throwIfAborted()
  const {width,height}=canvas
  const path='/api/client/'+(add?'servers':'join')+'/qr?width='+width+'&height='+height
- const {status}=await fetch(path,{
-  method:'POST',body,mode:'same-origin',credentials:'same-origin',
-  cache:'no-store',redirect:'error',headers:{'Content-Type':'application/octet-stream'},
-  signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])
- }).catch(()=>{throw new JoinError(add?'Connection lost. Check the server list.':
-  'Connection lost. Reload Janus to check membership.')})
+ const reply=await send(path,body,signal,add)
+ if(!reply)throw new JoinError(add?'No confirmation received. Check the server list before trying again.':
+  'Connection lost. Reload Janus to check membership.')
  signal.throwIfAborted()
- if(status===204||!add&&[401,403,409].includes(status))return true
+ const {status}=reply
+ if(add&&status===200){
+  const name=await reply.json().catch(()=>null)
+  if(typeof name==='string'&&name){request.name=name;return true}
+ }
+ if(!add&&[204,401,403,409].includes(status))return true
  if(status===422)return false
  throw new JoinError(add?addErrors[status]??'Could not add the server.':
   joinErrors[status]??'Could not read the invitation. Try another image.')

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {mount,tick,unmount} from 'svelte'
 import AddServer from '../src/AddServer.svelte'
+import {lost} from './lostReceipt'
 import {assert,wait,image,paste} from './joinQr.fixture'
 
 function closed(){
@@ -30,18 +31,20 @@ async function test(){
  await tick()
  const cases=[
   [401,'expired'],[403,'expired'],[409,'enrolled'],[422,'border'],
-  [429,'progress'],[503,'verify'],[200,'Could not add'],[204,'Server added']
+  [429,'progress'],[503,'verify'],[200,'Could not add']
  ] as const
  for(const [code,message] of cases){
   status=code
   paste(png)
   paste(png)
   await tick()
-  const role=code===204?'status':'alert'
+  const role='alert'
   await wait(target,()=>!!target.querySelector('[role='+role+']')?.textContent?.includes(message))
  }
+ assert(valid&&frames===cases.length,'Unexpected upload')
+ await lost(target,png)
  closed()
- assert(valid&&frames===cases.length&&toggle.ariaExpanded==='false','Unexpected upload or state')
+ assert(toggle.ariaExpanded==='false','Not closed')
  await unmount(view)
 }
 

@@ -5,7 +5,7 @@
  import {JoinSession,type Source} from './joinSession.svelte'
  import {formats} from './joinImage'
  import './join.css'
- let {added}:{added?:()=>void}=$props()
+ let {added}:{added?:(name:string)=>void}=$props()
  const join=new JoinSession()
  let video:HTMLVideoElement,file=$state<HTMLInputElement>()
  onDestroy(join.cancel)
