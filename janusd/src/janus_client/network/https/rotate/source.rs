@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
 mod tail;
-pub(super) async fn select(addr: SocketAddr, r: &mut Running) -> Check<()> {
+pub(super) async fn select(addr: SocketAddr, bind: Option<&str>, r: &mut Running) -> Check<()> {
 	let old = file::load().map_err(|_| SAVE)?;
 	r.restore(&old);
 	let mut s = Settings::from(&old);
@@ -21,7 +21,7 @@ pub(super) async fn select(addr: SocketAddr, r: &mut Running) -> Check<()> {
 			return enroll::run(old, s, r).await;
 		}
 		Mode::Automatic => {
-			if let Some(files) = acme::detect(addr) {
+			if let Some(files) = acme::detect(addr, bind) {
 				return external(files, r);
 			}
 		}

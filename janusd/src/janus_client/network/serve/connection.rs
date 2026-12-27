@@ -14,16 +14,17 @@ pub(super) async fn run(socket: TcpStream, link: Link, tls: https::Endpoint, app
 		return;
 	};
 	let (_, conn) = stream.get_ref();
-	if let Some(sni) = conn.server_name()
-		&& !sni.eq_ignore_ascii_case(&tls.name)
-		&& !(sni == "localhost" && link.local.ip().is_loopback())
-	{
-		return;
-	}
-	let app = if let Some(sni) = conn.server_name() {
-		app.layer(axum::Extension(std::sync::Arc::<str>::from(sni.to_ascii_lowercase())))
-	} else {
-		app
+	let app = match conn.server_name() {
+		None => app,
+		Some(sni) if link.allowed() && tls.accepts(sni, link.local).await => {
+			app.layer(axum::Extension(std::sync::Arc::<str>::from(sni.to_ascii_lowercase())))
+		}
+		Some(_) => Router::new().fallback(|| async {
+			(
+				axum::http::StatusCode::MISDIRECTED_REQUEST,
+				"Check the Janus HTTPS name and its DNS address.",
+			)
+		}),
 	};
 	let service = TowerToHyperService::new(app.layer(axum::Extension(link)));
 	let mut builder = hyper::server::conn::http1::Builder::new();

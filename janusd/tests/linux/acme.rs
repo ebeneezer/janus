@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod aliases;
+mod namespace;
 mod pki;
 mod settings;
-const HOSTNAME: &str = "client.example.org";
+const HOSTNAME: &str = "primary.example.test";
 
 fn hit(n: &Node, key: &str) -> bool {
 	let port = n.addr.split_once(':').unwrap().1;
@@ -32,6 +34,9 @@ fn hit(n: &Node, key: &str) -> bool {
 #[test]
 #[ignore = "two live certificate refresh intervals, curl"]
 fn automatic_renewal() {
+	if namespace::isolated("acme::automatic_renewal") {
+		return;
+	}
 	let l = Lab::new();
 	let (mut n, key) = pki::start(&l);
 	let first = l.p("one.pub");

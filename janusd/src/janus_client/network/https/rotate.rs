@@ -12,7 +12,12 @@ mod hive;
 mod source;
 use active::Running;
 
-pub(in super::super) fn serve(addr: SocketAddr, app: Router, hub: crate::janus_hive::Hub) -> (Router, Live) {
+pub(in super::super) fn serve(
+	addr: SocketAddr,
+	bind: Option<String>,
+	app: Router,
+	hub: crate::janus_hive::Hub,
+) -> (Router, Live) {
 	let (tx, rx) = watch::channel(None);
 	let (report, info) = watch::channel(Report::default());
 	let wake = Arc::new(Notify::new());
@@ -28,7 +33,7 @@ pub(in super::super) fn serve(addr: SocketAddr, app: Router, hub: crate::janus_h
 		let mut delay = 60;
 		loop {
 			let count = hub.names().len();
-			let result = source::select(addr, &mut running).await;
+			let result = source::select(addr, bind.as_deref(), &mut running).await;
 			if let Err(msg) = result {
 				tracing::warn!(reason = msg, "Web certificate unavailable");
 				running.report.send_modify(|info| info.status = msg);

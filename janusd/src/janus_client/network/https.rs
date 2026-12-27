@@ -10,9 +10,11 @@ use tokio_rustls::{
 pub(crate) mod acme;
 mod certificate;
 mod control;
+mod dns;
 mod identity;
 mod issue;
 pub(crate) mod policy;
+mod subject;
 mod tailscale;
 use policy::{Mode, Settings};
 mod rotate;
@@ -32,6 +34,7 @@ pub(crate) struct Certificate {
 }
 #[derive(Clone)]
 pub(super) struct Endpoint {
+	leaf: Arc<tokio_rustls::rustls::pki_types::CertificateDer<'static>>,
 	pub name: Arc<str>,
 	pub accept: TlsAcceptor,
 	pub until: i64,

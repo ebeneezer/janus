@@ -17,7 +17,7 @@ pub(super) fn start(l: &Lab) -> (Node, String) {
 	let issuer = Issuer::new(root, key);
 	let make = |cert: &str, pubkey: &str| {
 		let key = KeyPair::generate().unwrap();
-		let params = CertificateParams::new(vec![HOSTNAME.to_string()]).unwrap();
+		let params = CertificateParams::new(vec!["*.example.test".into()]).unwrap();
 		l.write(cert, params.signed_by(&key, &issuer).unwrap().pem());
 		l.write(pubkey, key.public_key_pem());
 		key.serialize_pem()

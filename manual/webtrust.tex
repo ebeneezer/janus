@@ -8,11 +8,11 @@ Open the top gear on Linux. Scroll to \ui{HTTPS \& Certificates} in \ui{Client s
 \begin{minipage}[c]{.48\linewidth}
 \raggedright\setlength{\parskip}{6pt}
 \step{1}{Read \ui{Active provider}, \ui{HTTPS URL}, expiry and the next renewal. With \ui{Janus Hive} active, \ui{Download Janus Certificate} saves the public CA for \link{https}{another browser}. The command \texttt{janusd -{}-web-ca} exports it in PEM format.}
-\step{2}{Choose a source and select \ui{Apply}. Use \ui{Refresh status} to check the result. The previous certificate can remain active while Janus checks the new one.}
+\step{2}{Choose a source and select \ui{Apply}. Use \ui{Refresh status} to check the result. Janus checks the replacement before switching.}
 \end{minipage}
 
-\stage{Automatic}{Janus retains configured certificate files or ACME settings and detects a matching Certbot installation under \texttt{/etc/letsencrypt/live/}. Otherwise the enrolled client uses Janus Hive. Select \ui{Janus Hive} to return directly to the private issuer. Before enrollment a temporary local certificate cannot establish browser trust.}
-\stage{Tailscale}{Select the Tailscale interface in \ui{Web UI interfaces}. Enable MagicDNS and HTTPS in your tailnet. The local Tailscale daemon must be online and permit Janus to obtain the node's certificate. Use the reported DNS name.}
+\stage{Automatic}{Janus keeps configured files or ACME settings. It checks \texttt{/etc/letsencrypt/live/} for the local web name, preferring its exact directory. Otherwise it accepts one matching certificate under the host or parent domain, including numbered copies. An enrolled client can use the Hive CA. A temporary certificate alone cannot establish browser trust.}
+\stage{Tailscale}{For a new Tailscale name, explicitly select this provider and the Tailscale interface. Enable MagicDNS and HTTPS. Allow the local daemon to issue the certificate. Public logs reveal the node name. Automatic can renew an existing name.}
 \stage{Let's Encrypt or Custom ACME}{Janus orders and renews a certificate for one DNS name. For external renewal, select \ui{Existing certificate}. See the \link{acme}{provider settings}.}
 
-\hint{Check the new address before changing providers. A different hostname or port can require \link{browser}{pairing} again. An expired certificate can block browser access. Backup traffic uses a separate connection.}
+\hint{A new hostname or port can require \link{browser}{pairing} again. An expired certificate can block browser access. Backup traffic uses a separate connection.}

@@ -20,6 +20,7 @@ impl Certificate {
 		let until = validate::chain(&chain, self.local)?;
 		let leaf = chain.first().ok_or("missing HTTPS identity")?;
 		let public = STANDARD.encode(leaf.as_ref()).into();
+		let der = Arc::new(leaf.clone());
 		let root = chain
 			.get(1)
 			.filter(|_| self.local)
@@ -32,6 +33,7 @@ impl Certificate {
 			.with_no_client_auth()
 			.with_single_cert(chain, key)?;
 		Ok(Endpoint {
+			leaf: der,
 			name: self.name.as_str().into(),
 			accept: TlsAcceptor::from(Arc::new(config)),
 			until,

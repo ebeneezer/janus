@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Only use the exact local FQDN. Never guess among unrelated certificate lineages.
+//! Derive the HTTPS name from the local configuration, never the incoming SNI.
 use super::*;
+mod candidates;
+use candidates::lineage;
 #[cfg(test)]
 mod tests;
 
-pub(in super::super) fn detect(addr: SocketAddr) -> Option<Source> {
+pub(in super::super) fn detect(addr: SocketAddr, bind: Option<&str>) -> Option<Source> {
 	let system = fs::read_to_string("/proc/sys/kernel/hostname").ok()?;
 	let hosts = fs::read_to_string("/etc/hosts").unwrap_or_default();
-	let name = machine(&system, &hosts, addr)?;
+	let name = bind
+		.and_then(|s| s.rsplit_once(':'))
+		.map(|(host, _)| host.trim_end_matches('.').to_ascii_lowercase())
+		.filter(|host| crate::janus_catalog::transport::contact::valid(host))
+		.or_else(|| machine(&system, &hosts, addr))?;
 	lineage(Path::new("/etc/letsencrypt/live"), name)
 }
 
@@ -41,16 +47,4 @@ fn machine(system: &str, hosts: &str, addr: SocketAddr) -> Option<String> {
 		}
 	}
 	found
-}
-
-fn lineage(live: &Path, host: String) -> Option<Source> {
-	let path = live.join(&host);
-	if !path.is_dir() {
-		return None;
-	}
-	Some(Source {
-		host,
-		fullchain: path.join("fullchain.pem"),
-		privkey: path.join("privkey.pem"),
-	})
 }

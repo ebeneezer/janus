@@ -18,6 +18,8 @@ databases. Each test drops only databases it created. Check for leftovers
 after interruption and remove temporary grants, logins and credentials.
 
 Install psql, OpenSSL, curl and Borg 1.4. Build the web assets in `web/`.
+The HTTPS name and renewal tests use `unshare`, `mount` and `ip` with
+unprivileged user, network, mount and PID namespaces for isolated DNS.
 Run as a regular user in `janusd/` with isolated directories and loopback ports.
 
 ```console

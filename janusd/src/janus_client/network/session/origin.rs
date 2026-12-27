@@ -12,10 +12,14 @@ pub(in super::super) struct Link {
 pub(super) mod entry;
 
 impl Link {
+	pub(in super::super) fn allowed(self) -> bool {
+		let ip = self.local.ip().to_canonical();
+		ip == self.peer || ip.is_loopback() && self.peer.is_loopback() || self.reach.allows(ip, self.peer)
+	}
 	pub(super) fn scope(self, h: &HeaderMap, m: &Method, page: bool, name: Option<&str>) -> Option<String> {
 		let ip = self.local.ip().to_canonical();
 		let local = ip == self.peer || (ip.is_loopback() && self.peer.is_loopback());
-		if !(local || self.reach.allows(ip, self.peer)) {
+		if !self.allowed() {
 			return None;
 		}
 		let host = h.get("host")?.to_str().ok()?;

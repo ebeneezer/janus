@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
+mod consent;
 
 pub(super) async fn select(addr: SocketAddr, old: &file::Client, r: &mut Running, mode: Mode) -> Check<bool> {
 	if old
@@ -18,6 +19,9 @@ pub(super) async fn select(addr: SocketAddr, old: &file::Client, r: &mut Running
 	let Some(host) = tailscale::detect(addr).await else {
 		return Ok(false);
 	};
+	if !consent::allowed(mode, old, &host) {
+		return Ok(false);
+	}
 	if let Some(m) = &old.tls_state
 		&& m.provider == "Tailscale"
 		&& m.check > now()
