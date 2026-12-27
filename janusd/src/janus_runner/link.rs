@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The link text is opaque. Stage a leaf, never resolve it as a path.
+//! Stage a link or pipe without traversing it or opening it for I/O.
 use super::Result;
 use rustix::fs::{AtFlags, CWD, Timespec, Timestamps, UTIME_OMIT, utimensat};
 use std::{
@@ -11,10 +11,15 @@ use std::{
 
 pub(super) fn stage<R: Read>(entry: &mut tar::Entry<R>, tmp: &Path) -> Result<()> {
 	if entry.size() != 0 {
-		return Err("Invalid link entry".into());
+		return Err("Invalid link or pipe length".into());
 	}
-	let target = entry.link_name_bytes().ok_or("Missing link text")?;
-	symlink(OsStr::from_bytes(&target), tmp)?;
+	if entry.header().entry_type().is_fifo() {
+		use rustix::fs::{Mode, mkfifoat};
+		mkfifoat(CWD, tmp, Mode::RUSR | Mode::WUSR)?;
+	} else {
+		let target = entry.link_name_bytes().ok_or("Missing link text")?;
+		symlink(OsStr::from_bytes(&target), tmp)?;
+	}
 	if let Some(fields) = entry.pax_extensions()? {
 		for field in fields {
 			let field = field?;

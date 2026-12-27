@@ -11,7 +11,7 @@ pub(super) async fn restore(
 	m: Arc<Meter>,
 	stats: Telemetry,
 	target: String,
-) -> Result<()> {
+) -> Result<Option<super::Value>> {
 	let count: usize = res.headers().get("x-entries").ok_or("No count")?.to_str()?.parse()?;
 	let bytes: u64 = res.headers().get("x-size").ok_or("No size")?.to_str()?.parse()?;
 	let clock = m.begin(bytes);
@@ -19,7 +19,7 @@ pub(super) async fn restore(
 	let input = SyncIoBridge::new(stream);
 	let run = m.clone();
 	let record = stats.clone();
-	let result = tokio::task::spawn_blocking(move || -> Result<()> {
+	let result = tokio::task::spawn_blocking(move || -> Result<Option<super::Value>> {
 		m.check()?;
 		let mut out = Output::new(target.as_ref())?;
 		let mut a = tar::Archive::new(input);
@@ -37,11 +37,12 @@ pub(super) async fn restore(
 		stats.record(
 			Stage::RestoreWrite,
 			start.elapsed(),
-			out.files.len() as u64,
+			m.files.load(Relaxed),
 			bytes,
 			done.is_err(),
 		);
-		done
+		done?;
+		Ok(out.warnings(bytes))
 	})
 	.await?;
 	let n = run.files.load(Relaxed);

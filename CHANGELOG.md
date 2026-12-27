@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.80 · Borg special file handling
+
+- Janus archives named pipes and device metadata, including major and minor numbers. Unix sockets are ignored. Only ordinary file contents count toward the byte total.
+- Restore recreates named pipes privately. It leaves device nodes untouched, restores the other entries and reports skipped devices with a count and bounded path details. No additional privileges are required.
+- Update the server and client before backing up these entries. Existing archives remain readable. Borg runs on the server. Android ARM64 build 26 keeps its signing identity.
+
 ### 0.1.79 · Backup size for folders with special files
 
 - Selecting a directory now counts regular file bytes without opening file contents, devices, sockets or pipes. The size preview flags unsupported entries that would block a backup. Archive rules and source permissions are unchanged.

@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Meter, Result, output::Output};
+use super::{
+	Meter, Result,
+	output::{Leaf, Output},
+};
 use std::{
 	fs,
 	io::{Read, Write},
@@ -13,6 +16,9 @@ pub fn entry<R: Read>(o: &mut Output, mut f: tar::Entry<R>, m: &Meter) -> Result
 		return Err("Unsafe entry".into());
 	}
 	let kind = f.header().entry_type();
+	if !kind.is_file() && f.size() != 0 {
+		return Err("Invalid entry length".into());
+	}
 	if kind.is_dir() {
 		if !o.folders.insert(p) {
 			return Err("Duplicate folder".into());
@@ -20,10 +26,19 @@ pub fn entry<R: Read>(o: &mut Output, mut f: tar::Entry<R>, m: &Meter) -> Result
 		return Ok(());
 	}
 	let tmp = o.dir.path().join(o.files.len().to_string());
-	if o.files.insert(p, tmp.clone()).is_some() {
+	let device = kind.is_block_special() || kind.is_character_special();
+	let leaf = if device {
+		Leaf::device(f.header())?
+	} else {
+		Leaf::Staged(tmp.clone(), kind.is_fifo())
+	};
+	if o.files.insert(p, leaf).is_some() {
 		return Err("Duplicate file".into());
 	}
-	if kind.is_symlink() {
+	if device {
+		return Ok(());
+	}
+	if kind.is_symlink() || kind.is_fifo() {
 		super::link::stage(&mut f, &tmp)?;
 		m.files.fetch_add(1, Relaxed);
 		return Ok(());

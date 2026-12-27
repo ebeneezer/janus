@@ -39,10 +39,12 @@ any interrupted run before manually restarting it.
 
 ## Current limits
 
-Restore regular files, directories and symbolic links, up to 250,000
+Restore regular files, directories, named pipes and symbolic links, up to 250,000
 resolved entries per request. Link targets retain the exact original byte
 sequence and link modification time. Restored links can point outside the
-tree. Special files and hard-link references remain unsupported. Regular
+tree. Named pipes are staged with owner-only access. Device nodes remain
+in the archive. The restore reports these omissions and leaves existing
+devices untouched. Hard-link references remain unsupported. Regular
 file modification times have second resolution. Original modes,
 ownership, ACLs and extended attributes are not restored. The export can
 spend considerable time reading archive metadata before emitting bytes.

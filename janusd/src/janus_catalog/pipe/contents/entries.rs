@@ -19,7 +19,16 @@ pub(super) fn copy(files: &mut Times, out: &mut tar::Builder<impl Write>, input:
 			continue;
 		}
 		let (_, time) = files.remove(&path).unwrap();
-		if !kind.is_symlink() && !kind.is_file() && !kind.is_dir() {
+		if !kind.is_file()
+			&& (e.size() != 0
+				|| !matches!(
+					kind,
+					tar::EntryType::Symlink
+						| tar::EntryType::Directory
+						| tar::EntryType::Fifo
+						| tar::EntryType::Char
+						| tar::EntryType::Block
+				)) {
 			return Err("unsupported item".into());
 		}
 		let mut header = e.header().clone();
@@ -29,7 +38,9 @@ pub(super) fn copy(files: &mut Times, out: &mut tar::Builder<impl Write>, input:
 		if kind.is_symlink() {
 			link = e.link_name_bytes().ok_or("missing target")?.into_owned();
 			fields.push(("linkpath", &link));
-			stamp = time.ok_or("missing link time")?.to_string();
+		}
+		if kind.is_symlink() || kind.is_fifo() {
+			stamp = time.ok_or("missing entry time")?.to_string();
 			fields.push(("JANUS.mtime_ns", stamp.as_bytes()));
 		}
 		if let Some(ns) = time {

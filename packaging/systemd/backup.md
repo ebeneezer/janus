@@ -30,7 +30,10 @@ authenticated connection. Numeric ownership, mode and modification time
 are archived. Hard-linked files are read independently. On Linux each
 symlink is stored as a Borg link with the original target bytes. Never
 open, resolve or test the target. This includes dangling links, cycles
-and absolute links. Other special files are unsupported.
+and absolute links. Named pipes and device nodes carry only metadata. The
+JNB2 device record adds major and minor as two unsigned big-endian 32-bit
+values after the path, with zero file bytes. Unix sockets are ignored.
+Use 0.1.80 or newer on both ends to transfer these entries.
 ACLs and extended attributes are outside this format. Quiesce writers or
 use a snapshot for consistent backups of mutable data.
 

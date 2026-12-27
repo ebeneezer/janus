@@ -21,6 +21,11 @@ pub(super) fn write(out: &mut impl Write, path: &Path, s: &Metadata, size: u64) 
 	out.write_all(&ns.to_be_bytes())?;
 	out.write_all(&size.to_be_bytes())?;
 	out.write_all(raw)?;
+	if matches!(s.mode() & 0o170000, 0o020000 | 0o060000) {
+		for n in [rustix::fs::major(s.rdev()), rustix::fs::minor(s.rdev())] {
+			out.write_all(&n.to_be_bytes())?;
+		}
+	}
 	Ok(())
 }
 
@@ -40,7 +45,7 @@ pub(super) fn copy(
 		let bytes = link.to_bytes();
 		out.write_all(&u32::try_from(bytes.len())?.to_be_bytes())?;
 		out.write_all(bytes)?;
-	} else {
+	} else if meta.is_file() {
 		let mut left = start.bytes;
 		while left > 0 {
 			m.check()?;

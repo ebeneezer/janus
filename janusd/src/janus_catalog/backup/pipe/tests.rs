@@ -50,3 +50,4 @@ fn raw_path_payload_and_identity() {
 	assert_eq!(bytes, b"abc");
 	assert!(items.next().is_none());
 }
+mod special;
