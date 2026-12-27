@@ -21,7 +21,12 @@ const FAILED: Code = Code::SERVICE_UNAVAILABLE;
 const INVALID: Code = Code::UNPROCESSABLE_ENTITY;
 
 pub(super) fn attach(app: Router<Hub>) -> Router<Hub> {
-	app.route("/api/client/join/qr", post(join)).route(
+	app.route(
+		super::consent::PATH,
+		post(super::consent::status).layer(axum::extract::DefaultBodyLimit::max(32)),
+	)
+	.route(super::consent::QR, post(join))
+	.route(
 		"/api/client/servers/qr",
 		post(server::add)
 			.get(server::status)

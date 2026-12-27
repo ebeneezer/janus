@@ -23,14 +23,14 @@
 		<p>On a device with access to this Hive, open Client settings.
 			Check that the code matches and choose Yes within two minutes.</p>
 	{:else}
-		<p>First browser? Open the private link from the installer. HTTP is unencrypted. Use a trusted private network.</p>
-		<p>Additional browser? Request approval from a device with access to this Hive.</p>
+		<p>This client belongs to a Hive. Use HTTP only on a trusted private network.</p>
+		<p>Request approval from a device with access to this Hive.</p>
 		<button class="primary" type="button" disabled={waiting} onclick={start}>
 			{waiting?'Requesting…':'Request access'}
 		</button>
 		{#if error}<small role="alert">{error}</small>{/if}
 	{/if}
-	<p>No trusted device available? Open the private recovery link from the enrolled client’s administration session.</p>
+	<p>No other browser? Run <code>janusd --recover-browser</code> as the Janus service user on this client and open the private link.</p>
 </div>
 <style>
 	bdi{color:var(--ink)}

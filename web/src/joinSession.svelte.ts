@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {permission} from './joinConsent.svelte'
 import {scan} from './joinCamera'
 import {clipboard,photo} from './joinImage'
 import {JoinError} from './joinUpload'
@@ -21,14 +22,22 @@ export class JoinSession {
   if(this.busy||document.hidden)return
   const controller=this.current=new AbortController()
   const {signal}=controller
-  const request={signal,add:!!added,name:''}
+  const request={signal,add:!!added,name:'',proof:''}
   this.busy=true
   this.error=''
-  this.scanning=source instanceof HTMLVideoElement
   try{
+   if(source==='clipboard')source=await clipboard()
+   signal.throwIfAborted()
+   if(!added){
+    const proof=await permission(signal).catch(()=>null)
+    if(proof===null)throw new JoinError('Confirmation unavailable or timed out. Select the invitation again.')
+    request.proof=proof
+    signal.throwIfAborted()
+   }
+   this.scanning=source instanceof HTMLVideoElement
    if(source instanceof HTMLVideoElement)await scan(source,request)
    else{
-    const blob=source==='clipboard'?await clipboard():source
+    const blob=source
     signal.throwIfAborted()
     await photo(blob,request)
    }

@@ -14,6 +14,7 @@ pub(super) async fn handle(mut stream: UnixStream, auth: Sessions, h: Hub, origi
 	let link = |kind: &str, token: &str| format!("{origin}/#{kind}={token}");
 	let member = !h.names().is_empty();
 	let out = match op {
+		b'J' if !member => auth.approve(arg)?.to_owned(),
 		b'F' if arg.is_empty() => link("first", &auth.initial(origin.to_string())?),
 		b'E' if !member => enroll::join(auth, h, arg).await?,
 		b'C' | b'R' if arg.is_empty() && (op == b'C' || member) => {

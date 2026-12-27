@@ -8,6 +8,7 @@ pub(crate) async fn command() -> Option<Result<(), BoxError>> {
 	let mut args = std::env::args().skip(1);
 	let op = match args.next()?.as_str() {
 		"--web-code" => b'C',
+		"--approve-join" => b'J',
 		"--recover-browser" => b'R',
 		"--issue-client" => b'I',
 		"--setup-client" => b'S',
@@ -24,6 +25,7 @@ async fn run(op: u8, args: Vec<String>) -> Result<(), BoxError> {
 		display::pipe(1)?;
 	}
 	let arg = match op {
+		b'J' => it.next().ok_or("missing browser challenge")?,
 		b'I' => {
 			display::pipe(1)?;
 			it.next().ok_or("missing issuer")?

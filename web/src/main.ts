@@ -2,6 +2,7 @@
 import { mount, unmount } from 'svelte'
 import App from './App.svelte'
 import Pair from './Pair.svelte'
+import Entry from './Entry.svelte'
 import { takeSetup, type Offer } from './setup'
 import './palette.css'
 import './layout.css'
@@ -19,7 +20,7 @@ function requestAccess(){pair()}
 function pair(offer?:Offer){
 	window.removeEventListener('janus-pair',requestAccess)
 	if(view)void unmount(view)
-	view=mount(Pair,{target,props:{offer}})
+	view=offer?mount(Pair,{target,props:{offer}}):mount(Entry,{target})
 }
 
 // Opening a new link on the current page may only change the fragment.

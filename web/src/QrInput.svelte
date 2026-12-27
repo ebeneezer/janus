@@ -27,10 +27,10 @@
 
 <video bind:this={video} hidden={!join.scanning} autoplay muted playsinline aria-label="Live camera"></video>
 {#if join.busy}
- <p role="status">{join.scanning?'Fit the QR code and white border inside.':added?'Adding server…':'Reading invitation…'}</p>
+ <p role="status">{join.scanning?'Fit the QR code and white border inside.':added?'Adding server…':'Preparing invitation…'}</p>
  <button onclick={join.cancel}>Cancel</button>
 {:else}
- {#if !added}<p>Use a trusted code. Janus joins automatically.</p>{/if}
+ {#if !added}<p>Use a trusted invitation.</p>{/if}
  {#if typeof navigator.mediaDevices?.getUserMedia==="function"}
   <button class="primary" onclick={()=>start(video)}><Camera size={18}/>{added?'Scan QR code':'Scan QR code and join'}</button>
  {/if}
