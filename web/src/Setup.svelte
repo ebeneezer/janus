@@ -27,7 +27,7 @@
 <div class="pad stack">
 	<p>Janus client<br><strong><bdi>{location.host}</bdi></strong></p>
 	{#if !offer.connect}
-		<p role="alert">Open the complete HTTPS {kind} link from the installer.</p>
+		<p role="alert">Open the complete HTTP {kind} link from the installer.</p>
 	{:else}
 		{#if status&&status!==204}
 			<p role="alert">{messages[status]??'Could not confirm access. Open Janus to check access.'}</p>

@@ -25,7 +25,7 @@ async fn all_routes_require_a_session() {
 			.unwrap();
 		app.clone().oneshot(req)
 	};
-	let origin = "https://127.0.0.1:8420";
+	let origin = "http://127.0.0.1:8420";
 	let url = "/api/client/interfaces";
 	let pair = || send("POST", PATH, origin, "");
 	let status = |origin: &str, cookie: &str| send("GET", url, origin, cookie);

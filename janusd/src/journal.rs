@@ -14,8 +14,6 @@ static INSTALL: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| {
 				"--create-hive"
 					| "--enroll-client"
 					| "--web-bootstrap"
-					| "--web-ca"
-					| "--web-certificate"
 					| "--issue-client"
 					| "--setup-client"
 					| "--web-code"

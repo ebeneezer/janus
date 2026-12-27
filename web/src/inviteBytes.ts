@@ -11,7 +11,7 @@ function field(s:string){
 }
 function socket(addr:string){
  const [,ip,p]=/^(\[[\da-fA-F:.]+\]|[\d.]+):([1-9]\d{0,4})$/.exec(addr)!
- const host=new URL('https://'+addr).hostname
+ const host=new URL('http://'+addr).hostname
  const port=[+p>>8,+p&255]
  if(ip.startsWith('[')){
   const [left,right]=host.slice(1,-1).split('::')

@@ -23,7 +23,7 @@
 		<p>On a device with access to this Hive, open Client settings.
 			Check that the code matches and choose Yes within two minutes.</p>
 	{:else}
-		<p>First browser? Open the private page from the installer. Janus opens automatically once the certificate is trusted.</p>
+		<p>First browser? Open the private link from the installer. HTTP is unencrypted. Use a trusted private network.</p>
 		<p>Additional browser? Request approval from a device with access to this Hive.</p>
 		<button class="primary" type="button" disabled={waiting} onclick={start}>
 			{waiting?'Requesting…':'Request access'}

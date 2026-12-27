@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#[path = "../../packaging/update/manual.rs"]
-mod manual;
 #[path = "../../packaging/update/sources.rs"]
 mod sources;
 #[path = "../../packaging/update/version.rs"]
@@ -29,7 +27,6 @@ async fn main() -> Result<()> {
 	if n != version::number(env!("CARGO_PKG_VERSION"))? {
 		return Err("wrong build version".into());
 	}
-	manual::check(root, None)?;
 	let abi = target::identify(binary).await?;
 	if dest.file_name().is_none_or(|f| {
 		f != format!(

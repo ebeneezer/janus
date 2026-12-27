@@ -21,15 +21,10 @@ async fn check(
 	mut req: Request,
 	next: Next,
 ) -> Response {
-	let page =
-		super::origin::entry::page(req.headers(), req.method(), req.uri().path()) || super::origin::entry::icon(&req);
-	let Some(scope) = link.scope(
-		req.headers(),
-		req.method(),
-		page,
-		req.extensions().get::<std::sync::Arc<str>>().map(|s| s.as_ref()),
-	) else {
-		return (Status::FORBIDDEN, "Use the configured Janus HTTPS address.").into_response();
+	let page = super::origin::entry::page(req.headers(), req.method(), req.uri().path());
+	let name = super::origin::dns::name(link, req.headers()).await;
+	let Some(scope) = link.scope(req.headers(), req.method(), page, name) else {
+		return (Status::FORBIDDEN, "Use the configured Janus HTTP address.").into_response();
 	};
 	let mut expiry = None;
 	let prior = if auth.prior.is_cancelled() {

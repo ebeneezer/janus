@@ -7,7 +7,7 @@ export function takeSetup():Offer|undefined {
 	history.replaceState(null,'','/')
 	const recovery=fragment.startsWith('#recover=')
 	const first=fragment.startsWith("#first=")
-	if(location.protocol!=='https:'||window!==window.top||!/^#(?:first|setup|recover)=[a-f0-9]{32}$/.test(fragment))return {first,recovery}
+	if(location.protocol!=='http:'||window!==window.top||!/^#(?:first|setup|recover)=[a-f0-9]{32}$/.test(fragment))return {first,recovery}
 	const path=first?'/api/client/first':recovery?'/api/client/session':'/api/client/setup'
 	let token=fragment.slice(fragment.indexOf('=')+1)
 	return {

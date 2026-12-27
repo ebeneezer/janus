@@ -9,6 +9,7 @@ pub(in super::super) struct Link {
 	pub reach: super::super::Reach,
 }
 
+pub(super) mod dns;
 pub(super) mod entry;
 
 impl Link {
@@ -24,9 +25,12 @@ impl Link {
 		}
 		let host = h.get("host")?.to_str().ok()?;
 		let addr = SocketAddr::new(ip, self.local.port());
-		let named = name.is_some_and(|v| host == format!("{v}:{}", addr.port()) || addr.port() == 443 && v == host);
-		let exact = named || name.is_none() && (host == addr.to_string() || addr.port() == 443 && host == ip.to_string());
-		let tunnel = host.parse::<SocketAddr>().is_ok_and(|a| a.ip().is_loopback())
+		let named = name.is_some_and(|v| host == format!("{v}:{}", addr.port()) || addr.port() == 80 && v == host);
+		let exact = named
+			|| name.is_none()
+				&& (host == addr.to_string() || addr.port() == 80 && host == addr.to_string().trim_end_matches(":80"));
+		let tunnel = addr.port() == 80 && host == "localhost"
+			|| host.parse::<SocketAddr>().is_ok_and(|a| a.ip().is_loopback())
 			|| host
 				.strip_prefix("localhost:")
 				.is_some_and(|v| v.parse::<u16>().is_ok());
@@ -35,7 +39,7 @@ impl Link {
 		}
 		let mut origins = h.get_all("origin").iter();
 		if let Some(origin) = origins.next() {
-			if origin != &format!("https://{host}") || origins.next().is_some() {
+			if origin != &format!("http://{host}") || origins.next().is_some() {
 				return None;
 			}
 		} else if !matches!(*m, Method::GET | Method::HEAD) {

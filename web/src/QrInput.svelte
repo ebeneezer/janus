@@ -27,14 +27,18 @@
 
 <video bind:this={video} hidden={!join.scanning} autoplay muted playsinline aria-label="Live camera"></video>
 {#if join.busy}
- <p role="status">{join.scanning?'Fit one QR code and its white border in the square.':added?'Adding server…':'Reading invitation…'}</p>
+ <p role="status">{join.scanning?'Fit the QR code and white border inside.':added?'Adding server…':'Reading invitation…'}</p>
  <button onclick={join.cancel}>Cancel</button>
 {:else}
- {#if !added}<p>Use a QR code from a trusted server or administrator. Janus joins the Hive automatically.</p>{/if}
- <button class="primary" onclick={()=>start(video)}><Camera size={18}/>{added?'Scan QR code':'Scan QR code and join'}</button>
- <input type="file" hidden bind:this={file} accept={formats.join(',')} onchange={choose}>
+ {#if !added}<p>Use a trusted code. Janus joins automatically.</p>{/if}
+ {#if typeof navigator.mediaDevices?.getUserMedia==="function"}
+  <button class="primary" onclick={()=>start(video)}><Camera size={18}/>{added?'Scan QR code':'Scan QR code and join'}</button>
+ {/if}
+ <input type="file" hidden bind:this={file} accept={formats.join()} onchange={choose}>
  <button onclick={()=>file?.click()}><Image size={18}/> Choose QR image</button>
- <button onclick={()=>start('clipboard')}><Clipboard size={18}/> Paste QR image</button>
+ {#if typeof navigator.clipboard?.read==="function"}
+  <button onclick={()=>start('clipboard')}><Clipboard size={18}/> Paste QR image</button>
+ {/if}
  <small>PNG, JPEG or WebP · Paste with Ctrl+V or ⌘V.</small>
 {/if}
 {#if join.error}<p role="alert">{join.error}</p>{/if}

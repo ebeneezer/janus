@@ -18,10 +18,10 @@ impl Sessions {
 		let expires = start + LIFE;
 		let mac = hmac::sign(&self.key.read().unwrap(), format!("{expires}|{scope}").as_bytes());
 		let tag = B64.encode(mac.as_ref());
-		format!("__Secure-janus-{port}={expires}.{tag}; Secure; HttpOnly; SameSite=Strict; Path=/api/; Max-Age={LIFE}")
+		format!("janus-http-{port}={expires}.{tag}; HttpOnly; SameSite=Strict; Path=/api/; Max-Age={LIFE}")
 	}
 	pub(super) fn check(&self, h: &HeaderMap, scope: &str, port: u16, time: u64) -> Option<Duration> {
-		let prefix = format!("__Secure-janus-{port}=");
+		let prefix = format!("janus-http-{port}=");
 		let mut tokens = h
 			.get_all("cookie")
 			.iter()

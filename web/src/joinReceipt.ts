@@ -23,7 +23,7 @@ async function receipt(id:string,signal:AbortSignal){
 }
 
 export async function send(path:string,body:Uint8Array<ArrayBuffer>,signal:AbortSignal,add:boolean){
- const id=add?crypto.randomUUID().replaceAll('-',''):''
+ const id=add?Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''):''
  const headers=new Headers({'Content-Type':'application/octet-stream'})
  if(id)headers.set('Janus-Import',id)
  try{

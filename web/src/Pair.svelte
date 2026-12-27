@@ -28,7 +28,7 @@
 		{#if offer?.first}
 			<div class="pad stack">
 				{#if failed}
-					<p role="alert">This private page could not connect your browser. If it expired or was replaced, get a new page from the installer.</p>
+					<p role="alert">This link could not connect your browser. Request a new private link from the installer.</p>
 					<a href="/">Open Janus</a>
 				{:else}
 					<p role="status">Opening Janus…</p>

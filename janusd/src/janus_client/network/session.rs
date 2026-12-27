@@ -58,15 +58,15 @@ impl Sessions {
 		app: Router,
 		port: u16,
 		h: crate::janus_hive::Hub,
-		certs: super::https::Live,
+		origin: String,
 	) -> Result<Router, BoxError> {
-		cli::listen(self.clone(), port, h, certs)?;
+		cli::listen(self.clone(), port, h, origin)?;
 		Ok(guard::attach(app, self.clone()))
 	}
 }
 
 fn derive(secret: &[u8]) -> hmac::Key {
 	let key = hmac::Key::new(hmac::HMAC_SHA256, secret);
-	let tag = hmac::sign(&key, b"janusd HTTPS session v2");
+	let tag = hmac::sign(&key, b"janusd HTTP session v1");
 	hmac::Key::new(hmac::HMAC_SHA256, tag.as_ref())
 }

@@ -27,14 +27,6 @@ pub(super) fn read(op: u8) -> Result<String, BoxError> {
 	super::super::super::qr::read()
 }
 pub(super) fn show(op: u8, text: &str) -> Result<(), BoxError> {
-	if matches!(op, b'P' | b'A') {
-		println!("-----BEGIN CERTIFICATE-----");
-		for chunk in text.as_bytes().chunks(64) {
-			println!("{}", std::str::from_utf8(chunk)?);
-		}
-		println!("-----END CERTIFICATE-----");
-		return Ok(());
-	}
 	if matches!(op, b'S' | b'R') && stdout().is_terminal() {
 		use qrcode::{QrCode, render::unicode::Dense1x2};
 		let symbol = QrCode::new(text)

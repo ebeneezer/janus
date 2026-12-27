@@ -9,11 +9,9 @@ pub(crate) async fn command() -> Option<Result<(), BoxError>> {
 	let op = match args.next()?.as_str() {
 		"--web-code" => b'C',
 		"--recover-browser" => b'R',
-		"--web-certificate" => b'P',
 		"--issue-client" => b'I',
 		"--setup-client" => b'S',
 		"--enroll-client" => b'E',
-		"--web-ca" => b'A',
 		"--web-bootstrap" => b'B',
 		_ => return None,
 	};
@@ -43,14 +41,11 @@ async fn run(op: u8, args: Vec<String>) -> Result<(), BoxError> {
 		}
 		let answer = transport::ask(port, b'F', String::new())
 			.await
-			.map_err(|_| "First access unavailable. Check pairing and HTTPS. For a new client without trusted HTTPS, supply a QR image to --enroll-client --first.")?;
-		let (data, link) = answer.split_once('|').ok_or("invalid installer reply")?;
-		return bootstrap::page(data, Some(link));
+			.map_err(|_| "First access unavailable. Use --recover-browser for a paired client.")?;
+		return bootstrap::page(&answer);
 	}
-	let answer = transport::ask(port, op, arg).await?;
 	if op == b'B' {
-		bootstrap::page(&answer, None)
-	} else {
-		display::show(op, &answer)
+		return Err("Use --web-bootstrap --first or --recover-browser.".into());
 	}
+	display::show(op, &transport::ask(port, op, arg).await?)
 }

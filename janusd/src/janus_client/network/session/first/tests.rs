@@ -2,7 +2,7 @@
 use super::*;
 #[test]
 fn bound_and_expiring() {
-	let host = "https://127.0.0.1:8420";
+	let host = "http://127.0.0.1:8420";
 	let mut g = Grant {
 		code: "secret".into(),
 		origin: host.into(),
@@ -10,7 +10,7 @@ fn bound_and_expiring() {
 		joining: false,
 	};
 	assert!(g.valid("secret", host));
-	assert!(!g.valid("secret", "https://localhost:8420"));
+	assert!(!g.valid("secret", "http://localhost:8420"));
 	g.created -= Duration::from_secs(600);
 	assert!(!g.valid("secret", host));
 }

@@ -2,7 +2,7 @@
 use super::*;
 
 #[test]
-fn only_configured_https_origin_accepted() {
+fn only_resolved_http_origin_accepted() {
 	let link = Link {
 		local: "100.88.88.1:8420".parse().unwrap(),
 		peer: "100.88.88.2".parse().unwrap(),
@@ -22,9 +22,9 @@ fn only_configured_https_origin_accepted() {
 	}
 	h.insert("host", "client.example.org:8420".parse().unwrap());
 	for (origin, ok) in [
-		("http://client.example.org:8420", false),
-		("https://client.example.org:8420", true),
-		("https://client.example.org", false),
+		("http://client.example.org:8420", true),
+		("https://client.example.org:8420", false),
+		("http://client.example.org", false),
 	] {
 		h.insert("origin", origin.parse().unwrap());
 		assert_eq!(link.scope(&h, &Method::POST, false, dns).is_some(), ok);

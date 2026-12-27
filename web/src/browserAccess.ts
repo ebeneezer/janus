@@ -3,7 +3,7 @@ import type {BrowserAccess} from './state.svelte'
 
 export type Reference=Omit<BrowserAccess,'id'>
 const errors:Record<number,string>={
-	409:'Use the installer to enroll this client and open its private page.',
+	409:'Use the installer to enroll this client and open its private link.',
 	410:'Request declined or expired.',
 	429:'Too many pending requests. Try again later.',
 	503:'No Hive server is reachable. Check the connection.'

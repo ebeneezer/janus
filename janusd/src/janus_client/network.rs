@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 mod api;
 mod bind;
 mod change;
-pub(super) mod https;
+mod origin;
 mod reach;
 use reach::Reach;
 mod serve;
@@ -57,14 +57,14 @@ impl Ui {
 	}
 
 	pub(super) async fn serve(mut self, app: Router, h: crate::janus_hive::Hub) -> Result<(), BoxError> {
-		let (app, certs) = https::serve(self.sockets[0].0.local_addr()?, self.bind.clone(), app, h.clone());
+		let origin = self.origin()?;
 		let (app, mut requests) = api::attach(app);
 		#[cfg(target_os = "linux")]
-		let app = self.sessions.protect(app, self.port, h, certs.clone())?;
+		let app = self.sessions.protect(app, self.port, h, origin)?;
 		let mut stop = CancellationToken::new();
-		self.start(&app, &mut stop, &certs);
+		self.start(&app, &mut stop);
 		while let Some((change, reply)) = requests.recv().await {
-			let result = self.apply(change, &app, &mut stop, &certs);
+			let result = self.apply(change, &app, &mut stop);
 			let _ = reply.send(result);
 		}
 		Err("Web UI stopped".into())
