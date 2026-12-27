@@ -1,20 +1,23 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{first}{LINUX INSTALLATION}{Enroll a client before opening Janus}
-Start the Linux client service. Run installer commands under the Janus service account on each machine. The server in this example is named alpha.
+\sect{first}{LINUX INSTALLATION}{Enroll the client and open Janus}
+Start the Linux client service. The trusted installer runs each command as the local Janus service account. For client commands, append the web port if it differs from 8420.
 
 \begin{map}
 \tile{dark}{s}{(2.45,1.6)}{4.9}{Hive server}{Issue an invitation}
 \tile{main}{c}{(8.2,1.6)}{4.9}{Linux client}{Join over TLS}
-\tile{box}{b}{(13.95,1.6)}{4.9}{Browser}{Trust CA and pair}
+\tile{box}{b}{(13.95,1.6)}{4.9}{First browser}{Trust CA and open Janus}
 \draw[to] (s)--(c);\draw[to] (c)--(b);
 \end{map}
 \sub{Choose the issuer}
-\stage{New Hive}{The trusted installer starts \texttt{janusd -{}-create-hive alpha 192.0.2.10:8421} on a fresh server. Substitute the server's reachable address. The installer reads one invitation line from standard output and keeps the server running. A restart or settings change cancels an unused invitation.}
+\stage{New Hive}{On a fresh server, the installer runs the command below with the server's reachable address. It reads one invitation line and keeps the server running. A restart or settings change cancels an unused invitation.}
+\begin{verbatim}
+janusd --create-hive alpha 192.0.2.10:8421
+\end{verbatim}
 \stage{Existing Hive}{On an enrolled Linux client, the installer requests an invitation from alpha with \texttt{janusd -{}-issue-client alpha}.}
 
-\sub{On the new client}
-\step{1}{Within ten minutes, the installer sends that line to the standard input of \texttt{janusd -{}-enroll-client} over authenticated transport and private pipes. Wait for \texttt{Enrolled}. Janus saves the device identity and verifies the server using mutual TLS.}
-\step{2}{Establish \link{https}{browser trust}. For the first browser, use \texttt{janusd -{}-recover-browser} to obtain a private link. Follow the \link{browser}{pairing steps}.}
-\step{3}{Check that alpha appears in \ui{Servers}. For a new Hive, open its gear. Configure the \link{database}{database backend} in \ui{Host settings} before inviting other clients.}
+\sub{Connect the first browser}
+\step{1}{Within ten minutes, send the invitation line over authenticated transport to the private input pipe of \texttt{janusd -{}-enroll-client -{}-first} on the new client.}
+\step{2}{Read the private HTML page from the private output pipe and follow the \link{https}{certificate steps}. If already enrolled and no browser has been paired, obtain a fresh page with \texttt{janusd -{}-web-bootstrap -{}-first}.}
+\step{3}{Check for alpha in \ui{Servers}. For a new Hive, open its gear. Configure the \link{database}{database backend} in \ui{Host settings} before inviting other clients.}
 
-\hint{An invitation grants full Hive access. Keep it out of files, logs and command arguments. Preserve the original server identity and settings after admission.}
+\hint{Both the invitation and the private page grant full Hive access. Never save the invitation. Keep both out of logs and command arguments. Preserve the server identity and settings after admission.}
