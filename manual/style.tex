@@ -20,3 +20,7 @@
 \newcommand{\activitypanels}[1]{%
 \node[anchor=north west,inner sep=0pt] at (0,1) {\includegraphics[width=\linewidth]{shots/brand.png}};
 \node[anchor=north west,inner sep=0pt] at (0,#1) {\includegraphics[width=\linewidth]{shots/taskList.png}};}
+\newcommand{\critical}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{3mm}%
+\colorbox{rust!8}{\parbox{\dimexpr\linewidth-6mm}{\small\raggedright
+{\color{rust}\bfseries CRITICAL\quad #1}\par\vspace{1.2mm}%
+\color{ink}#2}}\endgroup\par}
