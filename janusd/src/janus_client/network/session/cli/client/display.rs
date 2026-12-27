@@ -2,7 +2,7 @@
 use super::BoxError;
 use std::{
 	fs,
-	io::{IsTerminal, Read, stdin, stdout},
+	io::{IsTerminal, stdout},
 	os::unix::fs::MetadataExt,
 };
 pub(super) fn pipe(fd: u8) -> Result<(), BoxError> {
@@ -20,17 +20,11 @@ pub(super) fn pipe(fd: u8) -> Result<(), BoxError> {
 	Ok(())
 }
 pub(super) fn read(op: u8) -> Result<String, BoxError> {
-	use std::io::BufRead;
 	pipe(0)?;
 	if op == b'S' && !stdout().is_terminal() {
 		pipe(1)?
 	}
-	let mut data = String::new();
-	std::io::BufReader::new(stdin().take(16386)).read_line(&mut data)?;
-	if !data.ends_with('\n') {
-		return Err("incomplete invitation".into());
-	}
-	Ok(data.trim().to_owned())
+	super::super::super::qr::read()
 }
 pub(super) fn show(op: u8, text: &str) -> Result<(), BoxError> {
 	if matches!(op, b'P' | b'A') {

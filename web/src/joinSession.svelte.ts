@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import {scan} from './joinCamera'
+import {clipboard,photo} from './joinImage'
+import {JoinError} from './joinUpload'
+
+export class JoinSession {
+ busy=$state(false)
+ scanning=$state(false)
+ error=$state('')
+ private current?:AbortController
+
+ cancel=()=>{
+  this.current?.abort()
+  this.current=undefined
+  this.busy=this.scanning=false
+ }
+
+ async start(source:HTMLVideoElement|Blob|'clipboard'|undefined){
+  if(this.busy||document.hidden)return
+  const controller=this.current=new AbortController()
+  const {signal}=controller
+  this.busy=true
+  this.error=''
+  this.scanning=source instanceof HTMLVideoElement
+  try{
+   if(source instanceof HTMLVideoElement)await scan(source,signal)
+   else{
+    const blob=source==='clipboard'?await clipboard():source
+    signal.throwIfAborted()
+    await photo(blob,signal)
+   }
+   if(!signal.aborted)location.reload()
+  }catch(error){
+   if(signal.aborted)return
+   this.error=error instanceof JoinError?error.message:this.scanning?
+    'Camera unavailable. Allow access or choose an image.':
+    'Cannot read this image. Try a smaller photo or screenshot.'
+   this.cancel()
+  }
+ }
+}

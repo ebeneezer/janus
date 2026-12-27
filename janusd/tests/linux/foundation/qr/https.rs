@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::*;
-mod matrix;
+pub(super) mod matrix;
 pub(super) use matrix::matches_ticket;
 
 pub(super) fn request(l: &Lab, n: &Node, method: &str, path: &str) -> std::process::Output {

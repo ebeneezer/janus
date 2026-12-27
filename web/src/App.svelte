@@ -8,6 +8,7 @@
 	import Pane from './Pane.svelte'
  import {folded,reserve} from './panes.svelte'
  import Toolbar from './Toolbar.svelte'
+ import Join from './Join.svelte'
 	import Hive from './Hive.svelte'
 	import Workspace from './Workspace.svelte'
 	import Settings from './Settings.svelte'
@@ -17,11 +18,16 @@
 	import Split from './Split.svelte'
 	import Monitor from './Monitor.svelte'
 	const serversTitle='Servers'
-	onMount(()=>{void refresh();return observe()})
+	onMount(()=>{void refresh()})
+	const joining=$derived(ui.online&&ui.client&&!tree.all.length)
+	$effect(()=>{if(!joining&&(ui.client||!ui.loading))return observe()})
 	$effect(()=>{for(const host of tree.all)sync(host.name)})
 	$effect(()=>{document.documentElement.dataset.theme=layout.theme})
 </script>
 
+{#if joining}
+ <Join/>
+{:else}
 <main style:--transition-time={transitionMs+'ms'}>
 	<Toolbar/>
 	{#if ui.settings}<Settings/>{/if}
@@ -38,3 +44,4 @@
  </div>
  <Monitor/>
 </main>
+{/if}

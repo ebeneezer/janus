@@ -35,6 +35,7 @@ pub(super) struct Pending {
 }
 
 pub(crate) fn web_grants(app: Router<Hub>) -> Router<Hub> {
+	let app = super::qr::attach(app);
 	app.route(REQUEST, post(request::begin).layer(DefaultBodyLimit::max(32)))
 		.route(RESULT, post(result::finish).layer(DefaultBodyLimit::max(64)))
 		.route(

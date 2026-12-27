@@ -8,6 +8,7 @@ pub(super) struct Grant {
 	pub code: String,
 	pub origin: String,
 	pub created: Instant,
+	joining: bool,
 }
 impl Grant {
 	pub fn valid(&self, code: &str, origin: &str) -> bool {
@@ -21,7 +22,7 @@ impl Sessions {
 	pub(super) fn initial(&self, origin: String) -> Result<String, BoxError> {
 		let mut slot = self.first.lock().map_err(|_| "busy")?;
 		let cfg = file::load()?;
-		if cfg.paired || cfg.servers.is_empty() {
+		if cfg.paired {
 			return Err("first browser unavailable".into());
 		}
 		let code = super::super::change::revision()?;
@@ -29,19 +30,29 @@ impl Sessions {
 			origin,
 			code: code.clone(),
 			created: Instant::now(),
+			joining: cfg.servers.is_empty(),
 		});
 		Ok(code)
 	}
 	pub(super) fn paired(&self, proof: Option<(&str, &str)>) -> Result<(), Code> {
 		let busy = Code::SERVICE_UNAVAILABLE;
 		let mut slot = self.first.lock().map_err(|_| busy)?;
+		let old = file::load().map_err(|_| busy)?;
 		if let Some((token, origin)) = proof
-			&& !slot.as_ref().is_some_and(|g| g.valid(token, origin))
+			&& !slot
+				.as_ref()
+				.is_some_and(|g| g.joining == old.servers.is_empty() && g.valid(token, origin))
 		{
 			return Err(Code::UNAUTHORIZED);
 		}
-		let old = file::load().map_err(|_| busy)?;
-		if old.servers.is_empty() || old.paired && proof.is_some() {
+		if old.servers.is_empty() {
+			if proof.is_none() {
+				return Err(Code::UNAUTHORIZED);
+			}
+			*slot = None;
+			return Ok(());
+		}
+		if old.paired && proof.is_some() {
 			return Err(Code::UNAUTHORIZED);
 		}
 		if !old.paired {
@@ -54,16 +65,5 @@ impl Sessions {
 	}
 }
 
-#[test]
-fn bound_and_expiring() {
-	let host = "https://127.0.0.1:8420";
-	let mut g = Grant {
-		code: "secret".into(),
-		origin: host.into(),
-		created: Instant::now(),
-	};
-	assert!(g.valid("secret", host));
-	assert!(!g.valid("secret", "https://localhost:8420"));
-	g.created -= Duration::from_secs(600);
-	assert!(!g.valid("secret", host));
-}
+#[cfg(test)]
+mod tests;

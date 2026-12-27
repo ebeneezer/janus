@@ -43,7 +43,7 @@ async fn run(op: u8, args: Vec<String>) -> Result<(), BoxError> {
 		}
 		let answer = transport::ask(port, b'F', String::new())
 			.await
-			.map_err(|_| "First access unavailable. Check enrollment, browser pairing and HTTPS readiness.")?;
+			.map_err(|_| "First access unavailable. Check pairing and HTTPS. For a new client without trusted HTTPS, supply a QR image to --enroll-client --first.")?;
 		let (data, link) = answer.split_once('|').ok_or("invalid installer reply")?;
 		return bootstrap::page(data, Some(link));
 	}

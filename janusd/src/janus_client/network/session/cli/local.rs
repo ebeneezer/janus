@@ -34,7 +34,7 @@ pub(super) async fn handle(
 	let link = |kind: &str, token: &str| format!("{}/#{kind}={token}", origin(&tls.name, port));
 	let member = !h.names().is_empty();
 	let out = match op {
-		b'F' if member && arg.is_empty() => first::page(&auth, live, port).await?,
+		b'F' if arg.is_empty() => first::page(&auth, live, port, member).await?,
 		b'A' if arg.is_empty() => tls.root.ok_or("CA")?.to_string(),
 		b'B' if member && arg.is_empty() => live
 			.wait_for(|v| v.as_ref().is_some_and(|p| p.root.is_some()))

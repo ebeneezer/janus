@@ -44,6 +44,8 @@ async fn check(
 			req.extensions_mut().insert(scope);
 		}
 		_ => {
+			req.extensions_mut().insert(auth.clone());
+			req.extensions_mut().insert(scope.clone());
 			expiry = auth.check(req.headers(), &scope, link.local.port(), cookie::now());
 			if expiry.is_none() {
 				return (

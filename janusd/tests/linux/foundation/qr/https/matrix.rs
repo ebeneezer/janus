@@ -25,7 +25,7 @@ pub(in super::super) fn matches_ticket(svg: &str, key: &str) {
 	assert!(cells.eq(expected));
 }
 
-fn expected(key: &str) -> Vec<u8> {
+pub(in super::super) fn expected(key: &str) -> Vec<u8> {
 	use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as b64};
 	let t: serde_json::Value = serde_json::from_slice(&b64.decode(key).unwrap()).unwrap();
 	let mut bytes = b"JQR1\x03one\0\x04\x7f\0\0\x01".to_vec();

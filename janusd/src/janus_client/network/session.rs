@@ -10,6 +10,7 @@ mod approval;
 mod cli;
 mod cookie;
 mod first;
+mod qr;
 pub(crate) use approval::web_grants;
 mod guard;
 mod origin;

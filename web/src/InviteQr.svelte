@@ -7,7 +7,7 @@
 <InviteSymbol {ticket} {fraction}/>
 <div class="instructions">
  <strong>Single use · <span role="timer">{pad(Math.floor(remaining/60))}:{pad(remaining%60)} left</span></strong>
- <span>In Janus on Android, tap <strong>Scan QR code and join</strong>. Include the whole code and its white border.</span>
+ <span>Choose <strong>Scan QR code and join</strong> on Android or Linux. You can also import a screenshot. Include the white border.</span>
  <small>Membership grants full Hive access.</small>
 </div>
 <style>

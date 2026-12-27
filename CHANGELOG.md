@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.72 · Join a Hive from a Linux browser
+
+- An authorized browser on a new Linux client can scan an invitation, select a PNG, JPEG or WebP image, or paste a screenshot. The client accepts the first server QR and invitations issued through an enrolled device. A single valid scan starts admission immediately.
+- The installer can pass a QR image through the existing private input pipe. This also works before a client has a trusted web certificate. Existing memberships and the approval process for additional browsers are unchanged.
+- Android build 17 and Linux show the same invitation guidance. See the [illustrated instructions](manual/manual.pdf), pages 12–14.
+- **Critical** A server with no clients or replicas still offers enrollment to anyone who can reach its HTTPS page. Protect that port and supervise the first admission. Membership grants full access to existing repositories.
+
 ### 0.1.71 · Compact invitation QR codes
 
 - Update Android to build 16 before scanning new QR codes. The camera and photo picker also read earlier invitations. When no code is detected, Janus makes one more attempt on a locally sharpened frame.
