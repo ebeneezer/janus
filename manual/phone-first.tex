@@ -1,8 +1,9 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\begin{minipage}{.76\linewidth}
-\step{1}{Install or update the \href{https://github.com/ebeneezer/janus/releases}{Janus APK} on an ARM64 phone with Android 10 or later.}
-\small\textbf{First client.} Control access first (\pg{bootstrap}). On another screen, open the server address, for example \texttt{https://192.0.2.10:8421/}. Verify its TLS certificate. Only the QR appears. It refreshes automatically, works once for up to ten minutes and closes after admission. The example is spent.\par\smallskip
-\textbf{Existing Hive.} Use the server gear on an enrolled client (\pg{join}).
+\begin{minipage}{.76\linewidth}\raggedright
+\step{1}{Install the signed \texttt{Janus-Android-arm64-v8a.apk} on Android 10 or later (ARM64). Tap \ui{Open} in the installer.}
+\small\textbf{Earlier build installed?} Build \AndroidBuild{} installs separately (\pg{packages}). Both apps are named \ui{Janus~Preview}. Keep the original app, its data and its Hive entry.\par\smallskip
+\textbf{First client.} Restrict access (\pg{bootstrap}). Open the server on another screen, e.g.\ \texttt{https://192.0.2.10:8421/}. Verify its TLS certificate. The code refreshes automatically, works once for up to ten minutes and disappears after admission. The example has expired.\par\smallskip
+\textbf{Existing Hive.} Create a fresh invitation QR code on an enrolled client (\pg{join}).
 \end{minipage}\hfill
 \begin{minipage}{.22\linewidth}
 \pic{first-qr}{\linewidth}{}

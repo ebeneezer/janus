@@ -14,7 +14,7 @@ ENTWURF markiert; die R-3b-Tranchenfreigabe ist hiermit erteilt.
   liefert bei non-UTF8 zusätzlich `path_b64` (base64, byte-genau);
   `path` verstümmelt; `bpath`-Format-Key existiert nicht
   (`Invalid format keys: bpath`).
-- **V1 Server (Auftraggeber)**: `ssh://borg@gw.oldfire.de:22222/…
+- **V1 Server (Beispieladresse)**: `ssh://borg@backup.example.org:22222/…
   /kayda` – `borg --version` → `borg 1.4.0`; Auth SSH-Key
   `id_ed25519`; `list --json` → 71 Archive; `list --json-lines`
   Archiv `kayda-c54d7f19` → Felder type/mode/user/group/uid/gid/path/
@@ -62,7 +62,7 @@ mit Pflichtfeld `borg_version` ("1"/"2"); REST durchgeschleift.
 
 - Stub-Matrix Version: ok `borg 1.4.5`, ok `borg 2.0.0b13`, fail
   `borg 1.2.3`, fail `borg 3.0.0b1`, fail Müll.
-- Adressierung: `["-r", "ssh://borg@gw.oldfire.de:22222/…/kayda",
+- Adressierung: `["-r", "ssh://borg@backup.example.org:22222/…/kayda",
   "kayda-c54d7f19", "--json-lines"]` (V1) und `aid:`-Form (V2).
 - Streaming (5 JSONL-Zeilen → `None`), Cancel graceful (`trap 'exit 0'`),
   stur (`trap ''` → SIGKILL nach Grace), nach-Exit (`exit 7`; `cancel`
