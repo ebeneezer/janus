@@ -11,9 +11,11 @@ Open the installer's private page on a browser that trusts the client HTTPS cert
 \end{minipage}\hfill
 \begin{minipage}[c]{.47\linewidth}\raggedright\setlength{\parskip}{7pt}
 \step{1}{Allow the browser to use its camera. Fit one code with its white margin inside the square.}
-\step{2}{Select a photo or screenshot on the browser device. Use PNG, JPEG or WebP up to 20 MiB.}
+\step{2}{Click \ui{Choose QR image}. Select a PNG, JPEG or WebP file up to 20 MiB.}
 \step{3}{Copy the image. Choose \ui{Paste QR image} or press Ctrl+V (Command+V on Mac).}
 \end{minipage}
 
-The browser sends grayscale pixels over HTTPS to the Linux client. Janus reads the code and joins automatically. Check the server in \ui{Servers}. If already enrolled, use \link{pairing}{Add server by QR} in client settings to expand your Hive.
+\stage{Capture one code}{Include its entire white border. On a Mac, press Shift+Command+4 and drag around the code and border. Large screenshots are scaled down, which can make a small code unreadable.}
+
+The browser sends the selected image in grayscale over HTTPS to the Linux client. Janus joins automatically. Check \ui{Servers}. Already enrolled? Use \link{pairing}{Add server by QR}.
 \input{linux-pipe}

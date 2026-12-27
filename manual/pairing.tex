@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{pairing}{MEMBERSHIP}{Add a server by QR}
-Alpha already serves your Hive. Beta is the new server. Update both servers and the client. Keep your client connected to alpha.
+Update both servers and the client. Stay connected to alpha while adding beta.
 \critical{Verify beta first}{Use the first QR on beta's verified HTTPS page. Anyone who can reach the page can claim beta while it has no peers. Protect it until pairing finishes. Scanning starts pairing immediately and grants full Hive access, including existing repositories.}
 \sub{Open the client gear in the toolbar}
 \begin{minipage}[t]{.46\linewidth}\centering
@@ -14,9 +14,9 @@ Alpha already serves your Hive. Beta is the new server. Update both servers and 
 \par\vspace{3mm}\small
 Under \ui{Add server by QR}, choose one method. On Linux, expand the section first.
 \step{1}{Choose \ui{Scan QR code} and show beta's code to the camera.}
-\step{2}{For a screenshot, use \ui{Choose QR photo} on Android or \ui{Choose QR image} on Linux. Include the white margin. Delete the screenshot afterwards.}
-\step{3}{In a Linux client's browser you can also paste an image with Ctrl+V or Command+V.}
+\step{2}{Capture just one QR code and its full white border (Shift+Command+4 on Mac). Use \ui{Choose QR photo} on Android or \ui{Choose QR image} on Linux. Delete the image after use.}
+\step{3}{In the Linux web UI, paste the cropped image with Ctrl+V or Command+V.}
 \sub{Check the result}
-The servers exchange public certificates. Private keys stay on their hosts. Once the Hive accepts the QR, settings close. Wait for beta to appear in \ui{Servers}. Your selection stays in place. If the browser loses the reply, it checks the result automatically. Do not scan again.
+The servers exchange public certificates. Private keys stay on their hosts. Once the Hive accepts the QR, settings close. Wait for beta in \ui{Servers}. Your selection stays in place. If the reply is lost, the browser checks automatically. Do not scan again.
 \par\smallskip\centering\includegraphics[width=.73\linewidth]{shots/added.png}\par\raggedright
 \hint{A client invitation cannot merge two Hives. Beta must have no clients or replicas. Use unique names and direct routes between the configured server IPs and ports. Clients also need a direct route to beta (\pg{network}).}
