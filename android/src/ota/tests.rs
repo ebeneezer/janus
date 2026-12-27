@@ -38,6 +38,7 @@ fn rejects_signed_wrong_target_version_or_payload() {
 	};
 	reject(b"janusd/linux-x86_64/v1\0", 2, APK);
 	reject(b"janusd/android-arm64-v8a/v1\0", 2, APK);
+	reject(b"janusd/android-arm64-v8a-preview/v1\0", 2, APK);
 	for v in [0, 2_100_000_001, (1 << 32) + 42] {
 		reject(TARGET, v, APK);
 	}

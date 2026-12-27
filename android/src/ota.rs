@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Janus v1 envelope for the arm64-v8a Android preview.
+//! Signed ARM64 Android updates.
 use aws_lc_rs::signature::{ED25519, UnparsedPublicKey};
 
-const TARGET: &[u8] = b"janusd/android-arm64-v8a-preview/v1\0";
+/// Separate download for installations using the project application ID.
+pub const ASSET: &str = "janusd-android-arm64-v8a-v2.janus";
+const TARGET: &[u8] = concat!("janusd/", env!("JANUS_ANDROID_ID"), "/arm64-v8a/v1\0").as_bytes();
 const HEADER: usize = 64 + TARGET.len() + 8;
 
 /// Maximum download including the signature, target and version.
@@ -27,7 +29,7 @@ pub fn verify<'a>(packet: &'a [u8], key: &[u8; 32], current: u32) -> Option<(u32
 	Some((version, apk))
 }
 
-/// Wrap a signed APK with its manifest versionCode and an Ed25519 PKCS#8 DER key.
+/// Bind the APK to its application, ABI and versionCode.
 #[cfg(any(test, not(target_os = "android")))]
 pub fn sign(apk: &[u8], pkcs8: &[u8], version: u32) -> Option<Vec<u8>> {
 	if !valid(apk, version) {

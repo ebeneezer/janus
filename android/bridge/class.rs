@@ -25,7 +25,7 @@ pub(super) fn write(
 		c.extend(text.as_bytes());
 		Ok(())
 	};
-	let path = format!("de/oldfire/janus/preview/{name}");
+	let path = format!("{}/{name}", env!("JANUS_ANDROID_ID").replace('.', "/"));
 	for text in [path.as_str(), base, "<init>", "()V", "Code"] {
 		utf(text)?;
 	}

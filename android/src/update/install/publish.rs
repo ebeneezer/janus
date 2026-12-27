@@ -19,7 +19,7 @@ pub(super) fn save<'a>(env: &mut Env<'a>, owner: &JObject, code: u32, bytes: &[u
 		)?
 		.l()?;
 	let values = env.new_object(jni_str!("android/content/ContentValues"), jni_sig!("()V"), &[])?;
-	let name = format!("Janus-Preview-{code}.apk");
+	let name = format!("Janus-Android-arm64-v8a-{code}.apk");
 	for (key, value) in [("_display_name", name.as_str()), ("mime_type", super::prompt::MIME)] {
 		let k = env.new_string(key)?;
 		let v = env.new_string(value)?;

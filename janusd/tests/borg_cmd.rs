@@ -28,14 +28,14 @@ fn echo_cmd(series: BorgSeries, args: Vec<&str>) -> BorgCmd {
 async fn v1_repo_listing_args() {
 	let cmd = echo_cmd(
 		BorgSeries::V1_4,
-		vec!["-r", "ssh://borg@gw.oldfire.de:22222/data/borg/repos/kayda"],
+		vec!["-r", "ssh://borg@backup.example.org:22222/srv/borg/test"],
 	)
 	.repo_listing();
 	assert_eq!(
 		echo_argv(cmd).await,
 		vec![
 			"-r",
-			"ssh://borg@gw.oldfire.de:22222/data/borg/repos/kayda",
+			"ssh://borg@backup.example.org:22222/srv/borg/test",
 			"list",
 			"--json"
 		]

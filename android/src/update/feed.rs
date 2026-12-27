@@ -7,7 +7,6 @@ mod https;
 
 const HOST: &str = "github.com";
 const BASE: &str = "/ebeneezer/janus/releases";
-const ASSET: &str = "janusd-android-arm64-v8a-preview.janus";
 const CDN: &str = "release-assets.githubusercontent.com";
 
 pub(super) async fn latest() -> Result<String> {
@@ -21,7 +20,7 @@ pub(super) async fn latest() -> Result<String> {
 }
 
 pub(super) async fn download(tag: &str) -> Result<Option<Bytes>> {
-	let mut r = https::get(HOST, &format!("{BASE}/download/v{tag}/{ASSET}"), false).await?;
+	let mut r = https::get(HOST, &format!("{BASE}/download/v{tag}/{}", ota::ASSET), false).await?;
 	if r.status() == 404 {
 		return Ok(None);
 	}

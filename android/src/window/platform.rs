@@ -23,7 +23,7 @@ pub(crate) fn class<'a>(e: &mut Env<'a>, owner: &JObject, name: &str) -> Result<
 			&[],
 		)?
 		.l()?;
-	let name = e.new_string(format!("de.oldfire.janus.preview.{name}"))?;
+	let name = e.new_string(format!("{}.{name}", env!("JANUS_ANDROID_ID")))?;
 	let obj = e
 		.call_method(
 			loader,

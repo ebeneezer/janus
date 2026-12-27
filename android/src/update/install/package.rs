@@ -28,7 +28,7 @@ pub(super) fn check(env: &mut Env, owner: &JObject, path: Option<&str>) -> Resul
 			&[],
 		)?
 		.l()?;
-	let name = env.new_string("de.oldfire.janus.preview")?;
+	let name = env.new_string(env!("JANUS_ANDROID_ID"))?;
 	let sig = jni_sig!("(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;");
 	let flags = Int(0x08000000);
 	let active = env

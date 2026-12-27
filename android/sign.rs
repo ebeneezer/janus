@@ -52,7 +52,7 @@ pub(super) fn package(d: &Path, code: u32) -> Result<()> {
 	}
 	let out = Path::new("target/preview");
 	fs::create_dir_all(out)?;
-	fs::write(out.join("Janus-Preview.apk"), apk)?;
-	fs::write(out.join("janusd-android-arm64-v8a-preview.janus"), packet)?;
+	fs::write(out.join("Janus-Android-arm64-v8a.apk"), apk)?;
+	fs::write(out.join(ota::ASSET), packet)?;
 	Ok(())
 }

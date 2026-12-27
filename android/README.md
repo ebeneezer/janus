@@ -12,6 +12,18 @@ The device needs network access to the issuing server.
 The server identifies the enrolled device by its certificate. Membership
 grants the same Hive rights as any other client.
 
+## Package transition
+
+Build 20 uses `io.github.ebeneezer.janus`. The manifest supplies the ID for
+DEX classes, native lookups, installer checks and the signed update target.
+Use the new OTA asset name only. Never publish a copy under the previous
+name. Builds through 19 have their own storage and update channel.
+
+Keep the existing installation, its data and its Hive entry. Both apps
+are called **Janus Preview**. Open the new one from the installer, join
+with a fresh invitation and reopen it to check access. No membership
+or settings transfer automatically.
+
 ## Runtime
 
 NativeActivity loads the signed HTML and icon directly into Android WebView
@@ -88,13 +100,13 @@ commands. Replace CODE with a strictly increasing integer for this package.
 
 ```console
 cargo test --locked --features android-preview --example janus-android --test language --test web
-cargo test --locked --example janus-apk -- --ignored callbacks
+cargo test --locked --example janus-apk -- --include-ignored
 cargo clippy --locked --target aarch64-linux-android --features android-preview --example janus-android -- -D warnings
 cargo build --locked --profile preview --target aarch64-linux-android --features android-preview --example janus-android
 cargo run --locked --example janus-apk -- CODE
 ```
 
-The packager writes Janus-Preview.apk and janusd-android-arm64-v8a-preview.janus
+The packager writes `Janus-Android-arm64-v8a.apk` and `janusd-android-arm64-v8a-v2.janus`
 under target/preview. Attach the APK and signed envelope to the same Janus
 release as the two native Linux assets. Use the existing GitHub latest
 release URL and keep the Android asset name fixed. Android checks on startup, on return to the foreground
