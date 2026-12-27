@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Meter, Path, Result, walk};
+use super::{Path, Result};
 use std::fs::Metadata;
 use std::os::unix::fs::MetadataExt;
 
@@ -31,16 +31,5 @@ impl Count {
 		let n = if stat.is_file() { stat.size() } else { 0 };
 		self.bytes = self.bytes.checked_add(n).ok_or("Backup too large.")?;
 		Ok(n)
-	}
-	pub fn scan(paths: &[String], m: &Meter) -> Result<Self> {
-		let mut plan = Self::default();
-		walk::walk(paths, m, false, |_, file| {
-			plan.add(&file.metadata()?)?;
-			Ok(())
-		})?;
-		if plan.items == 0 {
-			return Err("Empty backup.".into());
-		}
-		Ok(plan)
 	}
 }

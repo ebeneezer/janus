@@ -11,10 +11,16 @@ fn size_counts_overlaps_once() {
 	symlink("/etc/passwd", l.p("source/link")).unwrap();
 	let a = l.start("alice", "empty.toml", port(), true);
 	let url = "client/backup-size";
+	let socket = l.p("source/socket");
+	let listener = std::os::unix::net::UnixListener::bind(&socket).unwrap();
+	nix::unistd::mkfifo(l.p("source/pipe").as_path(), nix::sys::stat::Mode::S_IRUSR).unwrap();
 	assert_eq!(
 		a.post(url, &json!([l.p("source"), l.p("source/one"), l.p("source")])),
 		"5"
 	);
+	drop(listener);
+	a.expect("POST", url, &json!([socket]), 422);
+	a.expect("POST", url, &json!([l.p("source/link/child")]), 422);
 	a.expect("POST", url, &json!(["/etc"]), 422);
 	a.expect("POST", url, &json!([l.p("source/../source")]), 400);
 }
