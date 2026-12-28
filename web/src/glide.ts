@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {transitionMs} from './motion'
-// Change velocity without resetting the current position, even on a quick reversal.
+// Ease through hover and focus changes.
 export function glide(belt:HTMLElement){
  const card=belt.closest('article')!
  const motion=matchMedia('(prefers-reduced-motion: no-preference)')
@@ -21,19 +21,34 @@ export function glide(belt:HTMLElement){
   }
   frame=requestAnimationFrame(step)
  }
+ // Keep the pixel offset when a live value changes the loop length.
+ let period=1,scale=25
+ const resize=new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width
+  if(!animation||!width||period===width*scale)return
+  const offset=Number(animation.currentTime)%period
+  period=width*scale
+  animation.effect!.updateTiming({duration:period})
+  animation.currentTime=offset%period
+ })
  function start(){
+  resize.disconnect()
   animation?.cancel()
   cancelAnimationFrame(frame)
   animation=undefined
   if(!motion.matches)return
+  const width=belt.getBoundingClientRect().width||1
+  scale=Math.max(25,22000/width)
+  period=width*scale
   animation=belt.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],
-   {duration:Math.max(22000,belt.offsetWidth*25),iterations:Infinity})
+   {duration:period,iterations:Infinity})
   animation.playbackRate=speed=0
+  resize.observe(belt)
   ease()
  }
  for(const event of ['pointerenter','pointerleave','focusin','focusout'])
   card.addEventListener(event,()=>queueMicrotask(()=>{if(!signal.aborted)ease()}),{signal})
  motion.addEventListener('change',start,{signal})
  start()
- return ()=>{stop.abort();cancelAnimationFrame(frame);animation?.cancel()}
+ return ()=>{resize.disconnect();stop.abort();cancelAnimationFrame(frame);animation?.cancel()}
 }
