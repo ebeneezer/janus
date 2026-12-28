@@ -1,63 +1,65 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+//! Restore into a private, descriptor-pinned staging directory on the target filesystem.
+mod folders;
 mod leaf;
+mod metadata;
+mod publish;
+#[cfg(test)]
+mod tests;
+mod warnings;
 use super::{Meter, Result, target};
+use folders::Folder;
 pub(super) use leaf::Leaf;
-use rustix::fs::{CWD, renameat};
-#[cfg(target_os = "linux")]
-use std::os::fd::AsRawFd;
+pub(super) use metadata::Metadata;
+use rustix::fs::{Mode, OFlags, openat};
 use std::{
-	collections::{BTreeMap, BTreeSet},
-	os::fd::OwnedFd,
+	collections::BTreeMap,
+	os::{
+		fd::{AsRawFd, OwnedFd},
+		unix::fs::PermissionsExt,
+	},
 	path::{Path, PathBuf},
 };
+use warnings::Warnings;
 
 pub(super) struct Output {
-	pub dir: tempfile::TempDir,
+	pub stage: OwnedFd,
+	pub acl: bool,
+	dir: tempfile::TempDir,
 	root: OwnedFd,
 	pub files: BTreeMap<PathBuf, Leaf>,
-	pub folders: BTreeSet<PathBuf>,
+	folders: BTreeMap<PathBuf, Folder>,
+	deferred: usize,
+	pub report: Warnings,
+	pub buffer: Vec<u8>,
 }
 impl Output {
 	pub fn new(target: &Path) -> Result<Self> {
 		let root = target::base(target)?;
-		#[cfg(target_os = "linux")]
-		let staging = PathBuf::from(format!("/proc/self/fd/{}", root.as_raw_fd()));
-		#[cfg(not(target_os = "linux"))]
-		let staging = target.to_owned();
-		let dir = tempfile::Builder::new().prefix(".janusd-").tempdir_in(staging)?;
+		let staging = format!("/proc/self/fd/{}", root.as_raw_fd());
+		let dir = tempfile::Builder::new()
+			.prefix(".janusd-")
+			.permissions(std::fs::Permissions::from_mode(0o700))
+			.tempdir_in(staging)?;
+		let stage = openat(
+			&root,
+			dir.path().file_name().ok_or("Staging failed")?,
+			OFlags::NOFOLLOW | OFlags::DIRECTORY | OFlags::CLOEXEC,
+			Mode::empty(),
+		)?;
 		Ok(Self {
+			acl: Metadata::inherited(&stage, true),
+			stage,
 			dir,
 			root,
 			files: BTreeMap::new(),
-			folders: BTreeSet::new(),
+			folders: BTreeMap::new(),
+			deferred: 0,
+			report: Warnings::default(),
+			buffer: vec![0; 131072],
 		})
 	}
-	pub fn publish(&self, m: &Meter) -> Result<()> {
-		for p in self.files.keys().chain(&self.folders) {
-			if p.ancestors().skip(1).any(|a| self.files.contains_key(a))
-				|| self.folders.contains(p) && self.files.contains_key(p)
-			{
-				return Err("Conflicting archive paths".into());
-			}
-		}
-		for d in &self.folders {
-			target::directory(&self.root, d)?;
-		}
-		for commit in [false, true] {
-			m.check()?;
-			for (f, leaf) in &self.files {
-				let Leaf::Staged(staged, pipe) = leaf else { continue };
-				let d = target::directory(&self.root, f.parent().ok_or("invalid path")?)?;
-				let name = f.file_name().ok_or("Invalid name")?;
-				target::replaceable(&d, Path::new(name), *pipe)?;
-				if commit {
-					renameat(CWD, staged, &d, name)
-						.map_err(|_| "Publication stopped. Some files may have been replaced.")?;
-				}
-			}
-		}
-		Ok(())
+	pub fn count(&self) -> usize {
+		self.files.len() + self.folders.len()
 	}
 }
-#[cfg(test)]
-mod tests;

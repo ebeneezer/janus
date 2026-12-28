@@ -22,7 +22,6 @@ impl CatalogStore for Postgres<'_> {
 		let mut db = connect(self.0).await?;
 		let (rid, old) = publish::lock(&db, name, &head.0).await?;
 		if old == head.1 {
-			drop(src);
 			return Ok(json!({"changed":false}));
 		}
 		let rows=db.query("SELECT encode(a.borg_id,'hex') FROM catalog.archive a JOIN catalog.origin USING(origin_id) WHERE repo_id=$1 AND NOT checkpoint",&[&rid]).await?;
@@ -36,14 +35,12 @@ impl CatalogStore for Postgres<'_> {
 				added += 1;
 			}
 		}
-		drop(src);
-		let (check, current) = Source::open(path).await?;
-		if current != head {
+		if src.check().is_err() {
 			return Ok(json!({"rescan":true}));
 		}
 		let start = super::clock();
-		let removed = publish::apply(&mut db, rid, &old, &head, &check).await?;
-		let rescan = check.check().is_err();
+		let removed = publish::apply(&mut db, rid, &old, &head, &src).await?;
+		let rescan = src.check().is_err();
 		Ok(
 			json!({"changed":true,"rescan":rescan,"added":added,"removed":removed,"decoded":entries,"chunks":blocks,"publish_ms":start.elapsed().as_millis()}),
 		)

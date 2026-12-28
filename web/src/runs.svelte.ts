@@ -4,8 +4,8 @@ import type {Header} from './tasks'
 import {bar,refreshTasks} from './taskbar.svelte'
 
 export type Run={
- changes?:{devices?:boolean,count:number,planned:number,items:{
-  kind:'added'|'removed'|'modified'|'unstable'|'block'|'char',major?:number,minor?:number,path:string,before?:number,after?:number
+ changes?:{devices?:boolean,restore?:boolean,count:number,planned:number,items:{
+  kind:'added'|'removed'|'modified'|'unstable'|'block'|'char'|'hardlink'|'attributes'|'xattrs'|'owner'|'time'|'mode'|'existing',major?:number,minor?:number,path:string,before?:number,after?:number
  }[]}
  state:'waiting'|'running'|'complete'|'failed'|'stopped'
  waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number

@@ -7,7 +7,11 @@ use std::{fs, path::Path};
 pub(super) fn protected(path: &Path, two: bool, id: &str) -> Result<bool> {
 	let file = path.join(if two { "config/config" } else { "config" });
 	let bad = "Check repository identity and path.";
-	if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) || file.canonicalize().ok().as_ref() != Some(&file) {
+	if id.len() != 64
+		|| !id.bytes().all(|b| b.is_ascii_hexdigit())
+		|| !file.is_file()
+		|| file.canonicalize().ok().as_ref() != Some(&file)
+	{
 		return Err(bad);
 	}
 	let body = fs::read_to_string(file).map_err(|_| bad)?;

@@ -17,8 +17,8 @@ export function status(row:Header,r?:Run){
  const changes=runChanges(row,r)
  if(r.state==='waiting'&&r.due){
   const next='Waiting · '+new Date(r.due).toLocaleString()
-  return changes?next+(changes.devices?' · Device nodes skipped':' · Last backup had warnings'):next
+  return changes?next+(changes.restore||changes.devices?' · Last restore had warnings':' · Last backup had warnings'):next
  }
- if(changes)return changes.devices?'Device nodes not restored':'Completed with warnings'
+ if(changes)return 'Completed with warnings'
  return r.state[0].toUpperCase()+r.state.slice(1)
 }

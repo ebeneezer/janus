@@ -103,3 +103,16 @@ delegate reproduction, regression testing or release acceptance to the maintaine
   reproduction or failed required check blocks release. After automatic
   distribution, verify the installed versions and the affected workflow.
   Investigate failures and retest independently before reporting completion.
+
+
+## Borg and catalog boundaries
+
+Borg runs exclusively on the server. Use its native archive, repository,
+retention and lock operations on the actual repository. Janus controls
+jobs, validates access and transfers binary streams. Client filesystem
+work stays inside the authorized source and destination.
+Read archive information for the UI from the published SQL catalog.
+Only the server indexer collects and reconciles archive metadata.
+Route changes to the affected repository. Never run Borg per UI request
+or repeat a file listing for restore selection. Verify identity at execution.
+Changes to these responsibilities require the maintainer's approval.

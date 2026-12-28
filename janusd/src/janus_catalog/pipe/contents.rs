@@ -1,54 +1,38 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Group, Result, select, source::Source};
-use std::{
-	io::{self, Write},
-	process::Stdio,
-};
+use std::io::{self, Write};
 mod entries;
-pub(super) fn export(groups: Vec<Group>, v2: bool, out: impl Write) -> Result<()> {
+mod metadata;
+mod pax;
+mod stream;
+pub(super) fn export(mut groups: Vec<Group>, v2: bool, out: impl Write) -> Result<()> {
 	let cache = tempfile::tempdir()?;
+	let rt = tokio::runtime::Handle::current();
 	let mut tar = tar::Builder::new(io::BufWriter::with_capacity(131072, out));
-	for (path, id, rows) in groups {
-		let s = Source {
-			path: &path,
-			id: &id,
-			v2,
-			cache: cache.path(),
-		};
-		let target = s.target()?;
-		let mut files = select::verify(&s, &target, rows)?;
-		let filter = files
-			.keys()
-			.all(|p| std::str::from_utf8(p).is_ok_and(|n| !n.contains(['\n', '\r']) && n.trim() == n));
-		let mut cmd = s.cmd("export-tar")?;
-		if filter {
-			cmd.args(["--patterns-from", "/dev/stdin"]).stdin(Stdio::piped());
-		}
-		let mut proc = cmd.arg(&target).arg("-").spawn()?;
-		let result = (|| -> Result<()> {
-			if let Some(mut stdin) = proc.stdin.take() {
-				for p in files.keys() {
-					stdin.write_all(b"+ pf:")?;
-					stdin.write_all(p)?;
-					stdin.write_all(b"\n")?;
+	for group in groups.chunk_by_mut(|a, b| a.0 == b.0) {
+		let source = Source::open(group, cache.path(), v2)?;
+		for (_, id, rows) in group {
+			let (mut child, patterns, stream) = source.export(id)?;
+			let result = (|| -> Result<()> {
+				let mut files = select::write(std::mem::take(rows), patterns)?;
+				entries::copy(&mut files, &mut tar, stream)?;
+				if !files.is_empty() {
+					return Err("export incomplete".into());
 				}
-				stdin.write_all(b"- re:.*\n")?;
+				Ok(())
+			})();
+			if let Err(e) = result {
+				rt.block_on(child.cancel())?;
+				return Err(e);
 			}
-			let stream = proc.stdout.take().unwrap();
-			entries::copy(&mut files, &mut tar, stream)
-		})();
-		if result.is_err() {
-			let _ = proc.kill();
+			if !rt.block_on(child.finish())?.success() {
+				return Err("Borg export failed".into());
+			}
 		}
-		let status = proc.wait()?;
-		result?;
-		if !status.success() || !files.is_empty() || (!v2 && s.target()? != target) {
-			return Err("archive changed or export incomplete".into());
-		}
+		source.verify()?;
 	}
 	tar.into_inner()?.flush()?;
 	Ok(())
 }
-
 #[cfg(test)]
 mod tests;

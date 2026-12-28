@@ -7,7 +7,7 @@ fn upload_and_restore() {
 	l.indexed("");
 	let pair = l.pair();
 	let a = &pair.1;
-	for (target, status) in [("unknown", "404"), ("sample", "502")] {
+	for (target, status) in [("unknown", "404"), ("sample", "412")] {
 		let code = output(l.cmd("curl").args([
 			"-q",
 			"-sS",

@@ -26,14 +26,12 @@ impl CatalogStore for Portable<'_> {
 				added += 1;
 			}
 		}
-		drop(src);
-		let (check, current) = Source::open(path).await?;
-		if current != head {
+		if src.check().is_err() {
 			return Ok(json!({"rescan":true}));
 		}
 		let start = clock();
-		let removed = repo.publish(&mut db, &head, || check.check()).await?;
-		let rescan = check.check().is_err();
+		let removed = repo.publish(&mut db, &head, || src.check()).await?;
+		let rescan = src.check().is_err();
 		drop(guard);
 		Ok(
 			json!({"changed":true,"rescan":rescan,"added":added,"removed":removed,"decoded":entries,"chunks":blocks,"publish_ms":start.elapsed().as_millis()}),

@@ -34,6 +34,7 @@ impl Status {
 		if let Some(r) = result {
 			row["checked_ms"] = json!(chrono::Utc::now().timestamp_millis());
 			if r["changed"] == true {
+				row["published_ms"] = row["checked_ms"].clone();
 				row["last_change"] = r.clone()
 			}
 			row["result"] = r;

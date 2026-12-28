@@ -3,8 +3,13 @@ use super::{
 	super::{disk::File, save},
 	Result, Server, directory,
 };
+mod command;
+mod identity;
+mod locked;
+mod prompt;
 mod storage;
 use crate::janus_index::erase::Writer;
+pub(super) use locked::Locked;
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -25,27 +30,29 @@ pub(super) async fn run(file: &File, text: &str, name: &str, path: &Path, id: &s
 	let mut db = Writer::open(&c.database)
 		.await
 		.map_err(|_| "Catalog writer unavailable.")?;
-	let tx = db.prepare(name, id).await.map_err(|e| {
-		tracing::warn!(repo=name,reason=%e,"catalog deletion rejected");
-		"Cannot clear catalog. Check the indexer and deletion setup."
-	})?;
-	save::install(file, text, next).await?;
-	if tx.commit().await.is_err() {
-		storage::rollback(file, text).await?;
-		return Err("Catalog commit failed. Check the index.");
-	}
-	db.release();
-	let repo = path.to_owned();
-	let pin = id.to_owned();
-	let result = tokio::task::spawn_blocking(move || storage::finish(&repo, &key, &pin, two))
+	let tx = db
+		.prepare(name, id)
 		.await
-		.map_err(|_| "Repository cleanup interrupted.")?;
-	if let Err(e) = result {
-		if super::scope::protected(path, two, id).is_ok() {
-			storage::rollback(file, text).await?;
-		}
+		.map_err(|_| "Cannot clear catalog. Check the indexer and deletion setup.")?;
+	let op = Locked::open(c, path, id, two, false).await?;
+	if let Err(e) = save::install(file, text, next.clone()).await {
+		let _ = op.answer(Err(e)).await;
 		return Err(e);
 	}
+	let result = op
+		.answer(storage::validate(&next, path, id, two).and_then(|()| storage::key(&key, id)))
+		.await;
+	if !storage::gone(path) {
+		storage::rollback(file, text, path, id, two).await?;
+		return Err("Borg did not delete the repository. Settings restored.");
+	}
+	result?;
+	tx.commit()
+		.await
+		.map_err(|_| "Repository deleted. Check the catalog and key export.")?;
+	db.release();
+	storage::key(&key, id)?;
+	std::fs::remove_file(key).map_err(|_| "Repository deleted. Check the key export.")?;
 	tracing::info!(repo = name, "managed repository deleted");
 	Ok(json!({"removed":name}))
 }

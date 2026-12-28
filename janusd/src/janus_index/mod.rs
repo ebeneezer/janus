@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Server-only reconciliation. All SQL stays on the server.
+mod events;
+pub(crate) use events::changed;
 mod bulk;
 mod encode;
 pub(crate) mod erase;
@@ -9,6 +11,7 @@ mod portable;
 pub(crate) use portable::fixture::fixture;
 mod publish;
 mod reason;
+mod reconcile;
 mod source;
 mod status;
 mod store;

@@ -9,7 +9,6 @@ pub(crate) use schedule::maintenance;
 pub(super) mod compact;
 pub(super) mod jobs;
 mod operation;
-mod space;
 pub(crate) use scope::verify;
 mod purge;
 mod receipt;

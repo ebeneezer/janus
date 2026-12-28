@@ -14,7 +14,7 @@ fn sockets_ignored_and_devices_never_read() -> Result<()> {
 	let plan = Snapshot::scan(&sources, &m)?;
 	assert_eq!((plan.count.items, plan.count.bytes), (4, 3));
 	let mut buf = Vec::new();
-	assert!(write(sources, plan, &m, &mut buf)?.is_none());
+	assert!(write(sources, plan, &m, &mut buf, false)?.is_none());
 	assert!(buf.ends_with(b"DONE"));
 	assert!(buf.windows(3).any(|p| p == b"abc"));
 	assert!(!buf.windows(7).any(|p| p == b"/socket"));

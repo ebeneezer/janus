@@ -4,6 +4,7 @@ mod admission;
 pub(crate) use admission::writing;
 mod ingest;
 mod pipe;
+mod series;
 mod sizes;
 /// Shared integrity checks for streamed backups.
 pub(crate) mod wire;
@@ -57,7 +58,7 @@ async fn check(State(cfg): State<Config>, Path(name): Path<String>) -> Result<Js
 	if !cfg.1.contains_key(&name) {
 		Err(Code::NOT_FOUND)
 	} else {
-		Ok(Json(wire::VERSION))
+		Ok(Json(wire::offer(cfg.2.borg_version.as_deref() == Some("2"))))
 	}
 }
 

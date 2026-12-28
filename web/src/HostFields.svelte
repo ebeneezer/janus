@@ -26,7 +26,7 @@
  </label>
 </div>
 {#if host.database}<DatabaseFields db={host.database}/>{/if}
-{#if host.backup&&host.borg_version==='1'}<BackupFields p={host.backup}/>{/if}
+{#if host.backup&&host.borg_version}<BackupFields p={host.backup}/>{/if}
 <style>
  div{border-block:1px solid var(--line);padding:13px 0}
  .enable{display:flex;align-items:center;gap:9px;margin-bottom:10px}

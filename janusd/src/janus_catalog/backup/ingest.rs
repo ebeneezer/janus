@@ -23,6 +23,7 @@ pub(super) async fn receive(
 		.0
 		.clone();
 	let (path, id) = targets.get(&name).ok_or(Code::NOT_FOUND)?.clone();
+	let series = super::series::name(&p.1, &headers)?;
 	let access = crate::janus_host::access(&name)
 		.try_read_owned()
 		.map_err(|_| Code::CONFLICT)?;
@@ -30,9 +31,9 @@ pub(super) async fn receive(
 	let slot = slots.acquire_owned().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	tokio::spawn(async move {
 		let start = Instant::now();
-		let result = pipe::send(&path, id, device, body, policy).await;
+		let result = pipe::send(&path, id, (device, series), body, policy).await;
 		drop((access, guard, slot));
-		crate::janus_index::RECHECK.notify_one();
+		crate::janus_index::changed(&name);
 		let (files, bytes) = result.as_ref().copied().unwrap_or_default();
 		stats.record(Stage::BackupWrite, start.elapsed(), files, bytes, result.is_err());
 		result.map_err(|_| {

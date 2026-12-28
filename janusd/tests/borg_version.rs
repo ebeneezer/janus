@@ -17,9 +17,9 @@ async fn probe_accepts_v1_pin() {
 #[tokio::test]
 async fn probe_accepts_v2_pin() {
 	let dir = borg_common::temp_dir("v2");
-	let bin = borg_common::stub_bor(&dir, "borg", "#!/bin/sh\necho 'borg 2.0.0b13'\n");
+	let bin = borg_common::stub_bor(&dir, "borg", "#!/bin/sh\necho 'borg 2.0.0b25'\n");
 	let found = probe_version(bin.to_str().unwrap(), BorgSeries::V2_0B).await.unwrap();
-	assert_eq!(found, "borg 2.0.0b13");
+	assert_eq!(found, "borg 2.0.0b25");
 }
 
 #[tokio::test]
@@ -37,6 +37,7 @@ async fn probe_rejects_foreign_version() {
 fn series_mapping_is_exclusive() {
 	assert_eq!(series_from_version_string("borg 1.4.0"), Some(BorgSeries::V1_4));
 	assert_eq!(series_from_version_string("borg 2.0.0b25"), Some(BorgSeries::V2_0B));
+	assert_eq!(series_from_version_string("borg 2.0.0b13"), None);
 	assert_eq!(series_from_version_string("borg 3.0.0b1"), None);
 	assert_eq!(series_from_version_string("borg 1.4."), None);
 	assert_eq!(series_from_version_string("borg 2.0.0broken"), None);

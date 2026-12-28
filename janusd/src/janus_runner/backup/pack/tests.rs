@@ -32,7 +32,7 @@ fn no_empty_commit_when_sources_vanish() -> Result<()> {
 	let plan = Snapshot::scan(&paths, &m)?;
 	fs::remove_file(file)?;
 	let mut out = Vec::new();
-	assert!(write(paths, plan, &m, &mut out).is_err());
+	assert!(write(paths, plan, &m, &mut out, false).is_err());
 	assert!(!out.ends_with(b"DONE"));
 	Ok(())
 }

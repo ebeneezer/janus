@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.81 · Borg operations and SQL catalog
+
+- Browse, search, history and restore selection use the published SQL catalog. The indexer coalesces updates by repository, skips unchanged timer checks and reads new item blocks once. UI refreshes follow catalog publication.
+- Borg owns repository deletion and locking on the original paths. Compaction no longer walks the entire repository twice to estimate freed space. New Borg 2 backups use stable names per peer and task. Existing series keep their previous grouping.
+- JNB3 negotiates capabilities before backup. Unchanged directory listings and regular file hard links reuse earlier work. Supported user attributes are forwarded to Borg 2. Restore selects exact paths from SQL and preserves permitted local metadata. The job reports limitations including unsupported attributes and hard-link handling.
+- Update server and client together before starting new transfers. The service account must be able to take a Borg repository lock. Existing catalogs and archives are retained. Android ARM64 build 27 keeps its signing identity.
+
 ### 0.1.80 · Borg special file handling
 
 - Janus archives named pipes and device metadata, including major and minor numbers. Unix sockets are ignored. Only ordinary file contents count toward the byte total.

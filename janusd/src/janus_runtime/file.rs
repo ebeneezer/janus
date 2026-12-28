@@ -33,14 +33,14 @@ pub(super) async fn next(last: &mut Stamp) -> Result<Server> {
 	loop {
 		tokio::time::sleep(Duration::from_secs(1)).await;
 		let seen = stamp();
-		if *last == seen && probed.elapsed() < Duration::from_secs(15) {
+		if *last == seen && probed.elapsed() < Duration::from_secs(900) {
 			continue;
 		}
 		tokio::time::sleep(Duration::from_millis(200)).await;
 		if stamp() != seen {
 			continue;
 		}
-		if seen.1 != last.1 || probed.elapsed() >= Duration::from_secs(15) {
+		if seen.1 != last.1 || probed.elapsed() >= Duration::from_secs(900) {
 			let before = crate::configuration::borg::series();
 			crate::configuration::borg::detect(None).await;
 			probed = tokio::time::Instant::now();

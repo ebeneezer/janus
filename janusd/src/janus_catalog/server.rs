@@ -4,7 +4,7 @@ use crate::configuration::Server;
 use axum::{Json, Router, extract::State, http::StatusCode as Code, routing::post};
 use std::sync::Arc;
 
-type Backend = (Arc<Server>, Arc<dyn Catalog>);
+type Backend = (Arc<super::inventory::Inventory>, Arc<dyn Catalog>);
 pub(crate) fn api(
 	app: Router,
 	config: &Server,
@@ -16,7 +16,10 @@ pub(crate) fn api(
 		return Ok(app.merge(devices::routes(api, d)));
 	}
 	let app = super::export::attach(app, config)?;
-	let db: Backend = (Arc::new(config.clone()), Arc::new(Reader::new(config)?));
+	let db: Backend = (
+		Arc::new(super::inventory::Inventory::new(config)),
+		Arc::new(Reader::new(config)?),
+	);
 	let api = Router::new().route("/api/catalog/read", post(read)).with_state(db);
 	let api = super::backup::attach(crate::janus_host::server(api), config, d.clone());
 	Ok(app.merge(devices::routes(crate::janus_hive::attach(api, config, workers)?, d)))
@@ -30,12 +33,9 @@ async fn read(
 		return Err(Code::BAD_REQUEST);
 	}
 	if matches!(q.view, super::View::Repositories) {
-		return Ok(super::page::response(
-			super::inventory::list(&host, db.as_ref(), &q).await,
-			stats,
-		));
+		return Ok(super::page::response(host.list(db.as_ref(), &q).await, stats));
 	}
-	if !host.repositories.contains_key(&q.repo) {
+	if !host.repos.contains(&q.repo) {
 		return Err(Code::NOT_FOUND);
 	}
 	db.page(&q)

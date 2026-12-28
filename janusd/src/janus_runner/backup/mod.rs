@@ -4,6 +4,7 @@ mod admission;
 mod changes;
 pub(crate) mod estimate;
 mod pack;
+mod plan;
 mod scan;
 mod snapshot;
 mod walk;
@@ -18,8 +19,9 @@ pub(super) async fn send(
 	paths: Vec<String>,
 	m: Arc<Meter>,
 	stats: Telemetry,
+	task: &str,
 ) -> Result<Option<serde_json::Value>> {
-	let target = plan(p, repo).await?;
+	let (target, modern) = plan::target(p, repo).await?;
 	let count = m.clone();
 	let (paths, plan) = tokio::task::spawn_blocking(move || -> Result<_> {
 		let paths = scan::roots(paths)?;
@@ -27,12 +29,21 @@ pub(super) async fn send(
 		Ok((paths, plan))
 	})
 	.await??;
-	let pending = admission::open(|req| p.dispatch(req), &target, &m).await;
+	let id = task.parse::<hyper::header::HeaderValue>()?;
+	let pending = admission::open(
+		|mut req| {
+			req.headers_mut().insert("x-janus-task", id.clone());
+			p.dispatch(req)
+		},
+		&target,
+		&m,
+	)
+	.await;
 	m.waiting_for_repo.store(false, Relaxed);
 	let (writer, response) = pending?;
 	let clock = m.begin(plan.count.bytes);
 	let meter = m.clone();
-	let job = tokio::task::spawn_blocking(move || pack::write(paths, plan, &meter, SyncIoBridge::new(writer)));
+	let job = tokio::task::spawn_blocking(move || pack::write(paths, plan, &meter, SyncIoBridge::new(writer), modern));
 	let response = response.await;
 	let sent = job.await?;
 	let n = m.files.load(Relaxed);
@@ -45,16 +56,4 @@ pub(super) async fn send(
 		return Err("Backup not confirmed. Check the server and archive list.".into());
 	}
 	Ok(changes)
-}
-async fn plan(p: &Remote, repo: &str) -> Result<String> {
-	let route = format!("/api/backup/{repo}");
-	let request = hyper::Request::get(&route);
-	let format = p
-		.send(request, vec![])
-		.await
-		.map_err(|_| "Backup destination unavailable.")?;
-	if format != crate::janus_catalog::backup::wire::VERSION {
-		return Err("Update the Janus server before backing up.".into());
-	}
-	Ok(route)
 }

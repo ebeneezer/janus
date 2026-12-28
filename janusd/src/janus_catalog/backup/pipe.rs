@@ -13,7 +13,13 @@ mod header;
 mod upload;
 mod writer;
 
-pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c: Arc<Server>) -> Result<(u64, u64)> {
+pub(super) async fn send(
+	path: &Path,
+	id: String,
+	device: (String, String),
+	body: Body,
+	c: Arc<Server>,
+) -> Result<(u64, u64)> {
 	let pin = c.borg_version.as_deref();
 	let mimalloc = cfg!(target_env = "musl")
 		&& pin == Some("2")
@@ -34,7 +40,7 @@ pub(super) async fn send(path: &Path, id: String, device: String, body: Body, c:
 		if archive::id(&path, v2).as_ref() != Some(&id) {
 			return Err("wrong repository".into());
 		}
-		let mut cmd = upload::prepare(&path, &device, &c, v2)?;
+		let mut cmd = upload::prepare(&path, &device.0, &device.1, &c, v2)?;
 		if mimalloc {
 			cmd.env("PYTHONMALLOC", "mimalloc");
 		}

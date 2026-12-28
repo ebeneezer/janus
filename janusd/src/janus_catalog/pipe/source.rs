@@ -1,55 +1,56 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, archive};
+use super::{Group, Result, archive};
+use janusd::janus_borg::BorgChild;
 use std::{
-	ffi::OsString,
-	os::unix::ffi::OsStringExt,
-	path::Path,
-	process::{Command, Stdio},
+	io::{PipeReader, PipeWriter, pipe},
+	path::{Path, PathBuf},
+	process::Stdio,
 };
+mod legacy;
+mod revision;
 
 pub(super) struct Source<'a> {
-	pub path: &'a Path,
-	pub id: &'a str,
-	pub v2: bool,
-	pub cache: &'a Path,
+	path: PathBuf,
+	cache: &'a Path,
+	manifest: Option<legacy::Manifest>,
 }
-impl Source<'_> {
-	pub fn target(&self) -> Result<OsString> {
-		if self.v2 {
-			return Ok(format!("aid:{}", self.id).into());
-		}
-		if self.path.join("lock.exclusive").try_exists()? {
-			return Err("repository busy".into());
-		}
-		let out = archive::command(Some(self.cache))?
-			.args(["list", "--bypass-lock", "--format", "{id}{NUL}{barchive}{NUL}"])
-			.arg(self.path)
-			.output()?;
-		if !out.status.success() {
-			return Err("archive lookup failed".into());
-		}
-		let mut values = out.stdout.split(|v| *v == 0);
-		while let (Some(id), Some(name)) = (values.next(), values.next()) {
-			if id == self.id.as_bytes() {
-				let mut target = self.path.as_os_str().to_owned();
-				target.push("::");
-				target.push(OsString::from_vec(name.to_vec()));
-				return Ok(target);
-			}
-		}
-		Err("unknown archive ID".into())
-	}
-	pub fn cmd(&self, op: &str) -> Result<Command> {
-		let mut cmd = archive::command(Some(self.cache))?;
-		cmd.arg(op).stdout(Stdio::piped());
-		if self.v2 {
-			cmd.arg("-r").arg(self.path);
-			if op == "export-tar" {
-				cmd.args(["--tar-format", "GNU"]);
-			}
+
+impl<'a> Source<'a> {
+	pub fn open(groups: &[Group], cache: &'a Path, v2: bool) -> Result<Self> {
+		let path = groups[0].0.clone();
+		let manifest = if v2 {
+			None
 		} else {
-			cmd.args(["--bypass-lock", "--consider-part-files"]);
+			Some(legacy::Manifest::load(&path, cache, groups)?)
+		};
+		Ok(Self { path, cache, manifest })
+	}
+	pub fn verify(&self) -> Result<()> {
+		if let Some(manifest) = &self.manifest
+			&& manifest.before != revision::revision(&self.path)?
+		{
+			return Err("repository changed during export".into());
 		}
-		Ok(cmd)
+		Ok(())
+	}
+	pub fn export(&self, id: &str) -> Result<(BorgChild, PipeWriter, PipeReader)> {
+		let (input, patterns) = pipe()?;
+		let (stream, output) = pipe()?;
+		let mut command = archive::command(Some(self.cache))?;
+		command
+			.arg("export-tar")
+			.arg("--lock-wait=30")
+			.stdin(input)
+			.stdout(output)
+			.stderr(Stdio::null());
+		let target = if let Some(manifest) = &self.manifest {
+			command.arg("--consider-part-files");
+			manifest.target(&self.path, id)?
+		} else {
+			command.arg("-r").arg(&self.path).args(["--tar-format", "PAX"]);
+			format!("aid:{id}").into()
+		};
+		command.args(["--patterns-from", "/dev/stdin"]).arg(target).arg("-");
+		Ok((BorgChild::spawn(command.into())?, patterns, stream))
 	}
 }

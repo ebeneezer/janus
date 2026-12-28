@@ -2,12 +2,15 @@
 use super::{Result, plan::Plan};
 use std::collections::HashSet;
 
-/// Archive ID, ordinal, exact path, byte count and modification time.
+/// Archive ID, skip, exact path, byte count and modification time.
 pub(super) type Occurrence = (String, i64, Vec<u8>, i64, Option<i64>);
 impl Plan {
 	/// Detect duplicate destination paths across archives, origins and repositories.
 	pub(super) fn push(&mut self, paths: &mut HashSet<Vec<u8>>, repo: &str, row: Occurrence) -> Result<()> {
-		let (archive, ordinal, path, bytes, mtime) = row;
+		let (archive, skip, path, bytes, mtime) = row;
+		if self.count >= 250000 || skip < 0 || path.is_empty() || path.contains(&0) {
+			return Err("invalid restore selection".into());
+		}
 		if !paths.insert(path.clone()) {
 			return Err("overlapping paths".into());
 		}
@@ -17,7 +20,7 @@ impl Plan {
 			.groups
 			.entry((repo.to_owned(), archive))
 			.or_default()
-			.push((ordinal, path, mtime));
+			.push((skip, path, mtime));
 		Ok(())
 	}
 }

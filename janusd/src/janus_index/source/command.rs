@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Path, Result};
 use std::{fs::File, process::Stdio};
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 mod version;
 pub(super) fn borg(work: &Path) -> Result<Command> {
 	let mut cmd = Command::new("borg");
+	cmd.kill_on_drop(true);
 	cmd.env("BORG_BASE_DIR", work)
 		.current_dir(work)
 		.stdin(Stdio::null())
 		.stdout(Stdio::null())
-		.stderr(Stdio::null())
-		.kill_on_drop(true);
+		.stderr(Stdio::null());
 	let pass = crate::janus_catalog::credential("borg-pass")?;
 	if pass.is_file() {
 		cmd.env_remove("BORG_PASSPHRASE")
@@ -22,32 +22,27 @@ pub(super) fn borg(work: &Path) -> Result<Command> {
 }
 
 async fn bounded(pipe: impl tokio::io::AsyncRead + Unpin, limit: u64) -> Result<Vec<u8>> {
-	use tokio::io::AsyncReadExt;
+	use tokio::io::{AsyncReadExt, copy, sink};
 	let mut reader = pipe.take(limit);
 	let mut bytes = Vec::new();
 	reader.read_to_end(&mut bytes).await?;
 	if reader.limit() == 0 {
+		copy(&mut reader.into_inner(), &mut sink()).await?;
 		return Err("Borg failed".into());
 	}
 	Ok(bytes)
 }
 
-/// Drain both pipes concurrently. A full pipe must not stall the other one.
-pub(super) async fn read(child: &mut tokio::process::Child, modern: bool) -> Result<Vec<u8>> {
+pub(super) async fn read(child: &mut Child, modern: bool) -> Result<Vec<u8>> {
 	let out = child.stdout.take().ok_or("Borg failed")?;
 	let err = child.stderr.take().ok_or("Borg failed")?;
-	let (list, info) = match tokio::try_join!(bounded(out, 128 << 20), bounded(err, 65536)) {
-		Ok(data) => data,
-		Err(e) => {
-			let _ = child.kill().await;
-			return Err(e);
-		}
-	};
-	if !child.wait().await?.success() {
+	let data = bounded(out, 128 << 20);
+	let (list, info, status) = tokio::join!(data, bounded(err, 65536), child.wait());
+	if !status?.success() {
 		return Err("Borg failed".into());
 	}
-	if !version::supported(&info, modern) {
+	if !version::supported(&info?, modern) {
 		return Err("incompatible Borg".into());
 	}
-	Ok(list)
+	list
 }

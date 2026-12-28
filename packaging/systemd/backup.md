@@ -27,14 +27,15 @@ saves and activates it in a single transaction. **Schedule backup** queues
 it for the chosen first run. A plain save, edit or copy never starts a job.
 The client streams regular files, directories and symbolic links over the
 authenticated connection. Numeric ownership, mode and modification time
-are archived. Hard-linked files are read independently. On Linux each
-symlink is stored as a Borg link with the original target bytes. Never
-open, resolve or test the target. This includes dangling links, cycles
-and absolute links. Named pipes and device nodes carry only metadata. The
-JNB2 device record adds major and minor as two unsigned big-endian 32-bit
-values after the path, with zero file bytes. Unix sockets are ignored.
-Use 0.1.80 or newer on both ends to transfer these entries.
-ACLs and extended attributes are outside this format. Quiesce writers or
+are archived. Stable regular-file hard links share one payload. Borg 2
+imports aliases as separate files sharing chunks. The job reports this.
+On Linux a symlink carries its original target bytes, including dangling,
+cyclic and absolute targets. The sender never opens the target.
+FIFOs and devices carry metadata only, including device major and minor.
+Sockets are ignored. JNB3 checks the receiver before sending data.
+Use 0.1.81 on both ends. Supported user.* attributes on regular files and
+directories travel in PAX with Borg 2. Unsupported attributes, including
+ACLs, are reported when detected. Quiesce writers or
 use a snapshot for consistent backups of mutable data.
 
 Uploads to a repository are serialized. The server waits for both the
@@ -71,7 +72,7 @@ Remove task references first. Confirming permanent deletion removes every
 archive, the local key export and the matching catalog entries. The server
 validates the repository ID and requires exclusive access. Reuse the name
 after deletion succeeds. Refresh an older client before confirming.
-A stale confirmation cannot delete a replacement.
+The server verifies the target before confirming Borg delete (1.4) or repo-delete (2). Check catalog and exported key if cleanup fails after Borg succeeds.
 
 For existing repositories set storage.existing_root and provide a writable
 parent with a private .janus-trash directory. These repositories and items
@@ -101,11 +102,10 @@ Keep an independent recovery key. Manual janusd --prune still requires a
 positive retention period. Borg 1.4 keeps at least one archive per repository.
 Borg 2.0.0b25 retains a fallback per archive name and host. Check grouping
 before enabling pruning on a repository with several sources.
+New Borg 2 series use a stable name per peer and task. Older archive names stay unchanged.
 
 Compact now uses threshold zero on the saved server. Scheduled compaction
-uses Borg defaults. Neither operation triggers pruning. Reclaimed bytes are
-measured as the change in allocated regular-file blocks. Other writes and
-storage snapshots can affect the result. Do not infer Ceph pool usage from it.
+uses Borg defaults. Neither operation triggers pruning. The report shows Borg completion without estimating freed bytes.
 New repositories have no append-only flag enabled. A legacy append-only
 repository is reported as skipped. Borg 2 compaction ends undelete recovery.
 

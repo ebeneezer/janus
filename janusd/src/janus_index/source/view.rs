@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Borg's temporary locks and indexes belong to a private directory.
+//! Only the output directory is temporary. Borg owns all repository locks.
 use super::{Path, PathBuf, Result};
-use std::{fs, os::unix::fs::symlink};
+use std::fs;
+
 pub(super) fn revision(root: &Path) -> Result<u64> {
-	if root.join("lock.exclusive").try_exists()? {
-		return Err("repository busy".into());
-	}
 	let mut tx = None;
 	for entry in fs::read_dir(root)? {
 		if let Some(n) = entry?
@@ -19,42 +17,31 @@ pub(super) fn revision(root: &Path) -> Result<u64> {
 	}
 	tx.ok_or_else(|| "Borg failed".into())
 }
-pub(super) fn location(root: &Path, work: &Path, name: &str) -> Result<PathBuf> {
-	let tx = revision(root)?;
-	let view = work.join("repo");
-	fs::create_dir(&view)?;
-	for file in ["config", "data"] {
-		symlink(root.join(file), view.join(file))?;
+
+pub(super) fn location(root: &Path, name: &str) -> Result<PathBuf> {
+	if name.is_empty() || name.contains("::") {
+		return Err("invalid archive name".into());
 	}
-	for prefix in ["index", "hints", "integrity"] {
-		let file = format!("{prefix}.{tx}");
-		if root.join(&file).try_exists()? {
-			symlink(root.join(&file), view.join(file))?;
-		}
-	}
-	if name.is_empty() {
-		return Ok(view);
-	}
-	let mut target = view.into_os_string();
+	let mut target = root.as_os_str().to_owned();
 	target.push("::");
-	target.push(name);
+	target.push(name.replace('{', "{{").replace('}', "}}"));
 	Ok(target.into())
 }
 
 impl super::Source {
 	/// Dump legacy item blocks into a private working directory.
-	pub(in crate::janus_index) async fn dump(&self, name: &str) -> Result<tempfile::TempDir> {
+	pub(in crate::janus_index) async fn dump(&self, name: &str) -> Result<(tempfile::TempDir, Vec<String>)> {
 		let work = tempfile::tempdir_in(&self.dir)?;
-		let target = location(&self.repo, work.path(), name)?;
-		let ok = super::command::borg(work.path())?
-			.args(["debug", "dump-archive-items"])
+		let target = location(&self.repo, name)?;
+		let mut child = super::command::borg(work.path())?
+			.args(["debug", "dump-archive-items", "--show-version"])
 			.arg(target)
-			.status()
-			.await?;
+			.stdout(std::process::Stdio::piped())
+			.stderr(std::process::Stdio::piped())
+			.spawn()?;
+		let data = super::command::read(&mut child, false).await?;
 		self.check()?;
-		if !ok.success() {
-			return Err("Borg failed".into());
-		}
-		Ok(work)
+		let ids = super::blocks::collect(work.path(), &data)?;
+		Ok((work, ids))
 	}
 }

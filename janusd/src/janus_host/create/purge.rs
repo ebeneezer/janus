@@ -1,62 +1,53 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{
 	super::{disk::File, save},
-	directory, trash,
+	Server, directory, receipt, trash,
 };
-use std::{fs, path::Path};
+use std::fs;
 pub(super) static WAKE: tokio::sync::Notify = tokio::sync::Notify::const_new();
 pub(crate) async fn worker() {
 	WAKE.notify_one();
 	tokio::time::sleep(std::time::Duration::from_secs(2)).await;
 	loop {
-		tokio::select! { _=WAKE.notified()=>(),_=tokio::time::sleep(std::time::Duration::from_secs(3600))=>() }
-		let _guard = save::WRITER.lock().await;
-		if let Err(e) = tokio::task::spawn_blocking(sweep).await {
-			tracing::warn!(%e,"trash worker failed");
+		tokio::select! {_=WAKE.notified()=>(),_=tokio::time::sleep(std::time::Duration::from_secs(3600))=>()}
+		let guard = save::WRITER.lock().await;
+		if let Ok(file) = File::load() {
+			if let Err(e) = super::process().await {
+				tracing::error!(%e,"trash deferred");
+			}
+			sweep(&file.cfg).await;
 		}
+		drop(guard);
 	}
 }
-fn sweep() {
-	let Ok(file) = File::load() else { return };
-	if let Err(e) = super::process() {
-		tracing::error!(%e,"trash deferred")
-	}
-	let days = file.cfg.backup.purge_days;
+async fn sweep(c: &Server) {
+	let days = c.backup.purge_days;
 	if days == 0 {
 		return;
 	}
-	let Some(keys) = directory(&file.cfg.storage.key_exports) else {
+	let Some(keys) = directory(&c.storage.key_exports) else {
 		return;
 	};
-	let Ok(bin) = trash::bin(&file.cfg) else { return };
+	let Some(root) = directory(&c.storage.repository_root) else {
+		return;
+	};
+	let bin = root.join(".trash");
+	if bin.is_symlink() {
+		return;
+	}
 	let Ok(rows) = fs::read_dir(bin) else { return };
 	let cutoff = chrono::Utc::now().timestamp() - 86400 * i64::from(days);
 	for row in rows.flatten() {
-		let Some(id) = row.file_name().to_str().map(String::from) else {
+		let Ok(id) = row.file_name().into_string() else {
 			continue;
 		};
-		if id.len() != 64
-			|| !id.bytes().all(|b| b.is_ascii_hexdigit())
-			|| file.cfg.repository_ids.values().any(|i| i == &id)
-		{
-			continue;
-		}
 		let path = row.path();
-		if file.cfg.repositories.values().any(|p| p.starts_with(&path)) {
+		if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) || trash::shared(c, &path, "", &id) {
 			continue;
 		}
 		let marker = keys.join(format!("trash-{id}"));
-		if super::receipt::expired(&marker, &id, cutoff) && trash::matches(&path, &id) {
-			purge(&path, &marker)
+		if let Err(e) = trash::purge(c, &path, &id, &marker, || receipt::expired(&marker, &id, cutoff)).await {
+			tracing::error!(%e,"legacy trash deferred");
 		}
-	}
-}
-
-fn purge(path: &Path, marker: &Path) {
-	if fs::remove_dir_all(path).is_ok() {
-		let _ = fs::remove_file(marker);
-		tracing::info!("expired repository purged");
-	} else {
-		tracing::error!("could not purge expired repository")
 	}
 }

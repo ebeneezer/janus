@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+mod copy;
+pub(crate) mod options;
 use aws_lc_rs::digest::{Context, SHA256};
 use std::io::{Read, Result, Write};
 
 /// On-wire format announced before admission.
-pub(crate) const VERSION: &str = "JNB2";
+pub(crate) const VERSION: &str = "JNB3";
+pub(crate) fn offer(modern: bool) -> &'static str {
+	if modern { "JNB3.pax" } else { "JNB3.basic" }
+}
 
-/// Hash exactly the bytes transferred before the JNB2 trailer.
+/// Hash exactly the bytes transferred before the JNB3 trailer.
 pub(crate) struct Hashed<T> {
 	stream: T,
 	hash: Context,

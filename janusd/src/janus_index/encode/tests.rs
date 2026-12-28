@@ -7,12 +7,13 @@ fn raw_path_split_over_three_chunks() -> Result<()> {
 	let work = tempfile::tempdir()?;
 	let hashes: Vec<_> = (1..=3).map(|i| format!("{i:064x}")).collect();
 	let mut item = b"\x83\xa4path\xa2a\xff\xa4user\xabJANUS.ns.42\xa5mtime\x00".to_vec();
-	let a = Archive {
+	let mut a = Archive {
 		meta: serde_json::json!({"time":"2025-01-01T00:00:00"}),
 		name: "test".into(),
 		host: Vec::new(),
 		chunks: hashes.clone(),
 		imported: true,
+		modern: false,
 		dump: None,
 	};
 	let ids = Ids {
@@ -31,7 +32,8 @@ fn raw_path_split_over_three_chunks() -> Result<()> {
 	for (i, b) in [item, middle, end].iter().enumerate() {
 		fs::write(work.path().join(format!("{i:06}_{}.items", hashes[i])), b)?;
 	}
-	let got = run(out.path(), Some(work), "00".repeat(32), a, ids, Prior(vec![]))?;
+	a.dump = Some(work);
+	let got = run(out.path(), "00".repeat(32), a, ids, Prior(vec![]))?;
 	assert_eq!(got, (1, 1, 3));
 	let read = |s: &str| fs::read(out.path().join(format!("{s}.bin")));
 	assert!(read("file_path")?.ends_with(b"a\xff\xff\xff"));

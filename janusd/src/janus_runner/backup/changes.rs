@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Store a bounded detail list alongside the complete number of changed paths.
 use super::{Path, snapshot::Stamp};
 use serde_json::{Value, json};
 use std::os::unix::ffi::OsStrExt;
@@ -19,6 +18,12 @@ impl Changes {
 			_ if old != new => "modified",
 			_ => return,
 		};
+		self.detail(path, kind, old, new);
+	}
+	pub fn omitted(&mut self, path: &Path, kind: &str) {
+		self.detail(path, kind, None, None)
+	}
+	fn detail(&mut self, path: &Path, kind: &str, old: Option<Stamp>, new: Option<Stamp>) {
 		self.count += 1;
 		if self.used >= crate::janus_hive::CHANGE_BYTES {
 			return;
@@ -45,7 +50,6 @@ impl Changes {
 }
 use super::snapshot::Snapshot;
 impl Snapshot {
-	/// Drain missing paths first. A later path stays queued for the next comparison.
 	pub fn before(&mut self, path: &Path, report: &mut Changes) -> Option<Stamp> {
 		while let Some((prev, stamp)) = self.current() {
 			match prev.cmp(path) {
