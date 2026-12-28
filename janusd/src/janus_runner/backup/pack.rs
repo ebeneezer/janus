@@ -35,6 +35,9 @@ pub(super) fn write(
 		let size = actual.add(s)?;
 		let stamp = Stamp::new(s, size);
 		let (flags, alias) = files.header(path, s, stamp)?;
+		if !s.is_dir() {
+			m.recent.note(path);
+		}
 		let unstable = if let Some(id) = alias {
 			actual.bytes -= size;
 			files::Files::alias(&mut out, path, s, id, m)?;

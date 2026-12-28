@@ -23,3 +23,13 @@ fn repository_wait_has_no_samples_or_transfer_time() {
 	assert_eq!(result["files_per_second"], 1000.0 / elapsed as f64);
 	assert_eq!(result["total"], 4_000_000);
 }
+
+#[test]
+fn live_names_are_local_to_each_run() {
+	let m = Meter::default();
+	m.begin(4);
+	m.recent.note(std::path::Path::new("source/folder/a"));
+	assert_eq!(m.sample()["recent"], json!([[1, "a"]]));
+	assert!(m.finish().get("recent").is_none());
+	assert_eq!(Meter::default().sample()["recent"], json!([]));
+}

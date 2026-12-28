@@ -7,13 +7,18 @@ pub(super) struct History {
 	files: u64,
 	fps: Option<f64>,
 	pub chart: Vec<u64>,
+	pub range: Option<(u64, u64)>,
 }
 impl History {
 	pub fn update(&mut self, ms: u64, bytes: u64, files: u64, finish: bool) -> f64 {
 		let elapsed = ms.saturating_sub(self.ms);
 		if elapsed >= 480 || (finish && elapsed > 0 && bytes > self.bytes) {
 			self.fps = Some((files - self.files) as f64 * 1000.0 / elapsed as f64);
-			self.chart.push((bytes - self.bytes).saturating_mul(1000) / elapsed);
+			let rate = (bytes - self.bytes).saturating_mul(1000) / elapsed;
+			let (min, max) = self.range.get_or_insert((rate, rate));
+			*min = (*min).min(rate);
+			*max = (*max).max(rate);
+			self.chart.push(rate);
 			if self.chart.len() > 32 {
 				self.chart.remove(0);
 			}
@@ -37,4 +42,10 @@ fn independent_windows() {
 	assert_eq!(a.update(1000, 1200, 5, true), 5.0);
 	assert_eq!(a.chart, [2000, 400]);
 	assert_eq!(b.chart, [6000]);
+	for i in 3..40 {
+		a.update(500 * i, 1200 + (i - 2) * 500, 5, false);
+	}
+	assert_eq!(a.chart, [1000; 32]);
+	assert_eq!(a.range, Some((400, 2000)));
+	assert_eq!(b.range, Some((6000, 6000)));
 }

@@ -3,6 +3,7 @@ use super::{Mutex, Value, json, throughput::History};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::Instant;
 
+mod recent;
 #[cfg(test)]
 mod tests;
 
@@ -10,13 +11,14 @@ mod tests;
 pub(super) struct Meter {
 	pub bytes: AtomicU64,
 	pub files: AtomicU64,
+	pub recent: recent::Recent,
 	pub stop: AtomicBool,
 	pub waiting_for_repo: AtomicBool,
 	transfer: Mutex<Option<(Instant, u64, History)>>,
 }
 
 impl Meter {
-	/// Start the transfer clock only after admission. Earlier samples have no rate.
+	/// Exclude admission time.
 	pub fn begin(&self, total: u64) -> Instant {
 		let now = Instant::now();
 		*self.transfer.lock().unwrap() = Some((now, total, History::default()));
@@ -34,7 +36,9 @@ impl Meter {
 		Ok(())
 	}
 	pub fn sample(&self) -> Value {
-		self.snapshot(false)
+		let mut v = self.snapshot(false);
+		v["recent"] = self.recent.sample();
+		v
 	}
 	pub fn finish(&self) -> Value {
 		self.snapshot(true)
@@ -57,6 +61,6 @@ impl Meter {
 			h.chart.last().copied().unwrap_or(avg)
 		};
 		json!({"bytes":bytes,"total":*total,"files":files,"rate":rate,
- "files_per_second":fps,"average":avg,"chart":h.chart,"elapsed":ms,"stopping":stopping})
+ "files_per_second":fps,"average":avg,"chart":h.chart,"range":h.range,"elapsed":ms,"stopping":stopping})
 	}
 }
