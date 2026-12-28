@@ -3,7 +3,6 @@
 use super::{Occurrence, Plan, Result};
 use aws_lc_rs::digest::{SHA256, digest};
 use sqlx::{AnyConnection, QueryBuilder};
-use std::collections::HashSet;
 
 pub(super) type Row = (String, i64, Vec<u8>, i64, Option<i64>, Option<Vec<u8>>, i64, i64);
 
@@ -28,7 +27,6 @@ pub(super) async fn resolve(
 	db: &mut AnyConnection,
 	i: &super::Item,
 	plan: &mut Plan,
-	paths: &mut HashSet<Vec<u8>>,
 ) -> Result<()> {
 	for batch in links.chunks_mut(128) {
 		let mut q = QueryBuilder::new("");
@@ -57,7 +55,7 @@ pub(super) async fn resolve(
 		for (link, n) in batch.iter_mut().zip(sizes) {
 			let mut row = std::mem::take(&mut link.row);
 			row.3 = n;
-			plan.push(paths, &i.repo, row)?;
+			plan.push(&i.repo, row)?;
 		}
 	}
 	Ok(())

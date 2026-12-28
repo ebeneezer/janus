@@ -4,7 +4,7 @@ use super::{
 	database::{Backend, Reader},
 };
 use crate::janus_definition::Item;
-use std::collections::{BTreeMap, HashSet};
+use std::collections::BTreeMap;
 
 /// Earlier occurrences per path, original path bytes and optional modification times in nanoseconds.
 pub(super) type Rows = Vec<(i64, Vec<u8>, Option<i64>)>;
@@ -36,10 +36,10 @@ impl Reader {
 			.start()
 			.await?;
 		let mut result = Plan::default();
-		let mut paths = HashSet::new();
 		for i in items {
-			result.resolve(&tx, i, &mut paths).await?;
+			result.resolve(&tx, i).await?;
 		}
+		result.check_paths()?;
 		tx.commit().await?;
 		Ok(result)
 	}

@@ -13,7 +13,7 @@ impl Session {
 			Self::Postgres(db) => db,
 		};
 		let rows = db.query(include_str!("../headers.sql"), &[&h, &d, &a]).await?;
-		Ok(json!(rows.iter().map(|r| r.get::<_, Value>(0)).collect::<Vec<_>>()))
+		Ok(Value::Array(rows.into_iter().map(|r| r.get(0)).collect()))
 	}
 	/// Open the saved definition body.
 	pub(in crate::janus_hive) async fn task(&mut self, h: &str, d: &str, id: &str) -> Result<Value> {

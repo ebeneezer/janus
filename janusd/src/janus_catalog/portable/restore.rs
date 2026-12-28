@@ -3,13 +3,11 @@ use super::super::{plan::Plan, plan_rows::Occurrence};
 use super::{Area, Connection, Database, Result, open};
 use crate::janus_definition::Item;
 use futures_util::TryStreamExt;
-use std::collections::HashSet;
 
 /// Stream only pinned occurrences under a single consistent snapshot.
 pub(in crate::janus_catalog) async fn plan(d: &Database, items: &[Item]) -> Result<Plan> {
 	let mut db = open(d, Area::Catalog).await?;
 	let mut tx = db.begin().await?;
-	let mut paths = HashSet::new();
 	let mut plan = Plan::default();
 	for i in items {
 		let sql = if i.folder {
@@ -47,15 +45,16 @@ pub(in crate::janus_catalog) async fn plan(d: &Database, items: &[Item]) -> Resu
 					ordinal,
 				});
 			} else {
-				plan.push(&mut paths, &i.repo, row)?;
+				plan.push(&i.repo, row)?;
 			}
 		}
 		drop(rows);
-		links::resolve(&mut links, &mut tx, i, &mut plan, &mut paths).await?;
+		links::resolve(&mut links, &mut tx, i, &mut plan).await?;
 		if count == plan.count {
 			return Err("snapshot unavailable".into());
 		}
 	}
+	plan.check_paths()?;
 	tx.commit().await?;
 	Ok(plan)
 }

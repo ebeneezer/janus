@@ -9,7 +9,7 @@ use std::{
 #[derive(Clone, Copy, PartialEq)]
 pub(in crate::janus_runner::backup) struct Stamp {
 	pub bytes: u64,
-	fingerprint: u64,
+	pub(super) fingerprint: u64,
 }
 
 impl Stamp {

@@ -48,14 +48,12 @@ fn tree(
 		visit(path, &mut fd, &meta)?;
 	}
 	if meta.is_dir() {
-		for n in dirs.names(&fd, &meta, m, sending)?.iter() {
-			match entry(&fd, n) {
-				Ok(None) => continue,
-				Ok(Some((child, s))) => tree(&path.join(n), child, s, m, sending, dirs, visit)?,
-				Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-				Err(e) => return Err(e.into()),
-			}
-		}
+		dirs.names(&fd, &meta, m, sending)?.visit(|n| match entry(&fd, n) {
+			Ok(None) => Ok(()),
+			Ok(Some((child, s))) => tree(&path.join(n), child, s, m, sending, dirs, visit),
+			Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+			Err(e) => Err(e.into()),
+		})?;
 	}
 	Ok(())
 }

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{HashSet, Item, Plan, Result};
+use super::{Item, Plan, Result};
 use futures_util::{TryStreamExt, pin_mut};
 use tokio_postgres::{Transaction, types::ToSql};
 
 impl Plan {
-	pub(super) async fn resolve(&mut self, tx: &Transaction<'_>, i: &Item, paths: &mut HashSet<Vec<u8>>) -> Result<()> {
+	pub(super) async fn resolve(&mut self, tx: &Transaction<'_>, i: &Item) -> Result<()> {
 		let (hash, ordinal) = match (&i.version, i.folder) {
 			(None, true) => ("", 0),
 			(Some(v), false) => (v.archive.as_str(), i64::try_from(v.ordinal)?),
@@ -43,7 +43,6 @@ impl Plan {
 			pin_mut!(rows);
 			while let Some(r) = rows.try_next().await? {
 				self.push(
-					paths,
 					&i.repo,
 					(
 						r.try_get(0)?,
