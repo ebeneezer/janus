@@ -34,8 +34,8 @@ pub(super) async fn initialize(path: &Path, key: &Path, cfg: &crate::configurati
 		Ok(id)
 	}
 	.await;
-	// Only the private directory exclusively created above, before TOML publication.
-	if result.is_err() && fs::remove_dir_all(path).is_err() {
+	// Never erase an initialized repository without a confirmed ID. Only remove an empty directory.
+	if result.is_err() && fs::remove_dir(path).is_err() {
 		tracing::warn!("unpublished directory needs attention");
 	}
 	result

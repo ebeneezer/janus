@@ -25,7 +25,7 @@ fn finish(mut data: Vec<u8>, items: u64, total: u64) -> Vec<u8> {
 
 /// Encode one regular file independently of the streaming sender.
 pub(super) fn frame(path: &[u8], body: &[u8]) -> Vec<u8> {
-	let mut data = b"JNB2".to_vec();
+	let mut data = b"JNB3".to_vec();
 	let size = body.len() as u64;
 	item(&mut data, path, 0o100644, size);
 	data.extend(body);
@@ -50,4 +50,5 @@ fn raw_path_payload_and_identity() {
 	assert_eq!(bytes, b"abc");
 	assert!(items.next().is_none());
 }
+mod links;
 mod special;

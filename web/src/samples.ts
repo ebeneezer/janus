@@ -13,7 +13,7 @@ export function subscribe(server:string,show:(data:Status|null)=>void){
   if(idx?.enabled&&idx.remaining_ms!=null)next.deadline=performance.now()+idx.remaining_ms
   show(next)
   progress.info=idx
-  const cycle=String(next.borg_version)+'|'+Object.values(idx?.repositories??{}).map(r=>r.checked_ms).join()
+  const cycle=String(next.borg_version)+'|'+Object.entries(idx?.repositories??{}).map(([name,r])=>name+"@"+r.published_ms).join()
   if(cycle===stamp)return
   const first=!stamp
   stamp=cycle
@@ -23,7 +23,7 @@ export function subscribe(server:string,show:(data:Status|null)=>void){
   const {signal}=request
   void inventory(server,signal).then(info=>{
    if(!signal.aborted)updateRepos(server,info)
-  }).catch(()=>{})
+  }).catch(()=>{if(!signal.aborted)stamp="retry"})
  }
  feed.onerror=()=>{show(null);progress.info=undefined}
  return ()=>{request?.abort();feed.close()}

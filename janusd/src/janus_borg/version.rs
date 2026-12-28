@@ -30,6 +30,9 @@ impl BorgSeries {
 /// treat that as unsupported and refuse to run against it.
 pub fn series_from_version_string(output: &str) -> Option<BorgSeries> {
 	let ver = output.trim().lines().next()?.strip_prefix("borg ")?;
+	if ver.starts_with("2.") && ver != "2.0.0b25" {
+		return None;
+	}
 	[BorgSeries::V1_4, BorgSeries::V2_0B].into_iter().find(|s| {
 		ver.strip_prefix(s.pin())
 			.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))

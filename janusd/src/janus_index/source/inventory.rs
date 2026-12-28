@@ -1,60 +1,51 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Inventory, Result, Source, command, hex, raw, view};
+//! Capture the manifest and archive headers together. Never dump the item tree as JSON.
+use super::{Inventory, Result, Source, Value, command, hex, raw};
 use aws_lc_rs::digest::{Context, SHA256};
 use std::process::Stdio;
-#[derive(serde::Deserialize)]
-struct List {
-	repository: Repo,
-	archives: Vec<Row>,
-}
-#[derive(serde::Deserialize)]
-struct Repo {
-	id: String,
-}
-#[derive(serde::Deserialize)]
-struct Row {
-	id: String,
-	barchive: String,
-}
 impl Source {
 	pub(super) async fn inventory(&mut self, tx: u64) -> Result<Inventory> {
-		let work = self.dir.path();
-		let root = view::location(&self.repo, work, "")?;
-		let mut child = command::borg(work)?
+		let mut child = command::borg(self.dir.path())?
 			.args([
 				"list",
 				"--show-version",
 				"--json",
+				"--format",
+				"{barchive}{id}{time}{end}{hostname}{username}{bcomment}",
 				"--sort-by",
 				"timestamp",
 				"--consider-checkpoints",
 			])
-			.arg(root)
+			.arg(&self.repo)
+			.env("TZ", "UTC")
 			.stdout(Stdio::piped())
 			.stderr(Stdio::piped())
 			.spawn()?;
-		let buf = match command::read(&mut child, false).await {
-			Ok(data) => data,
-			Err(e) => {
-				self.check()?;
-				return Err(e);
-			}
-		};
-		let list: List = serde_json::from_slice(&buf)?;
+		let buf = command::read(&mut child, false).await?;
+		let mut list: Value = serde_json::from_slice(&buf)?;
+		drop(buf);
+		let repo = list["repository"]["id"]
+			.as_str()
+			.ok_or("missing repository")?
+			.to_owned();
 		let mut hash = Context::new(&SHA256);
 		hash.update(&tx.to_be_bytes());
-		let repo = list.repository.id;
 		hash.update(&raw(&repo)?);
 		let mut ids = Vec::new();
-		for row in list.archives {
-			if super::checkpoint::skip(&row.barchive) {
+		for row in list["archives"].as_array_mut().ok_or("missing archives")? {
+			let name = row["barchive"]
+				.as_str()
+				.or_else(|| row["name"].as_str())
+				.ok_or("missing name")?;
+			if super::checkpoint::skip(name) {
 				continue;
 			}
-			if raw(&row.id)?.len() != 32 || self.names.insert(row.id.clone(), row.barchive).is_some() {
+			let id = row["id"].as_str().ok_or("missing id")?.to_owned();
+			if raw(&id)?.len() != 32 || self.details.insert(id.clone(), row.take()).is_some() {
 				return Err("inventory mismatch".into());
 			}
-			hash.update(row.id.as_bytes());
-			ids.push(row.id);
+			hash.update(id.as_bytes());
+			ids.push(id);
 		}
 		Ok(Inventory(repo, hex(hash.finish().as_ref()), ids))
 	}

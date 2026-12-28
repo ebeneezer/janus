@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Telemetry, status::Status, watch::pass};
+use super::{Telemetry, status::Status};
 use crate::configuration::Server;
-use tokio::{
-	sync::watch,
-	task::JoinHandle,
-	time::{Duration, Instant, sleep},
-};
+use tokio::{sync::watch, task::JoinHandle};
 pub(crate) type Report = watch::Receiver<Status>;
 pub(crate) struct Control {
 	state: watch::Sender<Status>,
@@ -29,6 +25,7 @@ impl Control {
 		if old.is_some_and(|o| {
 			o.database == c.database
 				&& o.repositories == c.repositories
+				&& o.repository_ids == c.repository_ids
 				&& o.indexer.enabled == c.indexer.enabled
 				&& o.borg_version == c.borg_version
 		}) {
@@ -48,19 +45,9 @@ impl Control {
 		if !c.indexer.enabled {
 			return;
 		}
-		let mut period = self.period.subscribe();
+		let period = self.period.subscribe();
 		let c = c.clone();
 		let stats = stats.clone();
-		self.worker = Some(tokio::spawn(async move {
-			loop {
-				let start = Instant::now();
-				let interval = Duration::from_secs(*period.borrow_and_update());
-				state.due(start + interval);
-				pass(&c, &state, &stats).await;
-				let pause = interval.saturating_sub(start.elapsed()).max(Duration::from_secs(1));
-				state.due(Instant::now() + pause);
-				tokio::select! {_=sleep(pause)=>{},_=super::RECHECK.notified()=>{},v=period.changed()=>if v.is_err(){break}}
-			}
-		}));
+		self.worker = Some(tokio::spawn(super::events::run(c, state, stats, period)));
 	}
 }

@@ -35,9 +35,7 @@ pub(super) async fn apply(name: String, client: String, confirm: String) -> Resu
 	let Some((_, (path, id))) = target else {
 		return super::retired::request(file, name, doc).await;
 	};
-	if cfg.repositories.iter().any(|(n, p)| {
-		n != &name && (p.starts_with(&path) || path.starts_with(p) || cfg.repository_ids.get(n) == Some(&id))
-	}) {
+	if super::trash::shared(cfg, &path, &name, &id) {
 		return Err("Repository storage is shared.");
 	}
 	doc["repository_ids"]

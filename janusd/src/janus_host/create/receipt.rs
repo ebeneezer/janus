@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use std::{fs, path::Path};
 pub(super) fn expired(marker: &Path, id: &str, cutoff: i64) -> bool {
-	if marker.is_symlink() {
+	if !marker.symlink_metadata().is_ok_and(|m| m.is_file() && m.len() <= 128) {
 		return false;
 	}
 	let Ok(raw) = fs::read_to_string(marker) else {

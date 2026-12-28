@@ -8,9 +8,9 @@ use std::{
 	sync::atomic::Ordering::Relaxed,
 };
 
-pub(super) fn write(out: &mut impl Write, path: &Path, s: &Metadata, size: u64) -> Result<()> {
+pub(super) fn write(out: &mut impl Write, path: &Path, s: &Metadata, size: u64, flags: u32) -> Result<()> {
 	let raw = path.as_os_str().as_bytes();
-	for v in [u32::try_from(raw.len())?, s.mode(), s.uid(), s.gid()] {
+	for v in [u32::try_from(raw.len())?, s.mode() | flags, s.uid(), s.gid()] {
 		out.write_all(&v.to_be_bytes())?;
 	}
 	let ns = s

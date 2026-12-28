@@ -12,13 +12,15 @@ WITH RECURSIVE pinned AS MATERIALIZED (
   SELECT path,file_id,folder FROM node WHERE origin_id=$3 AND parent=t.path OFFSET 0
  ) k WHERE $5 AND $4<>'' AND t.folder
 )
-SELECT DISTINCT ON(n.file_id) encode(a.borg_id,'hex'),(ab.first_entry+m.item_no)::bigint,
- decode(n.path,'escape'),coalesce(c.size,0)::bigint,c.mtime_ns
-FROM tree n JOIN file_version v USING(file_id)
+, chosen AS (
+ SELECT DISTINCT ON(n.file_id) n.file_id,v.version_id,a.archive_id,
+ ab.first_entry+m.item_no AS ordinal,a.borg_id
+ FROM tree n JOIN file_version v USING(file_id)
  JOIN member m USING(version_id) JOIN archive_block ab USING(block_id)
- JOIN pinned a USING(archive_id) JOIN criteria c USING(version_id)
-WHERE a.borg_id IS NOT NULL AND
+ JOIN pinned a USING(archive_id)
+ WHERE a.borg_id IS NOT NULL AND
  (($5 AND NOT EXISTS(SELECT FROM pinned WHERE borg_id IS NULL))
  OR (NOT $5 AND a.borg_id=decode($7,'hex') AND ab.first_entry+m.item_no=$8::bigint))
-ORDER BY n.file_id,a.started_at DESC,a.borg_id DESC,ab.first_entry+m.item_no DESC
-LIMIT 250001
+ ORDER BY n.file_id,a.started_at DESC,a.borg_id DESC,ab.first_entry+m.item_no DESC
+ LIMIT 250001
+)

@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Server, archive, buffer};
 use std::{
-	io::Read,
+	io::BufRead,
 	path::Path,
 	process::{Command, Stdio},
 };
 
-pub(super) fn prepare(path: &Path, device: &str, c: &Server, v2: bool) -> Result<Command> {
+pub(super) fn prepare(path: &Path, device: &str, series: &str, c: &Server, v2: bool) -> Result<Command> {
 	let mut cmd = archive::command(c.storage.cache.as_deref())?;
-	let name = format!("janus-{device}-{}", chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.9fZ"));
 	cmd.arg("import-tar")
 		.arg(format!("--lock-wait={}", c.backup.lock_seconds))
 		.args(["-C", &c.backup.spec(), "--comment", &format!("janus-v1:{device}")]);
 	if v2 {
-		cmd.arg("-r").arg(path).arg(name);
+		cmd.arg("-r").arg(path).arg(series);
 	} else {
 		let mut dest = path.as_os_str().to_owned();
 		dest.push("::");
-		dest.push(name);
+		dest.push(format!(
+			"janus-{device}-{}",
+			chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S%.9fZ")
+		));
 		cmd.arg("--checkpoint-interval=0").arg(dest);
 	}
 	cmd.arg("-").stdin(Stdio::piped()).stdout(Stdio::null());
@@ -25,7 +27,7 @@ pub(super) fn prepare(path: &Path, device: &str, c: &Server, v2: bool) -> Result
 }
 
 // EOF alone is a valid tar ending. On bad input terminate Borg before closing stdin.
-pub(super) fn commit(cmd: Command, mut input: impl Read, idle: std::time::Duration) -> Result<(u64, u64)> {
+pub(super) fn commit(cmd: Command, mut input: impl BufRead, idle: std::time::Duration) -> Result<(u64, u64)> {
 	let rt = tokio::runtime::Handle::current();
 	let mut child = janusd::janus_borg::BorgChild::spawn(cmd.into())?;
 	let stdin = child.take_stdin().ok_or("no input")?;

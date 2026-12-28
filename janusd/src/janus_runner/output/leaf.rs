@@ -1,51 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Device numbers describe the source machine. Never instantiate them on a restore host.
-use super::{Output, PathBuf, Result};
-use serde_json::{Value, json};
-use std::os::unix::ffi::OsStrExt;
+//! Device nodes require an existing nodev mount and local permission to create them.
+use super::{Output, Path, Result};
+use rustix::{
+	fs::{self, FileType, Mode, StatVfsMountFlags},
+	io::Errno,
+	path::DecInt,
+};
 
 pub(crate) enum Leaf {
-	Staged(PathBuf, bool),
-	Device(&'static str, u32, u32),
-}
-impl Leaf {
-	pub fn device(h: &tar::Header) -> Result<Self> {
-		let major = h.device_major()?.ok_or("Missing major")?;
-		let minor = h.device_minor()?.ok_or("Missing minor")?;
-		Ok(Self::Device(
-			if h.entry_type().is_block_special() {
-				"block"
-			} else {
-				"char"
-			},
-			major,
-			minor,
-		))
-	}
+	File(usize, u64),
+	Other(usize, bool),
+	Device(usize),
+	Skipped,
 }
 impl Output {
-	pub fn warnings(&self, bytes: u64) -> Option<Value> {
-		let mut used = 0;
-		let mut count = 0;
-		let mut items = Vec::new();
-		for (p, leaf) in &self.files {
-			let Leaf::Device(kind, major, minor) = leaf else {
-				continue;
-			};
-			count += 1;
-			if used >= crate::janus_hive::CHANGE_BYTES {
-				continue;
-			}
-			let path = p
-				.to_str()
-				.map(str::to_owned)
-				.unwrap_or_else(|| p.as_os_str().as_bytes().escape_ascii().to_string());
-			let row = json!({"kind":kind,"major":major,"minor":minor,"path":format!("/{path}")});
-			used += row.to_string().len() + 1;
-			if used <= crate::janus_hive::CHANGE_BYTES {
-				items.push(row);
+	pub fn device(&mut self, p: &Path, h: &tar::Header, index: usize) -> Result<Leaf> {
+		let major = h.device_major()?.ok_or("Missing major")?;
+		let minor = h.device_minor()?.ok_or("Missing minor")?;
+		let (name, kind) = if h.entry_type().is_block_special() {
+			("block", FileType::BlockDevice)
+		} else {
+			("char", FileType::CharacterDevice)
+		};
+		let dev = fs::makedev(major, minor);
+		if major <= 4095
+			&& minor <= 1048575
+			&& dev != 0
+			&& fs::fstatvfs(&self.stage).is_ok_and(|s| s.f_flag.contains(StatVfsMountFlags::NODEV))
+		{
+			match fs::mknodat(&self.stage, DecInt::new(index), kind, Mode::empty(), dev) {
+				Ok(()) => return Ok(Leaf::Device(index)),
+				Err(Errno::PERM | Errno::ACCESS | Errno::OPNOTSUPP | Errno::INVAL | Errno::NOSYS) => (),
+				Err(e) => return Err(e.into()),
 			}
 		}
-		(count != 0).then(|| json!({"devices":true,"count":count,"planned":bytes,"items":items}))
+		self.report.add(p, name, Some((major, minor)));
+		Ok(Leaf::Skipped)
 	}
 }

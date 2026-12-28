@@ -11,12 +11,12 @@ Configure the existing mutually authenticated listener,
 absolute repository paths and the catalog read role. Install the matching
 Borg CLI on the server. Use the encrypted
 systemd credential borg-pass for the repository passphrase. Use private
-temporary storage. Catalog indexing requires detected Borg 1.4.
+temporary storage. Catalog indexing supports Borg 1.4 and 2.0.0b25.
 The server shares its storage with the backup writer.
 
-The reader checks for an exclusive Borg lock before and after the export.
-It cannot take a repository lock on a read-only mount. Avoid concurrent
-repository maintenance. An unavailable archive, mismatched path or
+Borg takes native locks on the repository. SQL selects exact occurrences.
+Borg 1.4 resolves the selected archive IDs once per repository and verifies
+the transaction around export. Borg 2 selects by archive ID. An unavailable archive, mismatched path or
 incomplete stream must fail the restore before publication.
 
 ## Client
@@ -25,7 +25,7 @@ Allow writes at the intended targets under the service account. Paths
 shown in the picker need not be writable. Reserve free space for the new
 files alongside the current ones. The service stages files in a private
 directory on the destination filesystem and uses rename for each file.
-A failed publication can leave a partial tree. New regular files are
+A failed publication can leave a partial tree. Staged files are
 private to the service account. A final file or symbolic link can be
 atomically replaced. The writer never follows a link in any parent,
 including the selected root. Staging uses flat private names.
@@ -39,15 +39,15 @@ any interrupted run before manually restarting it.
 
 ## Current limits
 
-Restore regular files, directories, named pipes and symbolic links, up to 250,000
-resolved entries per request. Link targets retain the exact original byte
-sequence and link modification time. Restored links can point outside the
-tree. Named pipes are staged with owner-only access. Device nodes remain
-in the archive. The restore reports these omissions and leaves existing
-devices untouched. Hard-link references remain unsupported. Regular
-file modification times have second resolution. Original modes,
-ownership, ACLs and extended attributes are not restored. The export can
-spend considerable time reading archive metadata before emitting bytes.
+Restore resolves up to 250,000 entries per request. The client applies
+permitted numeric ownership, ordinary modes, modification times and
+supported user.* attributes when present in the stream. Existing directories
+keep their metadata. Special permission bits, ACLs and unsupported attributes
+are excluded. A restore cannot recover metadata missing from an archive.
+Symlink targets may point outside the tree. Regular hard links require a
+safe preceding target. Named pipes are staged privately. Device creation
+requires an existing privilege and a nodev destination. Devices are never
+activated or replaced. Review reported omissions and metadata warnings.
 The UI reports rates over the elapsed run, including preparation.
 See [Backup](backup.md) for archive creation on registered repositories.
 

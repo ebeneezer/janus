@@ -23,10 +23,3 @@ pub(in crate::janus_index) fn bytes(v: &Value) -> Result<Vec<u8>> {
 		None => Ok(text.as_bytes().to_vec()),
 	}
 }
-pub(super) fn id(v: &Value) -> Result<String> {
-	let b = bytes(v)?;
-	if b.len() != 32 {
-		return Err("invalid digest".into());
-	}
-	Ok(hex(&b))
-}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! JNB2 devices carry two big-endian numbers after the path, never a payload.
+//! JNB3 devices carry two big-endian numbers after the path, never a payload.
 use super::{Header, Read, Result};
 use tar::EntryType as T;
 pub(super) fn decode(h: &mut Header, r: &mut impl Read, mode: u32, size: u64) -> Result<T> {

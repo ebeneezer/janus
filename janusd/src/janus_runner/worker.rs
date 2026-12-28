@@ -16,7 +16,7 @@ pub(super) async fn execute(
 	let anchor = t.run["anchor"].as_i64().unwrap_or_else(now);
 	super::schedule::next(&d, anchor, now())?;
 	if let Action::Backup { repo, paths } = &d.action {
-		let changes = super::backup::send(p, repo, paths.clone(), m, stats).await?;
+		let changes = super::backup::send(p, repo, paths.clone(), m, stats, &t.id).await?;
 		return Ok((super::schedule::next(&d, anchor, now())?, changes));
 	}
 	let Action::Restore { items, target } = &d.action else {

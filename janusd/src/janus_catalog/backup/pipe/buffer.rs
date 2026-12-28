@@ -2,7 +2,7 @@
 //! Keep Borg stdin open until the caller can terminate a failed import.
 use super::{Result, frames};
 use std::{
-	io::{BufWriter, Read, Write},
+	io::{BufRead, BufWriter, Write},
 	thread,
 };
 #[cfg(test)]
@@ -15,7 +15,12 @@ const BLOCK: usize = 131072;
 const COUNT: usize = 32;
 type Counts = Result<(u64, u64)>;
 
-pub(super) fn send(input: &mut impl Read, pipe: &mut (impl Write + Send), large: bool, abort: impl FnOnce()) -> Counts {
+pub(super) fn send(
+	input: &mut impl BufRead,
+	pipe: &mut (impl Write + Send),
+	large: bool,
+	abort: impl FnOnce(),
+) -> Counts {
 	if !large {
 		if let Some(result) = queued(input, pipe, blocks::open(), abort) {
 			return result;
@@ -25,7 +30,7 @@ pub(super) fn send(input: &mut impl Read, pipe: &mut (impl Write + Send), large:
 	direct(input, pipe)
 }
 
-fn direct(input: &mut impl Read, pipe: &mut impl Write) -> Counts {
+fn direct(input: &mut impl BufRead, pipe: &mut impl Write) -> Counts {
 	let mut buffer = BufWriter::with_capacity(BLOCK, pipe);
 	let result = frames::transfer(input, &mut buffer).and_then(|counts| {
 		buffer.flush()?;
@@ -37,7 +42,7 @@ fn direct(input: &mut impl Read, pipe: &mut impl Write) -> Counts {
 
 // None means preparation failed before consuming input. Never replay a partial stream.
 fn queued(
-	input: &mut impl Read,
+	input: &mut impl BufRead,
 	pipe: &mut (impl Write + Send),
 	pool: Option<(blocks::Sink, blocks::Source)>,
 	abort: impl FnOnce(),

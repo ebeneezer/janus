@@ -3,6 +3,9 @@
 use super::{Inventory, Path, Result, Value};
 use std::{collections::HashMap, path::PathBuf};
 
+mod blocks;
+mod cache;
+pub(super) use cache::{Cache, Mark};
 mod bytes;
 mod checkpoint;
 mod command;
@@ -19,7 +22,6 @@ pub(super) use revision::prepare;
 pub struct Source {
 	pub dir: tempfile::TempDir,
 	repo: PathBuf,
-	names: HashMap<String, String>,
 	details: HashMap<String, Value>,
 	tx: Revision,
 }
@@ -34,7 +36,6 @@ impl Source {
 		let mut src = Self {
 			dir: tempfile::tempdir()?,
 			repo: path.to_owned(),
-			names: HashMap::new(),
 			details: HashMap::new(),
 			tx,
 		};

@@ -1,30 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{CatalogStore, Postgres, Stage, Telemetry, clock, json, status::Status};
+use super::{Stage, Telemetry, clock, json, status::Status};
 use crate::configuration::Server;
 use tokio::time::Duration;
 
-pub(super) async fn pass(c: &Server, state: &Status, stats: &Telemetry) {
+pub(super) async fn pass(
+	c: &Server,
+	state: &Status,
+	stats: &Telemetry,
+	names: Option<&std::collections::BTreeSet<String>>,
+	cache: &mut super::source::Cache,
+	periodic: bool,
+) {
 	for (name, path) in &c.repositories {
-		if crate::janus_catalog::backup::writing(path) {
+		if names.is_some_and(|s| !s.contains(name)) || crate::janus_catalog::backup::writing(path) {
 			continue;
 		}
 		state.record(name, "checking", None);
 		for attempt in 0..2 {
 			let t = clock();
-			let db = &c.database;
-			let store: &dyn CatalogStore = if db.portable() {
-				&super::portable::Portable(db)
-			} else {
-				&Postgres(db)
-			};
 			let Ok(_lease) = crate::janus_host::access(name).try_read_owned() else {
 				state.record(name, "retry", None);
 				break;
 			};
-			let work = async {
-				super::source::prepare(c, name, path).await?;
-				store.reconcile(name, path, stats).await
-			};
+			let work = super::reconcile::reconcile(c, name, path, stats, cache, periodic);
 			match tokio::time::timeout(Duration::from_secs(7200), work)
 				.await
 				.unwrap_or_else(|e| Err(e.into()))

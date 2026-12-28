@@ -17,7 +17,7 @@ pub(super) async fn run(c: &Server, compact: bool, manual: bool) -> Result<Value
 			json!({"status":"Skipped (append-only)"})
 		} else {
 			match operation::execute(c, path, two, compact, manual).await {
-				Ok(bytes) => json!({"status":"Completed","freed":bytes}),
+				Ok(()) => json!({"status":"Completed"}),
 				Err(e) => {
 					failed = true;
 					tracing::warn!(repo=%name,reason=e,"maintenance deferred");
@@ -25,6 +25,9 @@ pub(super) async fn run(c: &Server, compact: bool, manual: bool) -> Result<Value
 				}
 			}
 		};
+		if !compact {
+			crate::janus_index::changed(name);
+		}
 		tracing::info!(repo=%name,compact,%result,"repository maintenance");
 		report[name] = result;
 	}

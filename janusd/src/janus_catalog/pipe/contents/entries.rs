@@ -1,55 +1,69 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Result, select::Times};
-use std::io::{self, Read, Write};
+use super::{Result, select::Times, stream};
+use std::{
+	collections::HashSet,
+	io::{self, Read, Write},
+};
+use tar::EntryType;
 
 pub(super) fn copy(files: &mut Times, out: &mut tar::Builder<impl Write>, input: impl Read) -> Result<()> {
-	let mut source = tar::Archive::new(io::BufReader::with_capacity(131072, input));
-	for item in source.entries()? {
-		let mut e = item?;
-		let mut path = e.path_bytes().into_owned();
-		let kind = e.header().entry_type();
-		if kind.is_dir() && path.ends_with(b"/") {
-			path.pop();
+	let mut source = io::BufReader::with_capacity(131072, input);
+	let mut originals = HashSet::new();
+	while let Some((mut h, m)) = stream::next(&mut source)? {
+		let kind = h.entry_type();
+		let name = h.path_bytes();
+		let mut path = m.path.as_deref().unwrap_or(&name);
+		if kind.is_dir()
+			&& let Some(dir) = path.strip_suffix(b"/")
+		{
+			path = dir;
 		}
-		let Some((skip, _)) = files.get_mut(&path) else {
+		let n = h.entry_size()?;
+		let Some((skip, _)) = files.get_mut(path) else {
+			originals.remove(path);
+			stream::blocks(&mut source, &mut io::sink(), n)?;
 			continue;
 		};
 		if *skip > 0 {
 			*skip -= 1;
+			stream::blocks(&mut source, &mut io::sink(), n)?;
 			continue;
 		}
-		let (_, time) = files.remove(&path).unwrap();
-		if !kind.is_file()
-			&& (e.size() != 0
-				|| !matches!(
-					kind,
-					tar::EntryType::Symlink
-						| tar::EntryType::Directory
-						| tar::EntryType::Fifo
-						| tar::EntryType::Char
-						| tar::EntryType::Block
-				)) {
+		let (key, (_, time)) = files.remove_entry(path).ok_or("missing path")?;
+		if kind.is_file() {
+			originals.insert(key);
+		} else if n != 0
+			|| !matches!(
+				kind,
+				EntryType::Link
+					| EntryType::Symlink
+					| EntryType::Directory
+					| EntryType::Fifo
+					| EntryType::Char
+					| EntryType::Block
+			) {
 			return Err("unsupported item".into());
 		}
-		let mut header = e.header().clone();
-		let mut fields = vec![("path", path.as_slice())];
-		let link;
-		let stamp;
-		if kind.is_symlink() {
-			link = e.link_name_bytes().ok_or("missing target")?.into_owned();
-			fields.push(("linkpath", &link));
+		if kind.is_hard_link() {
+			let target = h.link_name_bytes();
+			let link = m.link.as_deref().or(target.as_deref()).ok_or("no original")?;
+			if !originals.contains(link) {
+				return Err("ambiguous hard link".into());
+			}
 		}
-		if kind.is_symlink() || kind.is_fifo() {
-			stamp = time.ok_or("missing entry time")?.to_string();
-			fields.push(("JANUS.mtime_ns", stamp.as_bytes()));
+		if time.is_none() && (kind.is_fifo() || kind.is_symlink()) {
+			return Err("missing time".into());
 		}
 		if let Some(ns) = time {
-			header.set_mtime(ns.max(0) as u64 / 1000000000);
+			let seconds = ns.max(0) as u64 / 1_000_000_000;
+			if h.mtime()? != seconds {
+				h.set_mtime(seconds);
+				h.set_cksum();
+			}
 		}
-		out.append_pax_extensions(fields)?;
-		header.set_cksum();
-		out.append(&header, &mut e)?;
+		m.send(out, time)?;
+		out.get_mut().write_all(h.as_bytes())?;
+		stream::blocks(&mut source, out.get_mut(), n)?;
 	}
-	io::copy(&mut source.into_inner(), &mut io::sink())?;
 	Ok(())
 }

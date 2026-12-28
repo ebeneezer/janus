@@ -17,7 +17,7 @@ pub(in crate::janus_catalog) async fn plan(d: &Database, items: &[Item]) -> Resu
 		} else {
 			concat!(include_str!("pins.sql"), include_str!("file.sql"))
 		};
-		let q = sqlx::query_as::<_, Occurrence>(sql)
+		let q = sqlx::query_as::<_, links::Row>(sql)
 			.bind(&i.repo)
 			.bind(i.generation.parse::<i64>()?)
 			.bind(i64::from(i.origin));
@@ -35,13 +35,23 @@ pub(in crate::janus_catalog) async fn plan(d: &Database, items: &[Item]) -> Resu
 				.bind(i64::try_from(v.ordinal)?),
 			_ => return Err("invalid selection".into()),
 		};
+		let mut links = Vec::new();
 		let mut rows = q.fetch(&mut *tx);
-		while let Some(row) = rows.try_next().await? {
-			if plan.count >= 250000 {
-				return Err("selection too large".into());
+		while let Some((a, s, p, b, t, meta, rid, ordinal)) = rows.try_next().await? {
+			let row = (a, s, p, b, t);
+			if let Some(meta) = meta {
+				links.push(links::Link {
+					row,
+					path: links::original(&meta)?,
+					rid,
+					ordinal,
+				});
+			} else {
+				plan.push(&mut paths, &i.repo, row)?;
 			}
-			plan.push(&mut paths, &i.repo, row)?;
 		}
+		drop(rows);
+		links::resolve(&mut links, &mut tx, i, &mut plan, &mut paths).await?;
 		if count == plan.count {
 			return Err("snapshot unavailable".into());
 		}
@@ -49,3 +59,4 @@ pub(in crate::janus_catalog) async fn plan(d: &Database, items: &[Item]) -> Resu
 	tx.commit().await?;
 	Ok(plan)
 }
+mod links;

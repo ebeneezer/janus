@@ -3,7 +3,7 @@ use super::{
 	super::wire::{Hashed, VERSION},
 	Result, header,
 };
-use std::io::{self, Read, Write};
+use std::io::{BufRead, Read, Write};
 
 fn get<const N: usize>(r: &mut impl Read) -> Result<[u8; N]> {
 	let mut bytes = [0; N];
@@ -23,7 +23,7 @@ pub(super) fn text(n: u32, r: &mut impl Read) -> Result<Vec<u8>> {
 }
 
 /// Verify before sealing TAR.
-pub(super) fn transfer(input: &mut impl Read, w: &mut impl Write) -> Result<(u64, u64)> {
+pub(super) fn transfer(input: &mut impl BufRead, w: &mut impl Write) -> Result<(u64, u64)> {
 	let mut stream = Hashed::new(input);
 	let r = &mut stream;
 	if get::<4>(r)? != VERSION.as_bytes() {
@@ -32,6 +32,7 @@ pub(super) fn transfer(input: &mut impl Read, w: &mut impl Write) -> Result<(u64
 	let mut items = 0u64;
 	let mut total = 0u64;
 	let mut files = 0;
+	let mut encoder = header::Encoder::default();
 	loop {
 		let n = u32::from_be_bytes(get(r)?);
 		if n == 0 {
@@ -48,10 +49,8 @@ pub(super) fn transfer(input: &mut impl Read, w: &mut impl Write) -> Result<(u64
 		if path.split(|b| *b == b'/').any(|s| matches!(s, b"" | b"." | b"..")) {
 			return Err("invalid path".into());
 		}
-		files += header::emit(w, r, &path, [mode, uid, gid], ns, size)?;
-		if io::copy(&mut r.by_ref().take(size), w)? != size {
-			return Err("truncated file".into());
-		}
+		files += encoder.emit(w, r, &path, [mode, uid, gid], ns, size)?;
+		r.payload(size, w)?;
 		w.write_all(&[0; 512][..(size.wrapping_neg() % 512) as usize])?;
 	}
 	let (r, digest) = stream.finish();

@@ -28,12 +28,10 @@ pub(super) async fn request(file: File, name: String, mut doc: toml_edit::Docume
 		.repository_ids
 		.get(&name)
 		.ok_or("Unknown repository identity.")?;
-	if !pinned(&file.cfg, &name, id) || &root.join(&name) != path || !trash::matches(path, id) {
+	if !pinned(&file.cfg, &name, id) || &root.join(&name) != path || trash::shared(&file.cfg, path, &name, id) {
 		return Err("Check repository identity.");
 	}
-	if path.join("lock.exclusive").exists() {
-		return Err("Repository busy.");
-	}
+	trash::verify(&file.cfg, path, id)?;
 	doc["retired"][&name]["id"] = toml_edit::value(id.as_str());
 	doc["retired"][&name]["requested"] = toml_edit::value(chrono::Utc::now().timestamp());
 	let text = doc.to_string();

@@ -35,6 +35,7 @@ pub(super) fn header(mut meta: Value, chunks: Vec<String>, work: tempfile::TempD
 		host,
 		chunks,
 		imported,
+		modern: true,
 		dump: Some(work),
 	})
 }

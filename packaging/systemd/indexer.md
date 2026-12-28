@@ -36,19 +36,24 @@ byte paths, record ordinals and metadata spanning block boundaries. For
 Janus tar imports, the archive comment identifies the source device and
 the entry marker preserves the original nanosecond modification time.
 
-For Borg 2.0.0b25, apply the [catalog upgrade](../../janusd/sql/indexer/borg2.sql) before enabling an existing catalog. The indexer selects active archives by ID, skips deleted entries and checks the inventory again before publishing. Borg 2 does not report compressed chunk sizes. These fields remain null. Allow the Borg service account to acquire its repository lock.
+For Borg 2.0.0b25, apply the [catalog upgrade](../../janusd/sql/indexer/borg2.sql) before enabling an existing catalog. The indexer selects active archives by ID, skips deleted entries and checks the repository revision before publishing. Borg 2 does not report compressed chunk sizes. These fields remain null. Allow the Borg service account to acquire its repository lock.
 
-For Borg 1.4, keep repository mounts read-only for the indexer. The reader checks for an exclusive
-writer and changes to the Borg transaction before publishing. Each CLI
-read uses a private temporary directory with links to the repository
-data, config and index files. Borg writes its lock there. Independent
-backups may still race the final check. The next pass reconciles changes.
-Avoid overlapping maintenance such as compaction.
+Borg takes its own locks on the original repository for both series.
+A mount that prevents locking can prevent indexing and restore.
+Only metadata output uses a private temporary directory. The indexer
+compares repository revisions around the read and before publication.
+
+Uploads and prune attempts wake the worker for the affected repository.
+Regular checks compare local revision markers with the last successful
+pass. The first scheduled check after one hour, manual refresh and startup
+reconcile with Borg even when markers match. The marker cache lives only
+in the worker and clears on reconfiguration. Browsing, search, history and
+restore selection use SQL. An unchanged check leaves the UI catalog intact.
 
 The generation key is a SHA-256 fingerprint of the Borg 1.4 transaction (if applicable),
 repository ID and ordered archive IDs. Existing catalogs publish a new
 generation on the first upgraded pass. Archive IDs and previous rows
-remain intact. The final inventory must match before publication.
+remain intact. The revision must match before publication.
 
 Use the existing `borg-pass` service credential for encrypted repositories.
 Reserve private temporary space for the raw metadata blocks of one archive.

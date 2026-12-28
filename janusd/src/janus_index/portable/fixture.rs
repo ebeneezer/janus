@@ -27,6 +27,7 @@ pub(super) fn input(n: i64, raw: &[u8]) -> Result<Input> {
 		name: if n == 1 { "first" } else { "second" }.into(),
 		chunks,
 		imported: false,
+		modern: false,
 		dump: None,
 	};
 	Ok(Input {

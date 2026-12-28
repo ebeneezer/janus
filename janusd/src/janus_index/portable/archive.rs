@@ -13,11 +13,8 @@ impl Repo {
 		let t = clock();
 		let mut archive = src.header(aid).await?;
 		let blocks = archive.chunks.len() as u64;
-		let modern = archive.dump.is_some();
-		let work = match archive.dump.take() {
-			Some(dump) => dump,
-			None => src.dump(&archive.name).await?,
-		};
+		let modern = archive.modern;
+		let work = archive.dump.take().ok_or("missing metadata")?;
 		stats.record(Stage::BorgRead, t.elapsed(), blocks, 0, false);
 		let t = clock();
 		let (n, bytes) = self

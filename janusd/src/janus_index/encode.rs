@@ -61,14 +61,7 @@ fn advance(v: &mut i32) -> Result<i32> {
 	*v = v.checked_add(1).ok_or("catalog overflow")?;
 	Ok(*v)
 }
-pub(super) fn run(
-	path: &Path,
-	dir: Option<tempfile::TempDir>,
-	hash: String,
-	a: Archive,
-	id: Ids,
-	prior: Prior,
-) -> Result<(i64, u64, u64)> {
+pub(super) fn run(path: &Path, hash: String, a: Archive, id: Ids, prior: Prior) -> Result<(i64, u64, u64)> {
 	let first = id.version;
 	let mut w = Writer {
 		id,
@@ -77,9 +70,10 @@ pub(super) fn run(
 		chunks: HashMap::new(),
 		pos: 0,
 		imported: a.imported,
-		modern: a.dump.is_some(),
+		modern: a.modern,
 	};
-	let reads = if let Some(work) = dir.as_ref().or(a.dump.as_ref()).filter(|_| !prior.identical(&a.chunks)) {
+	let reads = if !prior.identical(&a.chunks) {
+		let work = a.dump.as_ref().ok_or("missing metadata")?;
 		w.decode(work.path(), &a.chunks, prior)?;
 		a.chunks.len() as u64
 	} else {

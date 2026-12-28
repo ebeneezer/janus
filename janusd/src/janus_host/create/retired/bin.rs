@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{Result, Server, directory, pinned, trash};
-use std::fs;
-pub(crate) fn process() -> Result<()> {
+use std::{fs, io::Write, path::Path};
+mod relocate;
+
+/// Process retired repositories in the daemon or through the maintenance CLI.
+pub(crate) async fn process() -> Result<()> {
 	let c = Server::load().map_err(|_| "Server settings unavailable.")?;
 	if c.retired.is_empty() {
 		return Ok(());
@@ -12,37 +15,43 @@ pub(crate) fn process() -> Result<()> {
 		return Err("Missing Trash.");
 	}
 	for (name, r) in &c.retired {
-		if c.repositories.contains_key(name) || !pinned(&c, name, &r.id) || r.requested <= 0 {
-			return Err("Invalid retirement.");
-		}
 		let from = root.join(name);
 		let dest = bin.join(&r.id);
-		if from.exists() && !dest.exists() {
-			if !trash::matches(&from, &r.id) || from.join("lock.exclusive").exists() {
-				tracing::warn!(repo=%name,"move deferred");
-				continue;
-			}
-			fs::rename(&from, &dest).map_err(|_| "Cannot move to Trash.")?;
-			tracing::info!(repo=%name,"moved to Trash");
-		}
-		if !dest.exists() || !trash::matches(&dest, &r.id) {
-			continue;
+		if c.repositories.contains_key(name)
+			|| !pinned(&c, name, &r.id)
+			|| r.requested <= 0
+			|| trash::shared(&c, &from, name, &r.id)
+			|| trash::shared(&c, &dest, name, &r.id)
+		{
+			return Err("Invalid retirement.");
 		}
 		let marker = bin.join(format!("{}.time", r.id));
-		let now = chrono::Utc::now().timestamp();
-		if !marker.exists() {
-			fs::write(&marker, now.to_string()).map_err(|_| "Cannot date Trash item.")?;
+		if from.try_exists().map_err(|_| "Cannot check repository.")? {
+			relocate::run(&c, &from, &dest, &r.id, &marker).await?;
+			tracing::info!(repo=%name,"moved to Trash");
+		}
+		if !dest.try_exists().map_err(|_| "Cannot check Trash.")? {
 			continue;
 		}
-		let stamp = fs::read_to_string(&marker)
-			.ok()
-			.and_then(|s| s.parse::<i64>().ok())
-			.unwrap_or(0);
-		if c.backup.purge_days > 0 && stamp >= r.requested && now - stamp >= i64::from(c.backup.purge_days) * 86400 {
-			fs::remove_dir_all(&dest).map_err(|_| "Cannot purge expired trash.")?;
-			let _ = fs::remove_file(&marker);
-			tracing::info!(repo=%name,"purged expired repository");
+		let now = chrono::Utc::now().timestamp();
+		if !marker.try_exists().map_err(|_| "Cannot check receipt.")? {
+			trash::verify(&c, &dest, &r.id)?;
+			fs::File::create_new(&marker)
+				.and_then(|mut f| write!(f, "{now}"))
+				.map_err(|_| "Cannot date Trash item.")?;
+			continue;
+		}
+		if c.backup.purge_days > 0 {
+			let cutoff = now - i64::from(c.backup.purge_days) * 86400;
+			trash::purge(&c, &dest, &r.id, &marker, || expired(&marker, r.requested, cutoff)).await?;
 		}
 	}
 	Ok(())
+}
+fn expired(marker: &Path, start: i64, cutoff: i64) -> bool {
+	marker.symlink_metadata().is_ok_and(|m| m.is_file() && m.len() <= 20)
+		&& fs::read_to_string(marker)
+			.ok()
+			.and_then(|s| s.parse::<i64>().ok())
+			.is_some_and(|t| t >= start && t <= cutoff)
 }

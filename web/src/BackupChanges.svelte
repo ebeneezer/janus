@@ -3,7 +3,12 @@
  import type {Run} from './runs.svelte'
  let {changes,bytes}:{changes:NonNullable<Run['changes']>,bytes?:number}=$props()
  const labels={
-  block:'Block device',char:'Character device',
+  block:'Skipped block device',char:'Skipped character device',
+  attributes:'Some ACLs or extended attributes were not saved',
+  hardlink:'Hard link saved as a separate file',
+  existing:'Existing directory · Local settings retained',
+  xattrs:'Some ACLs or extended attributes were not restored',
+  owner:'Owner or group not restored',mode:'Permissions restricted',time:'Modification time not restored',
   added:'Added · Included',
   removed:'Removed · Not backed up',
   modified:'Modified',
@@ -13,8 +18,8 @@
  let omitted=$derived(changes.count-changes.items.length)
 </script>
 <div>
- {#if changes.devices}<strong>Device nodes not restored · {changes.count.toLocaleString()}</strong>{:else}
- <strong>Source changes · {changes.count.toLocaleString()} {changes.count===1?'path':'paths'}</strong>
+ {#if changes.restore||changes.devices}<strong>Restore omissions · {changes.count.toLocaleString()}</strong>{:else}
+ <strong>Source changes · {changes.count.toLocaleString()}</strong>
  <small>Planned {size(changes.planned)}{#if bytes!=null}{' · Backed up '+size(bytes)}{/if}</small>
  {/if}
  {#each changes.items as {kind,path,before,after,major,minor}}

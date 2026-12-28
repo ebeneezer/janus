@@ -41,7 +41,7 @@ async fn run() -> Result<(), BoxError> {
 	}
 	if std::env::args().skip(1).eq(["--trash"]) {
 		configuration::borg::detect(None).await;
-		return janus_host::process().map_err(Into::into);
+		return janus_host::process().await.map_err(Into::into);
 	}
 	if std::env::args().len() == 2
 		&& let Some(op) = std::env::args().nth(1)

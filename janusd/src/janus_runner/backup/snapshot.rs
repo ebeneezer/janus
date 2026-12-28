@@ -13,6 +13,7 @@ struct Entry {
 #[derive(Default)]
 pub(super) struct Snapshot {
 	pub count: Count,
+	pub dirs: walk::Directories,
 	entries: VecDeque<Entry>,
 	suffixes: Vec<u8>,
 	position: usize,
@@ -21,10 +22,10 @@ pub(super) struct Snapshot {
 impl Snapshot {
 	pub fn scan(paths: &[String], m: &Meter) -> Result<Self> {
 		let mut s = Self::default();
-		walk::walk(paths, m, false, |path, file| {
+		let mut dirs = walk::Directories::default();
+		walk::walk(paths, m, false, &mut dirs, |path, _, meta| {
 			let raw = path.as_os_str().as_bytes();
-			let meta = file.metadata()?;
-			let stamp = Stamp::new(&meta, s.count.add(&meta)?);
+			let stamp = Stamp::new(meta, s.count.add(meta)?);
 			let n = s.name.iter().zip(raw).take_while(|(a, b)| a == b).count();
 			let tail = &raw[n..];
 			s.entries.try_reserve(1)?;
@@ -42,6 +43,7 @@ impl Snapshot {
 		if s.entries.is_empty() {
 			return Err("Empty backup.".into());
 		}
+		s.dirs = dirs;
 		s.name.clear();
 		s.advance();
 		Ok(s)

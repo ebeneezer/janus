@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Invoke the detected local series with an explicit target.
-use super::{Result, Server, borg, prune, space};
+use super::{Result, Server, borg, prune};
 use janusd::janus_borg::{BorgSeries, probe_version};
 use std::{path::Path, process::Stdio};
 
-pub(super) async fn execute(c: &Server, path: &Path, two: bool, compact: bool, manual: bool) -> Result<Option<u64>> {
-	let before = if compact { space::used(path).await } else { None };
+pub(super) async fn execute(c: &Server, path: &Path, two: bool, compact: bool, manual: bool) -> Result<()> {
 	let series = if two { BorgSeries::V2_0B } else { BorgSeries::V1_4 };
 	probe_version("borg", series)
 		.await
@@ -44,9 +43,5 @@ pub(super) async fn execute(c: &Server, path: &Path, two: bool, compact: bool, m
 	if !ok {
 		return Err("Busy or Borg failed.");
 	}
-	Ok(if let Some(b) = before {
-		space::used(path).await.map(|a| b.saturating_sub(a))
-	} else {
-		None
-	})
+	Ok(())
 }
