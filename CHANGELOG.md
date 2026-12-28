@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.85 · Compact task summaries
+
+- Completed tasks group repository, volume and file count on the left and align transfer rates on the right. Numbers stay with their units. Narrow cards stack the metrics.
+- Repeating tasks show the previous warning beside the title and keep the next scheduled time separate from progress and ETA. Completed tasks retain their yellow warning status.
+- Android ARM64 build 31 uses the same summary and retains the mobile action layout.
+
 ### 0.1.84 · Internal update scheduling and lower memory use
 
 - Linux clients and servers check GitHub from the running daemon. The initial check follows startup by 30 seconds. The default interval is 300 seconds. The installer remains isolated and verifies the signed package before activation. In-process backup, restore and repository maintenance work postpones automatic activation.

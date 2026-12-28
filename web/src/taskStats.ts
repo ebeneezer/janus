@@ -14,7 +14,7 @@ export const speed=(r:Run)=>r.average??(r.elapsed&&r.bytes!=null?r.bytes*1000/r.
 export const perSecond=(r:Run)=>r.elapsed&&r.files!=null?r.files*1000/r.elapsed:r.files_per_second
 export function caption(row:Header,r?:Run){
  const list=row.repos?.join(', ')||(row.kind==='backup'?row.destination:'')
- const tags=[row.server,list]
+ const tags=[]
  const size=runChanges(row,r)?r?.bytes:r?.total||row.planned
  if(size!=null)tags.push(amount(size))
  else if(r?.bytes)tags.push(amount(r.bytes))
@@ -22,9 +22,10 @@ export function caption(row:Header,r?:Run){
  const rate=r&&speed(r)
  const fps=r&&perSecond(r)
  if(r?.files!=null)tags.push(files(r.files))
- if(rate!=null)tags.push('Ø '+fmt.format(rate/1e6)+' MB/s')
- if(fps!=null)tags.push(fileRate(fps)+' files/s')
- return tags.filter(Boolean).join('  ·  ')
+ const out=[[row.server,list].filter(Boolean).join("  ·  "),tags.map(t=>t.replace(" "," ")).join("  ·  ")]
+ if(rate!=null)out.push('Ø '+fmt.format(rate/1e6)+' MB/s')
+ if(fps!=null)out.push(fileRate(fps)+' files/s')
+ return out
 }
 
 export function countdown(r:Run|undefined,show:(s:string)=>void){

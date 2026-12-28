@@ -5,7 +5,8 @@
  import {caption} from './taskStats'
  import {glide} from './glide'
  let {row,r}:{row:Header,r?:Run}=$props()
- let text=$derived(caption(row,r))
+ let parts=$derived(caption(row,r))
+ let text=$derived(parts.join("  ·  "))
  let active=$derived(r?.state==='running'&&!r.waiting_for_repo&&!row.disabled)
  let space=$state<DOMRectReadOnly>()
  let line=$state<DOMRectReadOnly>()
@@ -27,8 +28,9 @@
     {/if}
    </div>
   </div>
- {:else}
-  <span>{text}</span>
+ {:else if r?.files!=null}
+  <div class="totals">{#each parts as part}<span>{part}</span>{/each}</div>
+ {:else}<span>{text}</span>
  {/if}
 </div>
 <style>
@@ -41,7 +43,7 @@
   [aria-hidden]{display:flex;position:absolute;left:100%}
   .belt span{white-space:pre;flex:none}
   .moving span{margin-inline-end:37px}
-  .ribbon>span{display:block;animation:reveal var(--transition-time) ease}
+  .totals{animation:reveal var(--transition-time) ease}
  }
  @keyframes reveal{from{opacity:.25}to{opacity:1}}
 </style>
