@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use aws_lc_rs::signature::{ED25519, UnparsedPublicKey};
 use std::{fs, path::Path};
 
 pub(super) struct Public([u8; 32]);
@@ -13,11 +12,7 @@ impl Public {
 		Ok(Self(key.try_into()?))
 	}
 	pub fn verify(&self, data: &[u8]) -> Option<u64> {
-		let sig = data.get(..64)?;
-		let message = data.get(64..)?;
-		let encoded = message.strip_prefix(super::platform::TARGET)?.get(..8)?;
-		UnparsedPublicKey::new(&ED25519, self.0).verify(message, sig).ok()?;
-		Some(u64::from_be_bytes(encoded.try_into().ok()?))
+		super::envelope::verify(&self.0, super::platform::TARGET, data)
 	}
 }
 #[test]

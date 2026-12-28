@@ -1,0 +1,39 @@
+#!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-3.0-or-later
+supervisor=supervise-daemon
+command=/opt/janusd/janusd
+# command_args="--client"
+command_user=janusd:janusd
+directory=/var/lib/janusd
+umask=0077
+respawn_delay=5
+respawn_max=5
+respawn_period=60
+output_logger="logger -t janusd"
+error_logger="logger -t janusd -p daemon.err"
+export HOME=/var/lib/janusd
+export CREDENTIALS_DIRECTORY=/etc/janusd
+export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/rc/bin:/usr/libexec/rc/sbin
+
+depend() {
+    after net syslog
+    after localmount
+}
+
+# Janus signed installer
+extra_started_commands="update_start activate_release"
+update_start() {
+    RC_SVCNAME=janusd-update supervise-daemon janusd-update --start \
+        --chdir / --umask 0077 --respawn-delay 5 --respawn-max 5 --respawn-period 60 \
+        --stdout-logger "logger -t janusd-update" --stderr-logger "logger -t janusd-update -p daemon.err" \
+        /opt/janusd/janusd -- --install-updates
+}
+start_post() {
+    update_start
+}
+stop_pre() {
+    RC_SVCNAME=janusd-update supervise-daemon janusd-update --stop || ewarn "Installer already stopped"
+}
+activate_release() {
+    supervise_stop && supervise_start
+}

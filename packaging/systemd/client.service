@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Unit]
 Description=Janus client
-After=tailscaled.service network-online.target
+After=network-online.target
 Wants=network-online.target
-RequiresMountsFor=/data
+RequiresMountsFor=/var/lib/janusd
 StartLimitIntervalSec=0
 
 [Service]
@@ -17,11 +17,10 @@ StandardError=journal
 Restart=on-failure
 RestartSec=10s
 NoNewPrivileges=yes
-CapabilityBoundingSet=CAP_DAC_READ_SEARCH
-AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/data /srv/janus /tmp /etc/janusd.d
+ReadWritePaths=/etc/janusd.d /var/lib/janusd
 PrivateTmp=no
 PrivateDevices=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

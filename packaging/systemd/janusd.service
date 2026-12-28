@@ -3,7 +3,7 @@
 Description=Janus server
 After=network-online.target
 Wants=network-online.target
-RequiresMountsFor=/data/borg/repos /data/janus-repositories /data/janusd-borg-cache
+RequiresMountsFor=/var/lib/janusd
 
 [Service]
 Type=exec
@@ -19,9 +19,7 @@ NoNewPrivileges=yes
 CapabilityBoundingSet=
 ProtectSystem=strict
 ProtectHome=yes
-TemporaryFileSystem=/data:ro
-BindPaths=/data/borg/repos /data/janusd-borg-cache /data/janus-repositories
-ReadWritePaths=/data/borg/repos /data/janusd-borg-cache /data/janus-repositories /etc/janusd.d
+ReadWritePaths=/var/lib/janusd /etc/janusd.d
 PrivateTmp=yes
 PrivateDevices=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -5,6 +5,8 @@
 	target_arch = "x86_64",
 	any(target_env = "gnu", target_env = "musl")
 ))]
+#[path = "../../../packaging/update/envelope.rs"]
+mod envelope;
 mod packet;
 pub(crate) use update::schedule;
 #[path = "../../../packaging/update/platform.rs"]

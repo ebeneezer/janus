@@ -13,6 +13,59 @@ identifies GNU builds. The musl prefix is distinct.
 | Debian | janusd-linux-x86_64-gnu.janus | systemd |
 | Alpine | janusd-linux-x86_64-musl.janus | OpenRC |
 
+## First installation
+
+Get both files from the same [release](https://github.com/ebeneezer/janus/releases).
+Use a private directory. Verify with OpenSSL 3 and a trusted copy of the release public key.
+The base64 DER below should match an independently trusted copy of this guide.
+
+```sh
+printf '%s' 'MCowBQYDK2VwAyEAJSF/2iv7HuEA4kS0opEezRkVAtmCfZSP/F0jqRb75YM=' | openssl base64 -d -A > release.der
+openssl pkeyutl -verify -pubin -inkey release.der -keyform DER -rawin \
+  -in janus-install-linux-x86_64 -sigfile janus-install-linux-x86_64.sig
+```
+
+Proceed only after successful verification. On a trusted network, as root, run
+`chmod 700 janus-install-linux-x86_64` then `./janus-install-linux-x86_64`.
+The static Rust installer selects the native signed package for the same release,
+checks its signature, version and platform, installs missing dependencies through
+APT or APK, then enables Janus and its update service. Discard the installer afterwards.
+
+- **Client** — select one or more trusted interfaces. The default takes a snapshot
+  of all eligible interfaces. HTTP port 8420 must be reachable only by trusted
+  devices. The first visitor can enroll the client. Use the URL printed beside
+  each interface. A reverse name must resolve back to the selected address.
+  Otherwise the installer prints the IPv4 or bracketed IPv6 address.
+  Loopback URLs work only locally. Select existing backup and restore directories.
+  Empty selections grant no roots. Ensure the janusd account can access them.
+- **Server** — choose a stable local IP, name and optional database endpoint.
+  Use Borg 1.4.x or 2.0.0b25. Protect HTTPS port 8421 before startup.
+  The first invitation is exposed until a peer joins. Verify the displayed
+  fingerprint before scanning the QR code. Configure the backend in server
+  settings after joining. Local SQLite is allowed by default.
+
+Use `--help` for flags. `--check` previews the plan. Add `--package FILE` to verify
+a local signed package or install it without fetching the package from GitHub.
+Supply any required database password through the prompt or standard input.
+
+### Reinitialization
+
+For ordinary updates leave the installation alone. Reinitialization creates a new
+identity and takes old repositories offline. Finish all jobs first. Only typing
+`REINITIALIZE` at the terminal confirms a reset. Enter cancels and `--yes` works
+only on fresh systems. The installer moves the previous configuration, keys,
+binary, units and local state into the printed root-only directories under their
+original parents. Keep all these directories together with any external storage
+and database backups. Preserve the systemd host key for encrypted credentials.
+External data stays in place. On startup failure Janus attempts to restore the
+old installation. If interrupted, stop the services and restore each saved entry
+to its original parent before enabling the previous services.
+
+Build the installer from the release checkout after building the web UI.
+Use `cargo build --locked --release --target x86_64-unknown-linux-musl --example janus-install`
+in `janusd`. Sign the distributed binary with the same Ed25519 key and
+`openssl pkeyutl -sign -rawin`.
+
 ## Signing host
 
 Build the web UI and both Rust targets from the same checkout. Install
@@ -69,54 +122,14 @@ enable the client argument and omit server credentials. For a server supply
 identity and borg-pass in its protected credentials directory. Require all
 repository mounts before starting.
 
-```sh
-#!/sbin/openrc-run
-# SPDX-License-Identifier: GPL-3.0-or-later
-supervisor=supervise-daemon
-command=/opt/janusd/janusd
-# command_args="--client"
-command_user=janusd:janusd
-directory=/var/lib/janusd
-umask=0077
-respawn_delay=5
-respawn_max=5
-respawn_period=60
-output_logger="logger -t janusd"
-error_logger="logger -t janusd -p daemon.err"
-export HOME=/var/lib/janusd
-export CREDENTIALS_DIRECTORY=/etc/janusd
-export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec/rc/bin:/usr/libexec/rc/sbin
-
-depend() {
-    need net syslog
-    after localmount
-}
-
-# Janus signed installer
-extra_started_commands="update_start activate_release"
-update_start() {
-    RC_SVCNAME=janusd-update supervise-daemon janusd-update --start \
-        --chdir / --umask 0077 --respawn-delay 5 --respawn-max 5 --respawn-period 60 \
-        --stdout-logger "logger -t janusd-update" --stderr-logger "logger -t janusd-update -p daemon.err" \
-        /opt/janusd/janusd -- --install-updates
-}
-start_post() {
-    update_start
-}
-stop_pre() {
-    RC_SVCNAME=janusd-update supervise-daemon janusd-update --stop || ewarn "Installer already stopped"
-}
-activate_release() {
-    supervise_stop && supervise_start
-}
-```
+See the [OpenRC service template](janusd.openrc).
 
 Install the public key in /etc/janusd/release.der and the native application
 under /opt/janusd with root ownership. Install CA certificates and OpenSSL.
 Create `/var/lib/janus-update` as root with mode 0700. Keep the same
 OpenRC service file for both processes. Preserve site-specific mount checks.
 On upgrades wait for the previous updater to finish installing 0.1.84.
-Add the hooks above to the existing service and run
+Add the hooks from the template to the existing service and run
 `rc-service janusd update_start` once if it is already running. Check
 the installer log and remove only the old Janus update line from root's
 crontab. Keep unrelated scheduled tasks intact. Subsequent boots start

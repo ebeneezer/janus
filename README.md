@@ -9,6 +9,14 @@ keeps the exact version the user picked, even when a new backup arrives.
 
 [User manual (PDF)](manual/manual.pdf) · [LaTeX build instructions](manual/README.md)
 
+## Install on Linux
+
+Download the [x86-64 installer](https://github.com/ebeneezer/janus/releases/latest/download/janus-install-linux-x86_64)
+and its [signature](https://github.com/ebeneezer/janus/releases/latest/download/janus-install-linux-x86_64.sig).
+[Verify the installer](packaging/update/README.md#first-installation) before running it as root.
+Choose client or server on Debian with systemd or Alpine with OpenRC.
+Use the built-in updater to keep existing identities and data online.
+
 ## Development status
 
 Pre-alpha. One Rust executable runs the server by default. With

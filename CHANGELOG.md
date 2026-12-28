@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.86 · Interactive Linux installation
+
+- One signed, self-contained x86-64 installer selects the Debian or Alpine package and sets up a client or a server. Clients list the selected interfaces with DNS-checked browser URLs or IP addresses.
+- Existing installations require explicit confirmation before reinitialization. Previous state, keys and service definitions are retained offline. Use automatic updates to preserve the current identity.
+- Android ARM64 build 32 tracks this release.
+
 ### 0.1.85 · Compact task summaries
 
 - Completed tasks group repository, volume and file count on the left and align transfer rates on the right. Numbers stay with their units. Narrow cards stack the metrics.

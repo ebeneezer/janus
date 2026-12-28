@@ -5,29 +5,12 @@ use super::{
 	version::{self, MAX_BINARY},
 };
 use std::{
-	fs::{self, File, Permissions},
-	io::{self, Cursor, Read},
-	os::unix::fs::PermissionsExt,
+	fs::{self, File},
 	path::Path,
 };
-use zip::ZipArchive;
 
 pub(super) fn extract(data: &[u8], path: &Path) -> Result<()> {
-	let bytes = data.get(64 + TARGET.len() + 8..).ok_or("short package")?;
-	let mut zip = ZipArchive::new(Cursor::new(bytes))?;
-	zip.validate_header_consistency()?;
-	let file = zip.by_name("janusd")?;
-	let size = file.size();
-	if size > MAX_BINARY || !file.is_file() {
-		return Err("invalid binary".into());
-	}
-	let mut out = File::create_new(path)?;
-	if io::copy(&mut file.take(size + 1), &mut out)? != size {
-		return Err("incorrect binary size".into());
-	}
-	out.set_permissions(Permissions::from_mode(0o755))?;
-	out.sync_all()?;
-	Ok(())
+	super::super::envelope::extract(data, TARGET, path, MAX_BINARY)
 }
 
 pub(super) async fn activate(home: &Path, failed: &Path, n: u64, data: &[u8]) -> Result<()> {

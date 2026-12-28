@@ -7,5 +7,7 @@ pub(crate) const MUSL: &[u8] = b"janusd/linux-x86_64-musl/v1\0";
 	target_arch = "x86_64",
 	any(target_env = "gnu", target_env = "musl")
 ))]
-pub(crate) const ABI: &str = if cfg!(target_env = "musl") { "musl" } else { "gnu" };
-pub(crate) const TARGET: &[u8] = if cfg!(target_env = "musl") { MUSL } else { GNU };
+/// ABI of the compiled program.
+pub const ABI: &str = if cfg!(target_env = "musl") { "musl" } else { "gnu" };
+/// Domain separator for the compiled program.
+pub const TARGET: &[u8] = if cfg!(target_env = "musl") { MUSL } else { GNU };
