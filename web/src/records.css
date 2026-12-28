@@ -23,3 +23,7 @@
 .record.inactive .heading{color:var(--muted)}
 .phase{padding:1px 13px 6px}
 .phase strong{color:var(--accent);margin-left:4px}
+.record{position:relative;isolation:isolate}
+.record .toggle{float:right;margin:4px 5px 0 0}
+.phase .warning{color:light-dark(#806000,#ffda56)}
+.phase .eta{white-space:nowrap}
