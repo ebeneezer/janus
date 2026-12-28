@@ -14,3 +14,12 @@
 @media(prefers-reduced-motion:reduce){.performance progress::-webkit-progress-value{transition:none}}
 .volume{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
 .performance svg{height:46px}
+.totals{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-template-columns:minmax(0,1fr);
+ gap:2px 10px;border-top:1px solid var(--line);padding-top:7px}
+.totals span:nth-child(n+3){text-align:right;white-space:nowrap}
+.ribbon:has(.totals){container-type:inline-size}
+@container (max-width:285px){
+ .totals{display:flex;flex-direction:column}
+ .totals span:nth-child(n+3){text-align:left}
+}
+.record:has(.totals) .phase{clear:both;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
