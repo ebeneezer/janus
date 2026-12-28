@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-use super::{Hub, Remote, Result, Router, api, mutate, options};
-use crate::janus_catalog::{self, tls};
-
-use crate::janus_runner::backup::estimate;
-use axum::{
-	Json,
-	routing::{get, post, put},
+use super::{Hub, Json, Remote, Result, Router, api, availability, json, mutate, options};
+use crate::{
+	janus_catalog::{self, tls},
+	janus_runner::backup::estimate,
 };
+
+use axum::routing::{get, post, put};
 
 pub(crate) async fn client(stats: crate::Telemetry, cfg: crate::janus_client::file::Client) -> Result<Router> {
 	let hub = Hub::default();
@@ -24,15 +23,12 @@ pub(crate) async fn client(stats: crate::Telemetry, cfg: crate::janus_client::fi
 	}
 	let app = super::admit::attach(Router::new())
 		.route("/api/client/peers/changes", get(Hub::changes))
-		.route("/api/client/peers/series", get(super::availability::read))
-		.route("/api/client/peers/events", get(super::availability::events))
+		.route("/api/client/peers/series", get(availability::read))
+		.route("/api/client/peers/events", get(availability::events))
 		.route("/api/client/backup-size/catalog", post(estimate::catalog))
 		.route("/api/client/backup-size", post(estimate::read))
 		.route("/api/client/metrics/{name}", get(super::metrics::events))
-		.route(
-			"/api/health",
-			get(|| async { Json(serde_json::json!({"status":"ok"})) }),
-		)
+		.route("/api/health", get(|| async { Json(json!({"status":"ok"})) }))
 		.route(
 			"/api/client/paths",
 			post(crate::janus_paths::read).layer(axum::extract::DefaultBodyLimit::max(16384)),
@@ -50,7 +46,7 @@ pub(crate) async fn client(stats: crate::Telemetry, cfg: crate::janus_client::fi
 		)
 		.with_state(hub.clone());
 	let app = if cfg!(target_os = "android") {
-		app
+		crate::janus_client::interval_route(app)
 	} else {
 		crate::janus_runner::attach(app, hub.clone(), stats)
 	};

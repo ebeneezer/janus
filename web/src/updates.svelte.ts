@@ -3,7 +3,7 @@ import {flush} from './layout.svelte'
 import {request} from './api'
 
 const path='android/update'
-export const update=$state({build:0,ready:0,busy:false,message:''})
+export const update=$state({seconds:300,build:0,ready:0,busy:false,message:''})
 
 export async function check(manual=false){
  if(update.busy||!manual&&document.hidden)return
@@ -27,4 +27,16 @@ export async function install(){
   update.message='Confirm installation in Android. If needed, open the verified APK in Downloads.'
  }catch{update.message='Could not open the installer. Try again.'}
  finally{update.busy=false}
+}
+
+const intervalPath='client/update-interval'
+let pending:Promise<number>|undefined
+export function interval(seconds?:number){
+ if(seconds===undefined&&pending)return pending
+ const result=request<number>(intervalPath,seconds===undefined?'GET':'PUT',seconds)
+ pending=result
+ return result.then(value=>{
+  if(pending===result)update.seconds=value
+  return value
+ }).finally(()=>{if(pending===result)pending=undefined})
 }

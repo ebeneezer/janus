@@ -14,6 +14,8 @@ pub(crate) struct Client {
 	pub identity: Identity,
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
+	/// Time between update checks in seconds.
+	pub update_interval_seconds: Option<u64>,
 	#[cfg(any(target_os = "android", test))]
 	pub workspace: Option<crate::janus_hive::Layout>,
 }

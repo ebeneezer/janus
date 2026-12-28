@@ -1,26 +1,31 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
  import {onMount} from 'svelte'
- import {update,check,install} from './updates.svelte'
+ import {update,check,install,interval} from './updates.svelte'
  let {automatic=false}:{automatic?:boolean}=$props()
  let pending=$state(false)
+ let visible=$state(false)
+ $effect(()=>{
+  if(!automatic||!visible)return
+  const timer=setInterval(()=>void check(),update.seconds*1000)
+  return ()=>clearInterval(timer)
+ })
  $effect(()=>{
   if(pending&&!update.busy){pending=false;void check()}
  })
  onMount(()=>{
   if(!automatic)return
-  let timer:ReturnType<typeof setInterval>
+  void interval().catch(()=>{update.message="Could not load update interval. Using 300 seconds."})
   let blurred=false
   const poll=()=>void check()
   function resume(){
-   clearInterval(timer)
+   visible=!document.hidden
    if(document.hidden)return
    blurred=false
    if(update.busy)pending=true
    else poll()
-   timer=setInterval(poll,120_000)
   }
-  const blur=()=>{blurred=true}
+  const blur=()=>{blurred=true;visible=false}
   const focus=()=>{if(blurred)resume()}
   resume()
   document.addEventListener('visibilitychange',resume)
@@ -28,7 +33,6 @@
   window.addEventListener('focus',focus)
   window.addEventListener('online',resume)
   return ()=>{
-   clearInterval(timer)
    document.removeEventListener('visibilitychange',resume)
    window.removeEventListener('blur',blur)
    window.removeEventListener('focus',focus)

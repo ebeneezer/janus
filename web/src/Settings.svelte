@@ -3,6 +3,7 @@
 	import {onMount} from 'svelte'
 	import {Settings,X} from '@lucide/svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
+	import UpdateInterval from './UpdateInterval.svelte'
 	import BrowserRequest from './BrowserRequest.svelte'
 	import AndroidUpdate from './AndroidUpdate.svelte'
 	import AddServer from './AddServer.svelte'
@@ -30,9 +31,9 @@
 				</button>
 			{/each}
 		</div>
-		<p>{ui.client?.android?"Appearance and column widths are saved on this phone.":"Column widths and appearance are saved in your Hive for this device."}</p>
+		<p>{ui.client?.android?"Appearance and column widths are saved locally.":"Appearance and column widths are saved in your Hive."}</p>
 		<button onclick={reset}>Reset layout and theme</button>
-		{#if ui.client?.android}<AndroidUpdate/>{:else}<InterfacePicker p={network}/>{/if}
+		{#if ui.client?.android}<UpdateInterval/><AndroidUpdate/>{:else}<InterfacePicker p={network}/>{/if}
 	</div>
 </dialog>
 <style>

@@ -5,7 +5,9 @@ use axum::body::Bytes;
 use janusd::janus_http::web;
 use std::{env, sync::OnceLock};
 pub(crate) mod file;
+mod interval;
 mod network;
+pub(crate) use interval::attach as interval_route;
 pub(crate) static ROOTS: OnceLock<(String, String)> = OnceLock::new();
 pub(crate) fn roots(backup: bool) -> String {
 	if let Some((a, b)) = ROOTS.get() {
