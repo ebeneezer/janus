@@ -32,7 +32,7 @@
   </button>
   {#if note&&run?.state==='waiting'}<span class="warning">{note}</span>{/if}
   <small class="phase">
-   <span class:warning={note&&run?.state==='complete'}>{row.name?kind+' · ':''}{status(row,run)}</span>
+   <span class={{warning:note&&run?.state==='complete'}}>{row.name?kind+' · ':''}{status(row,run)}</span>
    <span>{#if pct!==null}<strong>{pct}%</strong> ·&nbsp;{/if}ETA {eta}</span>
   </small>
  </div>
