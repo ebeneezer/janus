@@ -21,6 +21,7 @@ pub fn entry(o: &mut Output, mut f: tar::Entry<impl Read>, m: &Meter) -> Result<
 	if k.is_dir() {
 		return o.folder(p, meta);
 	}
+	m.recent.note(&p);
 	let i = o.files.len();
 	let leaf = if k.is_file() {
 		file::stage(o, &mut f, m, &p, &meta, i)?;

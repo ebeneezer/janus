@@ -10,6 +10,7 @@ export type Run={
  }[]}
  state:'waiting'|'running'|'complete'|'failed'|'stopped'
  waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
+ range?:[number,number],recent?:[number,string][]
  chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
 }
 export const scrolling=new SvelteSet<string>()
