@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.82 · Stable task ribbons
+
+- Live backup and restore rates keep two decimal places on the task ribbon. When the file count or rate changes width, scrolling preserves its position in pixels. Text that fits stays still. Hover, keyboard focus and reduced motion retain their existing behavior.
+- This release does not change the backup protocol or network settings. Android ARM64 build 28 uses the existing signing identity.
+
 ### 0.1.81 · Borg operations and SQL catalog
 
 - Browse, search, history and restore selection use the published SQL catalog. The indexer coalesces updates by repository, skips unchanged timer checks and reads new item blocks once. UI refreshes follow catalog publication.

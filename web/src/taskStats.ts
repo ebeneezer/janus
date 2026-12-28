@@ -4,7 +4,7 @@ import type {Run} from './runs.svelte'
 import {runChanges} from './runStatus'
 import {files,amount,fileRate} from './amounts'
 
-const fmt=new Intl.NumberFormat(undefined,{maximumFractionDigits:2})
+const fmt=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})
 export function percent(r?:Run){
  if(!r)return null
  if(r.state==='complete'||r.state==='waiting'&&r.elapsed&&r.total===r.bytes)return 100
