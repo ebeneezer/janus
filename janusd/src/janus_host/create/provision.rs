@@ -7,6 +7,7 @@ pub(super) async fn apply(name: String, id: String) -> Result<Value> {
 	if !valid(&name) {
 		return Err("Use 1–64 letters, digits, dots, underscores or hyphens. Start with a letter or digit.");
 	}
+	let activity = crate::janus_activity::begin().await;
 	let _guard = save::WRITER
 		.try_lock()
 		.map_err(|_| "Server settings busy. Retry shortly.")?;
@@ -47,5 +48,6 @@ pub(super) async fn apply(name: String, id: String) -> Result<Value> {
 		"Repository created. Registration pending on the server."
 	})?;
 	tracing::info!(repo=%name,"added managed repository");
+	drop(activity);
 	Ok(json!({"name":name}))
 }

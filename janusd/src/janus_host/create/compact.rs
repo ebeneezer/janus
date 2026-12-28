@@ -23,6 +23,7 @@ async fn start(ConnectInfo(c): ConnectInfo<Counter>, Json(v): Json<Value>) -> Re
 	if c.2 {
 		return Err(Code::FORBIDDEN);
 	}
+	let activity = crate::janus_activity::begin().await;
 	let guard = jobs::LOCK.try_lock().map_err(|_| Code::CONFLICT)?;
 	let f = File::load().map_err(|_| Code::CONFLICT)?;
 	if v["revision"] != f.revision || v["confirm"] != true || f.cfg.repositories.is_empty() {
@@ -32,7 +33,7 @@ async fn start(ConnectInfo(c): ConnectInfo<Counter>, Json(v): Json<Value>) -> Re
 	db::read(&f.cfg).await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
 	tokio::spawn(async move {
 		schedule::perform(&f.cfg, "compact", true).await;
-		drop(guard);
+		drop((guard, activity));
 	});
 	Ok(Json(json!({"queued":true})))
 }

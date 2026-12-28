@@ -8,6 +8,7 @@ pub(super) async fn launch(
 	live: Active,
 	stats: janusd::janus_telemetry::Telemetry,
 ) -> Result<()> {
+	let activity = crate::janus_activity::begin().await;
 	let key = t.key();
 	let run = json!({"state":"running","since":now(),"anchor":t.run["anchor"]});
 	if !t.change(&p, run.clone()).await? {
@@ -50,5 +51,6 @@ pub(super) async fn launch(
 		tokio::time::sleep(super::Duration::from_secs(3)).await;
 	}
 	live.lock().unwrap().remove(&key);
+	drop(activity);
 	Ok(())
 }

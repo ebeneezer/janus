@@ -5,7 +5,12 @@ use axum::body::Bytes;
 use janusd::janus_http::web;
 use std::{env, sync::OnceLock};
 pub(crate) mod file;
+mod interval;
 mod network;
+/// Subscribe to the effective update interval for this device.
+pub(crate) fn update_interval() -> tokio::sync::watch::Receiver<u64> {
+	interval::SECONDS.subscribe()
+}
 #[cfg(target_os = "linux")]
 pub(crate) use network::session::{command, web_grants};
 #[cfg(not(target_os = "linux"))]
@@ -21,9 +26,17 @@ pub(crate) fn roots(backup: bool) -> String {
 }
 pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), BoxError> {
 	let cfg = file::load()?;
+	interval::restore(&cfg)?;
+	#[cfg(all(
+		target_os = "linux",
+		target_arch = "x86_64",
+		any(target_env = "gnu", target_env = "musl")
+	))]
+	crate::janus_release::schedule(update_interval());
 	let network = network::Ui::prepare(&cfg, bind).await?;
 	let _ = ROOTS.set(cfg.roots());
 	let (app, hub) = janus_hive::client(stats.clone(), cfg).await?;
+	let app = interval::attach(app);
 	let app = if let Some(dir) = env::var_os("JANUSD_WEB_ROOT") {
 		web::with_web_root(app, std::path::Path::new(&dir))?
 	} else {
@@ -38,21 +51,4 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 		)
 	};
 	network.serve(stats.attach(app), hub).await
-}
-
-impl file::Client {
-	fn normalize(mut self) -> Self {
-		if self.bind.is_none() && self.web_interfaces.is_none() && !self.tailscale {
-			self.bind = Some(crate::args::DEFAULT_BIND.into());
-		}
-		self
-	}
-
-	fn roots(&self) -> (String, String) {
-		let root = |v: &Option<String>, key| v.clone().or_else(|| env::var(key).ok()).unwrap_or_default();
-		(
-			root(&self.backup_roots, "JANUSD_BACKUP_ROOTS"),
-			root(&self.restore_roots, "JANUSD_RESTORE_ROOTS"),
-		)
-	}
 }

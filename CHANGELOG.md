@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.84 · Internal update scheduling
+
+- Linux clients and servers check GitHub from the running daemon. The initial check follows startup by 30 seconds. The default interval is 300 seconds. The installer remains isolated and verifies the signed package before activation. In-process backup, restore and repository maintenance work postpones automatic activation.
+- Client settings → Software updates accepts whole seconds from 30 to 86400. The interval stays on this device and changes without a restart. Android ARM64 build 30 retains immediate foreground checks and manual checking.
+- Existing Linux hosts require a one-time service transition after installing this release. Follow [signed update deployment](https://github.com/ebeneezer/janus/blob/v0.1.84/packaging/update/README.md) to replace the systemd timer or the Janus cron entry. Keep the existing service account, key and configuration.
+- When pruning and compaction are due together, pruning runs first. Their intervals remain independent.
+
 ### 0.1.83 · Live task details
 
 - Backup and restore captions stay still until they first overflow. They then scroll continuously until the run ends, including when the caption shrinks or the panel grows. Each new run starts with a fresh measurement.

@@ -16,7 +16,7 @@ use tokio_util::io::{ReaderStream, SyncIoBridge};
 type Group = (PathBuf, String, Rows);
 
 pub(super) async fn run(
-	data: (Vec<Group>, Vec<tokio::sync::OwnedRwLockReadGuard<()>>),
+	(groups, leases): (Vec<Group>, lease::Leases),
 	pin: Option<&str>,
 	count: usize,
 	size: u64,
@@ -26,13 +26,17 @@ pub(super) async fn run(
 	let start = Instant::now();
 	let v2 = archive::series(pin).await? == janusd::janus_borg::BorgSeries::V2_0B;
 	let (reader, writer) = tokio::io::duplex(524288);
+	let (activity, locks) = leases;
+	let producer = activity.clone();
 	let worker = tokio::task::spawn_blocking(move || {
-		let _leases = data.1;
-		contents::export(data.0, v2, SyncIoBridge::new(writer))
+		let result = contents::export(groups, v2, SyncIoBridge::new(writer));
+		drop((locks, producer));
+		result
 	});
 	let stream = ReaderStream::with_capacity(reader, 131072);
 	let check = futures_util::stream::once(async move {
 		let failed = !matches!(worker.await, Ok(Ok(())));
+		drop(activity);
 		stats.record(Stage::BorgRead, start.elapsed(), count as u64, size, failed);
 		if failed {
 			return Err(io::Error::other("Borg read failed"));

@@ -3,6 +3,7 @@
 mod args;
 mod configuration;
 mod cpu;
+mod janus_activity;
 mod janus_catalog;
 mod janus_client;
 mod janus_database;
@@ -17,14 +18,14 @@ mod janus_runner;
 mod janus_runtime;
 mod journal;
 mod profile;
+mod start;
 use janusd::janus_telemetry::Telemetry;
 use std::process::ExitCode;
 
 type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
-#[tokio::main]
-async fn main() -> ExitCode {
-	match run().await {
+fn main() -> ExitCode {
+	match start::launch() {
 		Ok(()) => ExitCode::SUCCESS,
 		Err(err) => {
 			tracing::error!("startup failed: {err}");
@@ -33,6 +34,7 @@ async fn main() -> ExitCode {
 	}
 }
 
+#[tokio::main]
 async fn run() -> Result<(), BoxError> {
 	let log = janus_log::Log::start();
 	#[cfg(target_os = "linux")]

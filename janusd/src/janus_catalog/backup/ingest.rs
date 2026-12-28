@@ -24,6 +24,7 @@ pub(super) async fn receive(
 		.clone();
 	let (path, id) = targets.get(&name).ok_or(Code::NOT_FOUND)?.clone();
 	let series = super::series::name(&p.1, &headers)?;
+	let activity = crate::janus_activity::begin().await;
 	let access = crate::janus_host::access(&name)
 		.try_read_owned()
 		.map_err(|_| Code::CONFLICT)?;
@@ -43,6 +44,7 @@ pub(super) async fn receive(
 		p.0.add(start.elapsed(), files, bytes, false);
 		stats.transfer(Flow::Backup, files, bytes);
 		tracing::info!(repo=%name,files,bytes,"backup committed");
+		drop(activity);
 		Ok(Code::CREATED)
 	})
 	.await

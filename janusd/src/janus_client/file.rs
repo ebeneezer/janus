@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use crate::BoxError;
 use serde::{Deserialize, Serialize};
-use std::{collections::BTreeMap, env, fs, net::SocketAddr, path::PathBuf};
+use std::{collections::BTreeMap, env, fs, net::SocketAddr};
 pub(crate) type List = BTreeMap<String, SocketAddr>;
 pub(crate) type Identity = BTreeMap<String, String>;
 #[derive(Default, Serialize, Deserialize, PartialEq, Clone)]
@@ -20,11 +20,8 @@ pub(crate) struct Client {
 	pub identity: Identity,
 	pub backup_roots: Option<String>,
 	pub restore_roots: Option<String>,
-}
-fn path() -> PathBuf {
-	env::var_os("JANUSD_CONFIG")
-		.unwrap_or_else(|| "/etc/janusd.toml".into())
-		.into()
+	/// Time between update checks in seconds.
+	pub update_interval_seconds: Option<u64>,
 }
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {
@@ -35,24 +32,22 @@ pub(crate) fn load() -> Result<Client, BoxError> {
 		Err(e) => Err(e.into()),
 	}
 }
-pub(crate) fn store(old: &Client, new: &Client) -> Result<(), BoxError> {
-	use std::io::Write;
-	static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-	let guard = LOCK.lock().map_err(|_| "client settings busy")?;
-	let file = if path().try_exists()? {
-		path().canonicalize()?
-	} else {
-		path()
-	};
-	let dir = file.parent().ok_or("missing directory")?;
-	let mut tmp = tempfile::NamedTempFile::new_in(dir)?;
-	tmp.write_all(toml::to_string(new)?.as_bytes())?;
-	tmp.as_file().sync_all()?;
-	if load()? != *old {
-		return Err("configuration changed".into());
+mod storage;
+use storage::path;
+pub(crate) use storage::store;
+impl Client {
+	pub(super) fn normalize(mut self) -> Self {
+		if self.bind.is_none() && self.web_interfaces.is_none() && !self.tailscale {
+			self.bind = Some(crate::args::DEFAULT_BIND.into());
+		}
+		self
 	}
-	tmp.persist(file.as_path())?;
-	fs::File::open(dir)?.sync_all()?;
-	drop(guard);
-	Ok(())
+
+	pub(super) fn roots(&self) -> (String, String) {
+		let root = |v: &Option<String>, key| v.clone().or_else(|| env::var(key).ok()).unwrap_or_default();
+		(
+			root(&self.backup_roots, "JANUSD_BACKUP_ROOTS"),
+			root(&self.restore_roots, "JANUSD_RESTORE_ROOTS"),
+		)
+	}
 }

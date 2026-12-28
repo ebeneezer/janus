@@ -10,6 +10,7 @@ pub(crate) async fn worker() {
 	tokio::time::sleep(std::time::Duration::from_secs(2)).await;
 	loop {
 		tokio::select! {_=WAKE.notified()=>(),_=tokio::time::sleep(std::time::Duration::from_secs(3600))=>()}
+		let activity = crate::janus_activity::begin().await;
 		let guard = save::WRITER.lock().await;
 		if let Ok(file) = File::load() {
 			if let Err(e) = super::process().await {
@@ -17,7 +18,7 @@ pub(crate) async fn worker() {
 			}
 			sweep(&file.cfg).await;
 		}
-		drop(guard);
+		drop((guard, activity));
 	}
 }
 async fn sweep(c: &Server) {

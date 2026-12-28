@@ -5,12 +5,12 @@ mod install;
 use std::net::TcpListener;
 pub(super) type Initial = (String, TcpListener);
 
-/// Start a provisioned server without issuing any grant.
+/// Start an existing server.
 pub(crate) async fn run(cli: Option<String>, stats: Telemetry, log: Log) -> Result<()> {
 	serve(cli, stats, log, None).await
 }
 
-/// The installer starts a fresh server and reads the invitation through its private pipe.
+/// Pass the first invitation to the installer privately.
 #[cfg(target_os = "linux")]
 pub(crate) async fn create(log: Log) -> Result<()> {
 	let initial = install::provision()?;
@@ -27,6 +27,12 @@ pub(super) async fn settings(stats: &Telemetry, log: &Log, initial: Option<&str>
 		return Err("initial settings changed".into());
 	}
 	prepare(None, &cfg).await?;
+	#[cfg(all(
+		target_os = "linux",
+		target_arch = "x86_64",
+		any(target_env = "gnu", target_env = "musl")
+	))]
+	crate::janus_release::schedule(tokio::sync::watch::channel(300).1);
 	tokio::spawn(janus_host::maintenance());
 	tokio::spawn(janus_host::worker());
 	log.set(cfg.loglevel)?;

@@ -32,7 +32,7 @@ async fn send(
 	if peer.2 || items.is_empty() || items.iter().any(|i| !host.repositories.contains_key(&i.repo)) {
 		return Err(Code::BAD_REQUEST);
 	}
-	let leases = super::pipe::leases(&items, &host)?;
+	let leases = super::pipe::leases(&items, &host).await?;
 	let plan = db.plan(&items).await.map_err(|e| {
 		if let Some(err) = e.downcast_ref::<tokio_postgres::Error>() {
 			tracing::warn!(code=?err.code(),"restore plan query failed");

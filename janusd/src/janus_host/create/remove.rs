@@ -5,6 +5,7 @@ use super::{
 };
 use serde_json::Value;
 pub(super) async fn apply(name: String, client: String, confirm: String) -> Result<Value> {
+	let activity = crate::janus_activity::begin().await;
 	let _writer = save::WRITER.try_lock().map_err(|_| "Settings busy.")?;
 	let file = File::load()?;
 	let cfg = &file.cfg;
@@ -42,5 +43,7 @@ pub(super) async fn apply(name: String, client: String, confirm: String) -> Resu
 		.as_table_like_mut()
 		.ok_or("Invalid registry.")?
 		.remove(&name);
-	erase::run(&file, &doc.to_string(), &name, &path, &id).await
+	let result = erase::run(&file, &doc.to_string(), &name, &path, &id).await;
+	drop(activity);
+	result
 }

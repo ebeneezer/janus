@@ -31,8 +31,9 @@ async fn plan(c: &Server) -> Result<u64, crate::BoxError> {
 		return Ok(86400);
 	}
 	let mut next = i64::MAX;
-	for (job, days) in [("compact", p.compact_days), ("prune", prune)] {
+	for (job, days) in [("prune", prune), ("compact", p.compact_days)] {
 		let guard = jobs::LOCK.lock().await;
+		let activity = crate::janus_activity::begin().await;
 		if super::super::ACTIVE.borrow().as_ref() != Some(c) {
 			break;
 		}
@@ -44,7 +45,7 @@ async fn plan(c: &Server) -> Result<u64, crate::BoxError> {
 		if run {
 			perform(c, job, false).await
 		}
-		drop(guard);
+		drop((guard, activity));
 	}
 	Ok((next - chrono::Utc::now().timestamp()).clamp(1, 86400) as u64)
 }

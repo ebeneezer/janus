@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [Unit]
-Description=Verify and activate signed Janus releases
-After=network-online.target
+Description=Install signed Janus updates requested by the daemon
+After=local-fs.target
 [Service]
-Type=oneshot
-ExecStart=/opt/janusd/janusd --update
+Type=exec
+ExecStart=/opt/janusd/janusd --install-updates
+Restart=on-failure
+RestartSec=10s
 UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes
@@ -12,5 +14,6 @@ ProtectHome=yes
 ProtectSystem=strict
 ReadWritePaths=/opt/janusd /var/lib/janus-update
 InaccessiblePaths=-/data -/etc/janusd/identity.cred -/etc/janusd/borg-pass.cred -/etc/janus-signing
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-TimeoutStartSec=180
+RestrictAddressFamilies=AF_UNIX
+[Install]
+WantedBy=multi-user.target

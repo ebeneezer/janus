@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! One shot under the isolated Linux updater unit.
+//! Native signed packages. The regular daemon checks for updates. The installer only activates verified packages.
+mod agent;
 #[cfg(test)]
 mod archive;
 mod github;
+mod handoff;
+mod poll;
+mod receive;
+pub(crate) use agent::listen;
+pub(crate) use poll::schedule;
+const SOCKET: &str = "\0janusd-update-v1";
 mod https;
 use super::platform;
 mod install;
@@ -40,7 +47,16 @@ pub(crate) async fn run() -> Result<()> {
 	} else {
 		0
 	};
-	let check = github::fetch(active, skip, &key);
+	let check = async {
+		let Some((n, tag)) = github::latest(active, skip).await? else {
+			return Ok(None);
+		};
+		let bytes = github::download(&tag).await?;
+		if key.verify(&bytes) != Some(n) {
+			return Err("invalid signed release".into());
+		}
+		Ok::<_, crate::BoxError>(Some((n, bytes)))
+	};
 	if let Some((number, bytes)) = tokio::time::timeout(std::time::Duration::from_secs(45), check).await?? {
 		tracing::info!(release = number, "verified GitHub package");
 		install::activate(home, &failed, number, &bytes).await?;

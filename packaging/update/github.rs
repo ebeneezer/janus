@@ -16,7 +16,7 @@ pub(super) fn newer(tag: &str, active: u64, skip: u64) -> Result<Option<u64>> {
 	Ok((n > active && n != skip).then_some(n))
 }
 
-pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result<Option<(u64, Bytes)>> {
+pub(super) async fn latest(active: u64, skip: u64) -> Result<Option<(u64, String)>> {
 	let head = get(HOST, &format!("{BASE}/latest"), true).await?;
 	let location = redirect(&head)?;
 	if location == format!("https://{HOST}{BASE}") {
@@ -28,6 +28,9 @@ pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result
 	let Some(n) = newer(tag, active, skip)? else {
 		return Ok(None);
 	};
+	Ok(Some((n, tag.to_owned())))
+}
+pub(super) async fn download(tag: &str) -> Result<Bytes> {
 	let path = format!("{BASE}/download/v{tag}/janusd-linux-x86_64-{ABI}.janus");
 	let mut r = get(HOST, &path, false).await?;
 	if r.status().is_redirection() {
@@ -38,10 +41,7 @@ pub(super) async fn fetch(active: u64, skip: u64, key: &super::Public) -> Result
 		return Err("release unavailable".into());
 	}
 	let bytes = Limited::new(r.into_body(), LIMIT).collect().await?.to_bytes();
-	if key.verify(&bytes) != Some(n) {
-		return Err("release signature, target or tag mismatch".into());
-	}
-	Ok(Some((n, bytes)))
+	Ok(bytes)
 }
 fn asset(url: &str) -> Option<&str> {
 	url.strip_prefix(&format!("https://{CDN}")).filter(|path| {

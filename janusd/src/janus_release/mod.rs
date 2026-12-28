@@ -6,6 +6,7 @@
 	any(target_env = "gnu", target_env = "musl")
 ))]
 mod packet;
+pub(crate) use update::schedule;
 #[path = "../../../packaging/update/platform.rs"]
 pub(crate) mod platform;
 #[path = "../../../packaging/update/run.rs"]

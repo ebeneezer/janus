@@ -5,6 +5,7 @@
 	import AddServer from './AddServer.svelte'
 	import {tree} from './servers.svelte'
 	import InterfacePicker from './InterfacePicker.svelte'
+	import UpdateInterval from './UpdateInterval.svelte'
 	import BrowserRequest from './BrowserRequest.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
@@ -32,6 +33,7 @@
 		</div>
 		<p>Column widths and appearance are saved in your Hive for this device.</p>
 		<button onclick={reset}>Reset layout and theme</button>
+		<UpdateInterval/>
 		<InterfacePicker p={network}/>
 	</div>
 </dialog>

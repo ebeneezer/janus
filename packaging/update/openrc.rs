@@ -3,7 +3,12 @@ use super::{Result, service::same};
 use std::{path::Path, process::Command, time::Duration};
 pub(super) fn restart(live: &Path) -> Result<()> {
 	let rc = |action: &str| Command::new("/sbin/rc-service").args(["janusd", action]).status();
-	if !rc("restart")?.success() {
+	let activation = if std::env::args().nth(1).as_deref() == Some("--install-updates") {
+		"activate_release"
+	} else {
+		"restart"
+	};
+	if !rc(activation)?.success() {
 		return Err("OpenRC restart failed".into());
 	}
 	std::thread::sleep(Duration::from_secs(5));
@@ -14,9 +19,10 @@ pub(super) fn restart(live: &Path) -> Result<()> {
 				&& pid > 1
 				&& pid != std::process::id()
 				&& same(live, &entry.path().join("exe")).unwrap_or(false)
-				&& std::fs::read(entry.path().join("cmdline"))
-					.is_ok_and(|b| !b.split(|c| *c == 0).any(|arg| arg == b"--update"))
-			{
+				&& std::fs::read(entry.path().join("cmdline")).is_ok_and(|b| {
+					!b.split(|c| *c == 0)
+						.any(|arg| arg == b"--update" || arg == b"--install-updates")
+				}) {
 				return Ok(());
 			}
 		}

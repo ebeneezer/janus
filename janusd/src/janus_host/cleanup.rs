@@ -13,11 +13,12 @@ fn until_midnight(now: i64) -> u64 {
 pub(super) async fn daily() {
 	loop {
 		sleep(Duration::from_millis(until_midnight(Utc::now().timestamp_millis()))).await;
+		let activity = crate::janus_activity::begin().await;
 		let guard = save::WRITER.lock().await;
 		if let Err(e) = check().await {
 			tracing::warn!(%e, "completed task cleanup deferred");
 		}
-		drop(guard);
+		drop((guard, activity));
 	}
 }
 

@@ -103,6 +103,7 @@ positive retention period. Borg 1.4 keeps at least one archive per repository.
 Borg 2.0.0b25 retains a fallback per archive name and host. Check grouping
 before enabling pruning on a repository with several sources.
 New Borg 2 series use a stable name per peer and task. Older archive names stay unchanged.
+When both schedules are due, pruning precedes compaction. Each keeps its own deadline.
 
 Compact now uses threshold zero on the saved server. Scheduled compaction
 uses Borg defaults. Neither operation triggers pruning. The report shows Borg completion without estimating freed bytes.
