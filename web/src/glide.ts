@@ -22,7 +22,7 @@ export function glide(belt:HTMLElement){
   frame=requestAnimationFrame(step)
  }
  // Keep the pixel offset when a live value changes the loop length.
- let period=1,scale=25
+ let period=1,scale=50
  const resize=new ResizeObserver(([entry])=>{
   const width=entry.contentRect.width
   if(!animation||!width||period===width*scale)return
@@ -38,9 +38,9 @@ export function glide(belt:HTMLElement){
   animation=undefined
   if(!motion.matches)return
   const width=belt.getBoundingClientRect().width||1
-  scale=Math.max(25,22000/width)
+  scale=Math.max(50,22000/width)
   period=width*scale
-  animation=belt.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],
+  animation=belt.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],
    {duration:period,iterations:Infinity})
   animation.playbackRate=speed=0
   resize.observe(belt)

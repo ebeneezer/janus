@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.83 · Continuous task ribbons
+
+- Backup and restore captions stay still until they first overflow. They then scroll continuously until the run ends, including when the caption shrinks or the panel grows. Each new run starts with a fresh measurement.
+- Repeated text fills the available width without a visible reset. Hover, keyboard focus and reduced motion remain supported. Android ARM64 build 29.
+
 ### 0.1.82 · Stable task ribbons
 
 - Live backup and restore rates keep two decimal places on the task ribbon. When the file count or rate changes width, scrolling preserves its position in pixels. Text that fits stays still. Hover, keyboard focus and reduced motion retain their existing behavior.

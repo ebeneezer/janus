@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {SvelteSet} from 'svelte/reactivity'
 import {request} from './api'
 import type {Header} from './tasks'
 import {bar,refreshTasks} from './taskbar.svelte'
@@ -11,6 +12,7 @@ export type Run={
  waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
  chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
 }
+export const scrolling=new SvelteSet<string>()
 export const activity=$state({rows:{} as Record<string,Run>,offline:false})
 export function progress(row:Header){
  const active=activity.rows[row.server+':'+row.id]
@@ -24,7 +26,7 @@ export function observe(){
  let done=false,timer=0,tick=0
  async function poll(){
   if(done)return
-  const watch=bar.items.some(r=>['running','waiting'].includes(progress(r)?.state||''))
+  const watch=scrolling.size||bar.items.some(r=>['running','waiting'].includes(progress(r)?.state||''))
   try{
    if(watch){
     const rows=await request<Record<string,Run>>('client/runs')
@@ -34,6 +36,7 @@ export function observe(){
      if(done)return
      tick=0
     }
+    for(const key of scrolling)if(!rows[key])scrolling.delete(key)
     activity.rows=rows
    }
    activity.offline=false
