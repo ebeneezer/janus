@@ -14,11 +14,14 @@ export function status(row:Header,r?:Run){
  if(r.state==='running'&&r.waiting_for_repo)return 'Repo Busy'
  if(row.kind==='backup'&&r.state==='running'&&r.total)return r.bytes===r.total?'Saving archive…':'Sending backup…'
  if(r.state==='running'&&!r.bytes)return r.total?'Reading archive…':'Preparing…'
- const changes=runChanges(row,r)
- if(r.state==='waiting'&&r.due){
-  const next='Waiting · '+new Date(r.due).toLocaleString()
-  return changes?next+(changes.restore||changes.devices?' · Last restore had warnings':' · Last backup had warnings'):next
- }
- if(changes)return 'Completed with warnings'
+ if(r.state==='waiting'&&r.due)return 'Waiting · '+new Date(r.due).toLocaleString()
+ if(runChanges(row,r))return ''
  return r.state[0].toUpperCase()+r.state.slice(1)
+}
+
+export function warning(row:Header,r?:Run){
+ const changes=runChanges(row,r)
+ if(!changes)return ''
+ if(r?.state==='complete')return 'Completed with warnings'
+ return changes.restore||changes.devices?'Last restore had warnings':'Last backup had warnings'
 }

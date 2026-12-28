@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Backup and restore captions stay still until they first overflow. They then scroll continuously until the run ends, including when the caption shrinks or the panel grows. Each new run starts with a fresh measurement.
 - Repeated text fills the available width without a visible reset. Hover, keyboard focus and reduced motion remain supported. Android ARM64 build 29.
 - Expanded tasks show the actual transfer samples and run-wide minimum and maximum rates. During backups and restores, four scrolling lines show recent file names sampled up to four times per second. Names stay in client memory.
+- Warning text is highlighted in yellow without recoloring the next scheduled time, progress or ETA.
 
 ### 0.1.82 · Stable task ribbons
 
