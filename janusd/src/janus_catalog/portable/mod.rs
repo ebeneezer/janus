@@ -56,5 +56,5 @@ pub(super) async fn page(d: &Database, q: &Request) -> Result<Value> {
 	tx.commit().await?;
 	let more = items.len() > 100;
 	items.truncate(100);
-	Ok(json!({"items":items,"more":more,"generation":generation.to_string()}))
+	Ok(super::query::response(items, more, generation.to_string()))
 }

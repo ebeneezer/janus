@@ -1,25 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Ordered, prefix-compressed scan. Retain path bytes, never file contents.
 use super::{Meter, Path, Result, scan::Count, walk};
-use std::{collections::VecDeque, ffi::OsStr, os::unix::ffi::OsStrExt};
+use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+mod blocks;
 mod stamp;
 pub(super) use stamp::Stamp;
 
-struct Entry {
-	keep: u16,
-	len: u16,
-	stamp: Stamp,
-}
 #[derive(Default)]
 pub(super) struct Snapshot {
 	pub count: Count,
 	pub dirs: walk::Directories,
-	entries: VecDeque<Entry>,
-	suffixes: Vec<u8>,
-	position: usize,
+	rows: blocks::Rows,
 	name: Vec<u8>,
+	stamp: Option<Stamp>,
 }
 impl Snapshot {
+	/// Capture a full scan and prime the first entry for comparison.
 	pub fn scan(paths: &[String], m: &Meter) -> Result<Self> {
 		let mut s = Self::default();
 		let mut dirs = walk::Directories::default();
@@ -28,40 +24,26 @@ impl Snapshot {
 			let stamp = Stamp::new(meta, s.count.add(meta)?);
 			let n = s.name.iter().zip(raw).take_while(|(a, b)| a == b).count();
 			let tail = &raw[n..];
-			s.entries.try_reserve(1)?;
-			s.suffixes.try_reserve(tail.len())?;
-			s.entries.push_back(Entry {
-				keep: n.try_into()?,
-				len: tail.len().try_into()?,
-				stamp,
-			});
-			s.suffixes.extend_from_slice(tail);
+			s.rows.push(n.try_into()?, tail, stamp)?;
 			s.name.truncate(n);
+			s.name.try_reserve(tail.len())?;
 			s.name.extend_from_slice(tail);
 			Ok(())
 		})?;
-		if s.entries.is_empty() {
+		if s.count.items == 0 {
 			return Err("Empty backup.".into());
 		}
 		s.dirs = dirs;
 		s.name.clear();
-		s.advance();
+		s.next();
 		Ok(s)
 	}
+	/// Borrow the reconstructed path without consuming it.
 	pub fn current(&self) -> Option<(&Path, Stamp)> {
-		let first = self.entries.front()?;
-		Some((Path::new(OsStr::from_bytes(&self.name)), first.stamp))
+		Some((Path::new(OsStr::from_bytes(&self.name)), self.stamp?))
 	}
+	/// Consume the current entry and reconstruct the next path in place.
 	pub fn next(&mut self) {
-		self.entries.pop_front();
-		self.advance();
-	}
-	fn advance(&mut self) {
-		if let Some(row) = self.entries.front() {
-			let end = self.position + usize::from(row.len);
-			self.name.truncate(usize::from(row.keep));
-			self.name.extend_from_slice(&self.suffixes[self.position..end]);
-			self.position = end;
-		}
+		self.stamp = self.rows.pop(&mut self.name);
 	}
 }

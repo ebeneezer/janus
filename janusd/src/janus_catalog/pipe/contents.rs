@@ -16,7 +16,7 @@ pub(super) fn export(mut groups: Vec<Group>, v2: bool, out: impl Write) -> Resul
 			let result = (|| -> Result<()> {
 				let mut files = select::write(std::mem::take(rows), patterns)?;
 				entries::copy(&mut files, &mut tar, stream)?;
-				if !files.is_empty() {
+				if !files.complete() {
 					return Err("export incomplete".into());
 				}
 				Ok(())

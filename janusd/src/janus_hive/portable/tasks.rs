@@ -38,8 +38,8 @@ pub(in crate::janus_hive) async fn page(db: &mut Db, h: &str, d: &str, after: &s
 			.await?;
 	Ok(Value::Array(
 		rows
-			.iter()
-			.map(|s| serde_json::from_str(s))
+			.into_iter()
+			.map(|s| serde_json::from_str(&s))
 			.collect::<serde_json::Result<_>>()?,
 	))
 }

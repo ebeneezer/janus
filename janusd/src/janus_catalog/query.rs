@@ -24,6 +24,16 @@ pub(super) async fn execute(db: &Transaction<'_>, q: &Request) -> Result<Value> 
 		json!({"origin":q.origin,"path":q.path,"file":q.file,"criteria":q.criteria,"filter":q.filter,"offset":q.offset});
 	let stmt = super::statements::select(q)?;
 	let rows = db.query(stmt.as_str(), &[&repo, &args]).await?;
-	let items: Vec<Value> = rows.iter().take(100).map(|row| row.get(0)).collect();
-	Ok(json!({"items":items,"more":rows.len()>100,"generation":generation}))
+	let more = rows.len() > 100;
+	let items = rows.into_iter().take(100).map(|row| row.get(0)).collect();
+	Ok(response(items, more, generation))
+}
+
+/// Move the visible rows into the response without copying their JSON trees.
+pub(super) fn response(items: Vec<Value>, more: bool, generation: String) -> Value {
+	Value::Object(serde_json::Map::from_iter([
+		("items".into(), Value::Array(items)),
+		("more".into(), Value::Bool(more)),
+		("generation".into(), Value::String(generation)),
+	]))
 }
