@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
+ import {ArrowsToAxisVertical} from '@lucide/svelte'
  import type {Header} from './tasks'
  import {scrolling,type Run} from './runs.svelte'
  import {caption} from './taskStats'
@@ -22,11 +23,7 @@
  let ratio=$derived(r?.compression==null?'':decimal.format(r.compression))
 </script>
 {#snippet metrics()}
- {text}{#if ratio}  ·  <svg role="img" aria-label="Compression" width="14" height="14" viewBox="0 0 16 16"
-  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-  style="vertical-align:-2px">
-  <path d="M12 4V2H5a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h8M8 7h6m-3 0v7m-3 0h6"/>
- </svg> {ratio}{/if}
+ {text}{#if ratio}{"  ·  "}<ArrowsToAxisVertical size={14} role="img" aria-label="Compression" style="vertical-align:-2px"/> {ratio}{/if}
 {/snippet}
 <div class={['ribbon',{moving}]} title={ratio?text+"  ·  Compression "+ratio:text}>
  {#if active}
