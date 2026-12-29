@@ -23,10 +23,11 @@ pub(super) async fn send(
 ) -> Result<Option<serde_json::Value>> {
 	let (target, modern) = plan::target(p, repo).await?;
 	let count = m.clone();
-	let (paths, plan) = tokio::task::spawn_blocking(move || -> Result<_> {
+	let (paths, plan, compression) = tokio::task::spawn_blocking(move || -> Result<_> {
+		let compression = crate::janus_client::stream_compression()?;
 		let paths = scan::roots(paths)?;
 		let plan = snapshot::Snapshot::scan(&paths, &count)?;
-		Ok((paths, plan))
+		Ok((paths, plan, compression))
 	})
 	.await??;
 	let id = task.parse::<hyper::header::HeaderValue>()?;
@@ -41,9 +42,18 @@ pub(super) async fn send(
 	.await;
 	m.waiting_for_repo.store(false, Relaxed);
 	let (writer, response) = pending?;
+	tracing::info!(?compression, "starting backup upload");
 	let clock = m.begin(plan.count.bytes);
 	let meter = m.clone();
-	let job = tokio::task::spawn_blocking(move || pack::write(paths, plan, &meter, SyncIoBridge::new(writer), modern));
+	let job = tokio::task::spawn_blocking(move || {
+		pack::write(
+			paths,
+			plan,
+			&meter,
+			compression.encode(SyncIoBridge::new(writer))?,
+			modern,
+		)
+	});
 	let response = response.await;
 	let sent = job.await?;
 	let n = m.files.load(Relaxed);

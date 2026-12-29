@@ -22,6 +22,8 @@ pub(crate) struct Client {
 	pub restore_roots: Option<String>,
 	/// Time between update checks in seconds.
 	pub update_interval_seconds: Option<u64>,
+	/// Backup transport codec.
+	pub stream_compression: Option<crate::janus_catalog::backup::wire::Compression>,
 }
 pub(crate) fn load() -> Result<Client, BoxError> {
 	match fs::read_to_string(path()) {

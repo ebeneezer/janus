@@ -1,6 +1,38 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Backups
 
+## Backup stream compression
+
+Open **Client settings → Backup → Stream compression** on the Linux machine
+that reads the source files. Select **Off**, **LZ4** or **Zstandard** (level 1,
+the default). The client saves the choice in its existing TOML as
+`stream_compression` with the value `none`, `lz4` or `zstd`. Each backup
+reads the setting once before its initial scan. A change needs no restart.
+
+Compression applies to the backup upload before TLS encryption. The receiver
+decompresses the stream before validation and Borg import. Both endpoints must
+speak JNB4. Wait for both to update before starting a backup. The archive format,
+Borg compression, restore path and existing archives stay unchanged. Android
+does not run local backup jobs.
+
+LZ4 favors low CPU cost. Try Off for media or encrypted input if compression
+costs more time than it saves. In either compressed mode Janus sends a block
+literally when encoding would not shrink it. The client still reads all selected
+regular data on each run. Progress and rate refer to source bytes.
+
+### JNB4 upload format
+
+A single byte selects the encoding for this upload. Zero carries the original
+logical stream directly, one selects LZ4 blocks and two selects Zstandard frames.
+Each block in either compressed mode has two big-endian 32-bit lengths, original
+then stored, followed by the stored bytes. Both lengths must be positive and
+the stored length cannot exceed the original length. The maximum original block
+is 131072 bytes. Equal lengths denote literal data. Blocks decode independently.
+The logical stream begins with JNB4. Its SHA-256, counters, DONE marker and clean
+end of the HTTP body must all verify before the server completes the import.
+
+## Client and server setup
+
 Every registered Borg 1.4 or Borg 2.0.0b25 repository accepts backups from every enrolled
 client. The server resolves a name using the current repositories table in
 its TOML. There is no separate destination list or per-repository switch.
@@ -32,8 +64,8 @@ imports aliases as separate files sharing chunks. The job reports this.
 On Linux a symlink carries its original target bytes, including dangling,
 cyclic and absolute targets. The sender never opens the target.
 FIFOs and devices carry metadata only, including device major and minor.
-Sockets are ignored. JNB3 checks the receiver before sending data.
-Use 0.1.81 on both ends. Supported user.* attributes on regular files and
+Sockets are ignored. JNB4 checks the receiver before sending data.
+Use 0.1.87 on both ends. Supported user.* attributes on regular files and
 directories travel in PAX with Borg 2. Unsupported attributes, including
 ACLs, are reported when detected. Quiesce writers or
 use a snapshot for consistent backups of mutable data.

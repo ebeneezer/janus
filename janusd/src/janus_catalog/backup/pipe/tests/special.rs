@@ -5,7 +5,7 @@ use tar::EntryType::{Block, Char, Fifo};
 #[test]
 fn metadata_stream() {
 	for (mode, kind) in [(0o010600, Fifo), (0o060660, Block), (0o020600, Char)] {
-		let mut data = b"JNB3".to_vec();
+		let mut data = b"JNB4".to_vec();
 		item(&mut data, b"node", mode, 0);
 		if kind != Fifo {
 			data.extend(8u32.to_be_bytes());
@@ -38,7 +38,7 @@ fn reject_invalid_nodes() {
 		(0o140600, 0),
 		(0o060600, 0),
 	] {
-		let mut data = b"JNB3".to_vec();
+		let mut data = b"JNB4".to_vec();
 		item(&mut data, b"node", mode, size);
 		data.extend(u64::MAX.to_be_bytes());
 		assert!(transfer(&mut finish(data, 1, size).as_slice(), &mut Vec::new()).is_err());

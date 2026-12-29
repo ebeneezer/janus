@@ -45,7 +45,7 @@ pub(super) async fn send(
 			cmd.env("PYTHONMALLOC", "mimalloc");
 		}
 		// A queued client can disconnect before admission. Never start an empty import.
-		let mut input = io::BufReader::with_capacity(131072, input);
+		let mut input = super::wire::decode(input)?;
 		if io::BufRead::fill_buf(&mut input)?.is_empty() {
 			return Err("No backup data.".into());
 		}

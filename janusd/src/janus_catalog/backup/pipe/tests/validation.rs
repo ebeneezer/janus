@@ -26,7 +26,7 @@ fn reject_partial_extra_and_unsafe_frames() {
 
 #[test]
 fn reject_empty_and_legacy_streams() {
-	reject(&finish(b"JNB3".to_vec(), 0, 0));
+	reject(&finish(b"JNB4".to_vec(), 0, 0));
 	let mut old = b"JNB1".to_vec();
 	old.extend(1u64.to_be_bytes());
 	old.extend(3u64.to_be_bytes());
@@ -37,7 +37,7 @@ fn reject_empty_and_legacy_streams() {
 
 #[test]
 fn reject_overflow_before_copy() {
-	let mut data = b"JNB3".to_vec();
+	let mut data = b"JNB4".to_vec();
 	item(&mut data, b"x", 0o100644, 1);
 	data.push(1);
 	item(&mut data, b"y", 0o100644, u64::MAX);
@@ -47,7 +47,7 @@ fn reject_overflow_before_copy() {
 
 #[test]
 fn count_directory_link_and_empty_file() {
-	let mut data = b"JNB3".to_vec();
+	let mut data = b"JNB4".to_vec();
 	item(&mut data, b"d", 0o040755, 0);
 	item(&mut data, b"d/l", 0o120777, 0);
 	data.extend(1u32.to_be_bytes());

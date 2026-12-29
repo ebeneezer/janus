@@ -7,6 +7,8 @@ use std::{env, sync::OnceLock};
 pub(crate) mod file;
 mod interval;
 mod network;
+mod settings;
+pub(crate) use settings::stream_compression;
 /// Subscribe to the effective update interval for this device.
 pub(crate) fn update_interval() -> tokio::sync::watch::Receiver<u64> {
 	interval::SECONDS.subscribe()
@@ -36,7 +38,7 @@ pub(crate) async fn serve(bind: Option<String>, stats: Telemetry) -> Result<(), 
 	let network = network::Ui::prepare(&cfg, bind).await?;
 	let _ = ROOTS.set(cfg.roots());
 	let (app, hub) = janus_hive::client(stats.clone(), cfg).await?;
-	let app = interval::attach(app);
+	let app = settings::attach(app);
 	let app = if let Some(dir) = env::var_os("JANUSD_WEB_ROOT") {
 		web::with_web_root(app, std::path::Path::new(&dir))?
 	} else {

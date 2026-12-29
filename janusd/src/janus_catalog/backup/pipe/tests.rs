@@ -2,6 +2,7 @@
 use super::frames::transfer;
 use aws_lc_rs::digest::{SHA256, digest};
 use std::io::Read;
+mod compression;
 mod validation;
 
 fn item(data: &mut Vec<u8>, path: &[u8], mode: u32, size: u64) {
@@ -25,7 +26,7 @@ fn finish(mut data: Vec<u8>, items: u64, total: u64) -> Vec<u8> {
 
 /// Encode one regular file independently of the streaming sender.
 pub(super) fn frame(path: &[u8], body: &[u8]) -> Vec<u8> {
-	let mut data = b"JNB3".to_vec();
+	let mut data = b"JNB4".to_vec();
 	let size = body.len() as u64;
 	item(&mut data, path, 0o100644, size);
 	data.extend(body);

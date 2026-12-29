@@ -9,7 +9,8 @@
 	import BrowserRequest from './BrowserRequest.svelte'
 	import {Interfaces} from './interfaces.svelte'
 	import {ui} from './state.svelte'
-	import {layout,persist,reset} from './layout.svelte'
+	import Appearance from './Appearance.svelte'
+	import StreamCompression from './StreamCompression.svelte'
 	const network=new Interfaces()
 	let dialog:HTMLDialogElement
 	onMount(()=>dialog.showModal())
@@ -23,16 +24,8 @@
 	<div class="pad stack">
 		{#each ui.browsers as entry (entry.id)}<BrowserRequest {entry}/>{/each}
 		{#if ui.client&&tree.all.length}<AddServer/>{/if}
-		<h3>Appearance</h3>
-		<div class="line">
-			{#each ['auto','light','dark'] as mode}
-				<button aria-pressed={mode===layout.theme} onclick={()=>{layout.theme=mode;persist()}}>
-					{mode==='auto'?'System':mode==='dark'?'Dark':'Light'}
-				</button>
-			{/each}
-		</div>
-		<p>Column widths and appearance are saved in your Hive for this device.</p>
-		<button onclick={reset}>Reset layout and theme</button>
+		<Appearance/>
+		<StreamCompression/>
 		<UpdateInterval/>
 		<InterfacePicker p={network}/>
 	</div>
