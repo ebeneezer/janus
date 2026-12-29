@@ -7,16 +7,17 @@ const frame=()=>new Promise(requestAnimationFrame)
 async function settle(){await frame();await frame();await frame()}
 async function test(){
  const row={id:'a',kind:'backup' as const,count:1,server:'Hive',start_ms:null,interval_minutes:null}
- const target=document.body
- const run:Run={state:'running',files:999,total:100000,average:13500000}
+
+ const run:Run={state:'running',files:999,total:100000,average:13500000,compression:1.1}
  activity.rows={'Hive:a':run}
- const record=mount(Record,{target,props:{row}})
- const card=target.querySelector('article')!
+ const record=mount(Record,{target:document.body,props:{row}})
+ const card=document.querySelector('article')!
  const belt=()=>card.querySelector('.belt')!
  const anim=()=>belt().getAnimations()[0]
  card.style.width='900px'
  await settle()
  if(anim())throw Error('Fits')
+ if(!belt().querySelector('svg[aria-label=Compression]')||!belt().textContent?.match(/1[.,]10/))throw Error('Factor')
  card.style.width=belt().getBoundingClientRect().width+25+'px'
  await settle()
  const a=anim()
@@ -25,10 +26,10 @@ async function test(){
  a.currentTime=5300
  activity.rows['Hive:a']={...run,files:1}
  await settle()
- if(anim()!==a)throw Error('Lost scrolling on shorter text')
+ if(anim()!==a)throw Error('Shorter text')
  card.style.width='1200px'
  await settle()
- if(anim()!==a)throw Error('Lost scrolling after resize')
+ if(anim()!==a)throw Error('Resize')
  const spans=belt().querySelectorAll('span')
  const x=(i:number)=>spans[i].getBoundingClientRect().left
  const period=Number(a.effect!.getTiming().duration)
@@ -41,7 +42,10 @@ async function test(){
  await settle()
  activity.rows={'Hive:a':run}
  await settle()
- if(anim())throw Error('Inherited on next run')
+ activity.rows['Hive:a']={...run,compression:undefined}
+ await settle()
+ if(belt().querySelector('svg'))throw Error('Off')
+ if(anim())throw Error('Next run')
  await unmount(record)
 }
 test().then(()=>document.title='PASS',e=>document.title='FAIL '+e)

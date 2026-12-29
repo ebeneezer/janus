@@ -3,6 +3,8 @@
  import type {Header} from './tasks'
  import {scrolling,type Run} from './runs.svelte'
  import {caption} from './taskStats'
+ import {decimal} from './amounts'
+ import './tasks.css'
  import {glide} from './glide'
  let {row,r}:{row:Header,r?:Run}=$props()
  let parts=$derived(caption(row,r))
@@ -17,14 +19,22 @@
   else if(space?.width&&line&&line.width>space.width)scrolling.add(key)
  })
  let copies=$derived(line?.width?Math.ceil((space?.width??0)/line.width):0)
+ let ratio=$derived(r?.compression==null?'':decimal.format(r.compression))
 </script>
-<div class={['ribbon',{moving}]} title={text}>
+{#snippet metrics()}
+ {text}{#if ratio}  ·  <svg role="img" aria-label="Compression" width="14" height="14" viewBox="0 0 16 16"
+  fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+  style="vertical-align:-2px">
+  <path d="M12 4V2H5a3 3 0 0 0-3 3v3a3 3 0 0 0 3 3h8M8 7h6m-3 0v7m-3 0h6"/>
+ </svg> {ratio}{/if}
+{/snippet}
+<div class={['ribbon',{moving}]} title={ratio?text+"  ·  Compression "+ratio:text}>
  {#if active}
   <div bind:contentRect={space}>
    <div class="belt" {@attach moving ? glide : undefined}>
-    <span bind:contentRect={line}>{text}</span>
+    <span bind:contentRect={line}>{@render metrics()}</span>
     {#if moving}
-     <div aria-hidden="true">{#each Array(copies) as _}<span>{text}</span>{/each}</div>
+     <div aria-hidden="true">{#each Array(copies) as _}<span>{@render metrics()}</span>{/each}</div>
     {/if}
    </div>
   </div>
@@ -33,17 +43,3 @@
  {:else}<span>{text}</span>
  {/if}
 </div>
-<style>
- .ribbon{overflow:hidden;padding:2px 13px 10px;clear:both;font-size:12px;color:var(--muted);
-  font-variant-numeric:tabular-nums;white-space:pre-wrap}
- [aria-hidden]{display:none}
- @media(prefers-reduced-motion:no-preference){
-  .moving{mask-image:linear-gradient(90deg,transparent,#000 13px,#000 calc(100% - 13px),transparent)}
-  .belt{position:relative;display:flex;width:max-content}
-  [aria-hidden]{display:flex;position:absolute;left:100%}
-  .belt span{white-space:pre;flex:none}
-  .moving span{margin-inline-end:37px}
-  .totals{animation:reveal var(--transition-time) ease}
- }
- @keyframes reveal{from{opacity:.25}to{opacity:1}}
-</style>

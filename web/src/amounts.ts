@@ -9,3 +9,4 @@ export const timestamp=(date:Date)=>date.toLocaleString(undefined,{dateStyle:'me
 export const files=(n:number)=>whole.format(n)+(n===1?' file':' files')
 const whole=new Intl.NumberFormat(undefined,{maximumFractionDigits:0})
 export const fileRate=(n:number)=>n>0&&n<1?'<1':whole.format(n)
+export const decimal=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})

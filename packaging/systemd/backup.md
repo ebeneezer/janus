@@ -20,6 +20,12 @@ costs more time than it saves. In either compressed mode Janus sends a block
 literally when encoding would not shrink it. The client still reads all selected
 regular data on each run. Progress and rate refer to source bytes.
 
+During an LZ4 or Zstandard upload, the task ribbon and expanded statistics show
+the cumulative compression factor. Janus adds the fraction of payload bytes
+saved to 1.00. Sending 90 MB of 100 MB displays 1.10. Literal blocks count at
+full size. The calculation excludes block headers, HTTP, TLS and Borg storage
+compression. The value appears after the first block and is local to the run.
+
 ### JNB4 upload format
 
 A single byte selects the encoding for this upload. Zero carries the original
@@ -65,7 +71,7 @@ On Linux a symlink carries its original target bytes, including dangling,
 cyclic and absolute targets. The sender never opens the target.
 FIFOs and devices carry metadata only, including device major and minor.
 Sockets are ignored. JNB4 checks the receiver before sending data.
-Use 0.1.87 on both ends. Supported user.* attributes on regular files and
+Use 0.1.88 on both ends. Supported user.* attributes on regular files and
 directories travel in PAX with Borg 2. Unsupported attributes, including
 ACLs, are reported when detected. Quiesce writers or
 use a snapshot for consistent backups of mutable data.

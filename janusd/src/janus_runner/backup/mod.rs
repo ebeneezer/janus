@@ -50,7 +50,7 @@ pub(super) async fn send(
 			paths,
 			plan,
 			&meter,
-			compression.encode(SyncIoBridge::new(writer))?,
+			compression.encode(SyncIoBridge::new(writer), &meter.savings)?,
 			modern,
 		)
 	});

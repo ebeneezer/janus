@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::Instant;
 
 mod recent;
+mod sample;
 #[cfg(test)]
 mod tests;
 
@@ -12,6 +13,7 @@ pub(super) struct Meter {
 	pub bytes: AtomicU64,
 	pub files: AtomicU64,
 	pub recent: recent::Recent,
+	pub savings: crate::janus_catalog::backup::wire::Savings,
 	pub stop: AtomicBool,
 	pub waiting_for_repo: AtomicBool,
 	transfer: Mutex<Option<(Instant, u64, History)>>,
@@ -34,11 +36,6 @@ impl Meter {
 			return Err(std::io::Error::other("Stopped"));
 		}
 		Ok(())
-	}
-	pub fn sample(&self) -> Value {
-		let mut v = self.snapshot(false);
-		v["recent"] = self.recent.sample();
-		v
 	}
 	pub fn finish(&self) -> Value {
 		self.snapshot(true)

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
- import {fileRate} from './amounts'
+ import {fileRate,decimal} from './amounts'
  import type {Run} from './runs.svelte'
  import {perSecond,speed} from './taskStats'
  let {r}:{r:Run}=$props()
@@ -14,6 +14,7 @@
  <span><b>{fps==null?'—':fileRate(fps)}</b> files/s</span>
  <span>Min <b>{rate(r.range?.[0])}</b> MB/s</span>
  <span>Max <b>{rate(r.range?.[1])}</b> MB/s</span>
+ {#if r.compression!=null}<span>Compression <b>{decimal.format(r.compression)}</b></span>{/if}
 </div>
 <style>
  .task-rates{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;

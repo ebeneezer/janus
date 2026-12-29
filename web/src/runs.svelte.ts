@@ -3,21 +3,17 @@ import {SvelteSet} from 'svelte/reactivity'
 import {request} from './api'
 import type {Header} from './tasks'
 import {bar,refreshTasks} from './taskbar.svelte'
+import type {Run} from './runStatus'
 
-export type Run={
- changes?:{devices?:boolean,restore?:boolean,count:number,planned:number,items:{
-  kind:'added'|'removed'|'modified'|'unstable'|'block'|'char'|'hardlink'|'attributes'|'xattrs'|'owner'|'time'|'mode'|'existing',major?:number,minor?:number,path:string,before?:number,after?:number
- }[]}
- state:'waiting'|'running'|'complete'|'failed'|'stopped'
- waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
- range?:[number,number],recent?:[number,string][]
- chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
-}
+export type {Run}
 export const scrolling=new SvelteSet<string>()
 export const activity=$state({rows:{} as Record<string,Run>,offline:false})
 export function progress(row:Header){
  const active=activity.rows[row.server+':'+row.id]
- return active?{...active,state:'running' as const}:row.run
+ if(!active)return row.run
+ const live=row.kind==='backup'&&!row.disabled
+  &&!activity.offline&&!bar.error&&!active.waiting_for_repo&&!active.stopping
+ return {...active,state:'running' as const,compression:live?active.compression:undefined}
 }
 export async function command(row:Header,stop:boolean){
  await request(stop?'client/stop':'client/runs','POST',row)

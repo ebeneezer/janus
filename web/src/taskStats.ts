@@ -2,9 +2,8 @@
 import type {Header} from './tasks'
 import type {Run} from './runs.svelte'
 import {runChanges} from './runStatus'
-import {files,amount,fileRate} from './amounts'
+import {files,amount,fileRate,decimal} from './amounts'
 
-const fmt=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})
 export function percent(r?:Run){
  if(!r)return null
  if(r.state==='complete'||r.state==='waiting'&&r.elapsed&&r.total===r.bytes)return 100
@@ -23,7 +22,7 @@ export function caption(row:Header,r?:Run){
  const fps=r&&perSecond(r)
  if(r?.files!=null)tags.push(files(r.files))
  const out=[[row.server,list].filter(Boolean).join("  ·  "),tags.map(t=>t.replace(" "," ")).join("  ·  ")]
- if(rate!=null)out.push('Ø '+fmt.format(rate/1e6)+' MB/s')
+ if(rate!=null)out.push('Ø '+decimal.format(rate/1e6)+' MB/s')
  if(fps!=null)out.push(fileRate(fps)+' files/s')
  return out
 }

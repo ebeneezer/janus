@@ -13,3 +13,15 @@ button.new.step{padding:8px 12px}
  .types button,button.new.step{padding:7px 9px}
  .filterbar{padding:10px}
 }
+.ribbon{overflow:hidden;padding:2px 13px 10px;clear:both;font-size:12px;color:var(--muted);
+ font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.ribbon [aria-hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .ribbon.moving{mask-image:linear-gradient(90deg,transparent,#000 13px,#000 calc(100% - 13px),transparent)}
+ .ribbon .belt{position:relative;display:flex;width:max-content}
+ .ribbon [aria-hidden]{display:flex;position:absolute;left:100%}
+ .ribbon .belt span{white-space:pre;flex:none}
+ .ribbon.moving span{margin-inline-end:37px}
+ .ribbon .totals{animation:ribbon-reveal var(--transition-time) ease}
+}
+@keyframes ribbon-reveal{from{opacity:.25}to{opacity:1}}

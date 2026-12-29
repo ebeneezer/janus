@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.88 · Live backup compression
+
+- The task ribbon and expanded view show the cumulative savings during a compressed Linux backup. A value of 1.00 means no savings and 1.10 means 10% less payload. Uncompressed blocks count at their original size.
+- Android ARM64 build 34 tracks this release.
+
 ### 0.1.87 · Backup stream compression
 
 - Each Linux source client selects Off, LZ4 or Zstandard level 1 under Client settings → Backup. Zstandard is the default. The selection takes effect on the next backup.

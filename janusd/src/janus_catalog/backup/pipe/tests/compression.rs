@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 use super::{frame, transfer};
-use crate::janus_catalog::backup::wire::{Compression, decode};
+use crate::janus_catalog::backup::wire::{Compression, Savings, decode};
 use std::io::{self, Write};
 
 fn encode(mode: Compression, body: &[u8]) -> Vec<u8> {
 	let mut out = Vec::new();
-	mode.encode(&mut out).unwrap().write_all(body).unwrap();
+	let stats = Savings::default();
+	mode.encode(&mut out, &stats).unwrap().write_all(body).unwrap();
+	assert_eq!(stats.factor().is_some(), mode != Compression::None);
 	out
 }
 fn restore(data: &[u8]) -> super::super::Result<Vec<u8>> {

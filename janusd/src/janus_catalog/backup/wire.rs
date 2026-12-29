@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 mod compression;
 mod copy;
-pub(crate) use compression::{Compression, decode};
+pub(crate) use compression::{Compression, Savings, decode};
 pub(crate) mod options;
 use aws_lc_rs::digest::{Context, SHA256};
 use std::io::{Read, Result, Write};

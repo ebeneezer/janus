@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type {Header} from './tasks'
-import type {Run} from './runs.svelte'
+
+export type Run={
+ changes?:{devices?:boolean,restore?:boolean,count:number,planned:number,items:{
+  kind:'added'|'removed'|'modified'|'unstable'|'block'|'char'|'hardlink'|'attributes'|'xattrs'|'owner'|'time'|'mode'|'existing',major?:number,minor?:number,path:string,before?:number,after?:number
+ }[]}
+ state:'waiting'|'running'|'complete'|'failed'|'stopped'
+ waiting_for_repo?:boolean,stopping?:boolean,due?:number,error?:string,bytes?:number,total?:number,files?:number
+ compression?:number,range?:[number,number],recent?:[number,string][]
+ chart?:number[],rate?:number,files_per_second?:number,average?:number,elapsed?:number
+}
 
 export function runChanges(row:Header,r?:Run){
  if(row.disabled||!r?.changes?.count||r.stopping)return
