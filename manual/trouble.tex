@@ -1,17 +1,18 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{trouble}{DIAGNOSTICS}{Find the point of failure}
-\stage{The page will not open}{Check the \link{https}{certificate and address}. If the first page expired after enrollment, use the \link{first}{installer} again. For a previously paired client, use \link{browser}{browser recovery}.}
-\stage{QR image unreadable}{If a full screenshot fails, crop the original to one code with its entire white border. If Janus confirmed the import, wait for the server in \ui{Servers}.}
-\stage{The server is grey}{Check the route from the client to the server, the server name, certificates, Borg version and running versions. The browser reaching the client proves only the first connection.}
-\stage{An archive is missing}{Refresh the catalog. Check indexer status, repository ID, credentials and available space. An interrupted import may have rolled back. Never force a repository lock open.}
-\stage{A restore differs}{Check the version and destination. Links may point outside the tree. Ownership, modes, ACLs and extended attributes are not restored. Compare a sample before replacing working files.}
-\sub{Which gear should I open?}
-\begin{minipage}{.40\linewidth}
-\pic{settings}{\linewidth}{}
-\end{minipage}\hfill
-\begin{minipage}{.56\linewidth}
-The top gear opens \ui{Client settings}. On Linux, \ui{Web UI interfaces} controls where the client listens. Select a private interface explicitly for LAN access. Keep this port private. \ui{Apply} can disconnect the browser. Reopen it at an enabled address. A command-line override disables this choice.
+\stage{The page will not open}{Check the \link{services}{service}. Open the client using HTTP on port 8420. The server's HTTPS port 8421 shows the first QR only while it has no peers. For a locked browser use \link{browser}{local recovery}.}
+\stage{A QR code fails}{Keep one code with its entire white border. Verify the issuing server is reachable from the new device. After a lost reply check membership before retrying.}
+\stage{The server is grey}{Check the direct route from the client, the server identity and local Borg version. Compare both Janus versions (\pg{packages}).}
+\stage{An archive is missing}{Point to the repository warning or focus the row. \ui{Catalog update delayed} shows the reason and last attempt. Check mounts, credentials, repository ID and space. Janus retries automatically. Use \ui{Check repositories now} beside the indexer. Never force a lock open.}
+\stage{Files differ}{Compare archive times, the destination tree and any \link{omissions}{restore omissions}. For an active writer check \link{changes}{source changes}.}
 
-The gear beside a server opens \ui{Host settings}, including invitations and database selection. It affects the selected host. Changing the web UI address leaves the backup route unchanged.
+\sub{Which gear should I open?}
+\begin{minipage}[c]{.41\linewidth}
+\pic{interfaces}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}\raggedright
+Open the top gear for \ui{Client settings}. On Linux expand \ui{Web UI interfaces}. Choose a trusted private interface explicitly for LAN access. \ui{Apply} can disconnect this browser. Reopen an enabled address. A fixed binding prevents editing.
+
+The gear beside a server opens \ui{Host settings} for invitations, database, network members and maintenance.
 \end{minipage}
-\hint{For support record both versions, the affected server, time and redacted error. Never include invitations, QR photos, credentials or full settings.}
+\hint{For support record the versions, server, time and redacted error. Omit QR images, invitations, recovery links, credentials and full settings.}

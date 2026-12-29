@@ -1,15 +1,15 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sub{Switch targets with the server dialog}
-\begin{minipage}[t]{.332\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
-\pic{database}{\linewidth}{\pin{.75}{.934}{1}\pin{.80}{.77}{2}\pin{.80}{.46}{3}\pin{.78}{.285}{4}\pin{.79}{.061}{5}}
+\begin{minipage}[t]{.275\linewidth}\vspace{0pt}\raggedright
+\pic{database}{\linewidth}{\pin{.77}{.933}{1}\pin{.79}{.77}{2}\pin{.8}{.465}{3}\pin{.70}{.284}{4}\pin{.81}{.043}{5}}
 \end{minipage}\hfill
-\begin{minipage}[t]{.625\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
-Wait for jobs to finish. A change of adapter, host, port or SQLite path needs prior approval under \texttt{trusted\_endpoints} in the server's \texttt{[database]} settings. This applies even when changing adapters at the same address. See \pg{adapters} for formats.
-\step{1}{Open the gear beside the server in \ui{Servers}. Under \ui{Database backend}, select the adapter.}
-\step{2}{For SQLite enter only the approved file path and skip step 3. Otherwise set the host and port.}
-\step{3}{Set \ui{Database user}, \ui{Catalog database} and \ui{State database}. Choose two distinct, unused names.}
-\step{4}{Check \ui{Use this trusted database endpoint}. Remote connections use the existing credential.}
-\step{5}{Choose \ui{Save host}. Janus prepares the new stores. It does not copy data or take over another owner's databases. Verify indexing and tasks.}
+\begin{minipage}[t]{.68\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{6pt}
+Wait for jobs to finish and back up the databases. Check the endpoint under \texttt{trusted\_endpoints} in the server's \texttt{[database]} settings in \texttt{/etc/janusd.toml}. See \pg{adapters} for formats.
+\step{1}{Open the server gear. Under \ui{Database backend}, choose the adapter.}
+\step{2}{For \link{services}{SQLite}, enter the approved local file path and skip step 3. Otherwise enter the host or socket and the port. PostgreSQL takes a socket directory. MariaDB and MySQL take a socket file.}
+\step{3}{Set \ui{Database user}, \ui{Catalog database} and \ui{State database}. Use two distinct names for a new installation.}
+\step{4}{After editing the fields, select \ui{Use this trusted database endpoint}. Janus uses the server credential.}
+\step{5}{Choose \ui{Save host}. Janus prepares the target. Existing tasks and preferences stay in their original databases. Check the indexer and task list.}
 \sub{Moving from separate logins}
-Stop the server after all work finishes. Back up both databases. Transfer ownership of both databases and all Janus objects to this server's single login. Update the database settings and credential. Start Janus and verify the catalog, indexing and saved tasks before retiring the old logins.
+Stop the idle server. Transfer ownership of the PostgreSQL databases and all Janus objects to the single login. Update its settings and credential. Restart and verify both stores before retiring previous logins.
 \end{minipage}

@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{database}{ADMINISTRATION}{Configure the database backend}
 \sub{PostgreSQL}
-Each Janus server uses one technical login. It needs permanent \texttt{CREATEDB} and permission to connect to \texttt{postgres} for provisioning. Janus creates two databases with this login as owner. It needs neither superuser nor role management rights. \texttt{CREATEDB} applies to the whole PostgreSQL instance.
+Use one dedicated login per server with \texttt{CREATEDB} and access to \texttt{postgres}. Janus rejects superuser, role creation, replication and row security bypass privileges. The login owns the stores. Keep \texttt{CREATEDB} in place. It applies to the whole instance.
 
-Keep the connection local or on a protected network. The PostgreSQL adapter does not use TLS. Mutual TLS between Hive members does not cover this connection. See \pg{adapters} for other engines.
+Use a local socket or a protected connection. The PostgreSQL adapter uses no TLS. Hive encryption covers a different connection. See \pg{adapters} for other engines.
 \input{switch}

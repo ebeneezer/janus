@@ -1,0 +1,21 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{transfer}{LINUX CLIENT}{Read compression and progress}
+\begin{minipage}[c]{.32\linewidth}
+\pic{settings}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}\raggedright\setlength{\parskip}{5pt}
+\sub{Choose the upload setting}
+On the source client, open the top gear. Under \ui{Backup}, change \ui{Stream compression}. Janus saves the choice immediately for the next backup. If it cannot confirm the setting, choose \ui{Reload}.
+
+\stage{Zstandard}{The default uses level 1.}
+\stage{LZ4}{Try this to reduce CPU use.}
+\stage{Off}{Consider this for already compressed media or encrypted files.}
+Both compressed modes send a block unchanged if it would grow. Janus compresses before TLS. The server verifies the original stream. For new Borg chunks, open the server gear. Under \ui{Backup settings}, choose \ui{Compression} and then \ui{Save host}.
+\end{minipage}
+
+\sub{Expand the running task}
+{\centering\pic{progress}{.74\linewidth}{}\par}
+\ui{Compression} shows cumulative payload savings. Subtract 1.00 and multiply by 100. Here 1.10 means 10\% saved, equivalent to sending 90~MB for every 100~MB of payload. The figure excludes headers, TLS and repository compression. It appears after the first compressed-mode block and lasts for this run.
+
+\ui{Average} uses source bytes for backups. The chart shows recent samples. \ui{Min} and \ui{Max} cover the run. The four filenames are samples. \ui{Repo Busy} time is excluded. ETA omits final archive saving. A dash means no estimate.
+\hint{To read a long task summary, hover over it or give it keyboard focus. Janus respects the reduced motion setting. The percentage stays below 100 until the run finishes.}

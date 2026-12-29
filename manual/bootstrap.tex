@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{bootstrap}{SETUP}{Choose a setup path}
-Bootstrap means establishing enough trust for two devices to communicate. Choose the row that matches your starting point.
+For a new installation, start with the \link{install}{Linux installer}. Choose the row that matches your starting point.
 
 \begin{map}
 \tile{dark}{a}{(2.7,7.5)}{5.4}{Server without peers}{New or last peer removed}
@@ -19,7 +19,7 @@ Bootstrap means establishing enough trust for two devices to communicate. Choose
 \end{map}
 \input{bootstrap-risk}
 \sub{Before adding another device}
-\step{1}{Confirm the issuing server is online in \ui{Servers}. On a new installation, finish the database setup first.}
+\step{1}{Confirm the issuing server is online in \ui{Servers}. On a new server, finish \link{services}{database setup} first.}
 \step{2}{Check the route from the new client to the issuing server, for example \texttt{192.0.2.10:8421}. Opening the web UI on 8420 tests a different connection.}
 \step{3}{Use a client and issuer with the current join protocol. The device certificate stays valid across client IP changes. Check the \link{network}{server route}.}
-\hint{Already joined? Preserve the local identity. Use the client gear to \link{pairing}{add a server by QR}.}
+\hint{Already joined? Preserve the local identity. Use the top gear to \link{pairing}{add a server by QR}.}

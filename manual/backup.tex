@@ -1,10 +1,22 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{backup}{BACKUP}{Back up a folder}
-\pic{backup}{\linewidth}{\panelbar\pin{.535}{.829}{1}\pin{.862}{.634}{2}\pin{.548}{.54}{3}\pin{.582}{.43}{4}\pin{.856}{.319}{5}}
-\step{1}{Select a Borg 1.4 or 2.0.0b25 repository. Choose \ui{Backup} and name the task.}
-\step{2}{Choose \ui{Browse}, mark files or folders and choose \ui{Use selection}. Alternatively, enter one absolute path per line. The client needs read access.}
-\step{3}{\ui{Backup size} counts regular files once across overlapping paths, before compression and deduplication. \ui{Catalog estimate} uses this client's indexed sizes in the selected repository and counts missing paths locally. Janus scans the live sources again when the task starts. See \link{changes}{Review source changes}.}
-\step{4}{Check the destination. Choose \ui{Now} or \ui{Date \& time}. Use \ui{Repeat} for recurring backups.}
-\step{5}{\ui{Start now} and \ui{Schedule backup} both save the task. Check the result and indexed files.}
-Janus preserves symbolic links and reads hard links independently. ACLs and extended attributes are lost. A socket, named pipe or device in a selected folder can fail the backup even if hidden in the picker. Select the data folders separately.
-\hint{Pause writers or use a consistent snapshot for changing data. Verify a restored sample before relying on an archive.}
+On the Linux source client, select the server and one destination repository. For example, the \ui{studio} workstation will send its Projects folder to \ui{alpha}.
+
+\begin{minipage}[t]{.54\linewidth}\vspace{0pt}
+\pic{backup}{\linewidth}{\pin{.34}{.87}{1}\pin{.76}{.57}{2}\pin{.50}{.415}{3}\pin{.46}{.24}{4}\pin{.73}{.07}{5}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.42\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{7pt}
+\step{1}{Choose \ui{Backup}. Give the task an optional name.}
+\step{2}{Choose \ui{Browse}, mark files or folders and select \ui{Use selection}. You can also enter one absolute path per line.}
+\step{3}{Review \ui{Backup size}. The estimate uses regular file sizes before compression and deduplication. Overlapping paths count once.}
+\step{4}{Check the destination. Choose \ui{Now} or \ui{Date \& time}. Use \link{schedule}{Repeat} for recurring work.}
+\step{5}{\ui{Start now} and \ui{Schedule backup} both save and activate the task.}
+\end{minipage}
+
+\sub{Check the result}
+\ui{Catalog estimate} uses published sizes for this client and repository. Janus counts missing paths locally and scans the live sources again when the task starts. The actual total can change.
+
+{\centering\pic{ribbon}{.62\linewidth}{}\par}
+In \ui{Tasks}, the inward arrows show \link{transfer}{payload savings}. \ui{Repo Busy} means the backup is queued for the repository. Wait for \ui{Saving archive} to finish. Review any \link{changes}{warnings}, then look for the new archive under \ui{Restore}, \ui{Filters}, \ui{Archive} after the next catalog publication.
+
+\hint{For a first backup, pause applications that write to the source or use a consistent snapshot. \link{restore}{Restore a sample} to an empty folder and compare it with the original.}

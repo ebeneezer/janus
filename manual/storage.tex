@@ -1,20 +1,16 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{storage}{ADMINISTRATION}{What lives on the server}
-A repository, a catalog and an identity each solve a different problem. Protect all three. Only the server needs Borg credentials and access to the chosen database.
+\sect{storage}{ADMINISTRATION}{Create and protect a repository}
+Only the server needs Borg and database access. A backup depends on three kinds of data. The indexer can reconstruct a catalog from accessible archives. It cannot reconstruct missing archives or saved tasks.
 
 \begin{map}
-\tile{dark}{s}{(8.15,5.5)}{16.3}{Janus server \quad / \quad alpha}{Runs Borg, indexes archives and serves authenticated requests}
-\tile{main}{a}{(2.6,3)}{5.2}{Repository}{Borg archives}
-\tile{main}{b}{(8.15,3)}{5.2}{Catalog}{Search and versions}
-\tile{main}{c}{(13.7,3)}{5.2}{Task state}{Schedules, settings}
-\foreach \x in {2.6,8.15,13.7}{\draw[both] (\x,4.78)--(\x,3.73);}
-\node at (2.6,1.56){Repository volume};
-\node at (10.93,1.56){One database backend per server};
-\draw[line] (5.55,2.04)--(16.3,2.04);
+\tile{dark}{s}{(8.15,3.8)}{16.3}{Janus server \quad / \quad alpha}{Borg operations, indexing and task storage}
+\tile{main}{a}{(2.6,1.3)}{5.2}{Repository}{Archives and contents}
+\tile{main}{b}{(8.15,1.3)}{5.2}{SQL catalog}{Paths and versions}
+\tile{main}{c}{(13.7,1.3)}{5.2}{Task state}{Definitions and schedules}
+\foreach \x in {2.6,8.15,13.7}{\draw[both] (\x,3.08)--(\x,2.03);}
 \end{map}
-\sub{Before creating a repository}
-Verify the repository volume is mounted and writable by the service. A missing mount can leave a writable directory on the wrong disk. Keep the managed repository root, cache and key export location separate. Existing repositories retain their paths and Borg IDs.
-
-\stage{Reindexing}{The indexer reads archives and publishes a catalog. It can reconstruct indexed information from accessible archives. It cannot reconstruct an archive from its catalog or recover the lost task database.}
-\stage{Database layout}{PostgreSQL, MariaDB and MySQL use a catalog database and a state database with one service login per server. SQLite places both stores in one local file.}
+\sub{Create a managed repository}
+\step{1}{Check the volume and service account permissions. A missing mount can leave a writable directory on the wrong disk. The installer creates separate \texttt{repositories}, \texttt{keys} and \texttt{cache} directories under \texttt{/var/lib/janusd}. Keep existing repositories at their registered paths.}
+\step{2}{Select the server and click the plus in \ui{Repositories}. Enter an unused name such as \texttt{Projects}. Start with an ASCII letter or digit. The remaining characters can also include dots, hyphens and underscores. The limit is 64 characters. Names differing only in case conflict.}
+\step{3}{Click the check mark, \ui{Create repository}. Janus registers the encrypted repository and exports its key. Verify the entry in the list and the key on the server.}
 \input{secrets}

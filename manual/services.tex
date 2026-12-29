@@ -1,0 +1,27 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{services}{FIRST RUN}{Enable the catalog and check services}
+After the first join, open the gear beside the server in \ui{Servers}. A fresh server still needs a database selection. Its indexer starts out disabled.
+
+\begin{minipage}[c]{.31\linewidth}
+\pic{sqlite}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.65\linewidth}\raggedright\setlength{\parskip}{6pt}
+\step{1}{Under \ui{Database backend}, choose \ui{SQLite} for the local example. In \ui{Local database file}, enter the path approved by the installer, without the \texttt{sqlite:} prefix.}
+\texttt{/var/lib/janusd/janus.sqlite3}
+\step{2}{For a database service, use the \link{database}{server database instructions} instead. With either option, check the fields, then select \ui{Use this trusted database endpoint}.}
+\step{3}{Enable \ui{Indexer}. Leave \ui{Check interval (s)} at 900 or enter 1--86400 seconds. Choose \ui{Save host}.}
+\step{4}{Select the server. Check the indexer in \ui{Repositories}. If the server has no repositories, \link{storage}{create one}. Use \ui{Check repositories now} beside the countdown to request another pass.}
+\end{minipage}
+
+\sub{Check a running Linux host}
+On Debian, inspect the service and its separate update installer.
+{\small\begin{verbatim}
+systemctl status janusd janusd-update
+journalctl -u janusd -u janusd-update -n 30
+\end{verbatim}}
+On Alpine, check OpenRC and the system log for both processes.
+{\small\begin{verbatim}
+rc-service janusd status
+rc-update show
+\end{verbatim}}
+\hint{Check mounts, credentials and database access if the service runs but the catalog stays empty. The browser refresh button reloads the published inventory. Only the server indexer can publish new entries.}

@@ -2,12 +2,12 @@
 \sub{Exclude a client from the Hive}
 \critical{Before removing the last peer}{Removing the last client or replica immediately reopens the first invitation at the server HTTPS address. Offline peers still count. Repositories stay intact. Anyone who can reach the page can join first and gain full access. Restrict network access before removing the last peer. See \pg{bootstrap}.}
 \step{1}{On another enrolled client, open the gear beside the server. In \ui{Host settings}, expand \ui{Network members}.}
-\step{2}{Under \ui{Clients}, verify the device name. The IP can change. Select the \ui{X} beside the client, tick \ui{Apply network changes} and select \ui{Save host}.}
+\step{2}{Under \ui{Clients}, verify the device identifier. It may start with \texttt{device-} and differ from the phone name. The IP can change. Select the \ui{X} beside the client, tick \ui{Apply network changes} and select \ui{Save host}.}
 \step{3}{Check the amber notice below the server name or under \ui{Network members}.}
 
 \begin{minipage}{.43\linewidth}
 \pic{exclusion}{\linewidth}{}
 \end{minipage}\hfill
 \begin{minipage}{.54\linewidth}\small
-Here, Hive 2 still needs to confirm. The notice disappears when every configured replica reports all exclusions. Janus rechecks after a restart.
+Here, beta still needs to confirm. The notice disappears when every configured replica reports all exclusions. Janus rechecks after a restart.
 \end{minipage}

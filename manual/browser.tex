@@ -1,27 +1,28 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{browser}{LINUX CLIENT}{Connect another browser}
-A connected browser controls one Linux client and has full access to its Hive. A computer running only the browser needs no Janus installation or public DNS entry.
+Open the enrolled Linux client's HTTP address on a trusted network. A paired browser controls that client's files and has full access to the Hive. If you see \ui{Join a Hive}, check the address. A new client needs a \link{first}{Hive invitation}.
 
-\sub{First browser on this client?}
-Use the \link{first}{installer} and its \link{https}{private page}. Once the browser trusts the certificate, Janus can open directly. A loopback address works only on the client itself. If the site already has a trusted certificate, the installer can instead provide a private setup link. Verify the address and choose \ui{Connect this browser} to join and connect.
-
-\sub{Another device already has access}
+\sub{A trusted browser or phone is available}
 \begin{minipage}[c]{.50\linewidth}
-\pic{browser}{\linewidth}{\pin{.2}{.32}{1}}
+\pic{browser}{\linewidth}{\pin{.88}{.38}{1}}
 \end{minipage}\hfill
 \begin{minipage}[c]{.46\linewidth}
-\raggedright\setlength{\parskip}{5pt}
-\step{1}{Open the client's trusted HTTPS address. Select \ui{Request access}. Keep the tab open.}
-\step{2}{On a connected Hive member, check the reference and \link{approve}{approve the request}. The waiting browser opens automatically.}
+\raggedright\setlength{\parskip}{6pt}
+\step{1}{Choose \ui{Request access}. The client needs a connection to a Hive server. Keep the waiting tab open.}
+\step{2}{On an enrolled device, compare the client and six characters, then \link{approve}{approve the request}. The waiting tab opens Janus automatically.}
 \end{minipage}
 
-\sub{No trusted device is available}
+\sub{Recover access without another device}
+On the enrolled Linux client, run the following command as the service account \texttt{janusd} in a private terminal. The client service must be running. Append the port number only if it differs from 8420.
+{\small\begin{verbatim}
+/opt/janusd/janusd --recover-browser
+\end{verbatim}}
 \begin{minipage}[c]{.50\linewidth}
 \pic{recover}{\linewidth}{}
 \end{minipage}\hfill
 \begin{minipage}[c]{.46\linewidth}
-\raggedright\setlength{\parskip}{5pt}
-In a private terminal on the enrolled client, run \texttt{janusd -{}-recover-browser} as the Janus service account. Append the port number if it differs from 8420. Open its private recovery link, check the address and choose \ui{Connect this browser} within two minutes. A new link replaces the old one.
+\raggedright\setlength{\parskip}{6pt}
+Open the private link in the intended browser or scan its terminal QR with a browser. Check the client address. Select \ui{Connect this browser} within two minutes. The link works once. A new link replaces the old one.
 \end{minipage}
 
-\hint{Recovery links grant access once. Keep them private. The page clears the secret from the address bar. Save only the plain HTTPS address as a bookmark.}
+\hint{A recovery link grants browser access. Keep it out of messages, logs and bookmarks. Save just the client's HTTP address. Reinitializing Janus would replace the device identity.}

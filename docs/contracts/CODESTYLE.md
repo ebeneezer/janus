@@ -52,7 +52,7 @@ This rule is a binding maintainer decision across the project.
 - Decode metadata as a bounded stream of binary records with backpressure.
   Preserve byte paths and split records across block boundaries. Limit
   diagnostic JSON and CLI line sizes. Drain both subprocess pipes concurrently.
-- Test server and client profiles on Linux on Janus-Dev. Suspend macOS
+- Test server and client profiles on Linux on `dev`. Suspend macOS
   development and testing until the maintainer explicitly resumes them.
   No generic code may
   depend on systemd, Homebrew paths, filesystem case folding or Unicode normalization.

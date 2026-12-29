@@ -1,25 +1,22 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{packages}{UPDATES}{Verify a Janus update}
-See the \href{https://github.com/ebeneezer/janus/releases}{release notes}. The signed APK and Android update contain the same app build.
-\begin{map}
-\tile{dark}{src}{(8.2,5.1)}{16.3}{GitHub release \quad / \quad signed packages}{Four assets for Linux x86-64 and Android ARM64}
-\tile{main}{d}{(2.6,2.5)}{5.2}{Debian}{GNU package}
-\tile{main}{a}{(8.2,2.5)}{5.2}{Alpine}{musl package}
-\tile{main}{p}{(13.8,2.5)}{5.2}{Android}{APK and OTA}
-\foreach \x in {2.6,8.2,13.8}{\draw[to] (\x,4.38)--(\x,3.23);}
-\node at (2.6,1.12){systemd timer};
-\node at (8.2,1.12){Scheduled check};
-\node at (13.8,1.12){In-app check};
-\end{map}
-\sub{On Linux}
-Each client and server checks GitHub directly over HTTPS. Updates are automatic and require neither Git nor a Hive connection. No member relays packages. If GitHub is unreachable, wait for the next check.
+\sect{packages}{UPDATES}{Update Linux and Android}
+\sub{Linux clients and servers}
+Each installed daemon checks GitHub directly over HTTPS 30 seconds after startup, then by default 300 seconds after each check. Updates work independently of Hive membership. Active transfers and repository maintenance postpone activation. The local installer verifies the signed native package and restores the previous binary if startup fails.
 
-Plan updates between jobs. Janus verifies the signature, target and version before restarting the service. If startup fails, it restores the previous version. Reopen the web UI. Compare the toolbar version and each server's version under \ui{Repositories}. Check a known catalog and saved task.
-\sub{On Android}
-\textbf{Build 19 or earlier?} Build \AndroidBuild{} uses \texttt{io.github.ebeneezer.janus} with separate storage. The old app cannot update to it. Your data and identity stay in the old app. \link{android}{Install the APK} and join as a new member.
+\stage{Older installations}{If you still use a systemd timer or a Janus cron entry from before 0.1.84, follow the \href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/update/README.md}{one-time service migration} for Debian or Alpine. Keep the existing identity and settings.}
 
-Janus checks GitHub for \texttt{janusd-android-arm64-v8a-v2.janus} at startup, on return and every two minutes while visible. Automatic downloads require a new release tag.
+\stage{Verify both ends}{Reload the browser. Compare the toolbar version and \ui{janusd} in \ui{Repositories}. Update both ends before starting a new backup. Version 0.1.87 introduced the JNB4 transfer format. Check a known catalog and saved task.}
 
-{\centering\pic{gear}{.56\linewidth}{}\par}
-After verification, the top right gear pulses. The amber dot stays visible with reduced motion. Tap the gear, select \ui{Install Android update} and confirm in Android.
-\hint{Choose \ui{Check for updates} to find newer builds under the same version.}
+\begin{minipage}[c]{.32\linewidth}
+\pic{mobile-settings}{\linewidth}{}
+\end{minipage}\hfill
+\begin{minipage}[c]{.64\linewidth}\raggedright\setlength{\parskip}{6pt}
+\sub{Change the check interval}
+On Linux clients and Android, open \ui{Client settings}, then \ui{Software updates}. Enter 30--86400 whole seconds under \ui{Check every} and select \ui{Save}. This affects only this device. Servers use 300 seconds.
+
+\sub{Android build \AndroidBuild}
+Android checks on startup, return to the foreground and when back online. Periodic checks run while visible. Use \ui{Check for updates} to include newer builds of the same version.
+
+Once an update is ready, tap the highlighted gear and \ui{Install Android update}. Check the build number and confirm in Android. Reopen settings to verify the installed build.
+\end{minipage}
+\input{upgrade}

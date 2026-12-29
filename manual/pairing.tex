@@ -5,18 +5,18 @@ Update both servers and the client. Stay connected to alpha while adding beta.
 \sub{Open the client gear in the toolbar}
 \begin{minipage}[t]{.46\linewidth}\centering
 \textbf{Android}\par\smallskip
-\pic{add-mobile}{.78\linewidth}{\pin{.88}{.76}{1}\pin{.88}{.66}{2}}
+\pic{add-mobile}{.98\linewidth}{\pin{.92}{.63}{1}\pin{.92}{.18}{2}}
 \end{minipage}\hfill
 \begin{minipage}[t]{.51\linewidth}\centering
 \textbf{Linux}\par\smallskip
-\pic{add-server}{\linewidth}{\pin{.90}{.46}{1}\pin{.90}{.31}{2}\pin{.90}{.17}{3}}
+\pic{add-server}{\linewidth}{\pin{.90}{.28}{2}}
 \end{minipage}
 \par\vspace{3mm}\small
-Under \ui{Add server by QR}, choose one method. On Linux, expand the section first.
-\step{1}{Choose \ui{Scan QR code} and show beta's code to the camera.}
+Under \ui{Add server by QR}, choose one method. On Linux, expand the section first. The controls shown depend on browser support.
+\step{1}{If available, choose \ui{Scan QR code} and show beta's code to the camera.}
 \step{2}{Capture just one QR code and its full white border (Shift+Command+4 on Mac). Use \ui{Choose QR photo} on Android or \ui{Choose QR image} on Linux. Delete the image after use.}
 \step{3}{In the Linux web UI, paste the cropped image with Ctrl+V or Command+V.}
 \sub{Check the result}
-The servers exchange public certificates. Private keys stay on their hosts. Once the Hive accepts the QR, settings close. Wait for beta in \ui{Servers}. Your selection stays in place. If the reply is lost, the browser checks automatically. Do not scan again.
+The servers exchange public certificates. Private keys stay on their hosts. Once the Hive accepts the QR, settings close. Wait for beta in \ui{Servers}. Your selection stays in place. Linux checks lost replies automatically. On Android check the list before retrying. Finish \link{services}{database setup} on beta.
 \par\smallskip\centering\includegraphics[width=.73\linewidth]{shots/added.png}\par\raggedright
 \hint{A client invitation cannot merge two Hives. Beta must have no clients or replicas. Use unique names and direct routes between the configured server IPs and ports. Clients also need a direct route to beta (\pg{network}).}

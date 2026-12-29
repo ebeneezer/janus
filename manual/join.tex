@@ -1,19 +1,20 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{join}{MEMBERSHIP}{Invite another client}
-\begin{minipage}[t]{.50\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{5pt}
+\begin{minipage}[t]{.52\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{5pt}
 \sub{On an enrolled client}
-\pic{server}{\linewidth}{\pin{.66}{.65}{1}\pin{.89}{.30}{2}}
-\step{1}{In \ui{Servers}, open the gear beside the intended server. Check its name.}
-\step{2}{Under \ui{Janus Hive}, choose \ui{Create invitation QR code}. The code appears here in the left column. A new invitation replaces the previous unused one from this server.}
+\pic{gear}{.73\linewidth}{\pin{.784}{.5}{1}}
+\step{1}{In \ui{Servers}, check the server name. Open the gear beside it.}
+\pic{server}{.90\linewidth}{\pin{.94}{.54}{2}}
+\step{2}{Under \ui{Janus Hive}, choose \ui{Create invitation QR code}. The code replaces the button.}
 \sub{On Android}
-\step{3}{Tap \ui{Scan QR code and join}. Allow camera access and fit the entire code inside the square in any orientation. See \pg{android}.}
+\step{3}{Tap \ui{Scan QR code and join}. Allow camera access. Fit the entire code inside the square. See \pg{android}.}
 \step{4}{Janus joins automatically. The camera closes and the server list appears after admission.}
 \end{minipage}\hfill
-\begin{minipage}[t]{.42\linewidth}\vspace{0pt}
+\begin{minipage}[t]{.38\linewidth}\vspace{0pt}
 \pic{invitation}{\linewidth}{}
 \small Example only. The green border shrinks counterclockwise from the top. Here, 7 minutes 20 seconds remain.
 \end{minipage}
 \sub{On another desktop}
-Open \ui{Join a Hive} on the \link{first}{new Linux client}. Scan or import the QR image. Where available, Android offers \ui{Copy QR image}. The clipboard belongs to that device. Use a screenshot if necessary. On an enrolled machine, \link{browser}{pair the new browser}.
-\hint{Update Janus on the phone before scanning. Keep the invitation private. It grants full access once within ten minutes. Closing the display only hides the code. Issue a replacement to cancel it. After \link{network}{excluding a client}, wait for all servers to synchronize before requesting a fresh invitation.}
-For a server without peers, use its own \link{android}{QR page}. The phone must reach the server. For another server, use \link{pairing}{Add server by QR} in client settings.
+Open \ui{Join a Hive} on the \link{first}{new Linux client}. Scan or import the QR image. Where available, Android offers \ui{Copy QR image}. The clipboard belongs to that device. Use a screenshot if necessary. On an enrolled Linux client, \link{browser}{pair the browser}.
+\hint{Keep the invitation private. It grants full access once within ten minutes. Closing the display only hides the code. Issue a replacement to cancel it. After \link{network}{excluding a client}, wait for all servers to synchronize before requesting a fresh invitation.}
+For a server without peers, use its own \link{server}{QR page}. The phone must reach the server. To connect two servers, use \link{pairing}{Add server by QR} in client settings.

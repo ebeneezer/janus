@@ -1,24 +1,23 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\sect{install}{SYSTEM SERVICES}{Check the system service}
-Desktop and server installations run as system services. Service management belongs to the operating system. Closing the browser leaves the service running. Use these read-only checks on the device that runs Janus.
+\sect{install}{LINUX}{Install Janus on Linux}
+Use the same signed x86-64 installer on Debian with systemd and Alpine with OpenRC. For a new Hive, install a \link{server}{server} on the Borg host and a \link{client}{client} on the machine with the files. A browser on another computer needs no installation.
 
-\begin{map}
-\tile{dark}{a}{(2.55,4)}{5.1}{Debian}{systemd}
-\tile{dark}{b}{(8.15,4)}{5.1}{Alpine}{OpenRC}
-\tile{dark}{c}{(13.75,4)}{5.1}{macOS}{launchd}
-\tile{main}{d}{(8.15,1.5)}{16.3}{Janus service}{Client or server profile}
-\foreach \x in {2.55,8.15,13.75}{\draw[to] (\x,3.27)--(\x,2.23);}
-\end{map}
-\sub{Debian \quad / \quad systemd}
-An active service has a running main process. Inspect the journal for startup failures, credential problems or missing mounts.
+\critical{Before starting}{Restrict the server's HTTPS port 8421 and the client's unencrypted HTTP port 8420 to trusted devices. The first server invitation and the unclaimed client are both accessible immediately after startup. See \pg{bootstrap}.}
+
+\sub{Verify the installer}
+\step{1}{In a private directory, save \texttt{janus-install-linux-x86\_64} and its \texttt{.sig} file from the same \href{https://github.com/ebeneezer/janus/releases}{Janus release}. Obtain the public key \texttt{release.der} from an independently trusted copy of the \href{https://github.com/ebeneezer/janus/blob/v\JanusVersion/packaging/update/README.md\#first-installation}{installation guide}.}
+\step{2}{With OpenSSL 3, verify the signature before giving the installer root access.}
 {\small\begin{verbatim}
-systemctl status janusd
-journalctl -u janusd -n 30
+openssl pkeyutl -verify -pubin -inkey release.der -keyform DER \
+  -rawin -in janus-install-linux-x86_64 \
+  -sigfile janus-install-linux-x86_64.sig
 \end{verbatim}}
-\input{alpine}
-\sub{macOS \quad / \quad launchd}
-On Macs with the Janus LaunchDaemon, inspect the system job using \texttt{launchctl}. Check the process state and last exit status. macOS privacy controls can limit file access even when the service is running.
+\step{3}{Stop if verification fails. After a successful check, run as root in that directory.}
 {\small\begin{verbatim}
-launchctl print system/io.github.ebeneezer.janusd
+chmod 700 janus-install-linux-x86_64
+./janus-install-linux-x86_64
 \end{verbatim}}
-\input{client}
+\step{4}{At \ui{Installation mode}, choose \ui{1. Client} or \ui{2. Server}. Follow the appropriate page. Janus installs missing prerequisites via APT or APK, verifies the matching native package and starts the services.}
+\hint{Append \texttt{-{}-check} to preview without installing. With \texttt{-{}-package FILE} you can supply a signed local package. For an existing host, use \link{packages}{automatic updates}.}
+
+\input{reset}

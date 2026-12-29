@@ -1,20 +1,14 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{android}{ANDROID}{Scan and join a Hive}
-\begin{minipage}[t]{.45\linewidth}\centering
-\pic{android}{.66\linewidth}{\pin{.89}{.72}{2}\pin{.90}{.90}{4}}
+\begin{minipage}[t]{.46\linewidth}\centering
+\pic{android}{.95\linewidth}{\pin{.88}{.68}{2}\pin{.88}{.585}{3}}
 \end{minipage}\hfill
-\begin{minipage}[t]{.45\linewidth}\centering
-\pic{scanner}{.66\linewidth}{
-\foreach \x/\y/\dx/\dy in {.261/.668/.19/.71,.739/.668/.81/.71,.261/.437/.19/.39}{
- \draw[rust,line width=.9pt,->] (\dx,\dy)--(\x,\y);}
-\pin{.91}{.55}{3}}
+\begin{minipage}[t]{.46\linewidth}\centering
+\pic{scanner}{.95\linewidth}{}
 \end{minipage}
-
-\input{phone-first}
-\step{2}{Tap \ui{Scan QR code and join} and allow camera access. For a code on this phone, crop a screenshot to one code with its full white border. Tap \ui{Choose QR photo} and select it. Janus reads it locally and joins automatically. Use only a trusted code.}
-\step{3}{Include one complete code and its white margin. Any rotation works. The arrows mark the three corner patterns. Hold the phone parallel to the screen.}
-\step{4}{After joining, delete any screenshot. Reopen the new app and browse a known repository without scanning again. The gear opens preferences and \link{packages}{updates}.}
-\hint{To \link{pairing}{add a server}, pick a photo of its first QR code in client settings (up to 20 MiB).}
-\small The toolbar uses the phone name. On Xiaomi, Redmi and POCO, Janus tries the local name first, then the Android name or model. The name, theme and column widths stay on the phone.
-
-Janus saves no photos. Browse catalogs on Android and run backups and restores on Linux. Janus reconnects after network changes. On public Wi-Fi, sign in first if required.
+\step{1}{On Android 10 or later (ARM64), install the signed \texttt{Janus-Android-arm64-v8a.apk} from the \href{https://github.com/ebeneezer/janus/releases}{Janus release}. Choose \ui{Open}. If you have build 19 or earlier, read \pg{packages} first.}
+\stage{Obtain one trusted code}{Use the \link{server}{first server QR} or a \link{join}{fresh invitation}. In \ui{Janus Preview}, find \ui{Join a Hive} under \ui{Servers}. Either method below starts the join automatically.}
+\step{2}{For a code on another screen, tap \ui{Scan QR code and join}. Allow camera access. Fit the entire code and white border inside the square. Hold the phone parallel to the screen.}
+\step{3}{For an image on the phone, tap \ui{Choose QR photo}. Select a photo or screenshot with one complete code, up to 20,971,520 bytes. Janus reads only the selected image on the phone. Delete the screenshot after use.}
+\step{4}{Check the server list, then reopen Janus and \link{mobile}{browse a known repository}. For the first device on a new server, \link{services}{configure the database} first.}
+\hint{If you received an invitation as text, open \ui{Paste a key instead}, enter the \ui{Invitation key} and tap \ui{Join Hive}. For a new server on an enrolled phone, use \link{pairing}{Add server by QR}.}

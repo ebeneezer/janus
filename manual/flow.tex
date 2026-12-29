@@ -16,6 +16,6 @@ Suppose a workstation protects \texttt{/data/Projects} in the Projects repositor
 \tile{box}{g}{(14.05,1.65)}{4.5}{Borg}{Read archive}
 \draw[to] (g)--(f);\draw[to] (f)--(e);
 \end{map}
-\stage{While browsing}{Janus queries the catalog. An entry describes a version. Recovery still needs the corresponding archive, Borg credentials and repository access.}
+\stage{While browsing}{Only the server indexer reads archive metadata to publish the SQL catalog. The browser requests versions from that catalog. Recovery still needs the corresponding archive, Borg credentials and repository access.}
 \stage{During backup}{The client reads the source again. The two ends check entry count, payload size and SHA-256 before completing the import. Changed files can produce warnings. Inspect the reported paths.}
 \stage{During restore}{The client writes to its own allowed destination. Choose a new folder first and verify a sample there. Browser downloads are not part of this data path.}

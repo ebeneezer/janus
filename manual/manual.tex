@@ -4,20 +4,20 @@
 \pdftrailerid{}
 \pdfsuppressptexinfo=15
 \def\DoNotLoadEpstopdf{}
-\newcommand{\JanusVersion}{0.1.75}
-\newcommand{\AndroidBuild}{21}
+\newcommand{\JanusVersion}{0.1.88}
+\newcommand{\AndroidBuild}{34}
 \pdfinfo{/JanusVersion (\JanusVersion) /AndroidBuild (\AndroidBuild)}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,graphicx,tikz,fancyhdr}
 \usepackage[margin=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
-\usepackage[bookmarksopen,colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={Janus User Manual - HTTPS enrollment}]{hyperref}
+\usepackage[bookmarksopen,colorlinks,linkcolor=teal,urlcolor=teal,pdftitle={Janus User Manual - \JanusVersion{} - Android build \AndroidBuild}]{hyperref}
 \renewcommand{\familydefault}{\sfdefault}
 \definecolor{ink}{HTML}{183636}
 \definecolor{jade}{HTML}{007766}
 \definecolor{rust}{HTML}{B74424}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\color{jade}\bfseries JANUS \quad / \quad USER MANUAL}
-\fancyhead[R]{\small HTTPS enrollment}
+\fancyhead[R]{\small \JanusVersion{} \quad / \quad Android build \AndroidBuild}
 \fancyfoot[L]{\small\color{jade}\hyperlink{start}{Return to guide}}
 \fancyfoot[R]{\thepage}
 \setlength{\parindent}{0pt}
@@ -31,9 +31,9 @@
 \input{roles}
 \input{bootstrap}
 \input{install}
-\input{https}
-\input{webtrust}
-\input{acme}
+\input{server}
+\input{client}
+\input{services}
 \input{browser}
 \input{approve}
 \input{network}
@@ -54,4 +54,8 @@
 \input{database}
 \input{adapters}
 \input{packages}
+\input{transfer}
+\input{omissions}
+\input{schedule}
+\input{mobile}
 \end{document}

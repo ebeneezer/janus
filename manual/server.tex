@@ -1,0 +1,21 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{server}{LINUX SERVER}{Set up the first server}
+The server needs Borg 1.4.x or 2.0.0b25. Janus detects the installed version. Keep storage for each series separate. Confirm that the intended volume is mounted before creating repositories.
+
+\sub{In the \link{install}{installer}}
+\step{1}{Choose \ui{2. Server}. At \ui{Hive address}, enter the number or the IP of a stable local address reachable by the clients. Give the server a unique \ui{Hive server name}, such as \texttt{alpha}.}
+\step{2}{At \ui{Trusted database}, press Enter for local SQLite only. For a database service, enter its exact endpoint, such as \texttt{db.example.test:5432}. This approves a destination. You select the backend after joining.}
+\step{3}{Check the address and network restrictions. Answer \texttt{y} to install. Enter the database password when prompted. A network database requires one. Keep the printed \ui{Server certificate SHA-256} fingerprint.}
+
+\sub{Admit one trusted device}
+\begin{minipage}[c]{.25\linewidth}
+\pic{first-qr}{\linewidth}{}\par\centering\small Example only
+\end{minipage}\hfill
+\begin{minipage}[c]{.71\linewidth}\raggedright
+Open the printed \ui{First invitation} address, for example \texttt{https://192.0.2.10:8421/}. Compare the self-signed certificate's SHA-256 fingerprint with the installer output. Stop on any mismatch.
+
+Use the QR code on a \link{first}{Linux client} or \link{android}{phone}. It works once for up to ten minutes. The page refreshes the code until a peer joins.
+\end{minipage}
+\sub{Finish setup}
+On the enrolled device, open the gear beside alpha in \ui{Servers}. Configure the \link{services}{database and indexer} before inviting more clients. Verify the \link{storage}{storage and keys} before the first backup.
+\hint{Adding this server to an existing Hive? Use its first QR directly on an enrolled client (\pg{pairing}). Joining a separate client to it first would create a separate Hive.}

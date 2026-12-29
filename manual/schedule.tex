@@ -1,0 +1,17 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{schedule}{TASKS}{Repeat, edit or stop a task}
+Set the first run separately from the repeat rule. \ui{Now} starts when the task is activated. \ui{Date \& time} needs a future time. Check the displayed time zone, especially when using a browser on another machine.
+
+{\centering\pic{schedule}{.83\linewidth}{}\par}
+Here the task runs once on activation, then on Mondays, Wednesdays and Fridays at 18:30 UTC. Clear \ui{Repeat} for a one-time task.
+
+\stage{Interval}{Choose minutes, hours, days or weeks. The interval starts at completion.}
+\stage{Weekdays or Monthly}{Choose days and a local time. For monthly runs set the number of months between runs. Janus skips dates and local times that do not exist. When a time occurs twice, it uses the first occurrence.}
+\stage{Custom}{Use the five numeric cron fields for minute, hour, day of month, month and weekday. For example, \texttt{30 18 * * 1,3,5} gives the pattern above. Verify the summary before saving.}
+
+\sub{Control work in Tasks}
+\stage{Edit task}{For an enabled task, \ui{Save changes} applies the new start and repeat settings, even from \ui{Defined}. With \ui{Now} it starts immediately. A disabled task stays disabled.}
+\stage{Duplicate task}{\ui{Save copy} creates an inactive task. Enable it if necessary and use the play icon to start or schedule it.}
+\stage{Stop task}{Wait for the result. Final file replacement can finish after a stop request. A stopped or failed run pauses repetition. Inspect partial results before starting again.}
+\stage{Delete task}{Check the task name before \ui{Confirm deletion}. Deleting a task keeps its archives and restored files.}
+\hint{A recurring task returns to \ui{Waiting} with the next start. Leave the client running. After a restart check interrupted jobs before retrying.}

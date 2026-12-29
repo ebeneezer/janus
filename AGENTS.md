@@ -27,10 +27,11 @@ the maintainer, with a recommendation and its consequences.
 
 ## Development host
 
-Develop, build, lint and test Janus on Linux on Janus-Dev, the Proxmox LXC.
-Use `ssh janus-dev` and work in `/home/idoc/Developer/Janus`. Use the Mac only
-as a control terminal. All macOS development, builds, tests and Clippy runs
-are suspended until Dr. Raus explicitly authorizes their resumption.
+Develop, build, lint and test Janus in `dev`, the Linux container on Proxmox.
+From a workstation, connect with `ssh dev`. On `dev`, work directly in the
+current Git worktree under `/home/idoc/Developer/`. Use the Mac only as a
+control terminal. All macOS development, builds, tests and Clippy runs are
+suspended until Dr. Raus explicitly authorizes their resumption.
 
 ## Performance tests
 
@@ -40,7 +41,7 @@ Use the real Janus client and at least 100 GB (100,000,000,000 bytes) of real so
 
 Push all release commits to the affected GitHub branches before every publication, even without a version bump. Verify the remote commit IDs and release tag against the tested revisions. Stop publication on any mismatch.
 
-Require zero warnings for every build. Keep warning denial enabled in both Cargo packages and in the web check. From `janusd/` on Janus-Dev, run `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings`. Repeat Clippy with `--target x86_64-unknown-linux-musl` before `--` for Alpine. Run `npm run build` from `web/`. Fix the causes of warnings and repeat the checks before signing. Do not bypass diagnostics.
+Require zero warnings for every build. Keep warning denial enabled in both Cargo packages and in the web check. From `janusd/` on `dev`, run `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings`. Repeat Clippy with `--target x86_64-unknown-linux-musl` before `--` for Alpine. Run `npm run build` from `web/`. Fix the causes of warnings and repeat the checks before signing. Do not bypass diagnostics.
 
 ## Code conventions
 

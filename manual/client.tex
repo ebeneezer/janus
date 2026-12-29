@@ -1,2 +1,16 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
-\hint{Android starts its client inside the app. See the \link{android}{phone instructions}. For a Linux QR invitation, see \pg{first}. An HTTPS response on port 8420 confirms only that the client is reachable.}
+\sect{client}{LINUX CLIENT}{Set up the source or destination}
+Run the \link{install}{installer} on the machine whose files Janus will read or restore. Select \ui{1. Client}. Only the server runs Borg.
+
+\sub{Limit browser access}
+\step{1}{At \ui{Trusted HTTP interfaces}, enter \texttt{lo} for local use only or list trusted interfaces separated by commas, such as \texttt{lo,eth0}. Pressing Enter selects all currently eligible interfaces. Review every address.}
+\critical{HTTP on port 8420}{The browser session, QR image and commands travel in cleartext. Use loopback, a trusted private network or a protected tunnel. Anyone who reaches a fresh client with a valid invitation can enroll it in a Hive. Keep the port private after enrollment too.}
+
+\sub{Choose the permitted directories}
+\step{2}{For \texttt{backup\_roots}, enter absolute source directories, for example \texttt{/data/Projects:/data/Notes}. For \texttt{restore\_roots}, choose a destination such as \texttt{/restore}. Use existing directories without symbolic links. An empty answer grants no roots for that operation.}
+\step{3}{Check that the \texttt{janusd} account can read the sources and write the destination. Confirm the trusted network with \texttt{y}.}
+
+\sub{Open the client}
+\step{4}{Use the HTTP URL printed next to an enabled interface. Janus prints a DNS name if it resolves back to that address, otherwise an IP address. Loopback works on the client itself. A local example is \texttt{http://127.0.0.1:8420/}.}
+\step{5}{Follow \link{first}{Join a Hive} on a new client or \link{browser}{Pair this browser} on an existing member. Confirm the client name in the toolbar before selecting files.}
+\hint{Later, use the top gear and \ui{Web UI interfaces} to change where the browser can connect (\pg{trouble}). File access still depends on the client roots and operating system permissions.}

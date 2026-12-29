@@ -1,0 +1,12 @@
+% SPDX-License-Identifier: GPL-3.0-or-later
+\sect{omissions}{RECOVERY}{Check restored files and metadata}
+Expand a task marked \ui{Completed with warnings} or \ui{Last restore had warnings}. Read \ui{Restore omissions}. Some entries describe local settings Janus preserved. Others identify data you need to recover separately.
+
+{\centering\pic{omissions}{.77\linewidth}{}\par}
+
+\stage{Existing directories}{Here \texttt{data/Projects} already existed. Janus kept its local settings. Check the owner and group of \texttt{front.svg} before using it.}
+\stage{Ownership and permissions}{Janus applies numeric ownership, ordinary permission bits, modification times and supported \texttt{user.*} attributes where present and permitted. Special permission bits and ACLs are excluded. Borg 2 backups can carry supported user attributes for regular files and directories.}
+\stage{Links}{Janus keeps symbolic link targets, including absolute or missing targets. Inspect links before following them. Stable hard links share payload on upload. Borg 2 can save aliases as separate files. Review the backup warnings.}
+\stage{Special files}{Backups ignore sockets and record named pipes and device metadata. Janus can recreate pipes. Device nodes require a \texttt{nodev} destination mount and existing permission to create them. Janus skips unsupported devices and never replaces an existing path with a device.}
+
+\hint{A restore publishes files individually. If a job fails during this step, some files may already have changed. Check the target before restarting. For critical data, compare contents, link targets, permissions and ownership with a trusted reference.}

@@ -5,7 +5,7 @@ Use one technical login restricted to the Janus host. It needs full privileges o
 \sub{SQLite}
 One private file holds both stores. Choose a local directory owned by the daemon with mode 0700, outside repositories and caches. No database service or password is required. Use this for light write traffic. Indexing and task updates share one writer. Leave room for the rollback journal and keep recovery files after a crash.
 \sub{Before changing targets}
-\stage{Credential}{The target login must accept the password stored under \texttt{database} in the server identity. When leaving SQLite, provision this credential first. After a credential change, restart the systemd service so it loads the new secret. Keep passwords out of TOML and the browser.}
+\stage{Credential}{The target login must accept the password stored under \texttt{database} in the server identity. When leaving SQLite, provision this credential first. After changing a credential, restart the idle Janus service to load it. Keep passwords out of TOML and the browser.}
 \stage{Approval}{The server checks the exact endpoint in \texttt{/etc/janusd.toml}. Checking the box in the dialog cannot add an endpoint to this list. Examples of allowed formats follow.}
 {\small\begin{verbatim}
 DNS or IPv4       db.example.org:3306     192.0.2.31:5432

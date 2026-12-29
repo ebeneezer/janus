@@ -1,25 +1,9 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{workspace}{ORIENTATION}{Choose your workspace}
-\pic{overview}{\linewidth}{\activitypanels{.245}\pin{.04}{.655}{1}\pin{.212}{.725}{2}\pin{.57}{.647}{3}\pin{.946}{.905}{4}\pin{.382}{.124}{5}}
-\step{1}{Filter \ui{Servers} by name. Select a server to see its repositories.
-The gear on its row opens that server's settings. Janus detects Borg locally.
-A grey row is unavailable.}
-\step{2}{Drag the divider beside the server pane or focus it and use
-the arrow keys. Collapse both neighbouring panes to give Servers all
-remaining space. Restore a pane to return to the saved split.}
-\step{3}{Choose a repository. Check the last backup, file count and logical
-size. Open the server gear, enable \ui{Indexer} and save. Checks start immediately,
-then every 900 seconds by default. Use \ui{Check repositories now} for an
-extra check. Borg 2 identifies archives by ID even when names repeat.}
-\step{4}{Use the top-right gear for \ui{Client settings}. Refresh in the
-toolbar reloads the inventory. On a server with managed storage, choose the
-plus in \ui{Repositories}, enter an unused name and click the check mark to
-create an encrypted repository. The current selection and open task stay unchanged.}
-\step{5}{The bottom panel shows this client's tasks on the selected server. Select a task to inspect its
-sources or destination before running it.}
-Janus saves the repository ID and exports an encrypted key per repository.
-Keep an independent copy. Borg 2.0.0b25 uses AES256-OCB, SHA-256 and
-\texttt{repokey}.
-\hint{The host editor also contains \link{database}{database settings}, log level and network
-members. Renaming a server or changing its address can interrupt access.
-Check certificates and existing task references first.}
+\pic{overview}{\linewidth}{\pin{.14}{.76}{1}\pin{.218}{.57}{2}\pin{.39}{.66}{3}\pin{.84}{.967}{4}\pin{.15}{.18}{5}}
+\step{1}{In \ui{Servers}, select a Borg host. The gear on its row opens \ui{Host settings}. Grey rows are unavailable. If the pane folds after you select a repository, click \ui{Restore Servers} on its narrow edge.}
+\step{2}{Drag a divider or focus it and use the arrow keys. The buttons at the pane edges minimize and reopen panes.}
+\step{3}{Choose a repository. The row shows logical size, file count and last published backup. The badge counts selected items. Click the same repository again to close \ui{Task Definition}. To create a repository use the \link{storage}{plus button}.}
+\step{4}{The top gear opens \ui{Client settings}. \ui{Refresh} reloads the published inventory. To have the indexer look for changes, click \ui{Check repositories now} beside its countdown.}
+\step{5}{\ui{Tasks} shows this client's work on the selected server. Expand a task by its title. Other servers continue working when you switch.}
+\hint{Read the prompt before switching. \ui{Switch} keeps a regular draft on its original server but discards unsaved edits to an existing task. Choose \ui{Stay} or press Esc to cancel.}

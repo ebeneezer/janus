@@ -20,7 +20,7 @@ Janus explores and restores Borg archives. The deployed system includes a
 browser, an SQL catalog and instances of one Rust program, `janusd`.
 Run a server instance on each managed Borg host and a client instance
 on each participating workstation or other backup/restore endpoint.
-Develop and test on Linux on Janus-Dev. Preserve portability.
+Develop and test on Linux on `dev`. Preserve portability.
 Keep OS service management, filesystem APIs, identities and credential
 stores behind platform boundaries.
 The existing HTML mockup and Svelte design remain the UI baseline.

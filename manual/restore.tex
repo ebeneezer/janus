@@ -1,24 +1,19 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 \sect{restore}{RECOVERY}{Find the right version}
-\pic{restore}{\linewidth}{\activitypanels{.245}\pin{.51}{.815}{1}\pin{.84}{.74}{2}\pin{.55}{.555}{3}\pin{.35}{.66}{4}\pin{.87}{.816}{5}}
-\step{1}{Choose the repository, then \ui{Restore}. The tree merges paths
-across the indexed archives and shows their latest occurrences.}
-\step{2}{Search metadata with the magnifier or press Enter. Open
-\ui{Filters} for field-specific criteria. Clear the filter to return to the
-tree. Use \ui{Load more} when a result continues beyond one page.}
-\step{3}{Open a file with a version count to compare occurrences.
-Choose the version by archive time and metadata. Check the archive
-time again if you need to repeat your selection.}
-\step{4}{Tick files or whole folders. Review the selection count, sizes and
-repositories. Selections can span repositories on the same server.
-Each client keeps a separate restore draft for each server.}
-\step{5}{Choose \ui{Details} to review paths and enter the destination.
-Use \ui{Edit selection} to return without starting anything.}
-A plan can resolve up to 250,000 entries. Use one catalog generation per repository. If two items would produce the same relative destination, even across repositories, restore them separately into different folders.
-\hint{\textbf{Why did my selection disappear?} Until you save the draft as a
-task, Janus checks the catalog generation recorded for each selected item.
-If even one item refers to an outdated generation, Janus automatically
-discards the entire draft for that client and server without showing a
-message. Drafts on other servers or clients, saved tasks and archives
-remain unchanged. Select the items again from the current catalog.}
-A saved task cannot restore an archive already removed from Borg.
+\begin{minipage}[t]{.50\linewidth}\vspace{0pt}
+\pic{restore}{\linewidth}{\pin{.346}{.904}{1}\pin{.69}{.83}{2}\pin{.48}{.517}{3}\pin{.10}{.198}{4}\pin{.76}{.904}{5}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}\vspace{0pt}\raggedright\setlength{\parskip}{6pt}
+\step{1}{Choose a repository and \ui{Restore}. The tree shows the latest occurrence of each path across indexed archives.}
+\step{2}{Search metadata with Enter or the magnifier. Under \ui{Filters}, narrow results by type, size, date or \ui{Archive}. Choose \ui{Apply filters} or \ui{Reset}. Clearing a filter keeps your marks.}
+\step{3}{Click a filename with a stack count. Compare timestamps, sizes and owners. Select a timestamp for an older version. Use \ui{More generations} to see earlier entries.}
+\step{4}{Mark files or folders. You can switch repositories on the same server and combine selections in one restore.}
+\step{5}{Choose \ui{Details}. Check each path and archive time. Use \ui{Edit selection} to go back or \link{tasks}{choose a destination}.}
+\end{minipage}
+
+\sub{Know which version you will get}
+The example lists three copies of \texttt{front.svg}. The highlighted date selects December~27 for that file. The check mark beside \texttt{section.svg} selects the latest copy shown, December~28. Check both dates in \ui{Details}.
+
+A saved task keeps those file versions even after a later backup. A folder appears as \ui{Snapshot} with its catalog generation. If an archive has been removed, Janus cannot recover it from the catalog.
+
+\hint{\ui{Why did my selection disappear?} If a selected catalog generation is out of date, Janus silently discards the entire unsaved draft for this client and server. Select the items again. Other clients, other servers, saved tasks and archives are unaffected.}
