@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 0.1.87 · Backup stream compression
+
+- Each Linux source client selects Off, LZ4 or Zstandard level 1 under Client settings → Backup. Zstandard is the default. The selection takes effect on the next backup.
+- The JNB4 upload protocol compresses bounded blocks before TLS. The server verifies the original stream before completing the Borg import. Repository compression and restore formats are unchanged.
+- Update both ends before the next backup. Android ARM64 build 33 remains a management client without a local backup runner.
+
 ### 0.1.86 · Interactive Linux installation
 
 - One signed, self-contained x86-64 installer selects the Debian or Alpine package and sets up a client or a server. Clients list the selected interfaces with DNS-checked browser URLs or IP addresses.
